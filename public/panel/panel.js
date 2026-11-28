@@ -2050,7 +2050,11 @@ function elegirModelo() {
   const usar = async (m) => {
     if (m.id === S.evento.modelo) return;
     try {
-      clearTimeout(guardarTimer); await guardar(); await api('/modelo', { method: 'POST', body: JSON.stringify({ modelo: m.id }) }); cerrarModal(); await recargar(); aviso(`Ahora con ${m.nombre}`);
+      const invitacion = S.evento.producto === 'invitacion';
+      clearTimeout(guardarTimer); await guardar(); await api('/modelo', { method: 'POST', body: JSON.stringify({ modelo: m.id }) }); cerrarModal();
+      // README (ronda 136): una invitación de catálogo que pasa a diseño a medida (o corporativa) sigue en la página de pasos
+      if (m.id === 'a-medida' && invitacion && !S.empresa) { location.href = `/medida/${id}${location.search}`; return; }
+      await recargar(); aviso(`Ahora con ${m.nombre}`);
       // README (ronda 29): al pasar a diseño a medida, directo a "Ideas para el diseño" (así no se lo pierde)
       if (m.id === 'a-medida' && S.esquema.pasos.some((p) => p.id === 'brief')) irA('brief');
     } catch (e) { aviso(e.message, true); }

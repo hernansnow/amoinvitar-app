@@ -39,7 +39,8 @@
         "rsvp",
         "dresscode",
         "instagram",
-        "canciones"
+        "canciones",
+        "regalos"
       ],
       "incluye": {
         "sobre": true,
@@ -60,10 +61,12 @@
         "hospedaje",
         "bus",
         "itinerario",
+        "testigos",
         "instagram",
         "album",
         "canciones",
-        "playlist"
+        "playlist",
+        "regalos"
       ],
       "incluye": {
         "sobre": true,

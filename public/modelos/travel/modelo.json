@@ -1,4 +1,5 @@
 {
+  "sinFotoLugar": true,
   "id": "travel",
   "nombre": "Travel",
   "eventos": [
@@ -22,6 +23,9 @@
   "videoPortada": false,
   "portadaSinFoto": "img/portada-avion.jpg",
   "portadaSinFotoImagen": true,
+  "textosTodos": {
+    "itinerario.titulo": "Plan de Vuelo"
+  },
   "textosPrefijo": {
     "testigos.titulo": "Tripulación – "
   },

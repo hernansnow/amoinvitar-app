@@ -62,6 +62,11 @@ const TABLA = {
   Fiesta: ['Party', 'Festa', 'Fête', 'Festa', 'Party', 'Feest', 'Festa'],
   FECHA: ['DATE', 'DATA', 'DATE', 'DATA', 'DATUM', 'DATUM', 'DATA'],
   Embarque: ['Boarding', 'Embarque', 'Embarquement', 'Imbarco', 'Boarding', 'Boarding', 'Embarcament'],
+  // README (ronda 136): etiquetas de diseño de Travel
+  'BILLETE / FACTURACIÓN': ['TICKET / CHECK-IN DESK', 'BILHETE / DESPACHO', 'BILLET / ENREGISTREMENT', 'BIGLIETTO / ACCETTAZIONE', 'TICKET / ABFERTIGUNG', 'TICKET / INCHECKBALIE', 'BITLLET / FACTURACIÓ'],
+  'CHECK-IN': ['CHECK-IN', 'CHECK-IN', 'ENREGISTREMENT', 'CHECK-IN', 'CHECK-IN', 'INCHECKEN', 'CHECK-IN'],
+  'ENTRETENIMIENTO A BORDO': ['IN-FLIGHT ENTERTAINMENT', 'ENTRETENIMENTO A BORDO', 'DIVERTISSEMENT À BORD', 'INTRATTENIMENTO A BORDO', 'BORDUNTERHALTUNG', 'ENTERTAINMENT AAN BOORD', 'ENTRETENIMENT A BORD'],
+  'NORMAS DURANTE EL VUELO': ['IN-FLIGHT RULES', 'REGRAS DURANTE O VOO', 'RÈGLES PENDANT LE VOL', 'REGOLE DURANTE IL VOLO', 'REGELN WÄHREND DES FLUGES', 'REGELS TIJDENS DE VLUCHT', 'NORMES DURANT EL VOL'],
   'Plan de Vuelo': ['Flight Plan', 'Plano de Voo', 'Plan de vol', 'Piano di volo', 'Flugplan', 'Vluchtplan', 'Pla de vol'],
   'Nuestro Viaje': ['Our Journey', 'Nossa Viagem', 'Notre Voyage', 'Il nostro Viaggio', 'Unsere Reise', 'Onze Reis', 'El nostre Viatge'],
   'Nuestra Boda': ['Our Wedding', 'Nosso Casamento', 'Notre Mariage', 'Il nostro Matrimonio', 'Unsere Hochzeit', 'Onze Bruiloft', 'El nostre Casament'],

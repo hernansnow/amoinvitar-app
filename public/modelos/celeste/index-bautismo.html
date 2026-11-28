@@ -373,7 +373,7 @@
 		<div id="hospedaje-bus" data-seccion="hospedaje" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mt-2 mb-1" src="demo/bautismo/icono-celeste-hotel.png" width="80px" alt="Imagen">
 			    <h2 data-t="hospedaje.titulo" class="mb-3 text-center aquarella text-marron-baby">Hospedaje</h2>
-                  <h4 class="text-center mb-3 text-marron-baby">Referencias de hoteles cercanos.</h4>
+                  <h4 data-t="hospedaje.texto" class="text-center mb-3 text-marron-baby">Referencias de hoteles cercanos.</h4>
 				  	<div data-si="hospedaje.conReferencias" class="col-12 text-center">	
 		              <button data-t="hospedaje.boton" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#hospedaje" data-animation-duration="700">Referencias</button>
 		            </div>	
@@ -394,7 +394,7 @@
 		 <div id="traslado" data-seccion="bus" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mt-2 mb-1" src="demo/bautismo/icono-celeste-bus.png" width="150px" alt="Imagen">
 			    <h2 data-t="bus.titulo" class="mb-3 text-center aquarella text-marron-baby">Traslado</h2>
-                  <h4 class="text-center mb-3 text-marron-baby">Reserva tu lugar en el formulario de confirmación.</h4>
+                  <h4 data-t="bus.texto" class="text-center mb-3 text-marron-baby">Reserva tu lugar en el formulario de confirmación.</h4>
 			 		<div data-si="busConRecorrido" class="col-12 text-center">	
 		              <button data-t="bus.boton" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#bus" data-animation-duration="700">Recorrido</button>
 		            </div>	
@@ -468,6 +468,7 @@
             <div>
                 <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo1.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 p-1" style="border: 3px solid #8d745a ;">
               <h4 data-i="nombre" class="text-marron-baby">Juan Fernandez</h4>
+              <p class="mb-4 text-small-sm text-uppercase"><small data-i="rol">PADRINO</small></p>
 
             </div> 
           </div>
@@ -475,6 +476,7 @@
             <div>
                  <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo2.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 p-1" style="border: 3px solid #8d745a ;">
 				<h4 data-i="nombre" class="text-marron-baby">Marcela García</h4>
+				<p class="mb-4 text-small-sm text-uppercase"><small data-i="rol">PADRINO</small></p>
             </div> 
           </div>
         </div>
@@ -490,10 +492,10 @@
 			  </div>
 			  <h2 data-t="hashtag.titulo" class="mb-3 text-center aquarella text-azul-baby">Etiqueta tus Fotos</h2>
             <h5 class="mb-4"><span data-si="hashtag.texto" data-campo="hashtag.texto" class="text-azul-baby bg-white p-1 font-weight-bolder">#BautismoMateo2027</span></h5>
-			  <h4 class="text-center text-marron-baby">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
+			  <h4 data-t-html="hashtag.texto" class="text-center text-marron-baby">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
           </div>
 		  <div class="col-12 text-center">
-			  <a href="https://www.instagram.com/explore/tags/BautismoMateo2027/" target="_blank" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2">
+			  <a data-attr="href:c:hashtag.link" data-t="hashtag.boton" href="https://www.instagram.com/explore/tags/BautismoMateo2027/" target="_blank" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2">
 			 &#160;VER FOTOS&#160;</a>
 		      </div>
       </div> 
@@ -504,7 +506,7 @@
 				  <img loading="lazy" class="img-fluid mb-2" src="demo/bautismo/icono-celeste-4.png" width="90" alt="Imagen">
 			  </div>
 			  <h2 data-t="album.titulo" class="mb-3 text-center aquarella text-azul-baby">Comparte tus Fotos</h2>
-			  <h4 class="text-center text-marron-baby">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
+			  <h4 data-t-html="album.texto" class="text-center text-marron-baby">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
           </div>
 		  <div class="col-12 text-center">
 			  <button data-t="album.boton" type="button" data-toggle="modal" data-target="#qr" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2">SUBE TUS IMÁGENES</button>
@@ -522,7 +524,7 @@
                    <div id="musica" class="col-md-6 text-center ml-auto mr-auto" data-aos="fade-in">
                      <img loading="lazy" class="img-fluid mb-2" src="demo/bautismo/icono-celeste-music.png" width="80" alt="Imagen">
 			  <h2 data-t="canciones.titulo" class="mb-3 text-center aquarella text-azul-baby">Música</h2>
-             	<h4 class="text-center mb-4 text-marron-baby">Ayúdame con la selección de canciones</h4>
+             	<h4 data-t-html="canciones.texto" class="text-center mb-4 text-marron-baby">Ayúdame con la selección de canciones</h4>
 					  <div class="text-center">	
 					   
                        <button data-t="canciones.boton" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#canciones" data-animation-duration="700">&#160;Sugerir canción&#160;</button>
@@ -601,7 +603,7 @@
 			  </div>
           </div>
 		   <div data-si="redes.hay" data-seccion="redes" class="col-12 text-center border-top mt-5 mb-5 ai-redes">
-                <h6 class="mb-3 mt-5">Redes oficiales del evento</h6>
+                <h6 data-t="redes.titulo" class="mb-3 mt-5">Redes oficiales del evento</h6>
 				<a data-attr="href:c:redes.instagram" data-si="redes.instagram" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><span class="icon-instagram h3 text-black"></span></a>
                 <a data-attr="href:c:redes.facebook" data-si="redes.facebook" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><span class="icon-facebook h3 text-black"></span></a>
 				<a aria-label="TikTok" data-attr="href:c:redes.tiktok" data-si="redes.tiktok" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><i class="icon-tiktok h3 text-black" aria-hidden="true"></i></a>

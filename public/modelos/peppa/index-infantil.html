@@ -57,7 +57,7 @@
 				   <img class="img-fluid mb-0" src="../../img/infantil-peppa-icono-personaje-2.png" width="150px" alt="Imagen">
 				   <div class="rounded shadow cubo p-4 ai-bv-tarjeta">
                     <h3 data-t="bv.titulo" class="mb-2 texto-peppa-pig-rosa font-weight-bolder chewy">¡Te damos la bienvenida a nuestra invitación!</h3>
-                        <h4 class="mb-3 texto-peppa-pig-azul-simple">Elegí la música para que te acompañe en este recorrido. ¿Cómo te gustaría ingresar?</h4>
+                        <h4 data-t="bv.texto" class="mb-3 texto-peppa-pig-azul-simple">Elegí la música para que te acompañe en este recorrido. ¿Cómo te gustaría ingresar?</h4>
 		<div class="text-center">
 
         <button type="button" class="btn button-peppa-pig text-uppercase rounded-pill mb-2 chewy mx-1" data-bv="musica" data-si="musica.archivo" data-t="bv.conMusica">Ingresar con música</button>
@@ -348,7 +348,7 @@
 		<div id="hospedaje-bus" data-seccion="hospedaje" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-monster-hospedaje.png" width="90" alt="Imagen">
 			    <h2 data-t="hospedaje.titulo" class="mb-3 text-center chewy texto-peppa-pig">Hospedaje</h2>
-                  <h4 class="text-center mb-3 text-white">Referencias de hoteles cercanos.</h4>
+                  <h4 data-t="hospedaje.texto" class="text-center mb-3 text-white">Referencias de hoteles cercanos.</h4>
 				  	<div data-si="hospedaje.conReferencias" class="col-12 text-center">	
 		              <button data-t="hospedaje.boton" class="btn button-peppa-pig mb-2 text-uppercase rounded-pill p-2 chewy" data-fancybox="" data-src="#hospedaje" data-animation-duration="700">Referencias</button>
 		            </div>	
@@ -369,7 +369,7 @@
 		 <div id="traslado" data-seccion="bus" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-peppa-icono-bus.png" width="90" alt="Imagen">
 			    <h2 data-t="bus.titulo" class="mb-3 text-center chewy texto-peppa-pig">Traslado</h2>
-                  <h4 class="text-center mb-3 text-white">Reserva tu lugar en el formulario de confirmación.</h4>
+                  <h4 data-t="bus.texto" class="text-center mb-3 text-white">Reserva tu lugar en el formulario de confirmación.</h4>
 			 		<div data-si="busConRecorrido" class="col-12 text-center">	
 		              <button data-t="bus.boton" class="btn button-peppa-pig mb-2 text-uppercase rounded-pill p-2 chewy" data-fancybox="" data-src="#bus" data-animation-duration="700">Recorrido</button>
 		            </div>	
@@ -427,7 +427,7 @@
 </div>
 	</section>
 		
-	<section class="site-section" style="background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(156, 200, 230, 0.85)); background-color:#fff;" id="testigos">
+	<section data-seccion="testigos" class="site-section" style="background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(156, 200, 230, 0.85)); background-color:#fff;" id="testigos">
       <div class="container">
         <div class="row mb-3">
           <div class="col-12 text-center" data-aos="fade-up">
@@ -463,7 +463,7 @@
                    <div data-seccion="canciones" class="col-md-6 text-center ml-auto mr-auto mb-5" data-aos="fade-in" id="musica">
                      <img loading="lazy" class="img-fluid mb-2" src="img/infantil-peppa-icono-musica.png" width="90" alt="Imagen">
 			  <h2 data-t="canciones.titulo" class="mb-4 text-center chewy texto-peppa-pig">Música</h2>
-             	<h4 class="text-center text-white mb-4">Ayúdame con la selección de canciones</h4>
+             	<h4 data-t-html="canciones.texto" class="text-center text-white mb-4">Ayúdame con la selección de canciones</h4>
 					  <div class="text-center">	
 					   
                        <button data-t="canciones.boton" class="btn button-peppa-pig mb-3 text-uppercase rounded-pill font-weight-bolder p-2 chewy" data-fancybox="" data-src="#canciones" data-animation-duration="700">&#160;Sugerir canción&#160;</button>
@@ -481,13 +481,13 @@
 			  </div>
 			  <h2 data-t="hashtag.titulo" class="mb-4 text-center chewy texto-peppa-pig">Etiqueta tus Fotos</h2>
             <h5 class="mb-4"><span data-si="hashtag.texto" data-campo="hashtag.texto" class="text-white p-1 font-weight-bolder" style="background-color: #f2b1d1">#CumpleAgus2027</span></h5>
-			  <h4 class="text-center text-white">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
+			  <h4 data-t-html="hashtag.texto" class="text-center text-white">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
           </div><div data-seccion="album" class="col-md-8 text-center mb-5 ml-auto mr-auto" data-aos="fade-in" id="instagram">
 			   <div class="text-center shake-move mt-2">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-peppa-icono-instagram.png" width="70" alt="Imagen">
 			  </div>
 			  <h2 data-t="album.titulo" class="mb-4 text-center chewy texto-peppa-pig">Comparte tus Fotos</h2>
-			  <h4 class="text-center text-white mb-4">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
+			  <h4 data-t-html="album.texto" class="text-center text-white mb-4">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
 			  <button data-t="album.boton" type="button" data-toggle="modal" data-target="#qr" class="btn button-peppa-pig mb-3 text-uppercase rounded-pill font-weight-bolder p-2 chewy">SUBE TUS IMÁGENES</button>
 			  <!-- ══ MODAL ÁLBUM QR (Albunear) ══ -->
 			  <div data-componente="album-qr"></div>

@@ -162,7 +162,7 @@ const urlDe = (f) => (typeof f === 'string' ? f : f?.url || '');
 // Solo boda, 15, bautismo, comunión y graduación tienen ceremonia, misa o acto
 const CON_CEREMONIA = new Set(['boda', '15', 'bautismo', 'comunion', 'graduacion']);
 // Testigos, padrinos o cómplices (cumpleaños)
-const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion']);
+const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad']);
 
 // Lo que ya respondió el invitado (para mostrárselo y poder cambiarlo): solo sus propias respuestas
 const CAMPOS_RESPUESTA = ['asiste', 'acompanantes', 'asisten', 'personas', 'comida', 'comida_acomp', 'alcohol', 'ninos', 'traslado', 'mensaje', 'extra', 'extra2', 'extra3', 'extra4', 'extra5'];

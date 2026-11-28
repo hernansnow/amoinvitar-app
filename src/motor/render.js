@@ -74,8 +74,23 @@ function llenarItem(el, item, n) {
     if (x.hasAttribute('data-i-attr')) {
       for (const par of x.getAttribute('data-i-attr').split(';')) {
         const [a, campo] = par.split(':').map((s) => s.trim());
-        if (a === 'style') ponerAttr(x, a, item[campo] ?? '');
-        else if (a) x.setAttribute(a, item[campo] ?? '');
+        if (a === 'style') {
+          const disenio = x.getAttribute('style') || '', val = String(item[campo] ?? '');
+          ponerAttr(x, a, val);
+          // README (ronda 136): foto redonda con borde o marco (Celeste, Rosa…) y zoom: el recorte con clip-path se comía el
+          // borde. Va dentro de un marco con el borde del diseño y un círculo que recorta la foto agrandada.
+          const cls = x.getAttribute('class') || '';
+          if (x.tagName === 'IMG' && /clip-path:\s*circle/.test(val) && (/border/.test(disenio) || /\b(p-\d|img-thumbnail|border)\b/.test(cls))) {
+            const doc = x.ownerDocument;
+            const marco = doc.createElement('span'), dentro = doc.createElement('span');
+            marco.setAttribute('class', cls.replace(/\bimg-fluid\b/, '').trim());
+            marco.setAttribute('style', `${disenio}; display:inline-block; max-width:100%; line-height:0`);
+            dentro.setAttribute('style', 'display:block; overflow:hidden; border-radius:50%');
+            x.setAttribute('class', 'img-fluid rounded-circle');
+            x.setAttribute('style', val.replace(/;?\s*clip-path:[^;]*/, ''));
+            x.before(marco); marco.append(dentro); dentro.append(x);
+          }
+        } else if (a) x.setAttribute(a, item[campo] ?? '');
       }
       x.removeAttribute('data-i-attr');
     }

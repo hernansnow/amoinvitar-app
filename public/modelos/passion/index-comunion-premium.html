@@ -302,14 +302,14 @@
                      <!-- ══ /MODAL CANCIONES ═════════════════════════════════════════════ -->
 		    </div><div data-seccion="playlist" id="playlist"><div data-componente="playlist"></div></div>	      
 	       </div>
-		    <div class="col-md-6 ml-auto mr-auto mb-4" data-aos="fade-up">
+		    <div data-seccion="instagram" class="col-md-6 ml-auto mr-auto mb-4" data-aos="fade-up">
 			 <div class="p-2 shadow text-center" style="background-color: rgba(234, 234, 226, 0.5)">
 			   <div style="border: 3px solid #9c916b;"><img loading="lazy" class="img-fluid m-0 p-0" src="img/passion-1.png" width="250px" alt="Imagen">   
 			  <div class="p-3">
 				  <img loading="lazy" class="img-fluid mb-2 mt-0" src="img/icon-ig-b.png" width="75" alt="Imagen">
-			  <h4 class="mb-3 text-center texto-especial text-black">Etiqueta tus Fotos</h4>
-              <h4 class="mb-4"><span class="text-white p-1" style="background-color: #b5b0a3;">#ComunionMilena2027</span></h4>
-			  <p class="text-center">¡Prepárate para mi fiesta!<br>
+			  <h4 data-t="hashtag.titulo" class="mb-3 text-center texto-especial text-black">Etiqueta tus Fotos</h4>
+              <h4 data-si="hashtag.texto" class="mb-4"><span data-campo="hashtag.texto" class="text-white p-1" style="background-color: #b5b0a3;">#ComunionMilena2027</span></h4>
+			  <p data-t-html="hashtag.texto" class="text-center">¡Prepárate para mi fiesta!<br>
 Etiquétame en Instagram con mi hashtag en tus fotos y videos.</p>
              <div data-si="fotos.album" class="mr-auto ml-auto col mb-3">
 			  <div class="text-center">
@@ -317,7 +317,7 @@ Etiquétame en Instagram con mi hashtag en tus fotos y videos.</p>
               </div>
              </div>
 		      <div class="text-center">
-			   <a href="https://www.instagram.com/explore/tags/15Milena2027/" target="_blank" class="btn button1 mb-2 text-uppercase rounded-pill btn-small">VER FOTOS</a>
+			   <a data-attr="href:c:hashtag.link" data-t="hashtag.boton" href="https://www.instagram.com/explore/tags/15Milena2027/" target="_blank" class="btn button1 mb-2 text-uppercase rounded-pill btn-small">VER FOTOS</a>
 		      </div>
           </div>
 	     </div>

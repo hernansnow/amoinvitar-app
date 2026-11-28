@@ -333,7 +333,7 @@ h4.square-peg-regular {
 		<div id="hospedaje-bus" data-seccion="hospedaje" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="demo/revelacion/gender-reveal-8.png" width="100" alt="Imagen">
 			    <h2 data-t="hospedaje.titulo" class="mb-3 text-center square-peg-regular text-azul-baby">Hospedaje</h2>
-                  <h4 class="text-center mb-3 square-peg-regular">Referencias de hoteles cercanos.</h4>
+                  <h4 data-t="hospedaje.texto" class="text-center mb-3 square-peg-regular">Referencias de hoteles cercanos.</h4>
 				  	<div data-si="hospedaje.conReferencias" class="col-12 text-center">	
 		              <button data-t="hospedaje.boton" class="btn button-rosa-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#hospedaje" data-animation-duration="700">Referencias</button>
 		            </div>	
@@ -354,7 +354,7 @@ h4.square-peg-regular {
 		 <div id="traslado" data-seccion="bus" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="demo/revelacion/gender-reveal-9.png" width="100" alt="Imagen">
 			    <h2 data-t="bus.titulo" class="mb-3 text-center square-peg-regular text-azul-baby">Traslado</h2>
-                  <h4 class="text-center mb-3 square-peg-regular">Reserva tu lugar en el formulario de confirmación.</h4>
+                  <h4 data-t="bus.texto" class="text-center mb-3 square-peg-regular">Reserva tu lugar en el formulario de confirmación.</h4>
 			 		<div data-si="busConRecorrido" class="col-12 text-center">	
 		              <button data-t="bus.boton" class="btn button-rosa-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#bus" data-animation-duration="700">Recorrido</button>
 		            </div>	
@@ -412,7 +412,7 @@ h4.square-peg-regular {
 </div>
 	</section>
 		
-	<section class="site-section" style="background-image: linear-gradient(rgba(255, 255, 255, 0), rgba(84, 110, 135, 0.0)); background-color:transparent;" id="testigos">
+	<section data-seccion="testigos" class="site-section" style="background-image: linear-gradient(rgba(255, 255, 255, 0), rgba(84, 110, 135, 0.0)); background-color:transparent;" id="testigos">
       <div class="container">
         <div class="row mb-3">
           <div class="col-12 text-center" data-aos="fade-up">
@@ -450,10 +450,10 @@ h4.square-peg-regular {
 			  </div>
 			  <h2 data-t="hashtag.titulo" class="mb-3 text-center square-peg-regular text-azul-baby">Etiqueta tus Fotos</h2>
             <h5 class="mb-4"><span data-si="hashtag.texto" data-campo="hashtag.texto" class="text-white p-1" style="background: linear-gradient(90deg,rgba(173, 118, 129, 1) 0%, rgba(84, 110, 135, 1) 100%);">#BabyShowerDaniyMarce2027</span></h5>
-			  <h4 class="text-center">Comparte tus fotos y videos durante el baby shower en Instagram con el hashtag.</h4>
+			  <h4 data-t-html="hashtag.texto" class="text-center">Comparte tus fotos y videos durante el baby shower en Instagram con el hashtag.</h4>
           </div>
 		  <div class="col-12 text-center">
-			  <a href="https://www.instagram.com/explore/tags/BabyShowerDaniyMarce2027/" target="_blank" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2">
+			  <a data-attr="href:c:hashtag.link" data-t="hashtag.boton" href="https://www.instagram.com/explore/tags/BabyShowerDaniyMarce2027/" target="_blank" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2">
 			 &#160;VER FOTOS&#160;</a>
 		      </div>
       </div>
@@ -467,7 +467,7 @@ h4.square-peg-regular {
 				  <img loading="lazy" class="img-fluid mb-2" src="demo/revelacion/gender-reveal-4.png" width="80" alt="Imagen">
 			  </div>
 			  <h2 data-t="album.titulo" class="mb-3 text-center square-peg-regular text-azul-baby">Comparte tus Fotos</h2>
-			  <h4 class="text-center square-peg-regular">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a nuestro álbum colaborativo, al instante, sin descargar ninguna app.</h4>
+			  <h4 data-t-html="album.texto" class="text-center square-peg-regular">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a nuestro álbum colaborativo, al instante, sin descargar ninguna app.</h4>
           </div>
 		  <div class="col-12 text-center">
 			  <button data-t="album.boton" type="button" data-toggle="modal" data-target="#qr" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2">SUBE TUS IMÁGENES</button>
@@ -488,7 +488,7 @@ h4.square-peg-regular {
                    <div id="musica" class="col-md-6 text-center ml-auto mr-auto" data-aos="fade-in">
                      <img loading="lazy" class="img-fluid mb-2" src="demo/revelacion/gender-reveal-12.png" width="100" alt="Imagen">
 			  <h2 data-t="canciones.titulo" class="mb-3 text-center square-peg-regular text-rosa-baby">Música</h2>
-             	<h4 class="text-center mb-4 square-peg-regular">Ayúdame con la selección de canciones</h4>
+             	<h4 data-t-html="canciones.texto" class="text-center mb-4 square-peg-regular">Ayúdame con la selección de canciones</h4>
 					  <div class="text-center">	
 					   
                        <button data-t="canciones.boton" class="btn button-azul-baby mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#canciones" data-animation-duration="700">&#160;Sugerir canción&#160;</button>
@@ -564,7 +564,7 @@ h4.square-peg-regular {
 			  <h4 data-campo-html="pie.texto" data-si="pie.mostrar" class="text-center square-peg-regular">Los momentos felices de la vida, se tornan geniales si tenemos la suerte de compartirlo con la familia y amigos más queridos, por eso te espero para celebrar juntos.</h4>
           </div>
 			   <div data-si="redes.hay" data-seccion="redes" class="col-12 text-center border-top mb-5 ai-redes">
-			     <h6 class="mb-3 mt-5">Redes oficiales del evento</h6>
+			     <h6 data-t="redes.titulo" class="mb-3 mt-5">Redes oficiales del evento</h6>
 			     <a data-attr="href:c:redes.instagram" data-si="redes.instagram" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><span class="icon-instagram h3 text-black"></span></a> <a data-attr="href:c:redes.facebook" data-si="redes.facebook" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><span class="icon-facebook h3 text-black"></span></a> <a aria-label="TikTok" data-attr="href:c:redes.tiktok" data-si="redes.tiktok" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><i class="icon-tiktok h3 text-black" aria-hidden="true"></i></a>
 			  </div>
            <div class="col-12 text-center">

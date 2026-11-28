@@ -121,7 +121,7 @@ const DETALLE = {
 };
 // Lo mismo para testigos / padrinos
 // En cumpleaños la sección es "Cómplices" (los amigos de quien cumple)
-export const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion']);
+export const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad']);
 
 // Proporciones fijas de las fotos (las mismas de las fotos de muestra del modelo)
 export const PROPORCION = { galeria: '1:1', lugar: '9:4', dress: '4:9', testigo: '1:1', miniatura: '1.91:1' };
@@ -162,8 +162,8 @@ function pasosInvitacion({ tipo, modelo }) {
   const incluye = modelo.paquetes.deluxe?.incluye || modelo.paquetes.premium?.incluye || {};
   const misa = tipo === '15' || tipo === 'comunion';
   const conCeremonia = CON_CEREMONIA.has(tipo);
-  const padrinos = tipo === 'boda' ? 'Testigos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : 'Padrinos';
-  const tituloPadrinos = tipo === 'boda' ? 'Testigos/padrinos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : 'Padrinos';
+  const padrinos = tipo === 'boda' ? 'Testigos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : tipo === 'navidad' ? 'Anfitriones' : 'Padrinos'; // README (ronda 136): Navidad → Anfitriones
+  const tituloPadrinos = tipo === 'boda' ? 'Testigos/padrinos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : tipo === 'navidad' ? 'Anfitriones' : 'Padrinos';
   const hayCeremonia = { campo: 'ceremonia.modo', es: 'separada' };
   const unificada = { campo: 'ceremonia.modo', es: 'mismo-lugar' };
   const nCer = misa ? 'misa' : 'ceremonia';
@@ -265,10 +265,13 @@ function pasosInvitacion({ tipo, modelo }) {
           { id: 'celebracion.tituloSolo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'celebracion.sola' },
         ]),
         ...lugarCampos('celebracion', { fecha: conCeremonia ? `Fecha de la ${misa ? 'fiesta' : 'celebración'}` : 'Fecha del evento', ejemplo: 'Estancia La Soñada' }),
+        // README (ronda 136): modelos sin foto de los lugares en el diseño (Disco, Travel, Minimal…)
+        ...(modelo.sinFotoLugar ? [] : [
         { id: 'separador.fotosLugar', tipo: 'nota', estilo: 'linea' },
         { id: 'fotosOn.lugares', tipo: 'switch', etiqueta: 'Incluir fotos', defecto: true, rearmar: true },
         ...(conCeremonia ? [{ id: 'ceremonia.foto', tipo: 'foto', etiqueta: misa ? 'Foto de la iglesia' : 'Foto de la ceremonia', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), hayCeremonia] }] : []),
         { id: 'celebracion.foto', tipo: 'foto', etiqueta: 'Foto del lugar', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: siFotos('lugares') },
+        ]),
       ],
     },
     // El interruptor no se muestra: la lista se prende eligiendo "Lista de invitados" o "Lista + PIN"

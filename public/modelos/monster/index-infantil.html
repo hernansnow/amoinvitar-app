@@ -378,7 +378,7 @@
 		<div id="hospedaje-bus" data-seccion="hospedaje" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-monster-hospedaje.png" width="90" alt="Imagen">
 			    <h2 data-t="hospedaje.titulo" class="mb-3 text-center chewy text-verde-fuerte" style="text-shadow: 2px 2px 0px rgba(0, 0, 0,0.7)">Hospedaje</h2>
-                  <h4 class="text-center mb-3 text-marron-baby">Referencias de hoteles cercanos.</h4>
+                  <h4 data-t="hospedaje.texto" class="text-center mb-3 text-marron-baby">Referencias de hoteles cercanos.</h4>
 				  	<div data-si="hospedaje.conReferencias" class="col-12 text-center">	
 		              <button data-t="hospedaje.boton" class="btn button-naranja-fuerte mb-2 text-uppercase rounded-pill font-weight-bolder p-2 chewy" data-fancybox="" data-src="#hospedaje" data-animation-duration="700">Referencias</button>
 		            </div>	
@@ -399,7 +399,7 @@
 		 <div id="traslado" data-seccion="bus" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-monster-bus.png" width="90" alt="Imagen">
 			    <h2 data-t="bus.titulo" class="mb-3 text-center chewy text-verde-fuerte" style="text-shadow: 2px 2px 0px rgba(0, 0, 0,0.7)">Traslado</h2>
-                  <h4 class="text-center mb-3 text-marron-baby">Reserva tu lugar en el formulario de confirmación.</h4>
+                  <h4 data-t="bus.texto" class="text-center mb-3 text-marron-baby">Reserva tu lugar en el formulario de confirmación.</h4>
 			 		<div data-si="busConRecorrido" class="col-12 text-center">	
 		              <button data-t="bus.boton" class="btn button-naranja-fuerte mb-2 text-uppercase rounded-pill font-weight-bolder p-2 chewy" data-fancybox="" data-src="#bus" data-animation-duration="700">Recorrido</button>
 		            </div>	
@@ -457,7 +457,7 @@
 </div>
 	</section>
 		
-	<section class="site-section" style="background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(211, 241, 245, 0.85)); background-color:#fff;" id="testigos">
+	<section data-seccion="testigos" class="site-section" style="background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(211, 241, 245, 0.85)); background-color:#fff;" id="testigos">
       <div class="container">
         <div class="row mb-3">
           <div class="col-12 text-center" data-aos="fade-up">
@@ -493,7 +493,7 @@
                    <div id="musica" class="col-md-6 text-center ml-auto mr-auto" data-aos="fade-in">
                      <img loading="lazy" class="img-fluid mb-2" src="img/infantil-monster-musica.png" width="90" alt="Imagen">
 			  <h2 data-t="canciones.titulo" class="mb-3 text-center chewy text-verde-fuerte" style="text-shadow: 2px 2px 0px rgba(0, 0, 0,0.7)">Música</h2>
-             	<h4 class="text-center mb-4 text-marron-baby">Ayúdame con la selección de canciones</h4>
+             	<h4 data-t-html="canciones.texto" class="text-center mb-4 text-marron-baby">Ayúdame con la selección de canciones</h4>
 					  <div class="text-center">	
 					   
                        <button data-t="canciones.boton" class="btn button-naranja-fuerte mb-2 text-uppercase rounded-pill font-weight-bolder p-2 chewy" data-fancybox="" data-src="#canciones" data-animation-duration="700">&#160;Sugerir canción&#160;</button>
@@ -517,10 +517,10 @@
 			  </div>
 			  <h2 data-t="hashtag.titulo" class="mb-3 text-center chewy text-verde-fuerte" style="text-shadow: 2px 2px 0px rgba(0, 0, 0,0.7)">Etiqueta tus Fotos</h2>
             <h5 class="text-verde-fuerte mb-4"><span data-si="hashtag.texto" data-campo="hashtag.texto" class="text-white bg-naranja-fuerte p-1">#CumplePaula2027</span></h5>
-			  <h4 class="text-center">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
+			  <h4 data-t-html="hashtag.texto" class="text-center">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
           </div>
 		  <div class="col-12 text-center">
-			  <a href="https://www.instagram.com/explore/tags/CumplePaula2027/" target="_blank" class="btn button-naranja-fuerte mb-2 text-uppercase rounded-pill font-weight-bolder p-2 chewy">
+			  <a data-attr="href:c:hashtag.link" data-t="hashtag.boton" href="https://www.instagram.com/explore/tags/CumplePaula2027/" target="_blank" class="btn button-naranja-fuerte mb-2 text-uppercase rounded-pill font-weight-bolder p-2 chewy">
 			 &#160;VER FOTOS&#160;</a>
 		      </div>
       </div> 
@@ -532,7 +532,7 @@
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-monster-icono-instagram.png" width="70" alt="Imagen">
 			  </div>
 			  <h2 data-t="album.titulo" class="mb-3 text-center chewy text-verde-fuerte" style="text-shadow: 2px 2px 0px rgba(0, 0, 0,0.7)">Comparte tus Fotos</h2>
-			  <h4 class="text-center">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
+			  <h4 data-t-html="album.texto" class="text-center">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
           </div>
 		  <div class="col-12 text-center">
 			  <button data-t="album.boton" type="button" data-toggle="modal" data-target="#qr" class="btn button-naranja-fuerte mb-2 text-uppercase rounded-pill font-weight-bolder p-2 chewy">SUBE TUS IMÁGENES</button>

@@ -463,22 +463,24 @@
 </div>
 	</section>
 	  
-	<section class="site-section" style="background: linear-gradient(180deg,rgba(255, 255, 255, 1) 0%, rgba(247, 245, 228, 1) 100%); background-color:#FFFFFF; background-repeat:no-repeat; background-size:cover; position:relative;" id="testigos">
+	<section data-seccion="testigos" class="site-section" style="background: linear-gradient(180deg,rgba(255, 255, 255, 1) 0%, rgba(247, 245, 228, 1) 100%); background-color:#FFFFFF; background-repeat:no-repeat; background-size:cover; position:relative;" id="testigos">
       <div class="container pb-md-5">
           <div class="text-center" data-aos="fade-up">
 			  <div class="text-center"><img loading="lazy" class="img-fluid mb-0 mt-0" src="img/navidad-3.png" width="100px" alt="Imagen"></div>
-            <h2 class="text-center text-navidad-verde amsterdam-four-font mb-4">Los&#160;&#160;Anfitriones</h2>
+            <h2 data-t="testigos.titulo" class="text-center text-navidad-verde amsterdam-four-font mb-4">Los Anfitriones</h2>
           </div>
         <div class="col-md-8 ml-auto mr-auto">
           <div class="row">
-            <div class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="50">
-              <div> <img src="../../comun/img/demo-testigo1.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 img-thumbnail shadow">
-                <h4 class="text-bordo">Juan Fernandez</h4>
+            <div data-repetir="testigos.items" class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="50">
+              <div> <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo1.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 img-thumbnail shadow">
+                <h4 data-i="nombre" class="text-bordo">Juan Fernandez</h4>
+                <p data-i="rol" class="mb-4 text-small-sm text-uppercase">ANFITRIÓN</p>
               </div>
             </div>
-            <div class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="150">
-              <div> <img src="../../comun/img/demo-testigo2.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 img-thumbnail shadow">
-                <h4 class="text-bordo">Marcela García</h4>
+            <div data-repetir="testigos.items" class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="150">
+              <div> <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo2.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 img-thumbnail shadow">
+                <h4 data-i="nombre" class="text-bordo">Marcela García</h4>
+                <p data-i="rol" class="mb-4 text-small-sm text-uppercase">ANFITRIÓN</p>
               </div>
             </div>
           </div>
@@ -523,7 +525,7 @@
           <div class="mr-auto ml-auto col-md-6 col-lg-7 text-center">
              <img data-si="fotos.instagram" data-attr="src:c:fotos.instagram;style:c:fotos.instagramEstilo" loading="lazy" class="img-fluid rounded w-75 img-thumbnail shadow mb-4" src="demo/navidad/instagram.jpg">
 			  <div class="text-center">
-			  <a href="https://www.instagram.com/explore/tags/FiestaDeNavidad2027/" target="_blank" class="btn button-bordo mb-2 text-uppercase rounded-pill">
+			  <a data-attr="href:c:hashtag.link" data-t="hashtag.boton" href="https://www.instagram.com/explore/tags/FiestaDeNavidad2027/" target="_blank" class="btn button-bordo mb-2 text-uppercase rounded-pill">
 			 VER FOTOS</a>
 		      </div>
 		 </div>
@@ -552,14 +554,14 @@
 	  <div class="text-center"><img loading="lazy" class="img-fluid mb-0 mt-4" src="img/navidad-1.png" width="350px" alt="Imagen" style="transform: rotate(180deg);"></div>
     </section>
 
-<section class="bg-diferido site-section" style="background-image: linear-gradient(rgba(0, 0, 0, 0.1), rgba(101, 32, 30, 0.7)), url(img/bg-navidad4.jpg); background-color:#a9725e; background-position:50% 30%; background-repeat:no-repeat; background-size:cover; position:relative;" id="regalos">
+<section data-seccion="regalos" class="bg-diferido site-section" style="background-image: linear-gradient(rgba(0, 0, 0, 0.1), rgba(101, 32, 30, 0.7)), url(img/bg-navidad4.jpg); background-color:#a9725e; background-position:50% 30%; background-repeat:no-repeat; background-size:cover; position:relative;" id="regalos">
 	<img loading="lazy" class="img-fluid" src="img/cinema-separador-5.png" width="100%" alt="Imagen" style="position: absolute; bottom: 0px; right: auto; left: auto;">
     <div class="container pb-md-5">
       <div class="col-md-6 col-lg-6 ml-auto mr-auto p-lg-0" data-aos="fade-up">
             <div class="rounded p-3 text-center" style="background-color:rgba(60, 49, 42, 0.0);">
 				<object type="image/svg+xml" data="img/regalo-animado.svg" width="80" height="80"></object>
-				<h2 class="text-center text-white amsterdam-four-font mb-4">Regalos</h2>
-			<p class="text-center text-white">¡Es el momento del año más lindo para regalar! Trae tu regalo que habrá lugar bajo el árbol.</p>
+				<h2 data-t="regalos.titulo" class="text-center text-white amsterdam-four-font mb-4">Regalos</h2>
+			<p data-campo-html="regalos.texto" class="text-center text-white">¡Es el momento del año más lindo para regalar! Trae tu regalo que habrá lugar bajo el árbol.</p>
 						
             </div>
           </div>

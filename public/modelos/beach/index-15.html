@@ -445,13 +445,15 @@
           <div data-repetir="testigos.items" class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="50">
             <div>
                 <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo1.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3">
-              <h6 class="text-black mb-0">Juan Fernandez</h6>
+              <h6 data-i="nombre" class="text-black mb-0">Juan Fernandez</h6>
+              <div class="mb-4 text-small-sm"><small data-i="rol">HERMANO DEL NOVIO</small></div>
             </div> 
           </div>
           <div data-repetir="testigos.items" class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="150">
             <div>
                  <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo2.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3">
-				<h6 class="text-black mb-0">Marcela García</h6>
+				<h6 data-i="nombre" class="text-black mb-0">Marcela García</h6>
+				<div class="mb-4 text-small-sm"><small data-i="rol">HERMANO DEL NOVIO</small></div>
             </div> 
           </div>
         </div>
@@ -472,7 +474,7 @@
 		   	  <div class="jost-titulo">
 			    <h3 data-t="canciones.titulo" class="mb-2 pb-2 text-center text-verde-oscuro text-uppercase border-bottom border-dark">Música</h3>
 			  </div>
-             	<p class="text-center text-black">¿Qué canciones son infaltables?<br>
+             	<p data-t-html="canciones.texto" class="text-center text-black">¿Qué canciones son infaltables?<br>
                                                    Ayúdame con la selección de canciones</p>
 					<div class="text-center">	
 		               
@@ -515,7 +517,7 @@ Etiquétame en Instagram con mi hashtag en tus fotos y videos.</p>
 		   	  <div class="jost-titulo">
 			    <h3 data-t="album.titulo" class="mb-2 pb-2 text-center text-verde-oscuro text-uppercase border-bottom border-dark">Comparte tus fotos</h3>
 			  </div>
-			  <p class="text-center text-black mb-3">¡Prepárate para mi fiesta!<br>
+			  <p data-t-html="album.texto" class="text-center text-black mb-3">¡Prepárate para mi fiesta!<br>
 Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</p>
           	  <div data-si="fotos.album" class="text-center p-2">
                 <img data-attr="src:c:fotos.album;style:c:fotos.albumEstilo" src="demo/15/instagram.jpg" loading="lazy" alt="foto" class="img-fluid w-75">

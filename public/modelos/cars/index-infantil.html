@@ -58,7 +58,7 @@
 				   <img class="img-fluid mb-0" src="../../img/infantil-cars-icono-personaje-2.png" width="150px" alt="Imagen">
 				   <div class="rounded shadow bg-white p-4 ai-bv-tarjeta">
                     <h4 data-t="bv.titulo" class="mb-2 text-rojo font-weight-bolder magneto-font">¡Te damos la bienvenida a nuestra invitación!</h4>
-                        <h4 class="mb-3 text-black">Elegí la música para que te acompañe en este recorrido. ¿Cómo te gustaría ingresar?</h4>
+                        <h4 data-t="bv.texto" class="mb-3 text-black">Elegí la música para que te acompañe en este recorrido. ¿Cómo te gustaría ingresar?</h4>
 		<div class="text-center">
 
         <button type="button" class="btn button-rojo mb-2 text-uppercase rounded-pill p-2 mx-1" data-bv="musica" data-si="musica.archivo" data-t="bv.conMusica">Ingresar con música</button>
@@ -292,7 +292,7 @@
 		<div id="hospedaje-bus" data-seccion="hospedaje" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-cars-icono-hotel.png" width="110" alt="Imagen">
 			    <h2 data-t="hospedaje.titulo" class="mb-3 text-center magneto-font cars-chrome_text" style="text-shadow: 2px 2px 0px rgba(252, 17, 25,0.8)">Hospedaje</h2>
-                  <h4 class="text-center mb-3 text-white">Referencias de hoteles cercanos.</h4>
+                  <h4 data-t="hospedaje.texto" class="text-center mb-3 text-white">Referencias de hoteles cercanos.</h4>
 				  	<div data-si="hospedaje.conReferencias" class="col-12 text-center">	
 		              <button data-t="hospedaje.boton" class="btn button-rojo mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#hospedaje" data-animation-duration="700">Referencias</button>
 		            </div>	
@@ -313,7 +313,7 @@
 		 <div id="traslado" data-seccion="bus" class="col-md-4 ml-auto mr-auto text-center pb-5" data-aos="fade-up" data-aos-delay="150">
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-cars-icono-bus.png" width="110" alt="Imagen">
 			    <h2 data-t="bus.titulo" class="mb-3 text-center magneto-font cars-chrome_text" style="text-shadow: 2px 2px 0px rgba(252, 17, 25,0.8)">Traslado</h2>
-                  <h4 class="text-center mb-3 text-white">Reserva tu lugar en el formulario de confirmación.</h4>
+                  <h4 data-t="bus.texto" class="text-center mb-3 text-white">Reserva tu lugar en el formulario de confirmación.</h4>
 			 		<div data-si="busConRecorrido" class="col-12 text-center">	
 		              <button data-t="bus.boton" class="btn button-rojo mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#bus" data-animation-duration="700">Recorrido</button>
 		            </div>	
@@ -371,7 +371,7 @@
 </div>
 	</section>
 		
-	<section class="site-section bg-light" id="testigos">
+	<section data-seccion="testigos" class="site-section bg-light" id="testigos">
       <div class="container">
         <div class="row mb-3">
           <div class="col-12 text-center" data-aos="fade-up">
@@ -407,7 +407,7 @@
                    <div id="musica" class="col-md-6 text-center ml-auto mr-auto" data-aos="fade-in">
                      <img loading="lazy" class="img-fluid mb-2" src="img/infantil-cars-icono-musica.png" width="110" alt="Imagen">
 			  <h2 data-t="canciones.titulo" class="mb-3 text-center magneto-font cars-chrome_text" style="text-shadow: 2px 2px 0px rgba(252, 17, 25,0.8)">Música</h2>
-             	<h4 class="text-center mb-4 text-marron-baby">Ayúdame con la selección de canciones</h4>
+             	<h4 data-t-html="canciones.texto" class="text-center mb-4 text-marron-baby">Ayúdame con la selección de canciones</h4>
 					  <div class="text-center">	
 					   
                        <button data-t="canciones.boton" class="btn button-rojo mb-2 text-uppercase rounded-pill font-weight-bolder p-2" data-fancybox="" data-src="#canciones" data-animation-duration="700">&#160;Sugerir canción&#160;</button>
@@ -432,7 +432,7 @@
 			  </div>
 			  <h2 data-t="hashtag.titulo" class="mb-3 text-center magneto-font cars-chrome_text" style="text-shadow: 2px 2px 0px rgba(252, 17, 25,0.8)">Etiqueta tus Fotos</h2>
             <h5 class="mb-4"><span data-si="hashtag.texto" data-campo="hashtag.texto" class="text-white p-1 font-weight-bolder bg-gris">#CumpleMartin2027</span></h5>
-			  <h4 class="text-center text-black">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
+			  <h4 data-t-html="hashtag.texto" class="text-center text-black">Comparte tus fotos y videos en Instagram con mi hashtag.</h4>
           
 		  <div data-si="hashtag.link" class="col-12 text-center">
 			  <a data-t="hashtag.boton" data-attr="href:c:hashtag.link" href="#" target="_blank" class="btn button-rojo mb-2 text-uppercase rounded-pill font-weight-bolder p-2">
@@ -443,7 +443,7 @@
 				  <img loading="lazy" class="img-fluid mb-2" src="img/infantil-cars-icono-instagram.png" width="140" alt="Imagen">
 			  </div>
 			  <h2 data-t="album.titulo" class="mb-3 text-center magneto-font cars-chrome_text" style="text-shadow: 2px 2px 0px rgba(252, 17, 25,0.8)">Comparte tus Fotos</h2>
-			  <h4 class="text-center text-black">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
+			  <h4 data-t-html="album.texto" class="text-center text-black">Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</h4>
 		  <div class="col-12 text-center">
 			  <button data-t="album.boton" type="button" data-toggle="modal" data-target="#qr" class="btn button-rojo mb-2 text-uppercase rounded-pill font-weight-bolder p-2">SUBE TUS IMÁGENES</button>
 			  <!-- ══ MODAL ÁLBUM QR (Albunear) ══ -->

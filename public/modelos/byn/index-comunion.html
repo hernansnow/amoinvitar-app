@@ -61,7 +61,7 @@
                       <div class="p-0">
 					    <hr class="mb-3 mt-2" style="border-top: 3px solid #9c916b;">
 				      </div>
-                     <h5 class="mb-3 elegance text-white">Elegí la música para que te acompañe en este recorrido. ¿Cómo te gustaría ingresar?</h5>
+                     <h5 data-t="bv.texto" class="mb-3 elegance text-white">Elegí la música para que te acompañe en este recorrido. ¿Cómo te gustaría ingresar?</h5>
 		<div class="text-center">
 
         <button type="button" class="btn text-uppercase btn-small mb-2 button-blanco elegance mx-1" data-bv="musica" data-si="musica.archivo" data-t="bv.conMusica">Ingresar con música</button>
@@ -476,13 +476,15 @@
           <div data-repetir="testigos.items" class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="50">
             <div>
                 <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo1.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 byn">
-              <h6 class="text-gold elegance font-weight-bolder">Juan Fernandez</h6>
+              <h6 data-i="nombre" class="text-gold elegance font-weight-bolder">Juan Fernandez</h6>
+              <div class="mb-4 text-small-sm"><small data-i="rol">HERMANO DEL NOVIO</small></div>
             </div> 
           </div>
           <div data-repetir="testigos.items" class="col-xs-5 col-sm-5 col-md-3 col-lg-3 mb-4 mb-lg-3 text-center mr-auto ml-auto" data-aos="fade-up" data-aos-delay="150">
             <div>
                  <img data-i-attr="src:foto;style:estilo" data-si="foto" src="../../comun/img/demo-testigo2.jpg" loading="lazy" alt="foto" class="img-fluid rounded-circle mb-3 byn">
-				<h6 class="text-gold elegance font-weight-bolder">Marcela García</h6>
+				<h6 data-i="nombre" class="text-gold elegance font-weight-bolder">Marcela García</h6>
+				<div class="mb-4 text-small-sm"><small data-i="rol">HERMANO DEL NOVIO</small></div>
             </div> 
           </div>
 
@@ -518,7 +520,7 @@ Etiquétame en Instagram con mi hashtag en tus fotos y videos.</p>
 			     <div data-sep="ant sig" class="col-6 col-md-6 ml-auto mr-auto p-0 ai-sep-entre">
 					<hr class="mb-3 mt-2" style="border-top: 3px solid #9c916b;">
 				</div>
-			  <p class="text-center text-black-50 mb-3">¡Prepárate para mi fiesta!<br>
+			  <p data-t-html="album.texto" class="text-center text-black-50 mb-3">¡Prepárate para mi fiesta!<br>
 Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.</p>
 			  <div data-si="fotos.album" class="text-center mb-4">
                 <img data-attr="src:c:fotos.album;style:c:fotos.albumEstilo" src="demo/comunion/instagram.jpg" loading="lazy" alt="foto" class="img-fluid rounded byn">
@@ -544,7 +546,7 @@ Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiest
 			     <div data-sep="ant sig" class="col-6 col-md-6 ml-auto mr-auto p-0 ai-sep-entre">
 					<hr class="mb-3 mt-2" style="border-top: 3px solid #9c916b;">
 				</div>   
-             	<p class="text-center text-white">¿Qué canciones son infaltables?<br>
+             	<p data-t-html="canciones.texto" class="text-center text-white">¿Qué canciones son infaltables?<br>
                                                    Ayúdame con la selección de canciones</p>
 					<div class="text-center">
 						
@@ -629,7 +631,7 @@ Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiest
 					<hr class="mb-3 mt-2" style="border-top: 3px solid #9c916b;">
 				</div>
 			  <div data-si="redes.hay" data-seccion="redes" class="col-md-8 text-center ml-auto mr-auto ai-redes">
-                <h6 class="mb-3 text-byn elegance font-weight-bolder">Redes oficiales de la fiesta</h6>
+                <h6 data-t="redes.titulo" class="mb-3 text-byn elegance font-weight-bolder">Redes oficiales de la fiesta</h6>
 				<a data-attr="href:c:redes.instagram" data-si="redes.instagram" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><span class="icon-instagram h2 text-black"></span></a>
                 <a data-attr="href:c:redes.facebook" data-si="redes.facebook" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><span class="icon-facebook h2 text-black"></span></a>
 				<a aria-label="TikTok" data-attr="href:c:redes.tiktok" data-si="redes.tiktok" rel="noopener" href="#" target="_blank" class="pl-0 pr-3"><i class="icon-tiktok h2 text-black" aria-hidden="true"></i></a>

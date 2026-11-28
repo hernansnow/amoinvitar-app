@@ -111,7 +111,12 @@ const secretoDe = (env) => env.SECRETO_ACCESO || 'solo-para-pruebas-locales';
 const variante = (v) => (VARIANTES.includes(v) ? v : 'es');
 
 // Los textos de muestra del diseño (historia y despedida) pisan los generales, solo en castellano
-const conTextosModelo = (dic, modelo, varnt) => (modelo?.textosDemo && String(varnt).startsWith('es') ? { ...dic, ...modelo.textosDemo } : dic);
+// README (ronda 136): textosTodos = textos propios del diseño en todos los idiomas (en español; los demás idiomas los
+// traduce traducirEstaticos, p. ej. «Plan de Vuelo» de Travel como título del itinerario, que el cliente puede cambiar)
+const conTextosModelo = (dic, modelo, varnt) => {
+  const d = modelo?.textosTodos ? { ...dic, ...modelo.textosTodos } : dic;
+  return modelo?.textosDemo && String(varnt).startsWith('es') ? { ...d, ...modelo.textosDemo } : d;
+};
 // "Confirmar asistencia" en vez de "CONFIRMAR ASISTENCIA" (modelo.textosCaso: { clave: 'oracion' }), sin tocar las etiquetas
 const aOracion = (html) => { let primera = true; return html.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, tx) => { if (tag) return tag; const t = tx.toLocaleLowerCase(); if (!primera || !t.trim()) return t; primera = false; return t.replace(/\p{L}/u, (l) => l.toLocaleUpperCase()); }); };
 // README (ronda 44): «Sweet 16» (Estados Unidos y Canadá): los textos de 15 años en inglés, con 16
