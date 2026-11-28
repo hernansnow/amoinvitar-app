@@ -466,6 +466,7 @@ EVENTOS.babyshower = derivado('cumple', {
   },
   'es-es': { 'album.texto': 'Haz clic en el botón y sube todas las fotos y vídeos que hagas durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.' },
   en: {
+    'testigos.titulo': 'Circle of Love', // README (ronda 137)
     'album.texto': 'Get ready for the party!<br>Tap the button and upload all the photos and videos you take to our shared album, instantly, no app needed.',
     'evento.nombre': 'Baby Shower', 'evento.descripcion': 'Join us to celebrate the baby on the way', 'portada.subtitulo': 'BABY SHOWER', 'meta.descripcion': 'We look forward to celebrating with you!',
     'historia.titulo': 'Coming soon', 'historia.texto': 'From the moment we knew you were on your way, our lives filled with huge excitement and a joy impossible to explain. Every day of waiting brings us closer to seeing your little face, hearing your laugh and finally holding you in our arms. We are preparing everything with lots of love for your arrival, and we want to celebrate this unique moment surrounded by the people we love most. Thank you for waiting for this beautiful gift of life with us!',

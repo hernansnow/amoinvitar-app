@@ -62,6 +62,7 @@ const TABLA = {
   Fiesta: ['Party', 'Festa', 'Fête', 'Festa', 'Party', 'Feest', 'Festa'],
   FECHA: ['DATE', 'DATA', 'DATE', 'DATA', 'DATUM', 'DATUM', 'DATA'],
   Embarque: ['Boarding', 'Embarque', 'Embarquement', 'Imbarco', 'Boarding', 'Boarding', 'Embarcament'],
+  'Círculo de amor': ['Circle of Love', 'Círculo de amor', 'Cercle d’amour', 'Cerchio d’amore', 'Kreis der Liebe', 'Cirkel van liefde', 'Cercle d’amor'], // README (ronda 137)
   // README (ronda 136): etiquetas de diseño de Travel
   'BILLETE / FACTURACIÓN': ['TICKET / CHECK-IN DESK', 'BILHETE / DESPACHO', 'BILLET / ENREGISTREMENT', 'BIGLIETTO / ACCETTAZIONE', 'TICKET / ABFERTIGUNG', 'TICKET / INCHECKBALIE', 'BITLLET / FACTURACIÓ'],
   'CHECK-IN': ['CHECK-IN', 'CHECK-IN', 'ENREGISTREMENT', 'CHECK-IN', 'CHECK-IN', 'INCHECKEN', 'CHECK-IN'],

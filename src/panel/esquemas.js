@@ -121,7 +121,7 @@ const DETALLE = {
 };
 // Lo mismo para testigos / padrinos
 // En cumpleaños la sección es "Cómplices" (los amigos de quien cumple)
-export const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad']);
+export const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad', 'infantil', 'babyshower', 'revelacion']);
 
 // Proporciones fijas de las fotos (las mismas de las fotos de muestra del modelo)
 export const PROPORCION = { galeria: '1:1', lugar: '9:4', dress: '4:9', testigo: '1:1', miniatura: '1.91:1' };
@@ -162,8 +162,8 @@ function pasosInvitacion({ tipo, modelo }) {
   const incluye = modelo.paquetes.deluxe?.incluye || modelo.paquetes.premium?.incluye || {};
   const misa = tipo === '15' || tipo === 'comunion';
   const conCeremonia = CON_CEREMONIA.has(tipo);
-  const padrinos = tipo === 'boda' ? 'Testigos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : tipo === 'navidad' ? 'Anfitriones' : 'Padrinos'; // README (ronda 136): Navidad → Anfitriones
-  const tituloPadrinos = tipo === 'boda' ? 'Testigos/padrinos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : tipo === 'navidad' ? 'Anfitriones' : 'Padrinos';
+  const padrinos = tipo === 'boda' ? 'Testigos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : tipo === 'navidad' ? 'Anfitriones' : tipo === 'infantil' ? 'Papás' : ['babyshower', 'revelacion'].includes(tipo) ? 'Círculo de amor' : 'Padrinos'; // README (ronda 136/137): Navidad → Anfitriones; infantiles → Papás; baby shower y revelación → Círculo de amor
+  const tituloPadrinos = tipo === 'boda' ? 'Testigos/padrinos' : tipo === 'cumple' ? 'Cómplices' : tipo === 'graduacion' ? 'Mentores' : tipo === 'navidad' ? 'Anfitriones' : tipo === 'infantil' ? 'Papás' : ['babyshower', 'revelacion'].includes(tipo) ? 'Círculo de amor' : 'Padrinos';
   const hayCeremonia = { campo: 'ceremonia.modo', es: 'separada' };
   const unificada = { campo: 'ceremonia.modo', es: 'mismo-lugar' };
   const nCer = misa ? 'misa' : 'ceremonia';

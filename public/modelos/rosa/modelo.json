@@ -218,6 +218,7 @@
             "hospedaje",
             "bus",
             "itinerario",
+            "testigos",
             "instagram",
             "album",
             "canciones",
@@ -355,6 +356,9 @@
             ]
           }
         }
+      },
+      "textosTodos": {
+        "testigos.titulo": "Círculo de amor"
       }
     },
     "babyshower": {
@@ -403,6 +407,7 @@
             "hospedaje",
             "bus",
             "itinerario",
+            "testigos",
             "instagram",
             "album",
             "canciones",
