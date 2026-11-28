@@ -817,6 +817,17 @@ const fechaAlbum = (ev) => ev.datos.celebracion?.fecha || ev.datos.ceremonia?.fe
 const TIPO_ALB = { boda: 'boda', 15: 'quince', bautismo: 'bautizo', comunion: 'comunion', cumple: 'cumple', infantil: 'cumple', graduacion: 'graduacion', empresarial: 'corporativo' };
 async function crearAlbumIncluido(env, ev, { email, pais }) {
   const d = ev.datos;
+  // README (ronda 135): invitación que vino de regalo con un álbum Platinum de Albunear y pasó a Deluxe: los regalos no se
+  // suman. No se crea el Classic incluido: se vincula el álbum que ya compró y se administra desde este panel como siempre.
+  if (d.vinculo?.albunear) {
+    const r = await env.ALBUNEAR.vincularAlbum({ evento: ev.id, album: d.vinculo.albunear, marca: await marcaAlbumDe(env, ev) });
+    if (r?.album?.link) {
+      ev.datos.album = { ...(ev.datos.album || {}), origen: 'albunear', albunear: r.album.link, vinculado: true };
+      ev.datos.secciones = { ...(ev.datos.secciones || {}), album: true, instagram: false };
+      await almacenDe(env).guardarEvento(ev);
+    }
+    return r;
+  }
   // README (ronda 108): la foto de la sección del álbum (la misma que Instagram Wall) pasa a ser la portada del álbum
   let portada = null;
   const foto = d.fotosOn?.album !== false ? (d.fotos?.instagram || d.fotos?.album || '') : '';
@@ -1426,7 +1437,8 @@ async function apiPanel(env, request, url, partes) {
     // README (ronda 98): publicada y pagada sin álbum todavía (por ejemplo, de antes de este cambio): se crea y se vincula solo
     if (incluido && ev.estado === 'publicado') await albumAutomatico(env, ev, paisVisitante(request) || null);
     let r = null;
-    if (incluido && !eventoDuo(ev) && env.ALBUNEAR?.albumDeluxe) { try { r = await env.ALBUNEAR.albumDeluxe(ev.id); } catch (e) { console.error('albunear', e); } }
+    // README (ronda 135): con el álbum Platinum de Albunear todavía sin vincular, no se pide el código del Classic de regalo
+    if (incluido && !eventoDuo(ev) && !(ev.datos.vinculo?.albunear && !ev.datos.album?.albunear) && env.ALBUNEAR?.albumDeluxe) { try { r = await env.ALBUNEAR.albumDeluxe(ev.id); } catch (e) { console.error('albunear', e); } }
     if (eventoDuo(ev) && ev.datos.album?.albunear) r = { album: { link: ev.datos.album.albunear } };
     if (r?.album?.link && ev.datos.album?.albunear !== r.album.link) {
       ev.datos.album = { ...(ev.datos.album || {}), albunear: r.album.link };
@@ -1454,6 +1466,7 @@ async function apiPanel(env, request, url, partes) {
     } catch (e) {
       // Si Albunear todavía no tiene la puerta nueva (o falla), el camino de siempre: crear el álbum con el código de regalo
       console.error('albunear', e);
+      if (ev.datos.vinculo?.albunear) return json({ error: 'No se pudo conectar tu álbum de Albunear. Prueba en un rato.' }, 502); // README (ronda 135): sin Classic de regalo
       try { const g = await env.ALBUNEAR.albumDeluxe(ev.id); if (g?.album?.panel || g?.crear) return json({ entrar: g.album?.panel || g.crear, album: g.album || null }); } catch (e2) { console.error('albunear', e2); }
       return json({ error: 'No se pudo crear el álbum en Albunear. Prueba en un rato.' }, 502);
     }

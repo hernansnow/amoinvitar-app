@@ -293,6 +293,9 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Modal de creación: sin «(desde …)»; nota «Completa tu idea paso a paso…».
 - **Ronda 134**: el panel viejo de a medida/corporativa ya no se muestra a nadie hasta que el diseño está «lista» (o la invitación publicada): `/panel/<id>` va siempre a `/medida/` (también desde «Editar» en Mis invitaciones y para los administradores), y `panel.js` hace lo mismo si se llega por otro camino. `/medida/` funciona también sin `?k=` con la sesión de la cuenta (si no hay acceso, manda a entrar). El administrador abre el panel completo solo desde la consola: los links «Panel» llevan `?admin=1`. Se quitó el texto «La portada, los lugares y la fecha… van siempre…» de Secciones.
   - Botones del administrador (solo los ve el superusuario): en `/medida/` «⚙ Entrar como administrador (panel completo)» → `/panel/<id>?admin=1`; en ese panel «👁 Ver como el cliente (pasos)» → `/medida/<id>`.
+- **Ronda 135**: regalos no acumulables entre Amo Invitar! y Albunear.
+  - Invitación Basic que vino con un álbum Platinum (`datos.vinculo.albunear`) y pasa a Deluxe: no se crea el Classic incluido; `crearAlbumIncluido` llama a `ALBUNEAR.vincularAlbum` y ese mismo álbum Platinum queda como el de la invitación (sección Álbum QR, Administración → Álbum QR). Si Albunear no responde, no hay alternativa con código de regalo.
+  - Classic de una Deluxe que el cliente pasa a Platinum en Albunear (o álbum de un evento Duo): Albunear ya no ofrece la invitación Basic de regalo; entra a la que tiene con `Socios.entrarInvitacion({ evento, email })` y `estadoInvitacion({ evento })` (`src/socios.js`).
 
 ## 5. Probar en la compu
 

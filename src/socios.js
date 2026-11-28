@@ -86,7 +86,23 @@ export class Socios extends WorkerEntrypoint {
     return { evento: ev.id, estado: ev.estado, entrar: `${sitio(env)}/auth/enlace?t=${token}` };
   }
 
-  async estadoInvitacion({ album } = {}) {
+  // README (ronda 135): álbum Classic que vino con una invitación Deluxe (o álbum de un evento Duo) y pasó a Platinum en
+  // Albunear: los regalos no se suman. No se crea otra invitación: se entra a la que ya tiene (evento).
+  async entrarInvitacion({ evento, email } = {}) {
+    const env = this.env;
+    const ev = evento ? await almacenD1(env).evento(String(evento)).catch(() => null) : null;
+    if (!ev) return { existe: false };
+    const e = String(email || '').toLowerCase().trim();
+    const accesos = await almacenD1(env).accesos(ev.id).catch(() => []);
+    // (en un evento Duo el álbum es del dueño de la empresa, que entra al panel por su equipo)
+    if (!ev.empresaId && !accesos.some((a) => String(a.email || '').toLowerCase() === e)) return { existe: true, estado: ev.estado, sinAcceso: true };
+    const panel = `/panel/${ev.id}`;
+    const token = await crearTokenLogin(env, e, panel);
+    return { existe: true, estado: ev.estado, entrar: `${sitio(env)}/auth/enlace?t=${token}` };
+  }
+
+  async estadoInvitacion({ album, evento } = {}) {
+    if (evento) { const ev = await almacenD1(this.env).evento(String(evento)).catch(() => null); return ev ? { existe: true, estado: ev.estado, vinculada: true } : { existe: false }; }
     const id = album ? await leer(this.env, clave(album)) : null;
     const ev = id ? await almacenD1(this.env).evento(id) : null;
     return ev ? { existe: true, estado: ev.estado, modelo: ev.modelo, tipo: ev.tipo } : { existe: false };
