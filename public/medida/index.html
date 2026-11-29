@@ -308,6 +308,24 @@
     return el('div', { class: 'guardar' }, [ic('usuario'), el('p', {}, [el('strong', {}, 'Guarda tu progreso.'), ' ', el('span', {}, 'Inicia sesión con Google o con tu email para no perder lo que completes y seguir desde cualquier dispositivo.')]),
       el('a', { class: 'b sec', href: '/auth/google?siguiente=' + encodeURIComponent(sig) }, 'Google'), el('a', { class: 'b sec', href: '/entrar?siguiente=' + encodeURIComponent(sig) }, 'Email')]);
   }
+  // README (ronda 138): venía de un modelo de catálogo y pasó a diseño a medida desde el panel: puede volver a ese
+  // modelo sin perder lo que había completado (mientras no haya enviado el proyecto)
+  function volverCatalogo() {
+    var antes = datos.modeloAnterior, md = datos.medida || {};
+    if (!antes || md.enviado) return null;
+    var m = (S.modelos || []).filter(function (x) { return x.id === antes; })[0];
+    var nombre = m ? m.nombre : antes.charAt(0).toUpperCase() + antes.slice(1);
+    var btn = el('button', { class: 'b sec', type: 'button', onclick: function () {
+      btn.disabled = true;
+      clearTimeout(guardarT);
+      api('', { method: 'PUT', body: JSON.stringify({ datos: datos }) }).catch(function () { /* igual se vuelve */ })
+        .then(function () { return api('/modelo', { method: 'POST', body: JSON.stringify({ modelo: antes }) }); })
+        .then(function () { location.href = '/panel/' + ID + location.search.replace(/[?&](enviar|vincular)=1/g, ''); })
+        .catch(function (e) { btn.disabled = false; aviso(e.message, true); });
+    } }, [ic('flecha'), el('span', {}, 'Volver a'), el('span', {}, nombre)]);
+    return el('div', { class: 'guardar volver' }, [ic('capas'), el('p', {}, [el('strong', {}, '¿Prefieres un modelo de catálogo?'), ' ',
+      el('span', {}, 'Puedes volver al modelo que tenías, con todo lo que ya completaste.')]), btn]);
+  }
   function contactos() {
     var wa = S.ayuda && S.ayuda.whatsapp ? 'https://wa.me/' + S.ayuda.whatsapp + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre mi ' + tituloTipo().toLowerCase() + ' (' + nombres() + ')') : null;
     return el('div', { class: 'fila' }, [wa ? el('a', { class: 'b wa', href: wa, target: '_blank', rel: 'noopener' }, [el('span', {}, 'WhatsApp')]) : null,
@@ -319,7 +337,7 @@
   // ── 1) Ideas para el diseño ──
   function vistaIdeas() {
     pintaPasos('ideas');
-    var v = el('div', {}, [cabeza('idea', 'Ideas para el diseño', 'Aquí nos podrás dar una idea del diseño y estilo que buscas en tu invitación, lo más detallada posible, para que el equipo de diseño pueda llevarla a cabo.'), avisoGuardar()]);
+    var v = el('div', {}, [cabeza('idea', 'Ideas para el diseño', 'Aquí nos podrás dar una idea del diseño y estilo que buscas en tu invitación, lo más detallada posible, para que el equipo de diseño pueda llevarla a cabo.'), volverCatalogo(), avisoGuardar()]);
     camposBrief().forEach(function (c) {
       if (/\.tipografiaOtra$/.test(c.id)) return;
       var t = campo(c); if (!t) return;
@@ -362,7 +380,7 @@
     };
     pinta();
     var falta = faltanEnviar();
-    var v = el('div', {}, [cabeza('capas', 'Elegir las secciones y funciones', 'Tu invitación puede tener todas estas secciones y funciones sin ningún costo adicional. Puedes activar todas las que quieras, para que el equipo de diseño pueda crear el estilo de cada una. No te preocupes: cuando estén listos el diseño y la invitación, si lo necesitas, podrás activar o desactivar las que quieras.'),
+    var v = el('div', {}, [volverCatalogo(), cabeza('capas', 'Elegir las secciones y funciones', 'Tu invitación puede tener todas estas secciones y funciones sin ningún costo adicional. Puedes activar todas las que quieras, para que el equipo de diseño pueda crear el estilo de cada una. No te preocupes: cuando estén listos el diseño y la invitación, si lo necesitas, podrás activar o desactivar las que quieras.'),
       lista, cajaFaltan(falta)]);
     $('#vista').replaceChildren(v);
     pie(el('button', { class: 'b sec', type: 'button', onclick: function () { ir('ideas'); } }, [ic('atras'), el('span', {}, 'Atrás')]),

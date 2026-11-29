@@ -121,6 +121,8 @@ const DETALLE = {
 };
 // Lo mismo para testigos / padrinos
 // En cumpleaños la sección es "Cómplices" (los amigos de quien cumple)
+// README (ronda 138): ejemplo del subtítulo de cada testigo/padrino según el evento
+const EJEMPLO_ROL = { boda: 'Hermano del novio', 15: 'Padrino', bautismo: 'Madrina', comunion: 'Padrino', cumple: 'Mejor amiga', graduacion: 'Profesora', infantil: 'Mamá', babyshower: 'Abuela', revelacion: 'Abuela', navidad: 'Anfitriona' };
 export const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad', 'infantil', 'babyshower', 'revelacion']);
 
 // Proporciones fijas de las fotos (las mismas de las fotos de muestra del modelo)
@@ -359,7 +361,7 @@ function pasosInvitacion({ tipo, modelo }) {
       titulo('testigos.titulo'),
       conFotos('testigos', 'Incluir fotos'),
       { id: 'testigos', tipo: 'lista', etiqueta: padrinos, max: 8, agregar: 'Agregar', campos: [
-        { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 40 }, { id: 'rol', tipo: 'texto', etiqueta: 'Quién es (opcional)', max: 40, placeholder: 'Hermano del novio' },
+        { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 40 }, { id: 'rol', tipo: 'texto', etiqueta: 'Quién es (opcional)', max: 40, placeholder: EJEMPLO_ROL[tipo] || 'Padrino' }, // README (ronda 138): ejemplo según el evento
         { id: 'foto', tipo: 'foto', etiqueta: 'Foto', proporcion: PROPORCION.testigo, encuadre: true, redonda: true, zoom: true, si: siFotos('testigos') },
       ] },
     ] }]),

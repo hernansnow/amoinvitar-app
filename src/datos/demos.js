@@ -109,7 +109,8 @@ export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais }) {
     },
     bus: { paradas: [{ detalle: P ? `${P.bus} - ${horaTexto(17, '00', formatoPais(pais, variante), variante)}` : idi ? '432 Independencia Ave. - 5:00 PM' : 'Av. Independencia 432 - 17:00hs' }, {}] },
     itinerario: (ITINERARIO[tipo] || ITINERARIO.boda).map(([h, icono, es, eng]) => ({ hora: idi ? h : `${h}${variante === 'es-ar' || variante === 'es-cr' ? 'hs' : ' h'}`, icono, texto: idi ? ITINERARIO_IDIOMAS[eng]?.[idi] || eng : es })),
-    testigos: cfg.testigos
+    // README (ronda 138): el subtítulo de cada testigo solo en las demos de boda y 15/Sweet 16 (los demás eventos lo tienen en el panel, vacío)
+    testigos: (cfg.testigos
       ? [
         { nombre: P_('hombre', 'Juan Fernández'), rol: P_('rolHermano', 'HERMANO DEL NOVIO'), foto: comun('img/demo-testigo1.jpg') },
         { nombre: P_('mujer', 'Marcela García'), rol: P_('rolAmigaNovia', 'MEJOR AMIGA DE LA NOVIA'), foto: comun('img/demo-testigo2.jpg') },
@@ -120,7 +121,7 @@ export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais }) {
       ] : [
         { nombre: P_('hombre', 'Juan Fernández'), rol: P_('rolPadrino', 'PADRINO'), foto: comun('img/demo-testigo1.jpg') },
         { nombre: P_('mujer', 'Marcela García'), rol: P_('rolMadrina', 'MADRINA'), foto: comun('img/demo-testigo2.jpg') },
-      ],
+      ]).map((x) => (['boda', '15'].includes(tipo) ? x : { ...x, rol: '' })),
     album: { url: 'https://albunear.com/demo' },
     // Playlist de muestra (en la demo la lista viene escrita; en una invitación se lee de Spotify)
     playlist: { link: 'https://open.spotify.com/playlist/37i9dQZF1DX50QitC6Oqtn', cantidad: 10, minutos: 42, pistas: [

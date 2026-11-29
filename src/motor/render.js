@@ -70,7 +70,15 @@ function llenarItem(el, item, n) {
     }
   }
   for (const x of [el, ...todos(el, '*')]) {
-    if (x.hasAttribute('data-i')) { x.textContent = item[x.getAttribute('data-i')] ?? ''; x.removeAttribute('data-i'); }
+    if (x.hasAttribute('data-i')) {
+      const campo = x.getAttribute('data-i'), texto = String(item[campo] ?? '');
+      x.textContent = texto; x.removeAttribute('data-i');
+      // README (ronda 138): subtítulo vacío (testigos) → sin el renglón (y sin la caja que solo lo envolvía)
+      if (campo === 'rol' && !texto.trim() && x !== el) {
+        const padre = x.parentElement; x.remove();
+        if (padre && padre !== el && !padre.textContent.trim() && !padre.children.length) padre.remove();
+      }
+    }
     if (x.hasAttribute('data-i-attr')) {
       for (const par of x.getAttribute('data-i-attr').split(';')) {
         const [a, campo] = par.split(':').map((s) => s.trim());
