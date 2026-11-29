@@ -9,7 +9,7 @@
     if (!fotos.length) return;
     var intervalo = parseInt(caja.getAttribute('data-intervalo'), 10) || 5000;
     caja.style.setProperty('--ai-duracion', (intervalo + 2000) + 'ms');
-    var i = 0, timer = null;
+    var i = 0, timer = null, timerSalida = null;
     fotos[0].classList.add('activa');
     caja.classList.add('listo');
     if (fotos.length < 2) return;
@@ -21,6 +21,10 @@
       // Reinicia el acercamiento de la que entra
       var nueva = fotos[i]; nueva.style.animation = 'none'; void nueva.offsetWidth; nueva.style.animation = '';
       nueva.classList.add('activa');
+      // README (ronda 140): terminado el fundido, la que salió queda invisible por detrás. Si no, con 2 fotos la que vuelve
+      // a entrar seguía visible (opacidad 1 como «saliendo») y en la segunda vuelta no había transición.
+      clearTimeout(timerSalida);
+      timerSalida = setTimeout(function () { if (!antes.classList.contains('activa')) antes.classList.remove('saliendo'); }, 2000);
     }
     function arrancar() { if (!timer) timer = setInterval(siguiente, intervalo); }
     function parar() { clearInterval(timer); timer = null; }
