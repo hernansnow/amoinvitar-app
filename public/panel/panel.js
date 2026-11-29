@@ -1791,7 +1791,7 @@ function dibujarPasos() {
   $('#progreso-movil').style.setProperty('--avance', avance);
   $('#linea-pasos').replaceChildren(el('small', {}, `Paso ${i + 1} de ${pasos.length}`), el('span', { class: 'progreso', style: `--avance:${avance}` }));
   $('#btn-anterior').disabled = i <= 0;
-  $('#btn-siguiente').lastElementChild.textContent = i >= pasos.length - 1 ? textoPublicar()[1] : 'Siguiente';
+  $('#btn-siguiente').firstElementChild.textContent = i >= pasos.length - 1 ? textoPublicar()[1] : 'Siguiente';
 }
 function abrirPasos() { $('#pasos').classList.add('abierta'); document.body.classList.add('sin-scroll'); $('#pasos [aria-current="step"]')?.focus(); }
 function cerrarPasos() { $('#pasos').classList.remove('abierta'); document.body.classList.remove('sin-scroll'); }
@@ -1996,12 +1996,24 @@ function pintarBarraPago() {
   const debe = !!pl && !pl.producto && !S.esquema?.suelta && !S.empresa && (pl.activar || (pl.aPagar?.eur || 0) > 0);
   b.hidden = !debe;
   document.body.classList.toggle('con-barra-pago', debe);
+  // README (ronda 139): el mismo botón en la barra de abajo del editor en el celular; con promo, el precio con descuento
+  const mini = $('#btn-pagar-mini');
+  const total = pl?.promo?.total || pl?.aPagar?.texto;
+  const textoBoton = () => (pl.aPagar?.eur ? [el('span', {}, 'Pagar'), ` ${total}`] : [el('span', {}, 'Activar')]);
+  if (mini) { mini.hidden = !debe; document.body.classList.toggle('con-pagar-mini', debe); if (debe) { mini.replaceChildren(...textoBoton()); mini.onclick = () => mostrarResumen(true); } }
+  // Con el botón, a la izquierda el plan (y lo agregado) con el precio anterior tachado; el precio va en el botón
+  if (debe && $('#plan-mini')) {
+    const sinPagar = pl.complementos.filter((x) => !x.pagado);
+    $('#plan-mini').replaceChildren(el('span', {}, pl.activar || pl.aPagar?.eurPlan ? ['Plan: ', el('strong', {}, pl.nombre)] : [], pl.promo?.total ? [' ', el('s', { class: 'tachado' }, pl.aPagar.texto)] : []),
+      ...(sinPagar.length ? [el('small', {}, `+ ${sinPagar.length} complemento${sinPagar.length > 1 ? 's' : ''}`)] : []));
+  }
   if (!debe) return;
   const sinPagar = pl.complementos.filter((x) => !x.pagado);
   const partes = [...(pl.activar || pl.aPagar?.eurPlan ? [el('span', {}, 'Plan ', el('strong', {}, pl.nombre))] : []), ...sinPagar.map((x) => el('span', {}, x.nombre))];
   b.replaceChildren(
-    el('div', { class: 'bp-txt' }, el('small', {}, pl.activar ? 'Falta activar la invitación' : 'Falta pagar lo agregado'), el('span', { class: 'bp-detalle' }, ...partes.flatMap((x, i) => (i ? [' + ', x] : [x])))),
-    el('button', { type: 'button', class: 'btn', onclick: () => mostrarResumen(true) }, ...(pl.aPagar?.eur ? [el('span', {}, 'Pagar'), ` ${pl.aPagar.texto}`] : [el('span', {}, 'Activar')])));
+    el('div', { class: 'bp-txt' }, el('small', { class: 'bp-aviso' }, pl.activar ? 'Falta activar la invitación' : 'Falta pagar lo agregado'), el('span', { class: 'bp-detalle' }, ...partes.flatMap((x, i) => (i ? [' + ', x] : [x])),
+      pl.promo?.total ? [' ', el('s', { class: 'tachado' }, pl.aPagar.texto)] : [])),
+    el('button', { type: 'button', class: 'btn', onclick: () => mostrarResumen(true) }, ...textoBoton()));
 }
 async function pasarAGratis(gratis) {
   if (gratis && !confirm('En el plan gratis se apagan la galería, la cuenta regresiva y las secciones Premium y Deluxe. ¿Seguir?')) return;

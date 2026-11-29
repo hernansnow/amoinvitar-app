@@ -1536,3 +1536,21 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .aq-portada-prev .cp-nombre { font-size: 24px; line-height: 1.1; }
 .aq-pista { font-size: 12.5px; }
 @media (max-width: 560px) { .aq-temas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .aq-tema-nombre { font-size: 12px; } }
+
+/* README (ronda 139): celular · Atrás y Siguiente arriba (debajo del paso) y abajo el plan con el botón para pagar
+   (el mismo de Administración); «Falta activar la invitación» en rojo */
+.nav-arriba { display: none; }
+@media (max-width: 1023px) {
+  .nav-arriba { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .nav-arriba .btn-link { text-decoration: none; color: var(--suave); font-size: .95rem; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; padding: 6px 2px; }
+  .nav-arriba .btn-link:disabled { opacity: .4; }
+  .nav-arriba .btn.nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px !important; border-radius: 999px !important; font-weight: 600; font-size: .95rem; }
+  .nav-arriba .flecha { font-size: 1.05rem; line-height: 1; }
+  .barra-inferior { grid-template-columns: 1fr !important; }
+  body.con-pagar-mini .barra-inferior { grid-template-columns: 1fr auto !important; }
+  body.con-pagar-mini .barra-inferior .plan-mini { justify-items: start; text-align: left; }
+  .btn-pagar-mini { white-space: nowrap; border-radius: 999px !important; padding: 9px 18px !important; font-weight: 600; }
+  .btn-pagar-mini[hidden] { display: none !important; }
+}
+.barra-pago .bp-txt small.bp-aviso { color: #c0392b; font-weight: 600; font-size: .82rem; }
+.barra-pago .bp-detalle .tachado { color: var(--suave); font-size: .85em; }

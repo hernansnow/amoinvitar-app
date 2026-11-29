@@ -57,6 +57,11 @@
           <button type="button" class="ver-todas" id="btn-ver-pasos">☰ Ver todos</button></div>
         <p class="modelo-movil" id="modelo-movil" hidden></p>
         <span class="progreso" id="progreso-movil"></span>
+        <!-- README (ronda 139): en el celular, Atrás y Siguiente arriba (debajo del paso); abajo, el plan y el botón para pagar -->
+        <div class="nav-arriba">
+          <button type="button" class="btn-link nav-btn" id="btn-anterior"><span class="flecha" aria-hidden="true">←</span><span>Atrás</span></button>
+          <button type="button" class="btn nav-btn" id="btn-siguiente"><span>Siguiente</span><span class="flecha" aria-hidden="true">→</span></button>
+        </div>
       </div>
       <main class="formulario" id="formulario" tabindex="-1"></main>
     </section>
@@ -85,9 +90,8 @@
   </div>
 
   <footer class="barra-inferior solo-movil" id="barra-inferior">
-    <button type="button" class="btn-link nav-btn" id="btn-anterior"><span class="flecha" aria-hidden="true">←</span><span>Atrás</span></button>
     <button type="button" class="plan-mini" id="plan-mini"></button>
-    <button type="button" class="btn nav-btn" id="btn-siguiente"><span class="flecha" aria-hidden="true">→</span><span>Siguiente</span></button>
+    <button type="button" class="btn btn-pagar-mini" id="btn-pagar-mini" hidden></button>
   </footer>
 
   <!-- README (ronda 85): en Administración, si falta pagar (el plan o lo agregado), el detalle y el botón para pagar -->
