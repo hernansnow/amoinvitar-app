@@ -503,17 +503,23 @@ const CAMPOS_STD_MEDIDA = [
 // README (ronda 30): la web a medida no va como complemento en cumpleaños, bautismo, comunión y baby shower
 const SIN_WEB_MEDIDA = new Set(['cumple', 'infantil', 'bautismo', 'comunion', 'babyshower', 'revelacion']);
 // README (ronda 92): con el aviso (enviar al equipo, aprobar, entregar) también en el diseño a medida y el corporativo
-const pasoTarjetaMedida = (tipo) => ({
-  id: 'std', seccion: 'std', complemento: true, titulo: 'Save The Date a medida',
-  campos: [
+// README (ronda 144): la Save The Date web y las a medida se crean aparte (su propio panel, en Mis invitaciones): en la
+// invitación solo se elige y se aprieta «Crear Save The Date»; creada, queda el botón para ir a su panel. Las de antes (ya
+// pagadas o enviadas al equipo desde la invitación) siguen como estaban (aparte = false)
+const CAMPO_STD_VINCULADA = { id: 'std.vinculado', tipo: 'stdVinculado', etiqueta: 'Save The Date', sinEtiqueta: true };
+const pasoTarjetaMedida = (tipo, { aparte = false, vinculada = false } = {}) => ({
+  id: 'std', seccion: 'std', complemento: true, titulo: 'Save The Date a medida', stdAparte: aparte,
+  campos: vinculada ? [CAMPO_STD_VINCULADA] : [
     { id: 'nota.std', tipo: 'nota', estilo: 'ayuda', texto: 'Una Save The Date con el mismo estilo que tu invitación, diseñada por el equipo.' },
     { id: 'std.tipo', tipo: 'opciones', etiqueta: 'Tipo de Save The Date', defecto: 'tarjeta-medida', rearmar: true,
       valores: OPCIONES_STD_MEDIDA.filter((o) => o.v !== 'web-medida' || !SIN_WEB_MEDIDA.has(tipo)) },
-    ...CAMPOS_STD_MEDIDA,
+    ...(aparte ? [{ id: 'std.crearMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, sinVolver: true }] : CAMPOS_STD_MEDIDA),
   ],
 });
-const pasoTarjeta = (clase, modelo, tipo) => (clase === 'std' ? {
-  id: 'std', seccion: 'std', complemento: true, titulo: 'Tarjeta Save The Date',
+const pasoTarjeta = (clase, modelo, tipo, { aparte = false, vinculada = false } = {}) => (clase === 'std' ? vinculada ? {
+  id: 'std', seccion: 'std', complemento: true, titulo: 'Tarjeta Save The Date', stdAparte: true, campos: [CAMPO_STD_VINCULADA],
+} : {
+  id: 'std', seccion: 'std', complemento: true, titulo: 'Tarjeta Save The Date', stdAparte: aparte,
   // Con tarjeta propia del diseño: viene incluida en Premium y Deluxe (se prende sola con la primera sección de esos planes)
   incluidaPremium: !!modelo?.tarjetas?.std,
   campos: [
@@ -535,15 +541,16 @@ const pasoTarjeta = (clase, modelo, tipo) => (clase === 'std' ? {
     ] },
     { id: 'std.web', tipo: 'disenoStd', etiqueta: 'Diseño de la Save The Date web', defecto: 'std-classic', valores: DISENOS_STD_WEB, rearmar: true, si: { campo: 'std.tipo', es: 'web' },
       medida: { campo: 'std.tipo', v: 'web-medida', extra: 'std-web-medida', img: '/comun/img/std-medida-web.webp' } },
+    ...(aparte ? [{ id: 'std.crearWeb', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, si: { campo: 'std.tipo', es: 'web' } }] : [
     { id: 'textos.std.titulo', tipo: 'texto', etiqueta: 'Texto de arriba', max: 20, base: 'std.titulo', si: { campo: 'std.tipo', es: 'web' } },
     { id: 'textos.std.mensaje', tipo: 'area', etiqueta: 'Mensaje breve', max: 60, base: 'std.mensaje', si: { campo: 'std.tipo', es: 'web' } },
-    { ...CAMPO_LINK_STD, si: { campo: 'std.tipo', es: 'web' } },
+    { ...CAMPO_LINK_STD, si: { campo: 'std.tipo', es: 'web' } }]),
     // Diseños con foto: no dependen del modelo (public/comun/tarjetas/foto/catalogo.json); el último, a medida
     { id: 'std.disenoOk', tipo: 'switch', oculto: true, etiqueta: 'Diseño elegido' },
     { id: 'std.diseno', tipo: 'disenoFoto', etiqueta: 'Diseños', defecto: DISENOS_FOTO[0].v, valores: DISENOS_FOTO, rearmar: true, colapsar: 'std.disenoOk', si: { campo: 'std.tipo', es: 'foto' },
       medida: { campo: 'std.tipo', v: 'tarjeta-medida', extra: 'std-tarjeta-medida', img: '/comun/img/std-medida-tarjeta.jpg' } },
     { id: 'std.tarjeta', tipo: 'tarjeta', clase: 'std', etiqueta: 'Tarjeta', sinEtiqueta: true, si: [{ campo: 'std.tipo', no: 'web' }, ...noMedida] },
-    ...CAMPOS_STD_MEDIDA,
+    ...(aparte ? [{ id: 'std.crearMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, si: siMedida }] : CAMPOS_STD_MEDIDA),
   ],
 } : {
   id: 'agradecimiento', seccion: 'agradecimiento', complemento: true, titulo: 'Tarjeta de agradecimiento',
@@ -792,7 +799,9 @@ export function complementos(esquema, datos) {
     const t = datos.std?.tipo || (paso('std').campos.find((c) => c.id === 'std.tipo')?.defecto) || (paso('std').incluidaPremium ? 'tarjeta' : 'foto');
     // README (ronda 29): la Save The Date a medida se cobra recién cuando el equipo aprueba el proyecto
     const medida = t === 'tarjeta-medida' || t === 'web-medida';
-    if (!medida || datos.std?.medida?.aprobado || datos.medida?.aprobado) x.push({ web: 'std-web', foto: 'std-foto', 'tarjeta-medida': 'std-tarjeta-medida', 'web-medida': 'std-web-medida' }[t] || 'std-tarjeta');
+    // README (ronda 144): la web y las a medida se pagan en su propio panel (y con la Save The Date ya creada, nada acá)
+    const aparte = paso('std').stdAparte && (datos.std?.vinculado?.id || t === 'web' || medida);
+    if (!aparte && (!medida || datos.std?.medida?.aprobado || datos.medida?.aprobado)) x.push({ web: 'std-web', foto: 'std-foto', 'tarjeta-medida': 'std-tarjeta-medida', 'web-medida': 'std-web-medida' }[t] || 'std-tarjeta');
   }
   if (paso('agradecimiento') && seccionActiva(paso('agradecimiento'), datos)) x.push('agradecimiento');
   // Video de portada: complemento en cualquier plan
@@ -865,7 +874,7 @@ function anotar(pasos, { vinculo = false, modelo, gratis = false, disenoEnviado 
       // README (ronda 28): los complementos se pueden sumar siempre (en el plan gratis, pasa a Basic)
       if (c.planGratis && gratis) return { ...c, defecto: false, insigniaGratis: 'basic' };
       if (admin) return c;
-      if (cerrada && !['nota', 'linkStd', 'linkGrupo', 'medidaStd', 'avisoDiseno', 'avisoPersonalizacion'].includes(c.tipo)) return { ...c, cerrado: motivoCerrada || 'El evento ya pasó: la invitación no se puede modificar. Si necesitas un cambio, escríbenos por WhatsApp.', pedirCambio: true };
+      if (cerrada && !['nota', 'linkStd', 'linkGrupo', 'crearStd', 'stdVinculado', 'medidaStd', 'avisoDiseno', 'avisoPersonalizacion'].includes(c.tipo)) return { ...c, cerrado: motivoCerrada || 'El evento ya pasó: la invitación no se puede modificar. Si necesitas un cambio, escríbenos por WhatsApp.', pedirCambio: true };
       if (vinculo && !publicada && FIJOS_VINCULO.includes(c.id)) return { ...c, cerrado: MOTIVO_VINCULO, pedirCambio: true };
       if ((publicada || fijos) && FIJOS_PUBLICADA.includes(c.id)) return { ...c, cerrado: 'Invitación publicada: solicitar cambio', pedirCambio: true /* README (ronda 104): texto corto + botón de WhatsApp */ };
       return c;
@@ -1031,6 +1040,9 @@ export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete =
       pasos: anotar(pasos, { vinculo: !!datos?.vinculo?.albunear, modelo: m, gratis, disenoEnviado, publicada, cerrada, admin, fijos }) };
   }
   const base = pasosInvitacion({ tipo, modelo: m });
+  // README (ronda 144): Save The Date web y a medida con su propio panel (no en las de empresas ni en las que ya la tenían)
+  const stdLegado = (datos?.extras || []).some((x) => ['std-web', 'std-web-medida', 'std-tarjeta-medida'].includes(x)) || !!datos?.std?.medida?.enviado;
+  const stdOpc = { aparte: !empresa && !stdLegado, vinculada: !!datos?.std?.vinculado?.id };
   // Sin lista de invitados en el modelo (a medida, etc.), la seguridad va sola antes del idioma
   const conAcceso = base.some((p) => p.id === 'invitados') ? [] : [{ id: 'seguridad', titulo: 'Acceso', obligatoria: true,
     campos: CAMPOS_ACCESO.map((c) => (c.id === 'acceso.tipo' ? { ...c, valores: c.valores.filter((o) => !o.v.startsWith('lista')) } : c)) }];
@@ -1043,9 +1055,9 @@ export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete =
     // Complementos: aparte, después de una línea y el título "Complementos" en el menú
     // Save The Date en todos los modelos (la del diseño, si el modelo la tiene; si no, las con foto)
     // README (ronda 30): sin tarjeta Save The Date del evento (egreso, Navidad…), solo las a medida como complemento
-    ...(producto === 'invitacion' ? [tarjetasDe('std', m, tipo) ? { ...pasoTarjeta('std', m, tipo), separado: true } : { ...pasoTarjetaMedida(tipo), separado: true }] : []),
+    ...(producto === 'invitacion' ? [tarjetasDe('std', m, tipo) ? { ...pasoTarjeta('std', m, tipo, stdOpc), separado: true } : { ...pasoTarjetaMedida(tipo, stdOpc), separado: true }] : []),
     // Diseño a medida o empresas: sin cambio de diseño ni agradecimiento; la Save The Date solo a medida
-    ...(producto === 'a-medida' ? [{ ...pasoTarjetaMedida(tipo), separado: true }] : [pasoDiseno(m)]),
+    ...(producto === 'a-medida' ? [{ ...pasoTarjetaMedida(tipo, stdOpc), separado: true }] : [pasoDiseno(m)]),
     pasoIdiomaAdicional(base, datos),
     ...(producto === 'invitacion' && tarjetasDe('agradecimiento', m, tipo) ? [pasoTarjeta('agradecimiento', m, tipo)] : []),
   ];
@@ -1242,7 +1254,7 @@ export function limpiarDatos(esquema, datos, previos = {}) {
       if (on !== undefined) escribir(salida, paso.interruptor, !!on);
     }
     for (const c of paso.campos) {
-      if (c.cerrado || ['invitados', 'nota', 'vistaCompartir', 'ejemploAcceso', 'linkGrupo'].includes(c.tipo)) continue;
+      if (c.cerrado || ['invitados', 'nota', 'vistaCompartir', 'ejemploAcceso', 'linkGrupo', 'crearStd', 'stdVinculado'].includes(c.tipo)) continue;
       const v = leer(datos, c.id);
       if (['foto', 'fotoCompartir'].includes(c.tipo) && c.encuadre) {
         const pos = leer(datos, `${c.id}Pos`);

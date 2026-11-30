@@ -1587,3 +1587,13 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .opcion-acceso.apagada { opacity: .45; cursor: default; } /* README (ronda 142): sin lista no se puede con el lugar libre para un grupo */
 /* README (ronda 143): en el celular el aviso va arriba de la barra de abajo (no tapa el botón de pago) */
 @media (max-width: 1023px) { .aviso { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+/* README (ronda 144): tarjeta o link sin pagar */
+.aviso-pagar-tarjeta { margin: 12px 0; padding: 12px 14px; border-radius: 8px; background: #fff7e8; border-left: 4px solid #d99a2b; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.aviso-pagar-tarjeta p { margin: 0; flex: 1 1 220px; }
+/* README (ronda 144): Save The Date con su propio panel */
+.crear-std { margin: 12px 0; padding: 14px 16px; border-radius: 8px; background: var(--claro-panel); border-left: 4px solid var(--acento); }
+.crear-std p { margin: 0 0 10px; }
+.crear-std-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.form-crear-std { display: grid; gap: 12px; margin: 10px 0; }
+.form-crear-std .campo { display: grid; gap: 4px; }
+.form-crear-std input, .form-crear-std select { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }

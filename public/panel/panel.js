@@ -1231,12 +1231,17 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         precio ? el('span', { class: 'precio-opcion' }, precio) : null));
     }
     case 'medidaStd': return avisoMedidaStd();
+    case 'crearStd': return crearStdCaja(c); // README (ronda 144)
+    case 'stdVinculado': return stdVinculadoCaja();
     case 'avisoDiseno': return avisoDisenoEnviado();
     case 'avisoPersonalizacion': return el('div', { class: 'aviso-medida en-paso' }, // README (ronda 96)
       el('p', {}, el('strong', {}, 'Tu diseño se hizo con estas ideas.'), ' Para cambiar algo del diseño (colores, estilo, imágenes…), contáctanos y lo habilitamos.'),
       el('p', {}, contactoCambios(tr('el diseño de mi invitación'))));
     // El link de la Save The Date web: copiar, mandar por WhatsApp y verla
     case 'linkStd': {
+      // README (ronda 144): el link se ve (y se manda) recién pagada la Save The Date web
+      const pagadaWeb = S.usuario?.admin || (['std-web', 'std-web-medida'].includes(S.evento.producto) || S.esquema?.std ? S.evento.paquete !== 'borrador' && !!S.plan?.pagado : (datos.extras || []).some((x) => ['std-web', 'std-web-medida'].includes(x)));
+      if (!pagadaWeb) return avisoPagarTarjeta('El link de tu Save The Date aparece aquí una vez pagada.');
       const link = `${location.origin}/std/${S.evento.id}`;
       const ver = `${link}?k=${encodeURIComponent(clave || '')}`;
       const caja = el('div', { class: 'link-std' },
@@ -1515,6 +1520,76 @@ function avisoDisenoEnviado() {
     el('p', {}, el('strong', {}, 'Tu pedido de cambios de diseño ya está con el equipo.'), ' Ya no se puede modificar desde aquí. Si quieres cambiar algo, contáctanos.'),
     el('p', {}, contactoCambios(tr('los cambios de diseño de mi invitación'))));
 }
+// README (ronda 144): la Save The Date web y las a medida se crean aparte, con su propio panel (quedan en Mis invitaciones).
+// En la invitación: elegir y «Crear Save The Date» (con los nombres, el evento y la fecha de la invitación, que se pueden
+// cambiar); creada, solo el botón para ir a su panel. Se paga en ese panel.
+const TIPOS_STD = [['boda', 'Boda'], ['15', '15 años'], ['cumple', 'Cumpleaños'], ['infantil', 'Cumpleaños infantil'], ['bautismo', 'Bautismo'], ['comunion', 'Comunión'],
+  ['babyshower', 'Baby shower'], ['revelacion', 'Revelación de género'], ['graduacion', 'Egreso'], ['navidad', 'Navidad'], ['empresarial', 'Evento de empresa']];
+const PLURAL_STD = new Set(['boda']);
+function productoStdElegido(c) {
+  if (!c.medida) return { producto: 'std-web', modelo: datos.std?.web || 'std-classic' };
+  return { producto: datos.std?.tipo === 'web-medida' ? 'std-web-medida' : 'std-tarjeta-medida' };
+}
+function crearStdCaja(c) {
+  const { producto } = productoStdElegido(c);
+  const web = producto !== 'std-tarjeta-medida';
+  const precio = S.plan?.preciosExtras?.[producto];
+  const volver = () => cambio('std.tipo', datos.std?.tipoAntes || (S.modelo?.tarjetas?.std ? 'tarjeta' : 'foto'), { rearmar: true });
+  const texto = c.medida
+    ? (web ? 'Tu Save The Date web a medida se diseña aparte, con su propio panel: allí nos cuentas tu idea y la envías al equipo de diseño.' : 'Tu tarjeta Save The Date a medida se diseña aparte, con su propio panel: allí nos cuentas tu idea y la envías al equipo de diseño.')
+    : 'Tu Save The Date web se arma aparte, con su propio panel: fotos, textos, música y su link para compartir.';
+  return el('div', { class: 'crear-std' },
+    el('p', {}, tr(texto), ' ', tr('Queda en Mis invitaciones y se paga en ese panel.'), precio && !/^\+?0/.test(precio) ? el('strong', {}, ` ${precio.replace(/^\+/, '')}`) : null),
+    el('div', { class: 'crear-std-botones' },
+      el('button', { type: 'button', class: 'btn', onclick: () => modalCrearStd(c) }, 'Crear Save The Date'),
+      c.medida && !c.sinVolver && S.esquema?.producto !== 'a-medida' ? el('button', { type: 'button', class: 'btn-link', onclick: volver }, '← Volver a los diseños') : null));
+}
+function modalCrearStd(c) {
+  const { producto, modelo } = productoStdElegido(c);
+  const soloBoda15 = producto === 'std-web';
+  // README (ronda 144): la web a medida no existe en cumpleaños, bautismo, comunión, baby shower ni revelación
+  const sinWebMedida = ['cumple', 'infantil', 'bautismo', 'comunion', 'babyshower', 'revelacion'];
+  const tipos = TIPOS_STD.filter(([v]) => (soloBoda15 ? ['boda', '15'].includes(v) : producto === 'std-web-medida' ? !sinWebMedida.includes(v) : true));
+  const tipoIni = tipos.some(([v]) => v === S.evento.tipo) ? S.evento.tipo : tipos[0][0];
+  const selTipo = el('select', { 'aria-label': tr('Tipo de evento') }, tipos.map(([v, t]) => el('option', { value: v, selected: v === tipoIni }, tr(t))));
+  const nA = el('input', { type: 'text', maxlength: 20, value: datos.nombres?.a || '', 'aria-label': tr('Nombre') });
+  const nB = el('input', { type: 'text', maxlength: 20, value: datos.nombres?.b || '', 'aria-label': tr('Nombre 2') });
+  const fecha = el('input', { type: 'date', value: datos.celebracion?.fecha || String(datos.celebracion?.inicio || '').slice(0, 10) || datos.ceremonia?.fecha || '' });
+  const filaB = el('label', { class: 'campo' }, el('span', {}, tr('Nombre 2')), nB);
+  const pintarB = () => { filaB.hidden = !PLURAL_STD.has(selTipo.value); };
+  selTipo.addEventListener('change', pintarB); pintarB();
+  const error = el('p', { class: 'motivo', hidden: true });
+  const boton = el('button', { type: 'button', class: 'btn' }, 'Crear y abrir su panel');
+  boton.addEventListener('click', async () => {
+    if (!nA.value.trim()) { error.hidden = false; error.textContent = tr('Falta el nombre'); return; }
+    // La ventana se abre ya (si no, el navegador la bloquea) y se le da el link cuando está creada
+    const v = window.open('about:blank', '_blank');
+    boton.disabled = true;
+    try {
+      const r = await fetch('/api/tienda/empezar', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ producto, tipo: selTipo.value, ...(modelo ? { modelo } : {}), nombres: { a: nA.value.trim(), ...(PLURAL_STD.has(selTipo.value) && nB.value.trim() ? { b: nB.value.trim() } : {}) }, fecha: fecha.value }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo crear');
+      await api('/vincularStd', { method: 'POST', body: JSON.stringify({ id: j.id, clave: j.clave }) });
+      if (v) v.location.href = j.panel; else location.href = j.panel;
+      cerrarModal(); await recargar(); aviso('¡Listo! Tu Save The Date se abrió en otra pestaña');
+    } catch (e) { if (v) v.close(); boton.disabled = false; error.hidden = false; error.textContent = e.message; }
+  });
+  abrirModal(tr('Crear Save The Date'),
+    el('p', { class: 'ayuda' }, tr('Tomamos los datos de tu invitación: puedes cambiarlos.')),
+    el('div', { class: 'form-crear-std' },
+      el('label', { class: 'campo' }, el('span', {}, tr('Tipo de evento')), selTipo),
+      el('label', { class: 'campo' }, el('span', {}, tr('Nombre')), nA), filaB,
+      el('label', { class: 'campo' }, el('span', {}, tr('Fecha del evento')), fecha)),
+    error, el('div', { class: 'modal-botones' }, boton));
+}
+function stdVinculadoCaja() {
+  const v = datos.std?.vinculado || {};
+  const nombre = { 'std-web': 'Save The Date web', 'std-web-medida': 'Save The Date web a medida', 'std-tarjeta-medida': 'Save The Date a medida' }[v.producto] || 'Save The Date';
+  return el('div', { class: 'crear-std' },
+    el('p', {}, tr('Tu {nombre} tiene su propio panel (también está en Mis invitaciones).', { nombre: tr(nombre) })),
+    el('div', { class: 'crear-std-botones' },
+      el('a', { class: 'btn', href: `/panel/${v.id}?k=${encodeURIComponent(v.clave || '')}`, target: '_blank', rel: 'noopener' }, 'Editar / administrar Save The Date')));
+}
 function avisoMedidaStd() {
   const md = datos.std?.medida || {};
   const web = datos.std?.tipo === 'web-medida';
@@ -1584,6 +1659,17 @@ function entregaTarjetaMedida(md, parte) {
   if (!tarjetas.length && !admin) return null;
   return el('div', { class: 'entrega-medida' }, ...tarjetas, admin);
 }
+// README (ronda 144): la tarjeta se genera, se descarga y se comparte solo pagada (igual que controla el servidor). El
+// administrador (no en «Ver como el cliente») sí puede, para preparar o corregir tarjetas
+function tarjetaPagada(clase) {
+  const ext = datos.extras || [];
+  if (['std-tarjeta', 'std-foto', 'agradecimiento'].includes(S.evento?.producto)) return !!S.plan?.pagado;
+  if (clase === 'std') return datos.std?.tipo === 'foto' ? ext.includes('std-foto') : ['premium', 'deluxe'].includes(S.evento?.paquete) || ext.some((x) => String(x).startsWith('std-'));
+  return ext.includes('agradecimiento');
+}
+const sinPagarTarjeta = (clase) => !S.usuario?.admin && !tarjetaPagada(clase);
+const avisoPagarTarjeta = (texto) => el('div', { class: 'aviso-pagar-tarjeta' }, el('p', {}, texto),
+  S.plan ? el('button', { type: 'button', class: 'btn btn-chico', onclick: () => mostrarResumen(true) }, 'Ir a pagar') : null);
 function campoTarjeta(c, valor, alCambiar) {
   const caja = el('div', { class: 'tj-campo' }, el('p', { class: 'ayuda' }, 'Cargando la tarjeta…'));
   disenoTarjeta(c).then((x) => caja.replaceWith(x ? armarTarjeta(c, valor, alCambiar, x)
@@ -1603,9 +1689,10 @@ function armarTarjeta(c, valor, alCambiar, { def, diseno, base }) {
       } catch (e) { if (e.name === 'AbortError') return; }
       window.open(`https://wa.me/?text=${encodeURIComponent(location.origin + valor.generada)}`, '_blank', 'noopener');
     };
+    const bloqueada = sinPagarTarjeta(c.clase); // README (ronda 144)
     return el('div', { class: 'tj-lista' },
       el('img', { src: valor.generada, alt: c.clase === 'std' ? 'Tarjeta Save The Date' : 'Tarjeta de agradecimiento' }),
-      el('div', { class: 'tj-acciones' },
+      bloqueada ? avisoPagarTarjeta('La tarjeta se descarga y se comparte una vez pagada.') : el('div', { class: 'tj-acciones' },
         el('a', { class: 'btn', href: valor.generada, download: nombreArchivo, html: `${icono('descargar', 16) || ''}<span>Descargar</span>` }),
         el('button', { type: 'button', class: 'btn btn-wa', onclick: compartir, html: `${ICONO_WA}<span>Compartir por WhatsApp</span>` })),
       el('p', { class: 'ayuda' }, 'La tarjeta ya está generada: se puede descargar y compartir todas las veces que haga falta, pero ya no se modifica.'),
@@ -1638,7 +1725,11 @@ function armarTarjeta(c, valor, alCambiar, { def, diseno, base }) {
       } else aviso(e.message, true);
     } finally { generar.disabled = false; generar.lastChild.textContent = 'Generar tarjeta'; }
   }, html: `${icono('std', 18)}<span>Generar tarjeta</span>` });
+  // README (ronda 144): sin pagar se diseña, pero no se genera (ni se descarga)
+  const bloqueo = sinPagarTarjeta(c.clase);
+  if (bloqueo) generar.disabled = true;
   return el('div', { class: 'tj-campo' }, editor, generar,
+    bloqueo ? avisoPagarTarjeta(c.clase === 'std' ? 'Puedes diseñarla ahora: se genera y se descarga una vez pagada.' : 'Puedes diseñarla ahora: se genera y se descarga una vez pagada.') : null,
     el('p', { class: 'ayuda' }, 'Los textos salen de la invitación, pero aquí se pueden cambiar sin tocar la invitación. Para mover o agrandar los textos, toca "Editar sobre la tarjeta". Una vez generada, la tarjeta queda fija.'));
 }
 

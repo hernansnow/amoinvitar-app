@@ -150,7 +150,7 @@
     <li><strong>Diseño.</strong> <span>Te avisamos cuando está lista la primera versión: entras a tu panel, completas los datos de cada sección y nos pides los cambios que quieras.</span></li>
   </ol></div></dialog>
 <script src="/comun/js/paises-fact.js" defer></script>
-<script src="/comun/js/regional.js?v=79064297" defer></script>
+<script src="/comun/js/regional.js?v=931bb835" defer></script>
 <script>
 (function () {
   'use strict';
@@ -294,9 +294,13 @@
 
   // ── Encabezado: pasos ──
   var PASOS = [['ideas', 'Ideas para el diseño'], ['secciones', 'Secciones'], ['revision', 'Revisión del equipo'], ['pago', 'Pago'], ['diseno', 'Diseño']];
+  // README (ronda 144): la Save The Date a medida (tarjeta o web) usa esta misma página, sin el paso de las secciones
+  var esStd = function () { return !!(S && S.evento && /^std-/.test(S.evento.producto)); };
+  var pieza = function () { return esStd() ? 'tu Save The Date' : 'tu invitación'; };
+  var pasosLista = function () { return esStd() ? PASOS.filter(function (p) { return p[0] !== 'secciones'; }) : PASOS; };
   function pintaPasos(actual) {
-    var i = PASOS.map(function (p) { return p[0]; }).indexOf(actual);
-    $('#pasos').replaceChildren.apply($('#pasos'), PASOS.map(function (p, n) { return el('li', { class: n < i ? 'hecho' : n === i ? 'actual' : null }, [el('b', {}, n < i ? '✓' : String(n + 1)), el('span', {}, p[1])]); }));
+    var i = pasosLista().map(function (p) { return p[0]; }).indexOf(actual);
+    $('#pasos').replaceChildren.apply($('#pasos'), pasosLista().map(function (p, n) { return el('li', { class: n < i ? 'hecho' : n === i ? 'actual' : null }, [el('b', {}, n < i ? '✓' : String(n + 1)), el('span', {}, p[1])]); }));
   }
   function cabeza(icono, titulo, bajada) { return el('div', { class: 'cabeza' }, [el('div', { class: 'ic-grande' }, ic(icono)), el('div', {}, [el('h1', {}, titulo), el('p', { class: 'bajada' }, bajada)])]); }
   function pie(izq, der) { $('#pie').hidden = false; $('#pie-c').replaceChildren(izq || el('span', { class: 'guardado', id: 'estado-guardado' }), der); }
@@ -331,19 +335,26 @@
     return el('div', { class: 'fila' }, [wa ? el('a', { class: 'b wa', href: wa, target: '_blank', rel: 'noopener' }, [el('span', {}, 'WhatsApp')]) : null,
       el('a', { class: 'b sec', href: 'mailto:hola@amoinvitar.com?subject=' + encodeURIComponent(tituloTipo() + ' · ' + nombres()) }, [ic('mail'), el('span', {}, 'Email')])]);
   }
-  var tituloTipo = function () { return S.evento.tipo === 'empresarial' ? 'Invitación web corporativa' : 'Invitación web a medida'; };
+  var tituloTipo = function () { return S.evento.producto === 'std-tarjeta-medida' ? 'Save The Date a medida' : S.evento.producto === 'std-web-medida' ? 'Save The Date web a medida' : S.evento.tipo === 'empresarial' ? 'Invitación web corporativa' : 'Invitación web a medida'; };
   var nombres = function () { return [datos.nombres && datos.nombres.a, datos.nombres && datos.nombres.b].filter(Boolean).join(' & '); };
 
   // ── 1) Ideas para el diseño ──
   function vistaIdeas() {
     pintaPasos('ideas');
-    var v = el('div', {}, [cabeza('idea', 'Ideas para el diseño', 'Aquí nos podrás dar una idea del diseño y estilo que buscas en tu invitación, lo más detallada posible, para que el equipo de diseño pueda llevarla a cabo.'), volverCatalogo(), avisoGuardar()]);
+    var v = el('div', {}, [cabeza('idea', 'Ideas para el diseño', esStd() ? 'Aquí nos podrás dar una idea del diseño y estilo que buscas en tu Save The Date, lo más detallada posible, para que el equipo de diseño pueda llevarla a cabo.' : 'Aquí nos podrás dar una idea del diseño y estilo que buscas en tu invitación, lo más detallada posible, para que el equipo de diseño pueda llevarla a cabo.'), volverCatalogo(), avisoGuardar()]);
     camposBrief().forEach(function (c) {
       if (/\.tipografiaOtra$/.test(c.id)) return;
       var t = campo(c); if (!t) return;
       if (/\.tipografia$/.test(c.id)) { var otra = camposBrief().filter(function (x) { return /\.tipografiaOtra$/.test(x.id); })[0]; if (otra) { var inp = el('input', { type: 'text', value: leer(datos, otra.id) || '', placeholder: otra.placeholder || '' }); inp.addEventListener('input', function () { cambio(otra.id, inp.value); }); t.append(el('p', { class: 'sub', style: 'margin-top:14px' }, otra.etiqueta), inp); } }
       v.append(t);
     });
+    // README (ronda 144): la Save The Date se envía directo desde las ideas (no tiene secciones)
+    if (esStd()) {
+      var falta = faltanEnviar(); v.append(cajaFaltan(falta) || el('span'));
+      $('#vista').replaceChildren(v); actualizar();
+      pie(null, el('button', { class: 'b grande', type: 'button', disabled: falta.length ? true : null, onclick: enviar }, [ic('enviar'), el('span', {}, 'Enviar al equipo de diseño')]));
+      return;
+    }
     $('#vista').replaceChildren(v); actualizar();
     pie(null, el('button', { class: 'b grande', type: 'button', onclick: function () { ir('secciones'); } }, [el('span', {}, 'Siguiente'), ic('flecha')]));
   }
@@ -414,18 +425,19 @@
     form.querySelector('.google span').innerHTML = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.3-4.7 7l7.3 5.7c4.3-4 7.2-9.9 7.2-17.2z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.7-3.9-13.6-9.6l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
     $('#vista').replaceChildren(el('div', { class: 'tarjeta estado' }, [el('div', { class: 'ic-grande' }, ic('usuario')), el('h1', {}, 'Ingresa con tu cuenta'),
       el('p', { class: 'bajada' }, 'Para que podamos registrar tu personalización, necesitamos que te identifiques con Google o tu email. Descuida: no es un compromiso de compra ni tendrás que ingresar tarjetas.'), form]));
-    pie(el('button', { class: 'b sec', type: 'button', onclick: function () { ir('secciones'); } }, [ic('atras'), el('span', {}, 'Atrás')]), el('span'));
+    pie(el('button', { class: 'b sec', type: 'button', onclick: function () { ir(esStd() ? 'ideas' : 'secciones'); } }, [ic('atras'), el('span', {}, 'Atrás')]), el('span'));
   }
 
   // ── 4) Recibido / 5) Pago / 6) Gracias ──
   function lineaTiempo(n) {
-    var L = [['Proyecto enviado', 'check'], ['Revisión del equipo de diseño', 'lupa'], ['Pago de la invitación', 'tarjeta'], ['Diseño de tu invitación', 'pincel'], ['Primera versión lista: completas tu panel', 'corazon']];
+    var L = esStd() ? [['Proyecto enviado', 'check'], ['Revisión del equipo de diseño', 'lupa'], ['Pago de la Save The Date', 'tarjeta'], ['Diseño de tu Save The Date', 'pincel'], ['Primera versión lista', 'corazon']]
+      : [['Proyecto enviado', 'check'], ['Revisión del equipo de diseño', 'lupa'], ['Pago de la invitación', 'tarjeta'], ['Diseño de tu invitación', 'pincel'], ['Primera versión lista: completas tu panel', 'corazon']];
     return el('div', { class: 'linea-tiempo' }, L.map(function (x, i) { return el('div', { class: i < n ? 'ok' : i === n ? 'ahora' : '' }, [ic(i < n ? 'check' : x[1]), el('span', {}, x[0])]); }));
   }
   function vistaRecibido() {
     pintaPasos('revision');
     $('#vista').replaceChildren(el('div', { class: 'tarjeta estado' }, [el('div', { class: 'ic-grande' }, ic('check')), el('h1', {}, 'Gracias, recibimos tu proyecto'),
-      el('p', { class: 'bajada', style: 'margin-bottom:10px' }, 'El equipo de diseño va a evaluar tu idea de diseño para la invitación a la brevedad. Si todo está bien, te avisaremos que estamos listos para crear tu invitación y puedas realizar el pago para que nos pongamos manos a la obra.'),
+      el('p', { class: 'bajada', style: 'margin-bottom:10px' }, esStd() ? 'El equipo de diseño va a evaluar tu idea de diseño para la Save The Date a la brevedad. Si todo está bien, te avisaremos que estamos listos para crearla y puedas realizar el pago para que nos pongamos manos a la obra.' : 'El equipo de diseño va a evaluar tu idea de diseño para la invitación a la brevedad. Si todo está bien, te avisaremos que estamos listos para crear tu invitación y puedas realizar el pago para que nos pongamos manos a la obra.'),
       el('p', { class: 'bajada' }, 'Si tenemos cualquier duda, el diseñador a cargo de tu proyecto te va a contactar y, desde luego, tú nos puedes contactar las veces que necesites.'),
       contactos(), lineaTiempo(1)]));
     $('#pie').hidden = true;
@@ -434,7 +446,7 @@
     pintaPasos('pago');
     var precio = el('div', { class: 'precio' }, (S.plan && S.plan.aPagar && S.plan.aPagar.texto) || '');
     var medios = el('div', { class: 'medios' }), paisF = el('select', {}), cupon = el('input', { type: 'text', placeholder: 'Cupón (opcional)', maxlength: 30 }), error = el('p', { class: 'error' });
-    var boton = el('button', { class: 'b grande', type: 'button' }, [ic('tarjeta'), el('span', {}, 'Pagar mi invitación')]);
+    var boton = el('button', { class: 'b grande', type: 'button' }, [ic('tarjeta'), el('span', {}, esStd() ? 'Pagar mi Save The Date' : 'Pagar mi invitación')]);
     var cotizar = function () {
       fetch('/api/tienda/cotizar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ borrador: { evento: ID, clave: CLAVE }, cupon: cupon.value, paisFact: paisF.value || undefined }) }).then(function (x) { return x.json(); }).then(function (r) {
         if (!paisF.dataset.listo && r.paisIp && window.AI_PAISES_FACT) { window.AI_PAISES_FACT(paisF, r.paisIp); paisF.dataset.listo = '1'; }
@@ -453,8 +465,8 @@
         .catch(function (e) { error.textContent = e.message; boton.disabled = false; });
     });
     $('#vista').replaceChildren(el('div', { class: 'tarjeta estado' }, [el('div', { class: 'ic-grande' }, ic('pincel')), el('h1', {}, 'Estamos listos para crear tu diseño'),
-      el('p', { class: 'bajada' }, 'Estamos entusiasmados en hacer realidad tu proyecto. Para que podamos comenzar a crear tu diseño, debes realizar el pago de tu invitación. Recuerda que es un pago único y, una vez lista la primera versión de tu diseño, podrás pedirnos los cambios y ajustes que quieras y empezar a completar los datos y textos de cada sección.'),
-      precio, el('p', { class: 'ayuda' }, 'Pago único · incluye todas las secciones'), medios,
+      el('p', { class: 'bajada' }, esStd() ? 'Estamos entusiasmados en hacer realidad tu proyecto. Para que podamos comenzar a crear tu diseño, debes realizar el pago de tu Save The Date. Recuerda que es un pago único y, una vez lista la primera versión de tu diseño, podrás pedirnos los cambios y ajustes que quieras.' : 'Estamos entusiasmados en hacer realidad tu proyecto. Para que podamos comenzar a crear tu diseño, debes realizar el pago de tu invitación. Recuerda que es un pago único y, una vez lista la primera versión de tu diseño, podrás pedirnos los cambios y ajustes que quieras y empezar a completar los datos y textos de cada sección.'),
+      precio, el('p', { class: 'ayuda' }, esStd() ? 'Pago único' : 'Pago único · incluye todas las secciones'), medios,
       el('label', { class: 'campo-pago' }, [el('span', {}, 'País de facturación'), paisF]), el('div', { class: 'campo-pago' }, cupon), error, boton,
       el('p', { class: 'ayuda', style: 'margin:22px 0 10px' }, '¿Tienes dudas? Escríbenos.'), contactos(), lineaTiempo(2)]));
     $('#pie').hidden = true;
@@ -469,7 +481,7 @@
   }
 
   function pintaPie() {
-    if (VISTA !== 'secciones') return;
+    if (VISTA !== 'secciones' && !(VISTA === 'ideas' && esStd())) return;
     var falta = faltanEnviar(), b = $('#pie-c .b.grande'); if (b) b.disabled = falta.length ? true : null;
   }
   function ir(vista, ancla) {
@@ -489,12 +501,12 @@
         document.body.appendChild(el('a', { id: 'como-admin', class: 'como-admin', title: 'Solo lo ves vos (administración)', href: '/panel/' + ID + '?' + q.toString() }, '⚙ Entrar como administrador (panel completo)'));
       }
       // Con el diseño listo (o si no es una invitación a medida), al panel
-      if (md.listo || S.evento.estado === 'publicado' || S.evento.producto !== 'a-medida') { location.replace('/panel/' + ID + location.search.replace(/[?&](enviar|vincular)=1/g, '')); return; }
+      if (md.listo || S.evento.estado === 'publicado' || ['a-medida', 'std-tarjeta-medida', 'std-web-medida'].indexOf(S.evento.producto) < 0) { location.replace('/panel/' + ID + location.search.replace(/[?&](enviar|vincular)=1/g, '')); return; }
       if (S.evento.paquete && S.evento.paquete !== 'borrador') return ir('gracias');
       if (md.aprobado) return ir('pago');
       if (md.enviado) return ir('recibido');
       var guardada = null; try { guardada = sessionStorage.getItem('ai-medida-' + ID); } catch (e) { /* nada */ }
-      ir(guardada === 'secciones' ? 'secciones' : 'ideas');
+      ir(guardada === 'secciones' && !esStd() ? 'secciones' : 'ideas');
     });
   }
   // Volver de entrar con la cuenta: guardar en la cuenta y, si venía de «Enviar», enviar

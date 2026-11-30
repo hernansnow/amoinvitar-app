@@ -726,7 +726,8 @@ async function esquemaDe(env, url, ev, datos = ev.datos, { admin = false } = {})
 // el panel lleva a la página paso a paso (/medida/<id>). El administrador sigue entrando al panel.
 async function aMedidaEnPasos(env, request, url, idEv) {
   const ev = await almacenDe(env).evento(idEv).catch(() => null);
-  if (!ev || ev.producto !== 'a-medida' || ev.empresaId || ev.datos.medida?.listo || ev.estado === 'publicado') return null;
+  // README (ronda 144): también la Save The Date a medida (tarjeta o web): paso a paso hasta que el diseño esté listo
+  if (!ev || !['a-medida', 'std-tarjeta-medida', 'std-web-medida'].includes(ev.producto) || ev.empresaId || ev.datos.medida?.listo || ev.estado === 'publicado') return null;
   // README (ronda 134): el panel viejo de a medida ya no se muestra; solo el administrador lo abre a propósito (?admin=1, desde la consola)
   if (url.searchParams.get('admin') === '1' && (await usuarioActual(request, env).catch(() => null))?.esAdmin) return null;
   return Response.redirect(new URL(`/medida/${idEv}${url.search}`, url.origin).href, 302);
@@ -1065,6 +1066,8 @@ async function apiPanel(env, request, url, partes) {
     ev.datos.std = { ...(ev.datos.std || {}), tipo: 'tarjeta' };
     await almacenDe(env).guardarEvento(ev);
   }
+  // README (ronda 144): la Save The Date vinculada que se borró (desde Mis invitaciones): la invitación vuelve a ofrecer crearla
+  if (ev.datos.std?.vinculado?.id && !(await almacen.evento(ev.datos.std.vinculado.id).catch(() => null))) { delete ev.datos.std.vinculado; await almacen.guardarEvento(ev); }
   const esquema = await esquemaDe(env, url, ev, ev.datos, { admin });
 
   // README (ronda 82): la última vez que el cliente entró a su panel (el administrador no cuenta), para la consola
@@ -1235,7 +1238,7 @@ async function apiPanel(env, request, url, partes) {
     const tipoStd = ev.datos.std?.tipo || esquema.pasos.find((p) => p.id === 'std')?.campos.find((c) => c.id === 'std.tipo')?.defecto;
     if (std ? !['tarjeta-medida', 'web-medida'].includes(tipoStd) : !['a-medida', 'std-tarjeta-medida', 'std-web-medida'].includes(ev.producto)) return json({ error: 'No es un diseño a medida' }, 400);
     // README (ronda 133): la invitación a medida se envía con las ideas para el diseño (el resto se completa con el diseño listo)
-    const soloBrief = !std && ev.producto === 'a-medida';
+    const soloBrief = !std && ['a-medida', 'std-tarjeta-medida', 'std-web-medida'].includes(ev.producto); // README (ronda 144): también la Save The Date a medida suelta
     const faltan = faltantes(esquema, ev.datos).filter((x) => (std ? x.paso === 'std' : !soloBrief || x.paso === 'brief'));
     if (faltan.length) return json({ error: 'faltan', faltan }, 422);
     // README (ronda 133): para enviar el proyecto hay que entrar con la cuenta (Google o mail): así el equipo puede contactar
@@ -1306,6 +1309,20 @@ async function apiPanel(env, request, url, partes) {
   }
   // Generar una tarjeta (Save The Date o agradecimiento): el panel arma el JPG y lo sube;
   // aquí queda guardada y fija. Hace falta tenerla pagada (la Save The Date viene con Premium y Deluxe).
+  // README (ronda 144): la Save The Date (web o a medida) creada desde la invitación con su propio panel: queda vinculada (la
+  // invitación muestra «Editar / administrar Save The Date») y no se cobra en la invitación (se paga en su panel)
+  if (accion === 'vincularStd' && request.method === 'POST') {
+    const { id: idStd, clave: claveStd } = await request.json().catch(() => ({}));
+    const otro = await almacen.evento(String(idStd || '').slice(0, 40)).catch(() => null);
+    if (!otro || !igual(String(claveStd || ''), otro.clave) || !['std-web', 'std-web-medida', 'std-tarjeta-medida'].includes(otro.producto)) return json({ error: 'Save The Date no válida' }, 400);
+    ev.datos.std = { ...(ev.datos.std || {}), vinculado: { id: otro.id, clave: otro.clave, producto: otro.producto } };
+    ev.datos.secciones = { ...(ev.datos.secciones || {}), std: true };
+    await almacen.guardarEvento(ev);
+    otro.datos = { ...otro.datos, origen: { id: ev.id }, ...(ev.datos.variante ? { variante: ev.datos.variante } : {}), ...(ev.datos.zonaHoraria ? { zonaHoraria: ev.datos.zonaHoraria } : {}) };
+    await almacen.guardarEvento(otro);
+    if (usuario) await almacen.darAcceso(otro.id, usuario.id, 'cliente').catch(() => {});
+    return json({ ok: true, vinculado: ev.datos.std.vinculado });
+  }
   if (accion === 'tarjeta' && request.method === 'POST') {
     const { clase, url: imagen, reabrir, verificar } = await request.json();
     if (!['std', 'agradecimiento'].includes(clase)) return json({ error: 'Tarjeta desconocida' }, 400);

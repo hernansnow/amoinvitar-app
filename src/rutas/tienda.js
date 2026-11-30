@@ -689,7 +689,9 @@ async function estadoProducto(env, request, ev, esquema) {
   const base = medida ? (A_MEDIDA[ev.aMedida || 'personalizado']?.deluxe || 0) : (PRODUCTOS[ev.producto]?.precio || 0);
   const pagado = ev.paquete !== 'borrador';
   // README (ronda 106): también los modelos simples y la STD web cobran sus complementos (cambio de diseño, idioma adicional)
-  const elegidos = complementos(esquema, ev.datos).filter((x) => EXTRAS[x]);
+  // README (ronda 144): la tarjeta suelta (Save The Date, con foto, agradecimiento) ES el producto: no se suma otra vez como
+  // complemento (se cobraba dos veces: 18 € + 18 €)
+  const elegidos = complementos(esquema, ev.datos).filter((x) => EXTRAS[x] && x !== ev.producto);
   const ya = ev.datos.extras || [];
   const extrasAPagar = elegidos.filter((x) => !ya.includes(x));
   const eur = (pagado ? 0 : base) + extrasAPagar.reduce((t, x) => t + (EXTRAS[x]?.precio || 0), 0);
@@ -779,7 +781,7 @@ export async function empezar(request, env) {
   // Sin cuenta: el navegador recuerda el borrador (al entrar con la cuenta se suma solo a "Mi cuenta")
   const previos = (getCookie(request, 'ai_bor') || '').split(',').filter((x) => /^ev_[a-z0-9]+:[a-z0-9]+$/i.test(x));
   const lista = [...new Set([`${ev.id}:${ev.clave}`, ...previos])].slice(0, 20).join(',');
-  return json({ id: ev.id, clave: ev.clave, panel: `/${ev.producto === "a-medida" ? "medida" : "panel"}/${ev.id}?k=${ev.clave}` } /* README (ronda 133) */, 201,
+  return json({ id: ev.id, clave: ev.clave, panel: `/${["a-medida", "std-tarjeta-medida", "std-web-medida"].includes(ev.producto) ? "medida" : "panel"}/${ev.id}?k=${ev.clave}` } /* README (ronda 133) */, 201,
     usuario ? {} : { 'set-cookie': cookie('ai_bor', lista, { maxAge: 365 * 86400, secure: isSecureRequest(request) }) });
 }
 
@@ -834,6 +836,6 @@ async function empezarProducto(request, env, b, producto) {
   if (usuario) await almacen.darAcceso(ev.id, usuario.id, 'cliente');
   const previos = (getCookie(request, 'ai_bor') || '').split(',').filter((x) => /^ev_[a-z0-9]+:[a-z0-9]+$/i.test(x));
   const lista = [...new Set([`${ev.id}:${ev.clave}`, ...previos])].slice(0, 20).join(',');
-  return json({ id: ev.id, clave: ev.clave, panel: `/${ev.producto === "a-medida" ? "medida" : "panel"}/${ev.id}?k=${ev.clave}` } /* README (ronda 133): a medida, paso a paso */, 201,
+  return json({ id: ev.id, clave: ev.clave, panel: `/${["a-medida", "std-tarjeta-medida", "std-web-medida"].includes(ev.producto) ? "medida" : "panel"}/${ev.id}?k=${ev.clave}` } /* README (ronda 133): a medida, paso a paso */, 201,
     usuario ? {} : { 'set-cookie': cookie('ai_bor', lista, { maxAge: 365 * 86400, secure: isSecureRequest(request) }) });
 }
