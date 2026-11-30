@@ -340,3 +340,4 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
 - Albunear: los pasos «para conectar todo» de su `CLAUDE.md` (links con país, moneda en `crearAlbum`, eventos nuevos).
 - «Últimos mensajes» vacío que vio el dueño como administrador: no se pudo reproducir. Probablemente fue la caché
   (archivos del panel sin versión). Si vuelve a pasar, versionar los js/css del panel.
+- **Ronda 143**: avisos flotantes (panel, tablero Pro, a medida, consola, editor de diseño) con puntas casi rectas (8px) en lugar de píldora; en el celular, arriba de la barra de pago.

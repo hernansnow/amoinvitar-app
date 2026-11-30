@@ -317,7 +317,7 @@ details.pegar textarea { margin-top: 8px; }
 .faltan ul { margin: 6px 0 0; padding-left: 20px; }
 .faltan a { color: inherit; }
 
-.aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f2421; color: #fff; padding: 10px 18px; border-radius: 999px; z-index: 60; max-width: calc(100% - 32px); box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f2421; color: #fff; padding: 10px 18px; border-radius: 8px; /* README (ronda 143): puntas casi rectas (los avisos largos ocupan varias líneas) */ z-index: 60; max-width: calc(100% - 32px); box-shadow: 0 6px 24px rgba(0,0,0,.2); }
 .aviso.error { background: var(--peligro); }
 .navegar { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
 .navegar .btn { display: flex; flex-direction: column; align-items: flex-start; white-space: normal; text-align: left; max-width: 48%; border-radius: 14px; padding: 8px 14px; line-height: 1.2; }
@@ -1585,3 +1585,5 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   .tabla-invitados td.inv-grupo::before { order: 2; margin: 0 !important; font-size: .95rem !important; font-weight: 600; color: var(--texto) !important; text-transform: none !important; letter-spacing: 0 !important; }
 }
 .opcion-acceso.apagada { opacity: .45; cursor: default; } /* README (ronda 142): sin lista no se puede con el lugar libre para un grupo */
+/* README (ronda 143): en el celular el aviso va arriba de la barra de abajo (no tapa el botón de pago) */
+@media (max-width: 1023px) { .aviso { bottom: calc(84px + env(safe-area-inset-bottom)); } }
