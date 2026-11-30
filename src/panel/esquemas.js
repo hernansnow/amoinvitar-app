@@ -790,11 +790,18 @@ export function planNecesario(esquema, datos, { gratisPosible = false } = {}) {
 }
 
 // README (ronda 146): reglas nuevas de los planes Gratis y Basic. Solo para las invitaciones creadas desde esta ronda
-// (datos.reglas >= 146); las anteriores siguen con lo que tenían: hasta 35 invitados en Gratis, todas las preguntas de la
+// (datos.reglas >= 146) y los borradores sin activar (ronda 147: sellarReglas); las ya activadas siguen con lo que tenían: hasta 35 invitados en Gratis, todas las preguntas de la
 // confirmación desde Gratis y el mensaje para los anfitriones en Basic.
 export const REGLAS_ACTUALES = 146;
 export const reglasNuevas = (datos) => Number(datos?.reglas || 0) >= 146;
 export const limiteGratis = (datos) => (reglasNuevas(datos) ? 20 : 35);
+// README (ronda 147): las condiciones anteriores solo se respetan en las invitaciones ya activadas (pagadas o activadas
+// gratis). Un borrador sin activar (también los de antes de la ronda 146) pasa a las reglas nuevas. Devuelve si cambió.
+export function sellarReglas(ev) {
+  if (!ev?.datos || ev.producto !== 'invitacion' || ev.empresaId || reglasNuevas(ev.datos) || ev.paquete !== 'borrador') return false;
+  ev.datos.reglas = REGLAS_ACTUALES;
+  return true;
+}
 const PREGUNTAS_BASIC = ['rsvp.preguntas.comida', 'rsvp.preguntas.alcohol', 'rsvp.preguntas.ninos', 'rsvp.preguntas.traslado'];
 function conReglas146(pasos, datos, { gratis, empresa }) {
   if (!reglasNuevas(datos) || empresa) return pasos;

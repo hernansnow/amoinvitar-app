@@ -26,7 +26,7 @@ import { MODELOS, TIPOS_EVENTO, CON_TARJETA_STD, modelo as buscarModelo, nombreM
 import { varianteDePais } from '../textos/index.js';
 import { varianteVisitante, bautizoVisitante, sweet16Visitante } from '../sitio/visitante.js';
 import { diceBautizo } from '../sitio/variantes.js';
-import { planNecesario, complementos, NIVELES, REGLAS_ACTUALES, limiteGratis } from '../panel/esquemas.js';
+import { planNecesario, complementos, NIVELES, REGLAS_ACTUALES, limiteGratis, sellarReglas } from '../panel/esquemas.js';
 import { venceEvento, fechaEvento } from '../vencimiento.js';
 import { ZONAS } from '../datos/zonas.js';
 import { idiomaPara, recordarIdioma, idiomaDeRequest } from '../lib/idioma-mail.js'; // README (ronda 118)
@@ -717,6 +717,7 @@ async function estadoProducto(env, request, ev, esquema) {
 export async function validarBorrador(env, request, b, { esquemaDe }) {
   const ev = await almacenD1(env).evento(str(b.evento, 40));
   if (!ev) throw new HttpError(404, 'Invitación no encontrada');
+  if (sellarReglas(ev)) await almacenD1(env).guardarEvento(ev); // README (ronda 147): borrador sin activar → reglas nuevas
   const usuario = await usuarioActual(request, env);
   const clave = str(b.clave, 64);
   const permitido = (clave && clave === ev.clave) || (usuario && (usuario.esAdmin || await almacenD1(env).tieneAcceso(ev.id, usuario.id)));

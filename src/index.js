@@ -33,7 +33,7 @@ import { mesaHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
 import { avisoRespuesta } from './avisos.js';
-import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis } from './panel/esquemas.js';
+import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
 import { MODELOS_GRATIS, A_MEDIDA, PRODUCTOS } from './catalogo.js';
 import { HttpError } from './lib/util.js';
@@ -746,11 +746,13 @@ function nombresFijos(ev) {
 }
 
 // Plan con el que se ve la invitación: el que ya pagó o, en el borrador, el que piden las secciones elegidas
+// README (ronda 147): también publicada o activada: el cliente ve en su vista previa todo lo que prendió (el plan
+// necesario, aunque no lo haya pagado); los invitados ven solo lo pagado (recortarSinPagar en la página pública)
 async function planVista(env, url, ev) {
-  if (ev.producto !== 'invitacion' || ev.estado === 'publicado') return ev.paquete;
+  if (ev.producto !== 'invitacion' || ev.empresaId) return ev.paquete;
   const m = MODELOS.find((x) => x.id === ev.modelo);
   const plan = planNecesario(await esquemaDe(env, url, ev), ev.datos, { gratisPosible: !!(m && (m.gratis || MODELOS_GRATIS.includes(m.id))) });
-  if (plan === 'gratis' && !['premium', 'deluxe'].includes(ev.paquete)) return 'gratis';
+  if (plan === 'gratis' && ['gratis', 'borrador'].includes(ev.paquete)) return 'gratis'; // README (ronda 147): una Basic pagada no vuelve a Gratis
   const pagado = ['basic', 'premium', 'deluxe'].indexOf(ev.paquete);
   const necesario = ['basic', 'premium', 'deluxe'].indexOf(plan === 'gratis' ? 'basic' : plan);
   return ['basic', 'premium', 'deluxe'][Math.max(pagado, necesario, 0)];
@@ -1045,6 +1047,9 @@ async function apiPanel(env, request, url, partes) {
   const ev = await eventoConClave(env, request, url, id);
   if (!ev) return json({ error: 'Sin permiso' }, 403);
   const almacen = almacenDe(env);
+  // README (ronda 147): las condiciones anteriores de Gratis/Basic solo quedan para las invitaciones ya activadas;
+  // un borrador sin activar pasa a las reglas nuevas (20 invitados, preguntas Basic, mensaje Premium)
+  if (sellarReglas(ev)) await almacen.guardarEvento(ev);
   // Superusuario (administrador de Amo Invitar): edita todo, sin las restricciones de publicada
   const usuario = await usuarioActual(request, env);
   // README (ronda 95): «Ver como cliente»: el administrador pide el panel sin sus permisos (x-como-cliente: 1)
@@ -1398,7 +1403,8 @@ async function apiPanel(env, request, url, partes) {
       };
     });
     // README (ronda 32): el plan Gratis admite hasta 35 invitados
-    const esGratis = ev.paquete === 'gratis' || (ev.datos.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(ev.paquete));
+    // README (ronda 147): solo si lo que tiene prendido sigue siendo Gratis (con la lista de invitados, que es Premium, carga sin tope)
+    const esGratis = !['basic', 'premium', 'deluxe'].includes(ev.paquete) && planNecesario(esquema, ev.datos, { gratisPosible: true }) === 'gratis';
     const tope = esGratis ? limiteGratis(ev.datos) : 0; // README (ronda 146): 20 en las nuevas
     if (tope && lista.length > tope) return json({ error: `El plan Gratis admite hasta ${tope} invitados. Mejora tu plan para sumar más.`, tope }, 400);
     await almacen.guardarInvitados(ev.id, lista);
@@ -1667,7 +1673,10 @@ async function vistaPrevia(env, url, request, id) {
   if (!base) return html('<p style="font-family:sans-serif;text-align:center;padding:40px">La vista previa aparece cuando el diseño está listo.</p>');
   const empresa = ev.empresaId ? await almacenDe(env).empresa(ev.empresaId) : null;
   const mj = await modeloJSON(env, base, url.origin, ev.tipo);
-  const evento = conFotosDeMuestra({ ...paraMotor(ev), modelo: base, paquete: await planVista(env, url, ev) }, mj);
+  const planV = await planVista(env, url, ev);
+  // README (ronda 147): «gratis» sale del plan de la vista (antes, de lo pagado: una Gratis activada con la cuenta
+  // regresiva prendida la cobraba pero no la mostraba)
+  const evento = conFotosDeMuestra({ ...paraMotor(ev), modelo: base, paquete: planV === 'gratis' ? 'basic' : planV, gratis: planV === 'gratis' }, mj);
   // Con lista de invitados se ve como la ve el primero de la lista (o un ejemplo)
   let invitado = null;
   if (usaLista(ev.datos)) {
@@ -1676,9 +1685,14 @@ async function vistaPrevia(env, url, request, id) {
     const EJEMPLO = { es: 'Nombre del invitado', en: 'Guest name', pt: 'Nome do convidado', fr: 'Nom de l’invité', it: 'Nome dell’invitato', de: 'Name des Gastes', nl: 'Naam van de gast', ca: 'Nom del convidat' };
     invitado = lista[0] || { codigo: 'ejemplo', nombre: EJEMPLO[String(ev.datos.variante || 'es').slice(0, 2)] || EJEMPLO.es, pases: 1, mesa: '1' };
   }
-  const r = await pagina(env, url, evento, { marca: await marcaEfectiva(env, empresa), sinSobre: true, prueba: true, invitado, forzarPropio, avisoDemo: !!ev.empresaId && !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
+  // README (ronda 147): ?sobre=1 (al prenderlo en el panel): esa vez se ve el sobre de apertura
+  const r = await pagina(env, url, evento, { marca: await marcaEfectiva(env, empresa), sinSobre: url.searchParams.get('sobre') !== '1', prueba: true, invitado, forzarPropio, avisoDemo: !!ev.empresaId && !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
   // README (ronda 85): abierta fuera del panel y sin activar: un aviso de que solo la ve el cliente hasta pagar
-  return ev.estado === 'publicado' || ev.empresaId ? r : conAvisoDueno(r, ev, 'sinPagar', `/panel/${ev.id}?k=${ev.clave}`, true);
+  if (ev.empresaId) return r;
+  if (ev.estado !== 'publicado') return conAvisoDueno(r, ev, 'sinPagar', `/panel/${ev.id}?k=${ev.clave}`, true);
+  // README (ronda 147): publicada con algo agregado sin pagar: el aviso de que solo lo ve el cliente
+  const debe = await tienda.estadoPlan(env, request, ev, await esquemaDe(env, url, ev)).then((pl) => (pl?.aPagar?.eur || 0) > 0).catch(() => false);
+  return debe ? conAvisoDueno(r, ev, 'pendiente', `/panel/${ev.id}?k=${ev.clave}`, true) : r;
 }
 
 // README (ronda 85): aviso chico abajo de la invitación, solo para el dueño, en el idioma de la invitación

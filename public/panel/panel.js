@@ -79,7 +79,9 @@ const estado = (t) => { $('#estado-guardado').textContent = t; };
 // ── Guardado automático ───────────────────────────────────────────────
 // Campos que copian a otro mientras el cliente no los cambie (texto de la dirección)
 let espejos = [];
+let verSobre = false; // README (ronda 147): la próxima vista previa muestra el sobre de apertura
 function cambio(ruta, valor, { rearmar = false } = {}) {
+  if (ruta === 'portada.sobre' && valor === true) verSobre = true;
   const antes = leer(datos, ruta) ?? '';
   // README (ronda 92): un campo del paso depende de este (desactivarSi): se vuelve a dibujar el paso
   if (pasoActual?.campos?.some((x) => x.desactivarSi?.campo === ruta) && !!valor !== !!antes) setTimeout(() => dibujarPaso(), 0);
@@ -181,7 +183,9 @@ function cargarPrevia() {
       frente.classList.add('atras'); frente.setAttribute('aria-hidden', 'true'); frente.setAttribute('tabindex', '-1');
     }, 120);
   };
-  atras.src = `/vista/${id}?k=${encodeURIComponent(clave)}&t=${Date.now()}`;
+  // README (ronda 147): recién prendido el sobre de apertura, esa vez la vista previa lo muestra
+  const conSobre = verSobre; verSobre = false;
+  atras.src = `/vista/${id}?k=${encodeURIComponent(clave)}&t=${Date.now()}${conSobre ? '&sobre=1' : ''}`;
 }
 function refrescarPrevia() {
   clearTimeout(previaTimer);
@@ -928,7 +932,7 @@ function campoInvitados() {
   const caja = el('div');
   let lista = S.invitados.map((i) => ({ ...i }));
   // README (ronda 32): el plan Gratis admite hasta 35 invitados (el servidor también lo controla)
-  const TOPE = (S.evento?.paquete === 'gratis' || (S.evento?.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(S.evento?.paquete)) || datos.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(S.evento?.paquete)) ? (S.plan?.topeGratis || 35) /* README (ronda 146): 20 en las nuevas */ : 0;
+  const TOPE = S.plan?.plan === 'gratis' ? (S.plan?.topeGratis || 35) : 0; // README (ronda 147): solo mientras siga en Gratis
   let t = null;
   const guardarLista = () => { clearTimeout(t); t = setTimeout(async () => {
     try {
