@@ -169,6 +169,56 @@ function separadores(doc) {
   }
 }
 
+// ── README (ronda 141): lugar extra (previo) ──────────────────────────────
+// Cada tarjeta de lugar es la columna (.col-…) de una .row que tiene su título, lugar o fecha. El lugar extra es una copia
+// de la tarjeta de la celebración (mismo estilo) que va antes de la ceremonia (o de la celebración si no hay ceremonia
+// aparte); los diseños que ya traen la suya (Travel) la usan. Con el lugar extra ninguna tarjeta lleva ícono, y en la
+// computadora van de a dos: las dos primeras arriba y la tercera abajo, centrada.
+const ICONO_LUGAR = /icon|party|anillo|rings|church|iglesia|ornamental|fiesta|bonete|globo|travel-icono/i;
+function tarjetasLugar(doc, k) {
+  const vistas = new Set();
+  for (const x of doc.querySelectorAll(['titulo', 'lugarTexto', 'fechaLarga', 'fechaHora'].map((c) => `[data-campo="${k}.${c}"]`).join(','))) {
+    for (let n = x; n && n.parentElement; n = n.parentElement) {
+      if (/(^|\s)col(-[\w-]+)?(\s|$)/.test(n.getAttribute('class') || '') && n.parentElement.classList.contains('row')) { vistas.add(n); break; }
+    }
+  }
+  return [...vistas];
+}
+function lugarPrevio(doc, v) {
+  const propias = tarjetasLugar(doc, 'previo');
+  if (!v.previo?.activo) { propias.forEach((x) => x.remove()); return; }
+  let estilo = false;
+  // Cada tarjeta de la celebración (algunos diseños traen dos versiones de la sección, según la portada)
+  for (const cel of tarjetasLugar(doc, 'celebracion')) {
+    const fila = cel.parentNode;
+    const cer = v.ceremonia?.separada ? tarjetasLugar(doc, 'ceremonia').find((x) => x.parentNode === fila) : null;
+    let p = propias.find((x) => x.parentNode === fila);
+    if (!p) {
+      p = cel.cloneNode(true);
+      const ids = new Set();
+      for (const n of [p, ...p.querySelectorAll('[id]')]) if (n.id) { ids.add(n.id); n.id = `${n.id}-previo`; }
+      for (const n of [p, ...p.querySelectorAll('*')]) {
+        for (const a of [...n.attributes]) {
+          if (a.name.startsWith('data-') && /\bcelebracion\b/.test(a.value)) n.setAttribute(a.name, a.value.replace(/\bcelebracion\b/g, 'previo'));
+          if (['data-src', 'href'].includes(a.name) && a.value.startsWith('#') && ids.has(a.value.slice(1))) n.setAttribute(a.name, `${a.value}-previo`);
+        }
+      }
+      fila.insertBefore(p, cer || cel);
+    }
+    for (const tj of [p, cer, cel].filter(Boolean)) {
+      for (const img of tj.querySelectorAll('img')) if (!img.hasAttribute('data-attr') && ICONO_LUGAR.test(img.getAttribute('src') || '')) img.remove();
+    }
+    // Juntas al centro (sin los márgenes automáticos que las separan) y, con tres, la tercera abajo
+    fila.classList.add('ai-lugares-extra');
+    if (cer) {
+      const salto = doc.createElement('div'); salto.setAttribute('class', 'ai-lugares-salto'); salto.setAttribute('style', 'flex-basis:100%;width:100%;height:0');
+      fila.insertBefore(salto, cel);
+    }
+    estilo = true;
+  }
+  if (estilo) doc.head?.insertAdjacentHTML('beforeend', '<style>.ai-lugares-extra{justify-content:center}@media (min-width:768px){.ai-lugares-extra>[class*="col-"]{margin-left:0!important;margin-right:0!important}}</style>');
+}
+
 // ── data-si / data-no globales ───────────────────────────────────────────
 function condiciones(doc, v) {
   // README (ronda 107): historia sin título (el cliente borró el título): se quita el encabezado entero, en todos los diseños
@@ -191,7 +241,13 @@ function conSaltos(el, texto) {
   s.split('\n').forEach((linea, i) => { if (i) el.append(el.ownerDocument.createElement('br')); el.append(linea); });
 }
 function textos(doc, v, t) {
-  for (const el of todos(doc, '[data-campo]')) { conSaltos(el, valor(v, el.getAttribute('data-campo'))); el.removeAttribute('data-campo'); }
+  // README (ronda 141): los títulos de los lugares y sus 3 letras ya vienen en el idioma de la invitación (o los escribió el
+  // cliente): translate="no" para que los textos fijos (traducirEstaticos) no los cambien (un título «Fiesta» quedaba «Party» con FIE)
+  for (const el of todos(doc, '[data-campo]')) {
+    const ruta = el.getAttribute('data-campo');
+    conSaltos(el, valor(v, ruta)); el.removeAttribute('data-campo');
+    if (/^(ceremonia|celebracion|previo)\.(titulo|codigo|anteriorTitulo|anteriorCodigo)$/.test(ruta)) el.setAttribute('translate', 'no');
+  }
   for (const el of todos(doc, '[data-campo-html]')) { el.innerHTML = String(valor(v, el.getAttribute('data-campo-html')) ?? '').replace(/\r?\n/g, '<br>'); el.removeAttribute('data-campo-html'); }
   for (const el of todos(doc, '[data-t]')) { conSaltos(el, t(el.getAttribute('data-t'))); el.removeAttribute('data-t'); }
   // data-caso: el texto como lo escribe el diseño ("titulo": ¡Nos Casamos! · "oracion": ¡Nos casamos!)
@@ -204,7 +260,7 @@ function textos(doc, v, t) {
   for (const el of todos(doc, '[data-t-html]')) { el.innerHTML = t(el.getAttribute('data-t-html')); el.removeAttribute('data-t-html'); }
   // (antes de data-attr) data-fecha="principal|ceremonia|celebracion" + data-fecha-formato="{dd} • {mm} • {a}": la fecha como la escribe el diseño
   for (const el of todos(doc, '[data-fecha]')) {
-    if (!/^(principal|ceremonia|celebracion)$/.test(el.getAttribute('data-fecha'))) continue; // el botón de confirmar usa data-fecha para la fecha límite
+    if (!/^(principal|ceremonia|celebracion|previo)$/.test(el.getAttribute('data-fecha'))) continue; // el botón de confirmar usa data-fecha para la fecha límite
     const f = v.fechas?.[el.getAttribute('data-fecha')];
     const formato = el.getAttribute('data-fecha-formato') || '{dd} • {mm} • {a}';
     // README (ronda 40): fecha con el mes primero (Estados Unidos, Puerto Rico) y reloj en 12 horas: se cambia el orden del diseño
@@ -304,6 +360,7 @@ export function renderizar(html, v, t, { origen = 'https://amoinvitar.com' } = {
   const { document: doc } = parseHTML(html);
   v.t = t;
   secciones(doc, v);
+  lugarPrevio(doc, v); // README (ronda 141)
   repetir(doc, v);
   condiciones(doc, v);
   separadores(doc);

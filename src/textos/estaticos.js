@@ -68,6 +68,13 @@ const TABLA = {
   'CHECK-IN': ['CHECK-IN', 'CHECK-IN', 'ENREGISTREMENT', 'CHECK-IN', 'CHECK-IN', 'INCHECKEN', 'CHECK-IN'],
   'ENTRETENIMIENTO A BORDO': ['IN-FLIGHT ENTERTAINMENT', 'ENTRETENIMENTO A BORDO', 'DIVERTISSEMENT À BORD', 'INTRATTENIMENTO A BORDO', 'BORDUNTERHALTUNG', 'ENTERTAINMENT AAN BOORD', 'ENTRETENIMENT A BORD'],
   'NORMAS DURANTE EL VUELO': ['IN-FLIGHT RULES', 'REGRAS DURANTE O VOO', 'RÈGLES PENDANT LE VOL', 'REGOLE DURANTE IL VOLO', 'REGELN WÄHREND DES FLUGES', 'REGELS TIJDENS DE VLUCHT', 'NORMES DURANT EL VOL'],
+  // README (ronda 141): el ticket de Travel (portada y lugares)
+  'DESPEGAMOS EN': ['TAKING OFF IN', 'DECOLAMOS EM', 'DÉCOLLAGE DANS', 'DECOLLIAMO TRA', 'ABFLUG IN', 'VERTREK OVER', 'ENLAIREM EN'],
+  'PRIMERA ESCALA': ['FIRST STOP', 'PRIMEIRA ESCALA', 'PREMIÈRE ESCALE', 'PRIMO SCALO', 'ERSTER STOPP', 'EERSTE TUSSENSTOP', 'PRIMERA ESCALA'],
+  'SEGUNDA ESCALA': ['SECOND STOP', 'SEGUNDA ESCALA', 'DEUXIÈME ESCALE', 'SECONDO SCALO', 'ZWEITER STOPP', 'TWEEDE TUSSENSTOP', 'SEGONA ESCALA'],
+  DESTINO: ['DESTINATION', 'DESTINO', 'DESTINATION', 'DESTINAZIONE', 'ZIEL', 'BESTEMMING', 'DESTINACIÓ'],
+  Destino: ['Destination', 'Destino', 'Destination', 'Destinazione', 'Ziel', 'Bestemming', 'Destinació'],
+  Salida: ['Departure', 'Partida', 'Départ', 'Partenza', 'Abflug', 'Vertrek', 'Sortida'],
   'Plan de Vuelo': ['Flight Plan', 'Plano de Voo', 'Plan de vol', 'Piano di volo', 'Flugplan', 'Vluchtplan', 'Pla de vol'],
   'Nuestro Viaje': ['Our Journey', 'Nossa Viagem', 'Notre Voyage', 'Il nostro Viaggio', 'Unsere Reise', 'Onze Reis', 'El nostre Viatge'],
   'Nuestra Boda': ['Our Wedding', 'Nosso Casamento', 'Notre Mariage', 'Il nostro Matrimonio', 'Unsere Hochzeit', 'Onze Bruiloft', 'El nostre Casament'],
@@ -107,15 +114,24 @@ export const PREFIJOS = { 'Tripulación – ': ['Crew – ', 'Tripulação – '
 const MAPA = Object.fromEntries(L.map((l, i) => [l, new Map(Object.entries(TABLA).map(([k, v]) => [k.replace(/\s+/g, ' '), v[i]]))]));
 export const traducePrefijo = (pre, variante) => { const i = L.indexOf(String(variante).slice(0, 2)); return i < 0 || !PREFIJOS[pre] ? pre : PREFIJOS[pre][i]; };
 
+// README (ronda 141): un texto suelto de la tabla, en el idioma de la invitación (los títulos de los lugares por defecto)
+export function traducirFijo(texto, variante) {
+  const m = MAPA[String(variante || '').slice(0, 2)];
+  if (!m || String(variante).startsWith('es')) return texto;
+  return m.get(String(texto || '').replace(/\s+/g, ' ').trim()) || texto;
+}
+
 // En el HTML ya armado: cada texto suelto que sea exactamente uno de la tabla, en el idioma de la invitación
 export function traducirEstaticos(html, variante) {
   const m = MAPA[String(variante || '').slice(0, 2)];
   if (!m || String(variante).startsWith('es')) return html;
-  return html.replace(/>([^<>]+)</g, (todo, t) => {
+  return html.replace(/(<[^<>]*)>([^<>]+)(?=<)/g, (todo, tag, t) => {
+    if (/\stranslate="no"/.test(tag)) return todo; // README (ronda 141): texto del cliente o del motor
+    const sigue = (x) => `${tag}${x}`;
     // Los espacios duros (&#160;) de los costados se mantienen
     const [, ini, medio, fin] = /^((?:\s|&#160;|&nbsp;)*)([\s\S]*?)((?:\s|&#160;|&nbsp;)*)$/.exec(t);
     const k = medio.replace(/&#160;|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     const tr = k && m.get(k);
-    return tr ? `>${ini}${tr}${fin}<` : todo;
+    return tr ? sigue(`>${ini}${tr}${fin}`) : todo;
   });
 }

@@ -150,6 +150,8 @@ function origenAlbum(d) {
   if (d.album?.url && !d.album.origen && !/albunear\.com/i.test(d.album.url)) d.album.origen = 'propio';
   return d;
 }
+// README (ronda 141): cada invitado con su marca del grupo que ve el lugar extra
+const conGrupo = (ev, lista) => { const g = new Set(ev.datos.previo?.grupo || []); return lista.map((i) => ({ ...i, grupo: g.has(i.codigo) })); };
 const TEXTOS_HTML = new Set(['album.texto', 'canciones.texto']);
 function textosPropios(o, pre = '', salida = {}) {
   for (const [k, v] of Object.entries(o || {})) {
@@ -198,7 +200,7 @@ function conIconoPro(h, icono) {
 // README (ronda 128): cartel flotante de las invitaciones publicadas con la demo Event Studio Duo
 const TXT_DEMO = { es: 'Invitación en modo Demo', en: 'Invitation in Demo mode', pt: 'Convite em modo Demo', fr: 'Invitation en mode Démo', it: 'Invito in modalità Demo', de: 'Einladung im Demo-Modus', nl: 'Uitnodiging in demomodus', ca: 'Invitació en mode Demo' };
 const avisoDemoHTML = (v) => `<div id="ai-demo-aviso" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;background:rgba(17,17,17,.9);color:#fff;font:600 13px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap">${TXT_DEMO[String(v || 'es').slice(0, 2)] || TXT_DEMO.es}</div>`;
-async function pagina(env, url, evento, { demo = false, invitado = null, marca = null, sinSobre = false, prueba = false, forzarPropio = false, idPropio = null, avisoDemo = false } = {}) {
+async function pagina(env, url, evento, { demo = false, invitado = null, marca = null, sinSobre = false, prueba = false, forzarPropio = false, idPropio = null, avisoDemo = false, verGrupo = false } = {}) {
   // README (ronda 57): diseño propio (carpeta de la invitación sobre la del modelo base). En a medida/corporativo,
   // el modelo base es el punto de partida del diseño.
   const propio = demo ? null : propioDe(evento, forzarPropio);
@@ -226,7 +228,9 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
   if (evento.historia?.sinTitulo) propios['historia.titulo'] = ' '; // README (ronda 92): relato sin título (en cualquier diseño base)
   const t = traductor(evento.tipo, v, propios, nombresDe(evento.nombres), modelo, { bautizo: evento.bautizo, sweet16: evento.sweet16 });
   const rutas = { comun: '/comun', modelo: propio ? rutaPropia(idP, propio) : `/modelos/${evento.modelo}`, api: '/api' };
-  const vista = armarVista({ evento, modelo, t, variante: v, rutas, demo, invitado, marca });
+  // README (ronda 141): el lugar extra solo para un grupo lo ven: el dueño, la vista previa y quien abre el link del grupo (?g=)
+  const conGrupo = !demo && (verGrupo || sinSobre || prueba || (!!evento.previo?.clave && url.searchParams.get('g') === evento.previo.clave));
+  const vista = armarVista({ evento, modelo, t, variante: v, rutas, demo, invitado, marca, verGrupo: conGrupo });
   vista.idiomas = { lista: idiomas, actual: v, banderas: Object.fromEntries(idiomas.map((x) => [x.slice(0, 2), banderaDe(x.slice(0, 2), evento)])) };
   vista.prueba = prueba;
   if (sinSobre) { // la vista previa del panel abre directo (sin sobre ni ventana de bienvenida)
@@ -423,9 +427,9 @@ async function publicada(env, url, request, tipo, slug, ctx = null) {
     const u = acc.dueno ? null : await usuarioActual(request, env).catch(() => null);
     const delEquipo = acc.dueno || (u && (u.esAdmin || await almacen.tieneAcceso(ev.id, u.id).catch(() => false)));
     if (!delEquipo) await almacen.visita(ev.id, invitado.codigo).catch(() => {});
-    invitado = { ...invitado, respuesta: await almacen.respuestaDe(ev.id, invitado.codigo).catch(() => null), pase: !!ev.datos.admin?.checkin };
+    invitado = { ...invitado, respuesta: await almacen.respuestaDe(ev.id, invitado.codigo).catch(() => null), pase: !!ev.datos.admin?.checkin, grupo: (ev.datos.previo?.grupo || []).includes(invitado.codigo) };
   }
-  let r = await pagina(env, url, evento, { invitado, marca, avisoDemo: !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
+  let r = await pagina(env, url, evento, { invitado, marca, verGrupo: !!acc.dueno, avisoDemo: !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
   if (acc.dueno && pendiente) r = await conAvisoDueno(r, ev, 'pendiente', `/panel/${ev.id}?k=${ev.clave}`);
   if (acc.cookie) r.headers.append('set-cookie', acc.cookie);
   return r;
@@ -1023,7 +1027,7 @@ async function refrescarPlaylist(env, id) {
 
 // Link de Google Maps de cada lugar → lo que necesita el mapa (se lee una vez por link)
 async function leerMapas(datos) {
-  for (const p of ['ceremonia', 'celebracion']) {
+  for (const p of ['ceremonia', 'celebracion', 'previo']) { // README (ronda 141): también el lugar extra
     const l = datos[p];
     if (!l) continue;
     if (!l.mapaLink) { delete l.mapaQ; delete l.mapaLL; delete l.mapaDe; continue; }
@@ -1105,7 +1109,7 @@ async function apiPanel(env, request, url, partes) {
         : ['std-tarjeta', 'std-foto'].includes(ev.producto) ? { precio: await tienda.precioATexto(env, request, 'std-tarjeta-medida', PRODUCTOS['std-tarjeta-medida'].precio), std: true }
           : ev.producto === 'std-web' ? { precio: await tienda.precioATexto(env, request, 'std-web-medida', PRODUCTOS['std-web-medida'].precio), std: true } : null,
       usuario: usuario ? { email: usuario.email, admin, superusuario: !!usuario.esAdmin, comoCliente } : null,
-      invitados: await almacen.invitados(ev.id),
+      invitados: conGrupo(ev, await almacen.invitados(ev.id)), // README (ronda 141): grupo del lugar extra
       modelo: ev.modelo ? await (async () => { const mj = await modeloJSON(env, ev.modelo, url.origin, ev.tipo); return { id: ev.modelo, miniatura: mj?.miniatura || null, tarjetas: mj?.tarjetas || null, proporciones: mj?.proporciones || {} }; })() : null,
       marca: emp ? emp.marcaEfectiva : null,
       nombresEstilo: await nombresEstiloDe(env, ev, url), // README (ronda 95): letra y color de los nombres (PDF de mensajes)
@@ -1145,6 +1149,8 @@ async function apiPanel(env, request, url, partes) {
       if (prev?.generada && !admin) limpio[clase] = ev.datos[clase];
       else if (prev?.generada && limpio[clase]?.tarjeta) Object.assign(limpio[clase].tarjeta, { generada: prev.generada, generadaEn: prev.generadaEn });
     }
+    // README (ronda 141): el lugar extra solo para un grupo tiene su link (?g=<clave>)
+    if (limpio.previo?.soloGrupo && !limpio.previo.clave) limpio.previo.clave = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
     await leerMapas(limpio);
     // README (ronda 81): con el mismo link, la lista leída de Spotify la manda el servidor (el panel puede traer una vieja)
     const plAntes = ev.datos.playlist;
@@ -1372,7 +1378,11 @@ async function apiPanel(env, request, url, partes) {
     const tope = esGratis ? LIMITE_INVITADOS.gratis : 0;
     if (tope && lista.length > tope) return json({ error: `El plan Gratis admite hasta ${tope} invitados. Mejora tu plan para sumar más.`, tope }, 400);
     await almacen.guardarInvitados(ev.id, lista);
-    return json({ ok: true, invitados: lista });
+    // README (ronda 141): quién ve el lugar extra (solo para un grupo): los códigos van en los datos del evento
+    const grupo = lista.filter((x, k) => invitados.filter((i) => String(i.nombre || '').trim())[k]?.grupo).map((x) => x.codigo);
+    const antes = JSON.stringify(ev.datos.previo?.grupo || []);
+    if (antes !== JSON.stringify(grupo) && (grupo.length || ev.datos.previo?.grupo)) { ev.datos.previo = { ...(ev.datos.previo || {}), grupo }; await almacen.guardarEvento(ev); }
+    return json({ ok: true, invitados: conGrupo(ev, lista) });
   }
   // Accesos: el titular (quien compró), la pareja (en bodas) y hasta 3 administradores
   // (wedding planner, organizador…). Entran con su mail; editan y administran todo.
@@ -1706,6 +1716,7 @@ function conFotosDeMuestra(ev, modelo) {
     fotos: f,
     ceremonia: lugar(ev.ceremonia, muestra.iglesia),
     celebracion: lugar(ev.celebracion, muestra.lugar),
+    ...(ev.previo ? { previo: lugar(ev.previo, muestra.lugar) } : {}), // README (ronda 141)
     testigos: (ev.testigos || []).map((x, i) => ({ ...x, foto: x.foto || (on('testigos') ? testigos[i % testigos.length] : '') })),
     dresscode: { ...dc, fotos: on('dresscode') && vacio(dc.fotos) ? muestra.dress.map((url) => ({ url })) : dc.fotos },
   };

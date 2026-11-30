@@ -55,7 +55,7 @@
 
 <div data-componente="sobre"></div><div class="ai-bv" id="ai-bienvenida" data-si="bienvenidaModal.activa" hidden role="dialog" aria-modal="true" style="--ai-bv-fondo: rgba(250, 250, 250, 0.9)">
   <div class="ai-bv-caja">
-		  <img class="img-fluid mb-0" src="../../img/travel-avion-linea.png" width="150px" alt="Imagen">
+		  <img class="img-fluid mb-0" src="img/travel-avion-linea.png" width="150px" alt="Imagen">
 		  <div class="p-0">
 <div class="card shadow ai-bv-tarjeta">
   <div class="rounded-top bg-azul-fuerte">
@@ -193,7 +193,8 @@
       <div class="container">
          <div class="row item">
 		 
-<div data-si="ceremonia.separada" class="col-md-5 col-lg-4 ml-auto mr-auto mb-5 text-center" data-aos="fade-up">
+<!-- README (ronda 141): lugar extra (Primera escala) -->
+<div data-si="previo.activo" class="col-md-5 col-lg-4 ml-auto mr-auto mb-5 text-center" data-aos="fade-up">
 <img loading="lazy" class="img-fluid mb-0" src="img/travel-avion-arribo.png" width="150px" alt="Imagen">	
 <div class="ticket">
 	<div class="ticket-top">
@@ -201,6 +202,88 @@
 		<div class="ticket-header">
 			<div class="head-logo">
 				<span>PRIMERA ESCALA</span>
+			</div>
+			<div class="head-flight">
+				AI 542
+			</div>
+		</div>
+		<!-- /head -->
+    	<!-- body -->
+		<div class="ticket-body">
+			<div class="text-center border border-bottom">
+				
+				<div class="text-center">
+			     <h3 data-campo="previo.titulo" class="amsterdam-four-font text-gold pb-3">Misa</h3>
+	            </div>
+			</div>
+			<!-- locations -->
+			<div class="locations">
+				<div class="loc-depart">
+					<span>Salida</span>
+					<h1 class="text-random">osl</h1>
+				</div>
+				<div class="loc-direction">
+					<div class="arrow"></div>
+				</div>
+				<div class="loc-arrive"><span data-campo="previo.titulo">Título</span><h1 data-campo="previo.codigo">TÍT</h1></div>
+			</div>
+			<!-- /locations -->
+			<div class="body-info">
+				<!-- name/seat -->
+				<div class="info">
+					<div class="info-name">
+						<span data-t="lugar.lugar">LUGAR</span>
+						<h2 data-campo="previo.lugarTexto">"Basílica de Santa Eulalia", Av. Extremadura, 13, Mérida, Badajoz</h2>
+					</div>
+				</div>
+				<!-- /name/seat -->
+				<!-- flight -->
+				<div class="flight">
+					<div class="ml-4 flight-depart-date">
+						<span>FECHA</span>
+						<h2 data-fecha-formato="{dd} {MES3} {aa}" data-fecha="previo" class="text-uppercase">12 SEP 27</h2>
+					</div>
+					<div class="mr-4 flight-depart-time">
+						<span>Embarque</span>
+						<h2 data-fecha-formato="{hh}:{mi}" data-fecha="previo" class="text-uppercase">20:00</h2>
+					</div>
+				</div>
+				<!-- /flight -->
+			</div>
+		</div>
+	</div>
+	<div class="ticket-bottom">
+		<div class="bottom-info p-0">
+		<div class="text-center pt-4 pb-0">
+		  <button data-agendar="previo" class="btn button-azul text-uppercase mr-2 mb-1 btn-small"><i class="icon-calendar" aria-hidden="true"></i> <span data-t="boton.agendar">Agendar</span></button>
+		  <button data-si="previo.mapa.embed" class="btn button-azul text-uppercase mr-2 mb-1 btn-small" data-fancybox="" data-src="#map-previo" data-animation-duration="700"><i class="icon-map-marker" aria-hidden="true"></i> <span data-t="boton.comoLlegar">¿CÓMO LLEGAR?</span></button>
+        <img loading="lazy" src="img/travel-lineas.png" alt="Imagen" class="img-fluid mt-2" style="opacity: 30%">
+	   </div>
+		</div>
+			<!-- barcode -->
+		<div class="bottom-info">
+			<div class="depart-barcode"></div>
+			<!-- /barcode -->
+		</div>
+	</div>
+</div>
+
+    <div style="display: none;" id="map-previo" class="animated-modal p-4">
+				   	<p class="text-center h3 mb-0"><i class="text-black icon-map-marker" aria-hidden="true"></i></p>
+					 <p data-t="mapa.titulo" class="text-center text-black mb-3 font-weight-bolder border-bottom border-dark">¿Cómo llegar?</p>
+	
+	<div class="text-center" style="width: 100%"><iframe width="100%" height="400" style="border:0;" loading="lazy" title="Mapa" data-attr="data-src:c:previo.mapa.embed" src="about:blank"></iframe><a data-attr="href:c:previo.mapa.link" rel="noopener" href="#" target="_blank" class="mt-2 btn btn-outline-dark btn-small"><i class="icon-map-marker" aria-hidden="true"></i> <span data-t="mapa.abrir">Ver en la app de Google Maps</span></a></div>
+    </div>
+</div>		 
+			 
+<div data-si="ceremonia.separada" class="col-md-5 col-lg-4 ml-auto mr-auto mb-5 text-center" data-aos="fade-up">
+<img data-no="previo.activo" loading="lazy" class="img-fluid mb-0" src="img/travel-avion-arribo.png" width="150px" alt="Imagen"><img data-si="previo.activo" loading="lazy" class="img-fluid mb-0" src="img/travel-avion-vuelo.png" width="150px" alt="Imagen">	
+<div class="ticket">
+	<div class="ticket-top">
+		<!-- head -->
+		<div class="ticket-header">
+			<div class="head-logo">
+				<span data-no="previo.activo">PRIMERA ESCALA</span><span data-si="previo.activo">SEGUNDA ESCALA</span>
 			</div>
 			<div class="head-flight">
 				AI 542
@@ -219,17 +302,11 @@
 			</div>
 			<!-- locations -->
 			<div class="locations">
-				<div class="loc-depart">
-					<span>Salida</span>
-					<h1 class="text-random">osl</h1>
-				</div>
+				<div class="loc-depart"><div style="display:contents" data-si="ceremonia.conAnterior"><span data-campo="ceremonia.anteriorTitulo">Título</span><h1 data-campo="ceremonia.anteriorCodigo">TÍT</h1></div><div style="display:contents" data-no="ceremonia.conAnterior"><span>Salida</span><h1 class="text-random">OSL</h1></div></div>
 				<div class="loc-direction">
 					<div class="arrow"></div>
 				</div>
-				<div class="loc-arrive">
-					<span>Misa</span>
-					<h1>MIS</h1>
-				</div>
+				<div class="loc-arrive"><span data-campo="ceremonia.titulo">Misa</span><h1 data-campo="ceremonia.codigo">MIS</h1></div>
 			</div>
 			<!-- /locations -->
 			<div class="body-info">
@@ -306,11 +383,11 @@
 			</div>
 			<!-- locations -->
 			<div class="locations">
-				<div class="loc-depart"><div style="display:contents" data-si="ceremonia.separada"><span>Ceremonia</span><h1>CER</h1></div><div style="display:contents" data-no="ceremonia.separada"><span>Salida</span><h1 class="text-random">OSL</h1></div></div>
+				<div class="loc-depart"><div style="display:contents" data-si="celebracion.conAnterior"><span data-campo="celebracion.anteriorTitulo">Ceremonia</span><h1 data-campo="celebracion.anteriorCodigo">CER</h1></div><div style="display:contents" data-no="celebracion.conAnterior"><span>Salida</span><h1 class="text-random">OSL</h1></div></div>
 				<div class="loc-direction">
 					<div class="arrow"></div>
 				</div>
-				<div class="loc-arrive"><div style="display:contents" data-si="ceremonia.separada"><span>Fiesta</span><h1>FIE</h1></div><div style="display:contents" data-no="ceremonia.separada"><span>Fiesta</span><h1>FIE</h1></div></div>
+				<div class="loc-arrive"><div style="display:contents" data-si="celebracion.conAnterior"><span data-campo="celebracion.titulo">Fiesta</span><h1 data-campo="celebracion.codigo">FIE</h1></div><div style="display:contents" data-no="celebracion.conAnterior"><span>Destino</span><h1 data-campo="celebracion.codigo">FIE</h1></div></div>
 			</div>
 			<!-- /locations -->
 			<div class="body-info">

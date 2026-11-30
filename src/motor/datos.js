@@ -8,6 +8,7 @@
 import { embedMapa } from '../lib/mapas.js';
 import { formatoPais, paisDeZona, horaTexto, horaDeTexto } from '../textos/regional.js';
 import { ICONOS_COMUNES } from '../panel/esquemas.js';
+import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
 
 const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
 // Duración típica de la fiesta para el calendario de los invitados (ya no se pide la hora de fin)
@@ -24,6 +25,8 @@ function partes(fh) {
 }
 
 // "inicio" (AAAA-MM-DDTHH:MM) o, desde la ronda 4, fecha y hora por separado
+// README (ronda 141): las 3 primeras letras del título (Travel: «Civil» → CIV)
+const codigo3 = (x) => String(x || '').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toLocaleUpperCase();
 const inicioDe = (l = {}) => (l.fecha ? (l.hora ? `${l.fecha}T${l.hora}` : l.fecha) : l.inicio || '');
 
 function hora(p, variante, fmt) {
@@ -165,7 +168,7 @@ const CON_CEREMONIA = new Set(['boda', '15', 'bautismo', 'comunion', 'graduacion
 const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad', 'infantil', 'babyshower', 'revelacion']);
 
 // Lo que ya respondió el invitado (para mostrárselo y poder cambiarlo): solo sus propias respuestas
-const CAMPOS_RESPUESTA = ['asiste', 'acompanantes', 'asisten', 'personas', 'comida', 'comida_acomp', 'alcohol', 'ninos', 'traslado', 'mensaje', 'extra', 'extra2', 'extra3', 'extra4', 'extra5'];
+const CAMPOS_RESPUESTA = ['asiste', 'acompanantes', 'asisten', 'personas', 'comida', 'comida_acomp', 'alcohol', 'ninos', 'traslado', 'mensaje', 'extra', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6'];
 function respuestaPrevia(r) {
   if (!r) return null;
   const o = { creado: r.creado };
@@ -189,7 +192,7 @@ function albumDemo(e, modelo, variante) {
   return `https://albunear.com/demo-amoinvitar?id=${encodeURIComponent(id).replace(/%2B/g, '+')}${portada ? `&portada=${encodeURIComponent(abs(portada))}` : ''}&lang=${String(variante || 'es').slice(0, 2)}`;
 }
 
-export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false, invitado = null, marca = null }) {
+export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false, invitado = null, marca = null, verGrupo = false }) {
   // README (ronda 40): horas y fechas como se usan en el país del evento (el de la demo, o el de su zona horaria)
   const F = formatoPais(e.pais || paisDeZona(e.zonaHoraria), variante);
   const plural = !!e.nombres?.b;
@@ -231,9 +234,11 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   const modo = CON_CEREMONIA.has(e.tipo) ? cer.modo || 'separada' : 'sin'; // separada | mismo-lugar | sin
   const zona = e.zonaHoraria || 'Europe/Madrid';
   // Títulos: los que escribió el cliente, si no los del idioma
-  const tituloCer = cer.titulo || t(`ceremonia.${cer.tipo || 'religiosa'}`);
-  const tituloCel = modo === 'mismo-lugar' ? cel.tituloUnico || t('unificado.titulo')
-    : modo === 'sin' ? cel.tituloSolo || t('celebracion.sola') : cel.titulo || t('celebracion.titulo');
+  // README (ronda 141): el título por defecto, también con la tabla de textos fijos (por si el idioma no tiene el suyo)
+  const tf = (x) => traducirFijo(x, variante);
+  const tituloCer = cer.titulo || tf(t(`ceremonia.${cer.tipo || 'religiosa'}`));
+  const tituloCel = modo === 'mismo-lugar' ? cel.tituloUnico || tf(t('unificado.titulo'))
+    : modo === 'sin' ? cel.tituloSolo || tf(t('celebracion.sola')) : cel.titulo || tf(t('celebracion.titulo'));
   const descripcion = t('evento.descripcion');
   const nombreCal = (titulo) => `${titulo} - ${nombresTexto}`;
 
@@ -262,7 +267,34 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     lugarTexto: lugarTexto(cel),
     mapa: mapa(cel),
   };
+  // README (ronda 141): lugar extra (previo) antes de la ceremonia (o de la celebración en los eventos sin ceremonia): Deluxe.
+  // Con ceremonia, solo si es en otro lugar. Si es solo para un grupo, lo ven los invitados del grupo (su link personal o el
+  // link del grupo) y el dueño en la vista previa.
+  const prev = e.previo || {};
+  const previoPosible = !!prev.activo && !modelo.simple && !modelo.std && (!CON_CEREMONIA.has(e.tipo) || modo === 'separada'); // los simples y la STD no lo llevan
+  const previoOn = previoPosible && (!prev.soloGrupo || !!verGrupo || !!invitado?.grupo);
+  const tituloPrev = String(prev.titulo || '').trim() || tf(t('previo.titulo'));
+  const prevInicio = inicioDe(prev);
+  const previo = {
+    activo: previoOn,
+    titulo: tituloPrev, codigo: codigo3(tituloPrev),
+    foto: fotoLugar(prev),
+    fotoEstilo: encuadre(modelo.proporciones?.lugar || PROP.lugar, prev.fotoPos) + zoomCss(prev.fotoPos, prev.fotoZoom),
+    fechaHora: fechaHora(prevInicio, variante, F),
+    fechaLarga: fechaLarga(prevInicio, variante, F),
+    lugarTexto: lugarTexto(prev),
+    mapa: mapa(prev),
+  };
+  // Travel: el destino y sus 3 letras salen del título de cada tarjeta; la salida, del destino de la tarjeta anterior
+  Object.assign(ceremonia, { codigo: codigo3(tituloCer), conAnterior: previoOn, anteriorTitulo: tituloPrev, anteriorCodigo: previo.codigo });
+  const antCel = modo === 'separada' ? ceremonia : previoOn ? previo : null;
+  Object.assign(celebracion, { codigo: codigo3(tituloCel), conAnterior: !!antCel, anteriorTitulo: antCel?.titulo || '', anteriorCodigo: antCel?.codigo || '' });
+  // Con un lugar extra van tres (o dos) tarjetas: ninguna lleva ícono (el del lugar libre no se sabe)
+  const lugares = { previo: previoOn };
+
   const calendarios = {
+    previo: previoOn ? calendario({ nombre: nombreCal(tituloPrev), descripcion, inicio: prevInicio, fin: sumarHoras(prevInicio, 3),
+      lugar: [prev.nombre, prev.direccion].filter(Boolean).join(', '), zona }) : null,
     // La ceremonia termina cuando empieza la fiesta; si es otro día (o no hay hora de fiesta), dura 2 horas
     ceremonia: modo === 'separada' ? calendario({ nombre: nombreCal(tituloCer), descripcion, inicio: cerInicio,
       fin: celInicio && celInicio.slice(0, 10) === cerInicio.slice(0, 10) && celInicio > cerInicio ? celInicio : sumarHoras(cerInicio, 2),
@@ -277,7 +309,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
 
   // Fecha principal: la de la ceremonia si hay, si no la de la fiesta
   const principal = partes((modo === 'separada' && cerInicio) || celInicio || e.fecha);
-  const fechas = { principal: piezas((modo === 'separada' && cerInicio) || celInicio || e.fecha, variante, F), ceremonia: piezas(cerInicio, variante, F), celebracion: piezas(celInicio, variante, F) };
+  const fechas = { principal: piezas((modo === 'separada' && cerInicio) || celInicio || e.fecha, variante, F), ceremonia: piezas(cerInicio, variante, F), celebracion: piezas(celInicio, variante, F), previo: piezas(prevInicio, variante, F) };
 
   const fotos = e.fotos || {};
   // Portada: un encuadre para el celular (pos) y otro para la computadora (posPc)
@@ -391,7 +423,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
 
     // README (ronda 92): conTitulo = el título del relato, salvo que lo hayan dejado vacío (corporativo y a medida)
     historia: { activa: historiaActiva, conTitulo: historiaActiva && !e.historia?.sinTitulo, bienvenida: !historiaActiva, texto: esc(propio(e.historia?.texto, 'historia.texto')).replace(/\n/g, '<br>') },
-    ceremonia, celebracion, calendarios,
+    ceremonia, celebracion, calendarios, previo, lugares,
     fotos: {
       portada, galeria,
       // Confirmación y álbum: la foto va tal cual se subió, sin recortar
@@ -419,7 +451,9 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       preguntas: e.rsvp?.preguntas || {},
       // Preguntas propias (hasta 5): con opciones es un desplegable, sin opciones respuesta libre
       extras: (e.rsvp?.extras || []).filter((x) => x.pregunta).slice(0, 5)
-        .map((x) => ({ pregunta: x.pregunta, opciones: String(x.opciones || '').split(',').map((o) => o.trim()).filter(Boolean) })),
+        .map((x) => ({ pregunta: x.pregunta, opciones: String(x.opciones || '').split(',').map((o) => o.trim()).filter(Boolean) }))
+        // README (ronda 141): quien ve el lugar libre confirma también si va a ese
+        .concat(previoOn ? [{ pregunta: t('rsvp.previo').replace('{lugar}', tituloPrev), opciones: [t('general.si'), t('general.no')] }] : []),
     },
     dresscode: {
       texto: esc(propio(e.dresscode?.texto, 'dresscode.texto')),

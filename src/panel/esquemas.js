@@ -146,6 +146,19 @@ const lugarCampos = (p, { fecha, ejemplo, cual = fecha.replace(/^Fecha de(l| la)
   { id: `${p}.mapaLink`, tipo: 'url', etiqueta: 'Link de Google Maps', etiquetaFalta: `Link de Google Maps (${cual})`, requerido: true, placeholder: 'https://maps.app.goo.gl/…', ayuda: AYUDA_MAPA },
 ];
 
+// README (ronda 141): lugar libre extra (Deluxe): título libre, fecha, hora, lugar y mapa; puede verlo solo un grupo de invitados
+const siPrevio = (si) => [...(si ? [si] : []), { campo: 'previo.activo', es: true }];
+const camposPrevio = ({ si = null, etiqueta }) => [
+  { id: 'previo.activo', tipo: 'switch', etiqueta, paquete: 'deluxe', rearmar: true, ...(si ? { si } : {}),
+    ayuda: 'Un lugar más con su título, fecha y mapa (una cena previa, el civil, un brunch…). Va primero. Con tres lugares, ninguno lleva ícono.' },
+  { id: 'separador.previo', tipo: 'nota', texto: 'Lugar libre', si: siPrevio(si), estilo: 'subtitulo' },
+  { id: 'previo.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'previo.titulo', placeholder: 'Cena de bienvenida', si: siPrevio(si) },
+  ...lugarCampos('previo', { fecha: 'Fecha', ejemplo: 'Restaurante La Terraza', cual: 'lugar libre' }).map((c) => ({ ...c, si: siPrevio(si) })),
+  { id: 'previo.soloGrupo', tipo: 'switch', etiqueta: 'Solo para un grupo de invitados', paquete: 'deluxe', rearmar: true, si: siPrevio(si),
+    ayuda: 'Lo ven solo los invitados del grupo: los que marques en la lista de invitados (link personal) o quienes abran el link del grupo. Los demás ven la invitación sin este lugar.' },
+  { id: 'previo.link', tipo: 'linkGrupo', etiqueta: 'Link para el grupo', si: [...siPrevio(si), { campo: 'previo.soloGrupo', es: true }] },
+];
+
 // Cómo se muestran las fotos de la galería
 const TIPOS_GALERIA = [
   { v: 'carrusel', etiqueta: 'Carrusel', ayuda: 'Una foto por vez, se desliza.' },
@@ -256,6 +269,8 @@ function pasosInvitacion({ tipo, modelo }) {
             { v: 'separada', etiqueta: 'Sí, y se realiza en otro lugar' },
             { v: 'sin', etiqueta: misa ? 'No habrá misa' : 'No habrá ceremonia' },
           ] },
+          // README (ronda 141): un tercer lugar libre (Deluxe), antes de la ceremonia; solo con la ceremonia en otro lugar
+          ...camposPrevio({ si: hayCeremonia, etiqueta: 'Agregar un tercer lugar libre' }),
           { id: 'separador.ceremonia', tipo: 'nota', texto: misa ? 'Misa' : 'Ceremonia', si: hayCeremonia, estilo: 'subtitulo' },
           { id: 'ceremonia.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'ceremonia.religiosa', si: hayCeremonia },
           ...lugarCampos('ceremonia', { fecha: `Fecha de la ${nCer}`, ejemplo: 'Iglesia San Pedro' }).map((c) => ({ ...c, si: hayCeremonia })),
@@ -264,6 +279,9 @@ function pasosInvitacion({ tipo, modelo }) {
           { id: 'celebracion.tituloUnico', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'unificado.titulo', si: unificada },
           { id: 'celebracion.tituloSolo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'celebracion.sola', si: { campo: 'ceremonia.modo', es: 'sin' } },
         ] : [
+          // README (ronda 141): sin ceremonia, el lugar libre va antes de la celebración
+          ...camposPrevio({ etiqueta: 'Agregar otro lugar libre' }),
+          { id: 'separador.fiesta', tipo: 'nota', texto: 'Celebración', si: { campo: 'previo.activo', es: true }, estilo: 'subtitulo' },
           { id: 'celebracion.tituloSolo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'celebracion.sola' },
         ]),
         ...lugarCampos('celebracion', { fecha: conCeremonia ? `Fecha de la ${misa ? 'fiesta' : 'celebración'}` : 'Fecha del evento', ejemplo: 'Estancia La Soñada' }),
@@ -271,6 +289,7 @@ function pasosInvitacion({ tipo, modelo }) {
         ...(modelo.sinFotoLugar ? [] : [
         { id: 'separador.fotosLugar', tipo: 'nota', estilo: 'linea' },
         { id: 'fotosOn.lugares', tipo: 'switch', etiqueta: 'Incluir fotos', defecto: true, rearmar: true },
+        { id: 'previo.foto', tipo: 'foto', etiqueta: 'Foto del lugar libre', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), ...siPrevio(conCeremonia ? hayCeremonia : null)] },
         ...(conCeremonia ? [{ id: 'ceremonia.foto', tipo: 'foto', etiqueta: misa ? 'Foto de la iglesia' : 'Foto de la ceremonia', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), hayCeremonia] }] : []),
         { id: 'celebracion.foto', tipo: 'foto', etiqueta: 'Foto del lugar', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: siFotos('lugares') },
         ]),
@@ -846,7 +865,7 @@ function anotar(pasos, { vinculo = false, modelo, gratis = false, disenoEnviado 
       // README (ronda 28): los complementos se pueden sumar siempre (en el plan gratis, pasa a Basic)
       if (c.planGratis && gratis) return { ...c, defecto: false, insigniaGratis: 'basic' };
       if (admin) return c;
-      if (cerrada && !['nota', 'linkStd', 'medidaStd', 'avisoDiseno', 'avisoPersonalizacion'].includes(c.tipo)) return { ...c, cerrado: motivoCerrada || 'El evento ya pasó: la invitación no se puede modificar. Si necesitas un cambio, escríbenos por WhatsApp.', pedirCambio: true };
+      if (cerrada && !['nota', 'linkStd', 'linkGrupo', 'medidaStd', 'avisoDiseno', 'avisoPersonalizacion'].includes(c.tipo)) return { ...c, cerrado: motivoCerrada || 'El evento ya pasó: la invitación no se puede modificar. Si necesitas un cambio, escríbenos por WhatsApp.', pedirCambio: true };
       if (vinculo && !publicada && FIJOS_VINCULO.includes(c.id)) return { ...c, cerrado: MOTIVO_VINCULO, pedirCambio: true };
       if ((publicada || fijos) && FIJOS_PUBLICADA.includes(c.id)) return { ...c, cerrado: 'Invitación publicada: solicitar cambio', pedirCambio: true /* README (ronda 104): texto corto + botón de WhatsApp */ };
       return c;
@@ -945,6 +964,7 @@ function pasosSimple({ tipo, modelo, datos }) {
   // Civil: ceremonia y banquete; los demás, un solo lugar
   const soloFiesta = modelo?.id !== 'civil';
   const lug = lugares && { ...lugares, obligatoria: true, campos: lugares.campos.filter((c) => !/^(separador\.fotosLugar|fotosOn\.lugares|ceremonia\.foto|celebracion\.foto)$/.test(c.id)
+    && !/^(previo\.|separador\.previo)/.test(c.id) // README (ronda 141): sin lugar libre
     && (!soloFiesta || !/^(ceremonia\.|separador\.ceremonia|separador\.fiesta|celebracion\.tituloUnico|celebracion\.titulo$)/.test(c.id))) };
   // README (ronda 106): sin «Título» (estos modelos no lo tienen) y «Texto» en lugar de «Texto de la sección»
   const rsvp = de('rsvp') && { ...de('rsvp'), obligatoria: true, campos: de('rsvp').campos.filter((c) => !/^(rsvp\.aforo|rsvp\.extras|rsvp\.preguntas\.traslado|rsvp\.preguntas\.mensaje|textos\.rsvp\.titulo)$/.test(c.id))
@@ -1222,7 +1242,7 @@ export function limpiarDatos(esquema, datos, previos = {}) {
       if (on !== undefined) escribir(salida, paso.interruptor, !!on);
     }
     for (const c of paso.campos) {
-      if (c.cerrado || ['invitados', 'nota', 'vistaCompartir', 'ejemploAcceso'].includes(c.tipo)) continue;
+      if (c.cerrado || ['invitados', 'nota', 'vistaCompartir', 'ejemploAcceso', 'linkGrupo'].includes(c.tipo)) continue;
       const v = leer(datos, c.id);
       if (['foto', 'fotoCompartir'].includes(c.tipo) && c.encuadre) {
         const pos = leer(datos, `${c.id}Pos`);

@@ -3,7 +3,7 @@ export default {
   base: {
     'bv.titulo': 'Et dono la benvinguda a la meva invitació!', 'bv.texto': 'He triat la música perquè t\'acompanyi en aquest recorregut. Com t\'agradaria entrar?', 'bv.conMusica': 'Entrar amb música', 'bv.sinMusica': 'Entrar sense música', 'bv.entrar': 'Entrar',
     'playlist.titulo': 'La meva playlist', 'playlist.texto': 'Les cançons que sonaran a la festa.', 'playlist.resumen': '{n} cançons · {min} min', 'playlist.verTodas': 'Veure les {n} cançons', 'playlist.verMenos': 'Veure menys', 'playlist.play': 'Reproduir la playlist', 'playlist.pausa': 'Pausa', 'playlist.abrir': 'Obrir a Spotify', 'galeria.ver': 'Veure la foto', 'galeria.anterior': 'Anterior', 'galeria.siguiente': 'Següent',
-    'general.si': 'Sí', 'general.no': 'No',
+    'general.si': 'Sí', 'previo.titulo': 'Títol', 'rsvp.previo': 'Vindràs també a «{lugar}»?', 'general.no': 'No',
     'meta.titulo': 'Invitació ❤ {evento} | {nombres}', 'meta.descripcion': 'Us esperem per celebrar-ho junts!',
     'cuenta.faltan': 'Falten', 'cuenta.dia': 'DIA', 'cuenta.dias': 'DIES', 'cuenta.horas': 'HORES', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEG',
     'musica.boton': 'Música',

@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function extras() {
     var lista = [];
-    for (var i = 1; i <= 5; i++) {
+    for (var i = 1; i <= 6; i++) { // README (ronda 141): 5 propias + la del lugar libre
       var suf = i === 1 ? '' : String(i);
       if (!si('preguntasExtra' + suf)) continue;
       lista.push({ campo: 'extra' + suf, label: t('labelExtra' + suf), tipo: cfg['extraTipo' + suf], opciones: (cfg['extraOpciones' + suf] || '').split('|').filter(Boolean) });

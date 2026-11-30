@@ -321,7 +321,7 @@ if (invField) {
     // ✨ PREGUNTAS EXTRA (opt-in por cliente, no afectan a los demás)
     // Hasta 5: data-preguntas-extra, data-preguntas-extra2, ... data-preguntas-extra5
     // (la 1ª mantiene el campo "extra" sin sufijo por compatibilidad).
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 6; i++) { // README (ronda 141): 5 propias + la del lugar libre
       const suf = i === 1 ? "" : String(i);
       if (cfg["preguntasExtra" + suf] !== "true") continue;
 
@@ -474,7 +474,7 @@ if (invField) {
     }
 
     // EXTRA (preguntas opt-in por cliente, hasta 5 — ver renderForm)
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 6; i++) { // README (ronda 141): 5 propias + la del lugar libre
       const suf   = i === 1 ? "" : String(i);
       const campo = "extra" + suf;
       if (raw[campo]) {

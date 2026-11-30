@@ -3,7 +3,7 @@ export default {
   base: {
     'bv.titulo': 'Welkom bij mijn uitnodiging!', 'bv.texto': 'Ik heb de muziek uitgekozen om je onderweg te vergezellen. Hoe wil je binnenkomen?', 'bv.conMusica': 'Binnenkomen met muziek', 'bv.sinMusica': 'Binnenkomen zonder muziek', 'bv.entrar': 'Binnenkomen',
     'playlist.titulo': 'Mijn playlist', 'playlist.texto': 'De nummers die op het feest gaan klinken.', 'playlist.resumen': '{n} nummers · {min} min', 'playlist.verTodas': 'Bekijk alle {n} nummers', 'playlist.verMenos': 'Minder tonen', 'playlist.play': 'Playlist afspelen', 'playlist.pausa': 'Pauze', 'playlist.abrir': 'Openen in Spotify', 'galeria.ver': 'Foto bekijken', 'galeria.anterior': 'Vorige', 'galeria.siguiente': 'Volgende',
-    'general.si': 'Ja', 'general.no': 'Nee',
+    'general.si': 'Ja', 'previo.titulo': 'Titel', 'rsvp.previo': 'Kom je ook naar “{lugar}”?', 'general.no': 'Nee',
     'meta.titulo': 'Uitnodiging ❤ {evento} | {nombres}', 'meta.descripcion': 'We kijken ernaar uit om samen te vieren!',
     'cuenta.faltan': 'Nog', 'cuenta.dia': 'DAG', 'cuenta.dias': 'DAGEN', 'cuenta.horas': 'UUR', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEC',
     'musica.boton': 'Muziek',

@@ -112,6 +112,8 @@ async function guardar() {
     await quizasMiniatura();
     const r = await api('', { method: 'PUT', body: JSON.stringify({ datos }) });
     S.faltan = r.faltan;
+    // README (ronda 141): el link del grupo del lugar extra se crea al guardar: se muestra apenas llega
+    if (r.datos?.previo?.clave && !datos.previo?.clave) { escribir(datos, 'previo.clave', r.datos.previo.clave); if (pasoActual?.id === 'lugares' && !document.activeElement?.closest?.('#formulario input, #formulario textarea')) dibujarPaso(); }
     if (r.plan) {
       const antes = S.plan?.plan; S.plan = r.plan; pintarPlan();
       // La portada de Basic es más baja: con otro plan, el encuadre se redibuja con la medida nueva
@@ -958,6 +960,7 @@ function campoInvitados() {
   });
   const dibujar = () => {
     const pinVisible = datos.acceso?.modo === 'pin' && datos.acceso?.pinPorInvitado;
+    const verGrupo = !!(datos.previo?.activo && datos.previo?.soloGrupo); // README (ronda 141)
     const filas = lista.map((i, n) => el('tr', {},
       // README (ronda 71): en el celular, cada invitado en dos líneas (el título de cada dato va arriba del campo)
       el('td', { class: 'inv-nombre', 'data-et': tr('Nombre') }, el('input', { type: 'text', value: i.nombre, 'aria-label': 'Nombre', oninput: (e) => { i.nombre = e.target.value; guardarLista(); } })),
@@ -969,11 +972,12 @@ function campoInvitados() {
         oninput: (e) => { i.telefono = e.target.value; guardarLista(); },
         onblur: (e) => { const v = telInternacional(e.target.value); if (v !== e.target.value) { e.target.value = v; i.telefono = v; guardarLista(); } } })) : null,
       pinVisible ? el('td', { class: 'pin', 'data-n': n, 'data-et': tr('PIN') }, i.pin || '…') : null,
+      verGrupo ? el('td', { class: 'inv-grupo', 'data-et': tr('Lugar libre') }, el('input', { type: 'checkbox', checked: !!i.grupo, 'aria-label': tr('Lugar libre'), onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } })) : null,
       el('td', { class: 'acciones-fila' },
         el('button', { type: 'button', class: 'btn-icono', title: 'Quitar', onclick: () => { lista.splice(n, 1); dibujar(); guardarLista(); } }, '✕'))));
     caja.replaceChildren(
       el('div', { class: 'envolver-tabla' }, el('table', { class: 'tabla-invitados' },
-        el('thead', {}, el('tr', {}, el('th', {}, 'Nombre'), el('th', {}, 'Pases extra'), el('th', {}, 'Mesa'), verFamilias ? el('th', {}, 'Integrantes (familia)') : null, verTel ? el('th', {}, 'WhatsApp') : null, pinVisible ? el('th', {}, 'PIN') : null, el('th', {}, ''))),
+        el('thead', {}, el('tr', {}, el('th', {}, 'Nombre'), el('th', {}, 'Pases extra'), el('th', {}, 'Mesa'), verFamilias ? el('th', {}, 'Integrantes (familia)') : null, verTel ? el('th', {}, 'WhatsApp') : null, pinVisible ? el('th', {}, 'PIN') : null, verGrupo ? el('th', { title: tr('Ve el lugar libre (solo para un grupo)') }, 'Lugar libre') : null, el('th', {}, ''))),
         el('tbody', {}, filas))),
       el('p', {}, el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => { if (TOPE && lista.length >= TOPE) { aviso(tr('El plan Gratis admite hasta {tope} invitados. Mejora tu plan para sumar más.', { tope: TOPE }), true); return; } lista.push({ nombre: '', pases: 0 }); dibujar(); caja.querySelector('tbody tr:last-child input')?.focus(); } }, '＋ Agregar invitado')),
       el('div', { class: 'casillas-lista' },
@@ -1234,6 +1238,18 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
           el('a', { class: 'btn btn-sec btn-chico', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${tr('¡Reserva la fecha!')} ${link}`)}` }, 'Mandar por WhatsApp'),
           el('a', { class: 'btn btn-sec btn-chico', target: '_blank', rel: 'noopener', href: ver }, 'Ver')));
       return caja;
+    }
+    // README (ronda 141): link del grupo que ve el lugar extra (la invitación con ?g=)
+    case 'linkGrupo': {
+      const clave = datos.previo?.clave;
+      if (!clave) return el('p', { class: 'ayuda' }, 'El link del grupo aparece en unos segundos (al guardar).');
+      const link = `${dominioInv()}/${S.evento.tipo}/${datos.slug || S.evento.slug || 'tu-link'}?g=${clave}`;
+      return el('div', { class: 'link-std' },
+        el('input', { type: 'text', readonly: true, value: link, onclick: (e) => e.target.select(), 'aria-label': tr(c.etiqueta) }),
+        el('div', { class: 'link-std-botones' },
+          el('button', { type: 'button', class: 'btn btn-chico', onclick: async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado'); } catch { aviso('No se pudo copiar: seleccionarlo y copiarlo a mano', true); } } }, 'Copiar link'),
+          el('a', { class: 'btn btn-sec btn-chico', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(link)}` }, 'Mandar por WhatsApp')),
+        el('p', { class: 'ayuda' }, 'Con la lista de invitados, marca a los del grupo en la columna «Lugar libre»: su link personal ya lo muestra.'));
     }
     case 'botonTextos': {
       const abierto = uiIdiomas.abiertos.has(c.idioma);

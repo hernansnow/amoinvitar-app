@@ -3,7 +3,7 @@ export default {
   base: {
     'bv.titulo': 'Bienvenue dans mon invitation !', 'bv.texto': 'J\'ai choisi la musique pour vous accompagner tout au long de ce parcours. Comment souhaitez-vous entrer ?', 'bv.conMusica': 'Entrer avec musique', 'bv.sinMusica': 'Entrer sans musique', 'bv.entrar': 'Entrer',
     'playlist.titulo': 'Ma playlist', 'playlist.texto': 'Les chansons qui passeront à la fête.', 'playlist.resumen': '{n} titres · {min} min', 'playlist.verTodas': 'Voir les {n} titres', 'playlist.verMenos': 'Voir moins', 'playlist.play': 'Écouter la playlist', 'playlist.pausa': 'Pause', 'playlist.abrir': 'Ouvrir dans Spotify', 'galeria.ver': 'Voir la photo', 'galeria.anterior': 'Précédente', 'galeria.siguiente': 'Suivante',
-    'general.si': 'Oui', 'general.no': 'Non',
+    'general.si': 'Oui', 'previo.titulo': 'Titre', 'rsvp.previo': 'Serez-vous aussi présent(e) à « {lugar} » ?', 'general.no': 'Non',
     'meta.titulo': 'Invitation ❤ {evento} | {nombres}', 'meta.descripcion': 'Nous avons hâte de célébrer avec vous !',
     'cuenta.faltan': 'Plus que', 'cuenta.dia': 'JOUR', 'cuenta.dias': 'JOURS', 'cuenta.horas': 'HEURES', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEC',
     'musica.boton': 'Musique',
