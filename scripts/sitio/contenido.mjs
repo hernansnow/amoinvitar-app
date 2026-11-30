@@ -94,7 +94,7 @@ export const FUNCIONES = [
   { g: 'invitados', i: 'link', t: 'Un link por invitado', p: 'Cada persona recibe su invitación con su nombre, sus pases y su grupo familiar.', plan: 'Premium' },
   { g: 'invitados', i: 'utensils', t: 'Menú y restricciones', p: 'Eligen su menú o avisan alergias y preferencias alimentarias antes del evento.', plan: 'Basic' },
   { g: 'invitados', i: 'music', t: 'Sugerencias de canciones', p: 'Tus invitados proponen los temas que no pueden faltar en la fiesta.', plan: 'Premium' },
-  { g: 'invitados', i: 'mensaje', t: 'Libro de mensajes', p: 'Dejan sus saludos y dedicatorias, y tú los guardas para siempre.', plan: 'Basic' },
+  { g: 'invitados', i: 'mensaje', t: 'Libro de mensajes', p: 'Dejan sus saludos y dedicatorias, y tú los guardas para siempre.', plan: 'Premium' /* README (ronda 146) */ },
   { g: 'invitados', i: 'qr', t: 'Álbum colaborativo QR', p: 'Todos suben sus fotos y videos del evento a un álbum privado, sin descargar apps.', plan: 'Deluxe' },
   { g: 'invitados', i: 'instagram', t: 'Instagram Wall', p: 'Con tu hashtag, las fotos que suban a Instagram se ven juntas en un solo lugar.', plan: 'Premium' },
   { g: 'invitados', i: 'gift', t: 'Regalos', p: 'Comparte tu cuenta bancaria o billetera virtual y suma una lista de regalos.', plan: 'Premium' },
@@ -124,10 +124,10 @@ export const GRUPOS = [['todas', 'Todas'], ['invitados', 'Invitados'], ['experie
 // ── Planes (los precios los pone la app según país y moneda) ────────────
 // Contenido según «Cuadro de precios y contenido» (docx). (*) = solo en algunos modelos.
 export const PLANES = [
-  { id: 'gratis', nombre: 'Gratis', sub: 'Pruébalo sin pagar', boton: 'Elegir Gratis', items: ['Modelos seleccionados (*)', 'Hasta 35 invitados', 'Portada, agenda, mapa y dress code', 'Confirmación de asistencia y libro de mensajes', 'Panel privado y cambios ilimitados', 'Online 15 días desde la fecha del evento'] },
-  { id: 'basic', nombre: 'Basic', sub: 'Lo esencial, bien hecho', boton: 'Elegir Basic', items: ['Todo lo de Gratis', 'Invitados ilimitados', 'Cuenta regresiva', 'Galería de fotos', 'Online 3 meses desde la fecha del evento'] },
-  { id: 'premium', nombre: 'Premium', sub: 'El más elegido', boton: 'Elegir Premium', destacado: true, items: ['Todo lo de Basic', 'Apertura animada y música de fondo', 'Historia, regalos e Instagram Wall', 'Link personal por invitado, pases y familia', 'Tarjeta Save The Date (*)', 'Soporte prioritario', 'Online 6 meses desde la fecha del evento'] },
-  { id: 'deluxe', nombre: 'Deluxe', sub: 'Tu planner digital', boton: 'Elegir Deluxe', items: ['Todo lo de Premium', 'Itinerario, testigos, traslado y hospedaje', 'Organizador de mesas y «Busca tu mesa»', 'Entradas con pase y control de llegadas', 'Álbum colaborativo QR', 'Online 12 meses desde la fecha del evento'] },
+  { id: 'gratis', nombre: 'Gratis', sub: 'Pruébalo sin pagar', boton: 'Elegir Gratis', items: ['Modelos seleccionados (*)', 'Hasta 20 invitados', 'Portada, agenda, mapa y dress code', 'Confirmación de asistencia', 'Panel privado y cambios ilimitados', 'Online desde hoy y hasta 15 días posteriores al evento'] }, // README (ronda 146)
+  { id: 'basic', nombre: 'Basic', sub: 'Lo esencial, bien hecho', boton: 'Elegir Basic', items: ['Todo lo de Gratis', 'Invitados ilimitados', 'Cuenta regresiva', 'Galería de fotos', 'Preguntas en la confirmación (menú, niños, traslado)', 'Online desde hoy y hasta 3 meses posteriores al evento'] },
+  { id: 'premium', nombre: 'Premium', sub: 'El más elegido', boton: 'Elegir Premium', destacado: true, items: ['Todo lo de Basic', 'Apertura animada y música de fondo', 'Historia, regalos e Instagram Wall', 'Link personal por invitado, pases y familia', 'Libro de mensajes', 'Tarjeta Save The Date (*)', 'Soporte prioritario', 'Online desde hoy y hasta 6 meses posteriores al evento'] },
+  { id: 'deluxe', nombre: 'Deluxe', sub: 'Tu planner digital', boton: 'Elegir Deluxe', items: ['Todo lo de Premium', 'Itinerario, testigos, traslado y hospedaje', 'Organizador de mesas y «Busca tu mesa»', 'Entradas con pase y control de llegadas', 'Álbum colaborativo QR', 'Online desde hoy y hasta 12 meses posteriores al evento'] },
 ];
 // Tabla comparativa: [fila, gratis, basic, premium, deluxe]  (true = incluido, false = no, texto = valor)
 const T = true, F = false;
@@ -141,7 +141,8 @@ export const TABLA = [
   ['Agenda multiplataforma', T, T, T, T],
   ['Ubicación con mapa', T, T, T, T],
   ['Confirmación de asistencia (RSVP)', T, T, T, T],
-  ['Libro de mensajes', T, T, T, T],
+  ['Preguntas en la confirmación (menú, niños, traslado)', F, T, T, T], // README (ronda 146)
+  ['Libro de mensajes', F, F, T, T],
   ['Envío de recordatorio', T, T, T, T],
   ['Dress code', T, T, T, T],
   ['Cuenta regresiva', F, T, T, T],
@@ -166,8 +167,8 @@ export const TABLA = [
   ['Redes oficiales del evento', F, F, F, T],
   ['Organizador de mesas + página «Busca tu mesa»', F, F, F, T],
   ['Organizador de llegadas al evento con pase de entrada', F, F, F, T],
-  ['Cantidad de invitados', '35', 'Ilimitados', 'Ilimitados', 'Ilimitados'],
-  ['Duración (desde la fecha del evento)', '15 días', '3 meses', '6 meses', '12 meses'],
+  ['Cantidad de invitados', '20', 'Ilimitados', 'Ilimitados', 'Ilimitados'],
+  ['Online desde hoy y hasta… posteriores al evento', '15 días', '3 meses', '6 meses', '12 meses'],
 ];
 
 // ── Preguntas frecuentes (para quien quiere entender cómo es el servicio) ─
@@ -178,20 +179,20 @@ export function preguntas(E) {
     ['¿Cómo la envío a mis invitados?', '<p>Con un link. Lo compartes por <strong>WhatsApp</strong>, email, Instagram o donde prefieras. Puedes mandar el mismo link a todos o un link personal para cada invitado, con su nombre y sus pases.</p>'],
     ['¿Mis invitados tienen que descargar una app o registrarse?', '<p>No. Abren el link en el navegador del celular, sin apps ni cuentas. Funciona en cualquier iPhone o Android y también en computadora.</p>'],
     ['¿Cuánto cuesta y cuándo pago?', '<p>Pagas <strong>una sola vez y solo al publicar</strong>. Puedes elegir el diseño, personalizarlo y ver tu invitación terminada sin pagar nada. Si eliges un modelo del plan Gratis, tienes tu link y no pagas nada. No hay suscripciones ni cargos ocultos. <a href="/precios">Ver planes y precios</a>.</p>'],
-    ['¿Qué incluye el plan Gratis?', '<p>Modelos seleccionados con portada personalizada, confirmación de asistencia, libro de mensajes, agenda, mapa, dress code y panel de administración, para hasta 35 invitados y online durante 15 días desde la fecha del evento. Es ideal para probar o para reuniones pequeñas.</p>'],
+    ['¿Qué incluye el plan Gratis?', '<p>Modelos seleccionados con portada personalizada, confirmación de asistencia, agenda, mapa, dress code y panel de administración, para hasta 20 invitados y online desde hoy y hasta 15 días posteriores al evento. Es ideal para probar o para reuniones pequeñas.</p>'],
     ['¿Cómo veo quién confirmó?', '<p>Las confirmaciones te llegan al <strong>panel privado y a tu email</strong>. Ves quién viene, con cuántos pases y qué menú eligió, y descargas la lista final en Excel o PDF.</p>'],
     ['¿Puedo cambiar algo después de publicarla?', '<p>Sí, todas las veces que quieras. Corriges un horario, una dirección o una foto desde el panel y el cambio se ve al instante en el mismo link, sin volver a enviar nada. Lo único que no se cambia es el modelo: se elige antes de publicar.</p>'],
     ['¿Puedo ver cómo queda antes de pagar?', '<p>Sí. Diseñas tu invitación con tus datos y la ves terminada, con vista previa completa. <strong>Solo pagas cuando decides publicarla.</strong></p>'],
     ['¿Puedo tener un diseño solo mío, desde cero?', `<p>Sí. Además de los modelos de catálogo, creamos un <strong>diseño 100% a medida</strong> para ${t}, con tu estilo, tus colores y tu historia. Escríbenos desde la página de <a href="/contacto">contacto</a> y te asesoramos.</p>`],
     ['¿Puedo enviar un link distinto a cada invitado?', '<p>Sí. Con la lista de invitados (planes Premium y Deluxe) cada persona recibe un link personal con su nombre, sus pases y su grupo familiar. Así sabes exactamente quién confirmó y evitas invitados de más.</p>'],
-    ['¿Cuántos invitados puedo tener?', '<p>En los planes de pago, <strong>los que necesites</strong>: no hay límite de invitados ni de envíos. El plan Gratis admite hasta 35 invitados.</p>'],
+    ['¿Cuántos invitados puedo tener?', '<p>En los planes de pago, <strong>los que necesites</strong>: no hay límite de invitados ni de envíos. El plan Gratis admite hasta 20 invitados.</p>'],
     ['¿Se puede organizar la mesa de cada invitado y la entrada al evento?', `<p>Sí, con el plan Deluxe. Armas las mesas desde el panel y cada invitado ve la suya en su invitación («Busca tu mesa»). Además puedes emitir <strong>entradas con QR</strong> y registrar la llegada de cada invitado el día de ${t}.</p>`],
     ['¿Qué es el álbum QR?', '<p>Es un álbum colaborativo de nuestro servicio hermano <a href="/album">Albunear</a>: tus invitados escanean un QR, suben sus fotos y videos sin descargar apps, y todo queda en un álbum privado para ti. Con el plan <strong>Deluxe</strong> te regalamos el álbum Classic.</p>'],
     ['¿Puedo poner música, fotos y mi propio video?', '<p>Sí. Con Premium y Deluxe puedes sumar música de fondo, apertura animada, galería de fotos e historia. También puedes abrir la invitación con tu <strong>propio video</strong> de portada.</p>'],
     ['¿Puedo tener la invitación en más de un idioma?', '<p>Sí. Si tienes invitados que hablan otro idioma, tu invitación puede estar en dos o más, y cada persona elige el suyo.</p>'],
     // README (ronda 122): los medios del país del visitante, con el mismo texto de la nota de los planes (lo pone sitio.js)
     ['¿Cómo puedo pagar?', '<p><span data-medios-faq>Con los medios de pago de tu país.</span> El pago es seguro y cifrado.</p>'],
-    ['¿Por cuánto tiempo estará online mi invitación?', '<p>Depende del plan, contado desde la fecha del evento: <strong>15 días</strong> en Gratis, <strong>3 meses</strong> en Basic, <strong>6 meses</strong> en Premium y <strong>12 meses</strong> en Deluxe. Después, la invitación muestra que el evento ya finalizó.</p>'],
+    ['¿Por cuánto tiempo estará online mi invitación?', '<p>Depende del plan: online desde hoy y hasta <strong>15 días</strong> posteriores al evento en Gratis, <strong>3 meses</strong> en Basic, <strong>6 meses</strong> en Premium y <strong>12 meses</strong> en Deluxe. Después, la invitación muestra que el evento ya finalizó.</p>'],
     ['¿Puedo empezar con un plan y mejorarlo después?', '<p>Sí. Puedes empezar con un plan y pasar a uno superior cuando quieras desde tu panel. <strong>Solo pagas la diferencia.</strong></p>'],
     ['¿Es seguro? ¿Cualquiera puede ver mi invitación?', '<p>Tú decides: puede ser abierta para quien tenga el link, solo con link personal, o protegida con PIN. Los datos de tus invitados son privados y solo los ves tú. Las invitaciones no aparecen en los buscadores.</p>'],
     ['¿Qué pasa si necesito ayuda para armarla?', '<p>Te acompañamos. Puedes escribirnos por <a href="https://wa.me/message/57HQCKAMGELDG1" target="_blank" rel="noopener">WhatsApp</a> o desde la página de <a href="/contacto">contacto</a>, y el panel incluye ayuda paso a paso. Los planes Premium y Deluxe tienen soporte prioritario.</p>'],

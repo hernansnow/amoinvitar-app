@@ -353,7 +353,7 @@ function enviarSinPagar() {
 }
 // README (ronda 85): en Gratis, el límite de confirmaciones y el paso a Basic
 const avisoGratis = () => (ctx.S.plan?.plan === 'gratis' && !ctx.S.plan?.producto ? ctx.el('div', { class: 'aviso-nivel nivel-basic' },
-  ctx.el('p', {}, 'El plan gratis solo permite recibir confirmaciones de hasta 35 invitados. Activa Basic para invitados ilimitados.'),
+  ctx.el('p', {}, tr('El plan gratis solo permite recibir confirmaciones de hasta {n} invitados. Activa Basic para invitados ilimitados.', { n: ctx.S.plan?.topeGratis || 35 })), // README (ronda 146)
   boton('Activar Basic', () => ctx.subirBasic?.(), 'btn')) : null);
 function vistaEnviar() {
   if (!publicada()) return enviarSinPagar();

@@ -215,7 +215,7 @@ function pasosInvitacion({ tipo, modelo }) {
           { id: 'textos.portada.titulo', tipo: 'texto', etiqueta: 'Título (en grande)', max: 16, base: 'portada.titulo', ancho: 'mitad' },
         // README (ronda 30): "Subtítulo"; en baby shower y revelación no se cambia (revelación tiene su "Frase de la portada")
         // README (ronda 44): subtítulo hasta 26 letras (para «WE'RE GETTING MARRIED!» y otros idiomas; con más de 15 se quitan las rayitas)
-        ] : ['babyshower', 'revelacion'].includes(tipo) ? [] : [{ id: 'textos.portada.subtitulo', tipo: 'texto', etiqueta: 'Subtítulo', max: 26, base: 'portada.subtitulo', ancho: 'mitad', ayuda: tipo === 'boda' ? 'Por ejemplo "¡Nos casamos!", "Nuestra boda"…' : 'La frase debajo de los nombres.' }]),
+        ] : ['babyshower', 'revelacion'].includes(tipo) || modelo.sinSubtitulo /* README (ronda 146): Travel no lo muestra */ ? [] : [{ id: 'textos.portada.subtitulo', tipo: 'texto', etiqueta: 'Subtítulo', max: 26, base: 'portada.subtitulo', ancho: 'mitad', ayuda: tipo === 'boda' ? 'Por ejemplo "¡Nos casamos!", "Nuestra boda"…' : 'La frase debajo de los nombres.' }]),
         // README (ronda 82): con la historia apagada (siempre en Gratis y Basic) la invitación muestra un saludo corto en su
         // lugar: se edita acá, sin título y hasta 50 letras. Al prender la historia, el campo se va (va la historia).
         // Floral no lleva saludo (en ese diseño solo va la historia): modelo.json → sinBienvenida
@@ -230,7 +230,7 @@ function pasosInvitacion({ tipo, modelo }) {
         { id: 'portada.cuenta', tipo: 'switch', etiqueta: 'Mostrar la cuenta regresiva', defecto: true, rearmar: true, planGratis: 'basic',
           ayuda: 'Desde el plan Basic. En el plan gratis no va: si la prendes, pasa a Basic.' },
         // Sobre de apertura (Premium y Deluxe). Apagado: la ventana de bienvenida original del diseño
-        ...(incluye.sobre && tipo !== 'empresarial' ? [{ id: 'portada.sobre', tipo: 'switch', etiqueta: 'Sobre de apertura', defecto: true, rearmar: true,
+        ...(incluye.sobre && tipo !== 'empresarial' ? [{ id: 'portada.sobre', tipo: 'switch', etiqueta: 'Sobre de apertura', defecto: false, rearmar: true, paquete: 'premium' /* README (ronda 146): se cobra */,
           ayuda: 'En los planes Premium y Deluxe. Al entrar se abre un sobre lacrado con las iniciales; apagado, aparece la ventana de bienvenida del diseño (si la invitación no tiene música de fondo, esta ventana no se muestra).' }] : []),
       ],
     },
@@ -288,7 +288,8 @@ function pasosInvitacion({ tipo, modelo }) {
         // README (ronda 136): modelos sin foto de los lugares en el diseño (Disco, Travel, Minimal…)
         ...(modelo.sinFotoLugar ? [] : [
         { id: 'separador.fotosLugar', tipo: 'nota', estilo: 'linea' },
-        { id: 'fotosOn.lugares', tipo: 'switch', etiqueta: 'Incluir fotos', defecto: true, rearmar: true },
+        // README (ronda 146): las fotos de los lugares son Premium: el interruptor ya lo cobra (la vista previa muestra una foto de muestra)
+        { id: 'fotosOn.lugares', tipo: 'switch', etiqueta: 'Incluir fotos', defecto: false, rearmar: true, paquete: 'premium' },
         { id: 'previo.foto', tipo: 'foto', etiqueta: 'Foto del lugar libre', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), ...siPrevio(conCeremonia ? hayCeremonia : null)] },
         ...(conCeremonia ? [{ id: 'ceremonia.foto', tipo: 'foto', etiqueta: misa ? 'Foto de la iglesia' : 'Foto de la ceremonia', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), hayCeremonia] }] : []),
         { id: 'celebracion.foto', tipo: 'foto', etiqueta: 'Foto del lugar', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: siFotos('lugares') },
@@ -326,7 +327,7 @@ function pasosInvitacion({ tipo, modelo }) {
         ] },
         // Los modelos con la galería dentro de la confirmación no llevan foto aquí
         ...(g.enRsvp || modelo.sinFotoRsvp ? [] : [
-          { ...conFotos('rsvp'), defecto: false },
+          { ...conFotos('rsvp'), defecto: false, paquete: 'premium' /* README (ronda 146) */ },
           { id: 'fotos.rsvp', tipo: 'foto', etiqueta: 'Foto', sinRecorte: true, paquete: 'premium', si: { campo: 'fotosOn.rsvp' } },
         ]),
       ],
@@ -783,8 +784,38 @@ export function planNecesario(esquema, datos, { gratisPosible = false } = {}) {
   const conGaleria = esquema.pasos.some((p) => p.seccion === 'galeria' && seccionActiva(p, datos));
   // Tampoco la cuenta regresiva (con ella, Basic). README (ronda 85): los complementos ya no suben a Basic: en Gratis
   // se cobran solos (idioma, tarjetas, cambios de diseño, video), sin el plan
-  const conCuenta = esquema.pasos.some((p) => p.campos.some((c) => c.id === 'portada.cuenta')) && datos.portada?.cuenta === true;
+  // README (ronda 146): también las preguntas de la confirmación (invitaciones nuevas): cualquier campo «planGratis» prendido
+  const conCuenta = esquema.pasos.some((p) => seccionActiva(p, datos) && p.campos.some((c) => c.planGratis && (!c.si || cumple(c.si, datos)) && leer(datos, c.id) === true));
   return n === 1 && gratisPosible && datos.planElegido === 'gratis' && !conGaleria && !conCuenta ? 'gratis' : NIVELES[n];
+}
+
+// README (ronda 146): reglas nuevas de los planes Gratis y Basic. Solo para las invitaciones creadas desde esta ronda
+// (datos.reglas >= 146); las anteriores siguen con lo que tenían: hasta 35 invitados en Gratis, todas las preguntas de la
+// confirmación desde Gratis y el mensaje para los anfitriones en Basic.
+export const REGLAS_ACTUALES = 146;
+export const reglasNuevas = (datos) => Number(datos?.reglas || 0) >= 146;
+export const limiteGratis = (datos) => (reglasNuevas(datos) ? 20 : 35);
+const PREGUNTAS_BASIC = ['rsvp.preguntas.comida', 'rsvp.preguntas.alcohol', 'rsvp.preguntas.ninos', 'rsvp.preguntas.traslado'];
+function conReglas146(pasos, datos, { gratis, empresa }) {
+  if (!reglasNuevas(datos) || empresa) return pasos;
+  return pasos.map((p) => (p.id !== 'rsvp' ? p : { ...p, campos: p.campos.map((c) => {
+    // En Gratis solo se pregunta si asiste: las demás preguntas son de Basic
+    if (PREGUNTAS_BASIC.includes(c.id)) return { ...c, planGratis: 'basic' };
+    // El mensaje para los anfitriones es de Premium (apagado de entrada)
+    if (c.id === 'rsvp.preguntas.mensaje') return { ...c, defecto: false, paquete: 'premium' };
+    // En Gratis, como mucho 20 personas
+    if (c.id === 'rsvp.aforo' && gratis) return { ...c, max: 20, placeholder: '20', ayuda: 'En el plan Gratis, hasta 20 personas (invitados, acompañantes y niños). Al llegar al límite se cierra.' };
+    return c;
+  }) }));
+}
+// README (ronda 146): interruptores Premium que antes venían prendidos de entrada (fotos de los lugares y sobre de apertura).
+// Si nunca se tocaron, quedan como el plan pagado: prendidos en Premium y Deluxe (o si ya hay fotos de los lugares)
+export function interruptoresPlan(datos, paquete) {
+  const premium = ['premium', 'deluxe'].includes(paquete);
+  const d = datos || {};
+  if (d.fotosOn?.lugares === undefined) d.fotosOn = { ...(d.fotosOn || {}), lugares: premium || !!(d.celebracion?.foto || d.ceremonia?.foto || d.previo?.foto) };
+  if (d.portada?.sobre === undefined) d.portada = { ...(d.portada || {}), sobre: premium };
+  return d;
 }
 
 // Complementos elegidos: colores, tipografía y un idioma por cada adicional
@@ -836,7 +867,7 @@ export function recortarSinPagar(esquema, datos, { pagado, extras = [] }) {
   }
   if (pagado === 'gratis' || !pagado) {
     if (d.secciones.galeria !== false && esquema.pasos.some((p) => p.seccion === 'galeria')) { d.secciones.galeria = false; recortado.push('galeria'); }
-    if (d.portada?.cuenta === true) { d.portada = { ...d.portada, cuenta: false }; recortado.push('portada.cuenta'); }
+    for (const paso of esquema.pasos) for (const c of paso.campos) if (c.planGratis && leer(d, c.id) === true) { escribir(d, c.id, false); recortado.push(c.id); } // README (ronda 146)
   }
   // Complementos: solo los pagados (los incluidos por el plan, como la Save The Date en Premium, cuentan como pagados)
   const pagos = (extras || []).map((x) => (x === 'paleta' || x === 'tipografia' ? 'diseno' : x));
@@ -868,6 +899,8 @@ function anotar(pasos, { vinculo = false, modelo, gratis = false, disenoEnviado 
   return pasos.map((paso) => ({
     ...paso,
     nivel: paso.complemento ? 'complemento' : paso.nivelPaso || (paso.seccion ? paqueteMinimo(modelo, paso.seccion) : 'basic'),
+    // README (ronda 146): la galería no va en el plan Gratis: su insignia dice «Basic» (no «Gratis»)
+    ...(gratis && paso.seccion === 'galeria' ? { basicFijo: true } : {}),
     // README (ronda 93): el pedido de cambios de diseño ya enviado: el paso muestra solo el aviso (con WhatsApp)
     ...(paso.id === 'diseno' && disenoEnviado && !admin ? { bloqueado: true } : {}),
     campos: paso.id === 'diseno' && disenoEnviado && !admin ? [AVISO_DISENO] : paso.campos.map((c) => {
@@ -1039,7 +1072,7 @@ export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete =
     return { producto, tipo, paquete, publicada, simple: !!m.simple, std: !!m.std, sinAdmin: !!m.std, sinNiveles: true, cerrada,
       pasos: anotar(pasos, { vinculo: !!datos?.vinculo?.albunear, modelo: m, gratis, disenoEnviado, publicada, cerrada, admin, fijos }) };
   }
-  const base = pasosInvitacion({ tipo, modelo: m });
+  const base = conReglas146(pasosInvitacion({ tipo, modelo: m }), datos, { gratis, empresa });
   // README (ronda 144): Save The Date web y a medida con su propio panel (no en las de empresas ni en las que ya la tenían)
   const stdLegado = (datos?.extras || []).some((x) => ['std-web', 'std-web-medida', 'std-tarjeta-medida'].includes(x)) || !!datos?.std?.medida?.enviado;
   const stdOpc = { aparte: !empresa && !stdLegado, vinculada: !!datos?.std?.vinculado?.id };
@@ -1269,6 +1302,8 @@ export function limpiarDatos(esquema, datos, previos = {}) {
       escribir(salida, c.id, limpiarValor(c, v));
     }
   }
+  // README (ronda 146): marca de la Save The Date que se prendió sola con lo Premium (para apagarla si deja de haberlo)
+  if (typeof leer(datos, 'std.auto') === 'boolean') escribir(salida, 'std.auto', leer(datos, 'std.auto'));
   // Fecha y hora van en campos separados; el resto del sistema (calendarios, cuenta
   // regresiva, vencimiento del plan gratis) lee "inicio" = AAAA-MM-DDTHH:MM
   for (const p of ['ceremonia', 'celebracion']) {

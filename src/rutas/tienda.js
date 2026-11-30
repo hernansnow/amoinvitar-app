@@ -26,7 +26,7 @@ import { MODELOS, TIPOS_EVENTO, CON_TARJETA_STD, modelo as buscarModelo, nombreM
 import { varianteDePais } from '../textos/index.js';
 import { varianteVisitante, bautizoVisitante, sweet16Visitante } from '../sitio/visitante.js';
 import { diceBautizo } from '../sitio/variantes.js';
-import { planNecesario, complementos, NIVELES } from '../panel/esquemas.js';
+import { planNecesario, complementos, NIVELES, REGLAS_ACTUALES, limiteGratis } from '../panel/esquemas.js';
 import { venceEvento, fechaEvento } from '../vencimiento.js';
 import { ZONAS } from '../datos/zonas.js';
 import { idiomaPara, recordarIdioma, idiomaDeRequest } from '../lib/idioma-mail.js'; // README (ronda 118)
@@ -364,7 +364,7 @@ async function crearEventoDePedido(env, p) {
   const ev = {
     id: `ev_${randomId(5)}`, producto: d.producto, tipo: d.tipo, modelo: d.modelo, paquete: d.paquete, aMedida: d.aMedida || null,
     estado: 'borrador', clave: randomId(16), empresaId: null, slug: null,
-    datos: { variante: d.variante || varianteDePais(d.pais || p.pais), acceso: { modo: 'abierta' }, extras: d.extras || [], ...(d.tipo === 'bautismo' && diceBautizo(d.pais || p.pais) ? { bautizo: true } : {}) },
+    datos: { reglas: REGLAS_ACTUALES /* README (ronda 146) */, variante: d.variante || varianteDePais(d.pais || p.pais), acceso: { modo: 'abierta' }, extras: d.extras || [], ...(d.tipo === 'bautismo' && diceBautizo(d.pais || p.pais) ? { bautizo: true } : {}) },
   };
   await almacen.guardarEvento(ev);
   await almacen.darAcceso(ev.id, usuario.id, 'cliente');
@@ -669,6 +669,7 @@ export async function estadoPlan(env, request, ev, esquema) {
     complementos: elegidos.map((x) => ({ id: x, nombre: EXTRAS[x]?.nombre || x, precio: ev.empresaId ? '' : precioExtra(x) ? texto(x, precioExtra(x)) : `Incluida en ${NOMBRES_PAQUETE[plan]}`, pagado: !extrasAPagar.includes(x) })),
     aPagar: { eur, eurPlan, texto: texto(plan, eur), plan: eurPlan ? texto(plan, eurPlan) : null, extras: extrasAPagar },
     cero: formatMoney(0, moneda), // README (ronda 113): «Total 0 €» cuando no se debe nada
+    topeGratis: limiteGratis(ev.datos), // README (ronda 146): 20 en las nuevas, 35 en las anteriores
     secciones,
     // Precio de cada tarjeta con este plan (para mostrarlo en los selectores del panel)
     // README (ronda 87): en los eventos de empresas no se muestran precios
@@ -768,6 +769,7 @@ export async function empezar(request, env) {
       variante: varianteVisitante(request), zonaHoraria: zona, paisAlta: /^[A-Z]{2}$/.test(pais || '') && pais !== 'XX' ? pais : null /* README (ronda 118): país del visitante al crearla (consola) */, acceso: { modo: 'abierta' }, extras: [], secciones, ...(tipo === 'bautismo' && bautizoVisitante(request) ? { bautizo: true } : {}), ...(tipo === '15' && (b.sweet16 || sweet16Visitante(request)) ? { sweet16: true } : {}),
       nombres: bb ? { a, b: bb } : { a }, celebracion: fecha ? { fecha, inicio: fecha } : {},
       planElegido: gratisPosible ? 'gratis' : null,
+      reglas: REGLAS_ACTUALES, // README (ronda 146): reglas nuevas de Gratis y Basic (20 invitados, preguntas, mensaje Premium)
       // README (ronda 28): los modelos con plan gratis arrancan gratis (sin galería ni cuenta regresiva); al prender
       // algo de un plan pago, pasa a ese plan
       ...(gratisPosible ? { portada: { cuenta: false } } : {}),
@@ -806,7 +808,7 @@ async function empezarProducto(request, env, b, producto) {
   if (!a) throw new HttpError(400, 'Falta el nombre');
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '') ? b.fecha : '';
   let modelo = null;
-  const datos = { variante: varianteVisitante(request), paisAlta: /^[A-Z]{2}$/.test(paisReal(request) || '') && paisReal(request) !== 'XX' ? paisReal(request) : null, ...(tipo === 'bautismo' && bautizoVisitante(request) ? { bautizo: true } : {}), ...(tipo === '15' && (b.sweet16 || sweet16Visitante(request)) ? { sweet16: true } : {}), acceso: { modo: 'abierta' }, extras: [], nombres: bb ? { a, b: bb } : { a },
+  const datos = { reglas: REGLAS_ACTUALES /* README (ronda 146) */, variante: varianteVisitante(request), paisAlta: /^[A-Z]{2}$/.test(paisReal(request) || '') && paisReal(request) !== 'XX' ? paisReal(request) : null, ...(tipo === 'bautismo' && bautizoVisitante(request) ? { bautizo: true } : {}), ...(tipo === '15' && (b.sweet16 || sweet16Visitante(request)) ? { sweet16: true } : {}), acceso: { modo: 'abierta' }, extras: [], nombres: bb ? { a, b: bb } : { a },
     celebracion: fecha ? { fecha, inicio: fecha } : {}, std: { ...(fecha ? { fecha } : {}) } };
   if (producto === 'std-tarjeta') {
     // Sin diseño elegido (desde la tienda): el primero con tarjeta para ese evento

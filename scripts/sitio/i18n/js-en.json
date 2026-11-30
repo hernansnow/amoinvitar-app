@@ -2317,5 +2317,8 @@
  "2320": "Pay for my Save The Date",
  "2321": "We are excited to make your project come true. For us to start creating your design, you need to pay for your Save The Date. Remember it is a one-time payment and, once the first version of your design is ready, you can ask us for any changes and adjustments you want.",
  "2322": "One-time payment",
- "2323": "Custom"
+ "2323": "Custom",
+ "2324": "The Save The Date card was removed: it came included with Premium.",
+ "2325": "The free plan only accepts confirmations for up to {n} guests. Activate Basic for unlimited guests.",
+ "2326": "On the Free plan, up to 20 people (guests, companions and children). When the limit is reached, it closes."
 }

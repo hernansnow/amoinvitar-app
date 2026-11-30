@@ -121,6 +121,11 @@ async function guardar() {
     if (r.datos?.previo?.clave && !datos.previo?.clave) { escribir(datos, 'previo.clave', r.datos.previo.clave); if (pasoActual?.id === 'lugares' && !document.activeElement?.closest?.('#formulario input, #formulario textarea')) dibujarPaso(); }
     if (r.plan) {
       const antes = S.plan?.plan; S.plan = r.plan; pintarPlan();
+      // README (ronda 146): la Save The Date que se prendió sola con lo Premium se apaga si ya no queda nada Premium
+      // (después solo se prende a mano)
+      if (datos.std?.auto && leer(datos, 'secciones.std') === true && !['premium', 'deluxe'].includes(r.plan.plan) && !['premium', 'deluxe'].includes(S.evento?.paquete)) {
+        escribir(datos, 'std.auto', false); cambio('secciones.std', false, { rearmar: true }); aviso('Se quitó la tarjeta Save The Date: venía incluida con Premium.');
+      }
       // La portada de Basic es más baja: con otro plan, el encuadre se redibuja con la medida nueva
       if (antes && antes !== r.plan.plan && pasoActual?.id === 'portada' && !document.activeElement?.closest?.('#formulario input, #formulario textarea')) dibujarPaso();
     }
@@ -923,7 +928,7 @@ function campoInvitados() {
   const caja = el('div');
   let lista = S.invitados.map((i) => ({ ...i }));
   // README (ronda 32): el plan Gratis admite hasta 35 invitados (el servidor también lo controla)
-  const TOPE = (S.evento?.paquete === 'gratis' || (S.evento?.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(S.evento?.paquete)) || datos.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(S.evento?.paquete)) ? 35 : 0;
+  const TOPE = (S.evento?.paquete === 'gratis' || (S.evento?.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(S.evento?.paquete)) || datos.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(S.evento?.paquete)) ? (S.plan?.topeGratis || 35) /* README (ronda 146): 20 en las nuevas */ : 0;
   let t = null;
   const guardarLista = () => { clearTimeout(t); t = setTimeout(async () => {
     try {
@@ -1740,7 +1745,7 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
   if (!visibleUi(c)) return null;
   const idHtml = `c-${prefijo}${c.id.replace(/\W/g, '-')}-${++contadorIds}`;
   // Funciones de un plan más alto: se pueden usar y suben el plan (el aviso lo indica)
-  const insignia = S.esquema?.sinNiveles ? null : c.insigniaGratis ? insigniaNivel(c.insigniaGratis) : c.paquete && c.paquete !== 'basic' && pasoActual?.nivel !== c.paquete ? insigniaNivel(c.paquete) : null;
+  const insignia = S.esquema?.sinNiveles ? null : c.insigniaGratis ? insigniaNivel(c.insigniaGratis, true) : c.paquete && c.paquete !== 'basic' && pasoActual?.nivel !== c.paquete ? insigniaNivel(c.paquete) : null;
   // Necesita algo de otra sección, o queda fijo por lo que se eligió en otra
   // README (ronda 92): desactivarSi = se desactiva aunque tenga algo escrito (ej.: el título del cierre cuando hay logo)
   const desactivado = (c.requiere && !cumple(c.requiere) && !leer(datos, c.id)) || !!(c.desactivarSi && cumple(c.desactivarSi));
@@ -1826,9 +1831,10 @@ const NOMBRE_NIVEL = { gratis: 'Gratis', basic: 'Basic', premium: 'Premium', del
 const esGratis = () => S.plan?.plan === 'gratis';
 const nivelDe = (n) => (n === 'basic' && esGratis() ? 'gratis' : n);
 // Invitados y acceso tiene opciones de Basic y de Premium: lleva las dos insignias
-const insigniasPaso = (p) => (p.niveles ? el('span', { class: 'insignias' }, p.niveles.map(insigniaNivel)) : insigniaNivel(p.nivel));
+const insigniasPaso = (p) => (p.niveles ? el('span', { class: 'insignias' }, p.niveles.map(insigniaNivel)) : insigniaNivel(p.nivel, p.basicFijo));
 // Productos sueltos, invitación simple y diseño a medida: sin insignias de plan (no hay nada para ampliar)
-const insigniaNivel = (n) => (n && n !== 'complemento' && !S.esquema?.sinNiveles && !S.empresa ? el('span', { class: `insignia-nivel nivel-${nivelDe(n)}` }, NOMBRE_NIVEL[nivelDe(n)]) : null);
+// README (ronda 146): fijo = sin pasar a «Gratis» en el plan gratis (la galería, la cuenta regresiva y las preguntas son de Basic)
+const insigniaNivel = (n, fijo) => { const k = fijo ? n : nivelDe(n); return n && n !== 'complemento' && !S.esquema?.sinNiveles && !S.empresa ? el('span', { class: `insignia-nivel nivel-${k}` }, NOMBRE_NIVEL[k]) : null; };
 
 // Si un paso está prendido en la invitación (las obligatorias siempre)
 function albumPrendido(d) { return d?.secciones?.album === true || (d?.secciones?.album !== false && !!(d?.album?.albunear || d?.album?.url)); }
@@ -1855,7 +1861,7 @@ function prenderPaso(p, on) {
   // La primera sección Premium o Deluxe prende la Save The Date del diseño (viene incluida en esos planes)
   if (on && ['premium', 'deluxe'].includes(p.nivel)) {
     const std = S.esquema.pasos.find((x) => x.id === 'std');
-    if (std?.incluidaPremium && leer(datos, 'secciones.std') === undefined) { escribir(datos, 'secciones.std', true); escribir(datos, 'std.tipo', 'tarjeta'); aviso('Se sumó la tarjeta Save The Date: viene incluida en Premium y Deluxe.'); }
+    if (std?.incluidaPremium && leer(datos, 'secciones.std') === undefined) { escribir(datos, 'secciones.std', true); escribir(datos, 'std.tipo', 'tarjeta'); escribir(datos, 'std.auto', true) /* README (ronda 146) */; aviso('Se sumó la tarjeta Save The Date: viene incluida en Premium y Deluxe.'); }
   }
   cambio(`secciones.${p.seccion}`, on, { rearmar: true });
 }

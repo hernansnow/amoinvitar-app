@@ -33,9 +33,9 @@ import { mesaHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
 import { avisoRespuesta } from './avisos.js';
-import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN } from './panel/esquemas.js';
+import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
-import { MODELOS_GRATIS, A_MEDIDA, PRODUCTOS, LIMITE_INVITADOS } from './catalogo.js';
+import { MODELOS_GRATIS, A_MEDIDA, PRODUCTOS } from './catalogo.js';
 import { HttpError } from './lib/util.js';
 import { sendEmail, mailNuevoAcceso, mailMedidaAprobada, mailAvisoInterno } from './lib/email.js';
 import { avisarMedidaLista } from './medida-avisos.js'; // README (ronda 133)
@@ -504,9 +504,10 @@ function personasConfirmadas(respuestas = []) {
   return total;
 }
 // Tope de confirmaciones: el aforo que puso el cliente y, en el plan Gratis, 35 personas (README ronda 86)
+// README (ronda 146): 20 en las invitaciones Gratis creadas desde esta ronda (las anteriores siguen con 35)
 function topeConfirmaciones(ev) {
   const aforo = Number(ev.datos.rsvp?.aforo);
-  const t = Math.min(aforo > 0 ? aforo : Infinity, ev.paquete === 'gratis' ? LIMITE_INVITADOS.gratis : Infinity);
+  const t = Math.min(aforo > 0 ? aforo : Infinity, ev.paquete === 'gratis' ? limiteGratis(ev.datos) : Infinity);
   return Number.isFinite(t) ? t : 0;
 }
 async function aforoLleno(almacen, ev) {
@@ -1095,9 +1096,13 @@ async function apiPanel(env, request, url, partes) {
       ? Object.fromEntries(Object.entries(dic0).map(([k, x]) => [k, typeof x === 'string' ? x.replace(/(bauti)(smo)/gi, (m, a, b) => a + (b === b.toUpperCase() ? 'ZO' : 'zo')) : x])) : dic0;
     // README (ronda 44): Sweet 16 (Estados Unidos y Canadá, en inglés)
     const dic = ev.tipo === '15' && ev.datos.sweet16 && String(v).startsWith('en') ? Object.fromEntries(Object.entries(dic1).map(([k, x]) => [k, typeof x === 'string' ? aSweet16(x) : x])) : dic1;
+    const planPanel = await tienda.estadoPlan(env, request, ev, esquema);
+    // README (ronda 146): sobre de apertura y fotos de los lugares (Premium) sin tocar: como el plan (pagado o necesario)
+    const nivelPanel = [ev.paquete, planPanel?.plan].includes('deluxe') ? 'deluxe' : [ev.paquete, planPanel?.plan].includes('premium') ? 'premium' : ev.paquete;
+    const datosPanel = ev.producto === 'invitacion' ? interruptoresPlan(structuredClone(ev.datos), nivelPanel) : structuredClone(ev.datos);
     return json({
       evento: { id: ev.id, producto: ev.producto, tipo: ev.tipo, tipoNombre: nombreTipo(ev.tipo), modelo: ev.modelo, paquete: ev.paquete, estado: ev.estado, slug: ev.slug, plural: esPlural(ev.tipo) },
-      esquema, datos: origenAlbum(aplicarTipoAcceso(structuredClone(ev.datos))), textos: dic, faltan: faltantes(esquema, ev.datos),
+      esquema, datos: origenAlbum(aplicarTipoAcceso(datosPanel)), textos: dic, faltan: faltantes(esquema, ev.datos),
       volvio: { dias: admin ? 0 : ausente, contacto: !!contacto?.email }, // README (ronda 83)
       // Textos de cada idioma adicional (para traducir en el panel)
       textosIdiomas: Object.fromEntries(idiomasDe(ev.datos).slice(1).map((l) => [l.slice(0, 2), diccionario(ev.tipo, l)])),
@@ -1105,7 +1110,7 @@ async function apiPanel(env, request, url, partes) {
       formato: formatoPais(paisDeZona(ev.datos.zonaHoraria), idiomasDe(ev.datos)[0]),
       // Variante del español para los textos del panel: la elegida en el selector de la web o la del país de la visita
       clave: claveVisitante(request),
-      plan: await tienda.estadoPlan(env, request, ev, esquema),
+      plan: planPanel,
       modelos: modelosCambio(ev.tipo, ev.producto === 'a-medida' && !ev.datos.medida?.enviado ? 'invitacion' : ev.producto, ev.modelo), // README (ronda 89): desde a medida, los de catálogo
       // README (ronda 28): en el cambio de modelo también está el diseño a medida, con su precio
       aMedida: ev.producto === 'invitacion' ? { precio: await tienda.precioATexto(env, request, 'personalizado', A_MEDIDA.personalizado.deluxe), empresarial: ev.tipo === 'empresarial' }
@@ -1394,7 +1399,7 @@ async function apiPanel(env, request, url, partes) {
     });
     // README (ronda 32): el plan Gratis admite hasta 35 invitados
     const esGratis = ev.paquete === 'gratis' || (ev.datos.planElegido === 'gratis' && !['basic', 'premium', 'deluxe'].includes(ev.paquete));
-    const tope = esGratis ? LIMITE_INVITADOS.gratis : 0;
+    const tope = esGratis ? limiteGratis(ev.datos) : 0; // README (ronda 146): 20 en las nuevas
     if (tope && lista.length > tope) return json({ error: `El plan Gratis admite hasta ${tope} invitados. Mejora tu plan para sumar más.`, tope }, 400);
     await almacen.guardarInvitados(ev.id, lista);
     // README (ronda 141): quién ve el lugar extra (solo para un grupo): los códigos van en los datos del evento
@@ -1727,7 +1732,9 @@ function conFotosDeMuestra(ev, modelo) {
   if (on('historia') && !f.historia && modelo?.fotoHistoria) f.historia = borrosas ? `${dir}/inicial.jpg` : `${BASE}/rsvp.jpg`;
   if (on('instagram') && !f.instagram) f.instagram = muestra.instagram;
   if (on('album') && !f.album) f.album = muestra.instagram;
-  const lugar = (l, foto) => ({ ...(l || {}), foto: l?.foto || (on('lugares') ? foto : '') });
+  // README (ronda 146): las fotos de los lugares son Premium: la de muestra, solo con el interruptor prendido
+  const onLugares = ev.fotosOn?.lugares === true || (ev.fotosOn?.lugares === undefined && ['premium', 'deluxe'].includes(ev.paquete));
+  const lugar = (l, foto) => ({ ...(l || {}), foto: l?.foto || (onLugares ? foto : '') });
   const testigos = muestra.testigos;
   const dc = ev.dresscode || {};
   return {
