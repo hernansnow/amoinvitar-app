@@ -1597,3 +1597,7 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .form-crear-std { display: grid; gap: 12px; margin: 10px 0; }
 .form-crear-std .campo { display: grid; gap: 4px; }
 .form-crear-std input, .form-crear-std select { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }
+
+/* README (ronda 145): la muestra de cada tipografía no se sale de su botón (Dantina, Amsterdam y otras con trazos largos) */
+.fuente { overflow: hidden; }
+.fuente .abc { height: 40px; max-height: none; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; max-width: 100%; }

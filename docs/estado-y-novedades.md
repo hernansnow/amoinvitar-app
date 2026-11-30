@@ -341,6 +341,7 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
 - «Últimos mensajes» vacío que vio el dueño como administrador: no se pudo reproducir. Probablemente fue la caché
   (archivos del panel sin versión). Si vuelve a pasar, versionar los js/css del panel.
 - **Ronda 143**: avisos flotantes (panel, tablero Pro, a medida, consola, editor de diseño) con puntas casi rectas (8px) en lugar de píldora; en el celular, arriba de la barra de pago.
+- **Ronda 145**: /profesionales: botón «Prueba gratis» en la portada (va al formulario con Event Studio Duo elegido) y el nivel Pro dice «Empezar gratis». Tipografías del panel (cambiar diseño) y de /medida/: Dantina y Amsterdam más chicas (`ESCALA_FUENTE`, también en /medida/) y la muestra «Abc» con alto fijo y recortada, para que ninguna se salga del botón.
 - **Ronda 144**: Save The Date con panel propio y tarjetas sin pagar bloqueadas.
   - Tarjetas sueltas (STD, foto, agradecimiento): ya no se cobran dos veces (`estadoProducto` saca el propio producto de los complementos). En el panel, sin pagar, «Generar tarjeta» queda desactivado y en lugar de descargar/compartir/link sale un aviso con «Ir a pagar» (`tarjetaPagada`, `avisoPagarTarjeta`). Los administradores siguen pudiendo generar.
   - STD tarjeta a medida y STD web a medida sueltas: paso a paso en `/medida/<id>` (sin el paso «Secciones»), como la invitación a medida; el panel aparece cuando el diseño está listo.

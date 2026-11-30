@@ -771,7 +771,8 @@ function campoPaleta(c, valor, alCambiar, dis) {
 }
 
 // Tipografías: grilla con "Abc" en cada fuente y una prueba con texto y tamaño
-const ESCALA_FUENTE = { Dantina: 0.55, 'Amsterdam Four': 0.55, 'Fleur De Leah': 0.85, Monoton: 0.8, Neonderthaw: 0.9, 'Mrs Saint Delafield': 0.85, 'Passions Conflict': 0.95 };
+// README (ronda 145): Dantina y Amsterdam tienen trazos muy largos: más chicas para que no se salgan del botón
+const ESCALA_FUENTE = { Dantina: 0.47, 'Amsterdam Four': 0.52, 'Fleur De Leah': 0.85, Monoton: 0.8, Neonderthaw: 0.9, 'Mrs Saint Delafield': 0.85, 'Passions Conflict': 0.95 };
 function campoFuente(c, valor, alCambiar, dis) {
   let elegida = valor || '';
   let tam = 34, todas = false;
