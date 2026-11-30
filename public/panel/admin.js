@@ -294,7 +294,9 @@ function vistaResumen() {
   }
   const aforo = Number(ctx.datos.rsvp?.aforo);
   if (aforo > 0) { const libres = Math.max(0, aforo - st.personas); avisos.push(libres === 1 ? 'Queda 1 lugar.' : tr('Quedan {n} lugares (aforo de {aforo}).', { n: libres, aforo })); }
+  const aG = avisoGratis(); // README (ronda 148): también en el Resumen
   return [
+    ...(aG ? [aG] : []),
     tarjeta(inicio ? `Faltan para ${plural() ? 'la boda' : 'el evento'}` : 'Cuenta regresiva', cuenta, ...avisos.map((a) => ctx.el('p', { class: 'ad-aviso' }, a))),
     numerosConteo(st),
     // README (ronda 29): el resumen muestra solo lo que incluye el plan (sin canciones en Basic, etc.)
