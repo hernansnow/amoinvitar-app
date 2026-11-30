@@ -352,7 +352,10 @@ function enviarSinPagar() {
     ctx.el('div', { class: 'ad-enviar ad-enviar-off', 'aria-disabled': 'true' }, off('Enviar por WhatsApp'), off('Copiar link'), off('Código QR')))];
 }
 // README (ronda 85): en Gratis, el límite de confirmaciones y el paso a Basic
-const avisoGratis = () => (ctx.S.plan?.plan === 'gratis' && !ctx.S.plan?.producto ? ctx.el('div', { class: 'aviso-nivel nivel-basic' },
+// README (ronda 148): el aviso sale de lo pagado (Gratis activada, o borrador en Gratis), no de lo prendido: prender algo de
+// Basic sin pagarlo no quita el límite de confirmaciones
+const enGratis = () => { const pq = ctx.S.evento?.paquete; return !ctx.S.plan?.producto && (pq === 'gratis' || (!['basic', 'premium', 'deluxe'].includes(pq) && (ctx.S.datos?.planElegido === 'gratis' || ctx.S.plan?.plan === 'gratis'))); };
+const avisoGratis = () => (enGratis() ? ctx.el('div', { class: 'aviso-nivel nivel-basic' },
   ctx.el('p', {}, tr('El plan gratis solo permite recibir confirmaciones de hasta {n} invitados. Activa Basic para invitados ilimitados.', { n: ctx.S.plan?.topeGratis || 35 })), // README (ronda 146)
   boton('Activar Basic', () => ctx.subirBasic?.(), 'btn')) : null);
 function vistaEnviar() {
