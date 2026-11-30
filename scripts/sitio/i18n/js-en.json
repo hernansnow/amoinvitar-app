@@ -2283,5 +2283,9 @@
  "2286": "Link for the group",
  "2287": "Add a third free venue",
  "2288": "Add another free venue",
- "2289": "Photo of the free venue"
+ "2289": "Photo of the free venue",
+ "2290": "The guest list was turned on: tick the group members in the «Free venue» column.",
+ "2291": "The free venue is only for a group: the invitation uses the guest list.",
+ "2292": "One more venue with its title, date and map (a welcome dinner, the civil ceremony, a brunch…).",
+ "2293": "Only the group's guests see it. Everyone else sees the invitation without this venue. In the guest list, tick the group members in the «Free venue» column: their personal link already shows it."
 }

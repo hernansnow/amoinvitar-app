@@ -2283,5 +2283,9 @@
  "2286": "Link para o grupo",
  "2287": "Adicionar um terceiro local livre",
  "2288": "Adicionar outro local livre",
- "2289": "Foto do local livre"
+ "2289": "Foto do local livre",
+ "2290": "A lista de convidados foi ativada: marque os do grupo na coluna «Local livre».",
+ "2291": "O local livre é só para um grupo: o convite usa a lista de convidados.",
+ "2292": "Mais um local com título, data e mapa (um jantar de boas-vindas, o civil, um brunch…).",
+ "2293": "Só os convidados do grupo o veem. Os demais veem o convite sem este local. Na lista de convidados, marque os do grupo na coluna «Local livre»: o link pessoal deles já o mostra."
 }

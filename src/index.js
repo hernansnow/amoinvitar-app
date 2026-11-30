@@ -33,7 +33,7 @@ import { mesaHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
 import { avisoRespuesta } from './avisos.js';
-import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN } from './panel/esquemas.js';
+import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
 import { MODELOS_GRATIS, A_MEDIDA, PRODUCTOS, LIMITE_INVITADOS } from './catalogo.js';
 import { HttpError } from './lib/util.js';
@@ -1149,6 +1149,8 @@ async function apiPanel(env, request, url, partes) {
       if (prev?.generada && !admin) limpio[clase] = ev.datos[clase];
       else if (prev?.generada && limpio[clase]?.tarjeta) Object.assign(limpio[clase].tarjeta, { generada: prev.generada, generadaEn: prev.generadaEn });
     }
+    // README (ronda 142): el lugar libre solo para un grupo va con la lista de invitados
+    if (limpio.previo?.activo && limpio.previo?.soloGrupo && !['lista', 'listaPin'].includes(tipoAcceso(limpio.acceso || {}))) { limpio.acceso = { ...(limpio.acceso || {}), tipo: 'lista' }; aplicarTipoAcceso(limpio); }
     // README (ronda 141): el lugar extra solo para un grupo tiene su link (?g=<clave>)
     if (limpio.previo?.soloGrupo && !limpio.previo.clave) limpio.previo.clave = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
     await leerMapas(limpio);

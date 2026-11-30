@@ -31,8 +31,11 @@
 
   <!-- Editar la invitación o administrarla (respuestas, envío, mesas…) -->
   <nav class="modos" id="modos" aria-label="Modo">
-    <button type="button" data-modo="editar" aria-pressed="true">Editar invitación</button>
-    <button type="button" data-modo="admin" aria-pressed="false">Administración</button>
+    <!-- README (ronda 142): Editar / Administración como un interruptor -->
+    <div class="modos-switch" role="group" aria-label="Modo">
+      <button type="button" data-modo="editar" aria-pressed="true">Editar invitación</button>
+      <button type="button" data-modo="admin" aria-pressed="false">Administración</button>
+    </div>
     <!-- En la computadora, el avance va aquí (no se pierde en pantallas chicas) -->
     <div class="linea-pasos solo-escritorio" id="linea-pasos"></div>
     <!-- README (ronda 68): controles de la vista previa en la barra blanca (computadora) -->
@@ -60,7 +63,7 @@
         <!-- README (ronda 139): en el celular, Atrás y Siguiente arriba (debajo del paso); abajo, el plan y el botón para pagar -->
         <div class="nav-arriba">
           <button type="button" class="btn-link nav-btn" id="btn-anterior"><span class="flecha" aria-hidden="true">←</span><span>Atrás</span></button>
-          <button type="button" class="btn nav-btn" id="btn-siguiente"><span>Siguiente</span><span class="flecha" aria-hidden="true">→</span></button>
+          <button type="button" class="btn-link nav-btn nav-sig" id="btn-siguiente"><span>Siguiente</span><span class="flecha" aria-hidden="true">→</span></button>
         </div>
       </div>
       <main class="formulario" id="formulario" tabindex="-1"></main>
@@ -100,7 +103,7 @@
   <dialog class="modal" id="modal" aria-labelledby="modal-titulo"><div class="modal-cuerpo" id="modal-cuerpo"></div></dialog>
   <div class="aviso" id="aviso" role="status" hidden></div>
   <script src="/comun/js/paises-fact.js" defer></script>
-  <script src="/comun/js/regional.js?v=f97d00e2" defer></script>
+  <script src="/comun/js/regional.js?v=79064297" defer></script>
   <script src="/comun/js/selector-pais.js?v=r89" defer></script>
   <script src="/panel/qrcode.js" defer></script>
   <script type="module" src="/panel/panel.js"></script>

@@ -93,6 +93,11 @@ function cambio(ruta, valor, { rearmar = false } = {}) {
     Object.assign(a, { modo: { abierta: 'abierta', pin: 'pin', lista: 'codigo', listaPin: 'pin' }[valor] || 'abierta',
       lista: valor === 'lista' || valor === 'listaPin', pinPorInvitado: valor === 'listaPin' });
   }
+  // README (ronda 142): el lugar libre solo para un grupo usa la lista de invitados: se prende sola
+  if ((ruta === 'previo.soloGrupo' || ruta === 'previo.activo') && valor && datos.previo?.activo && datos.previo?.soloGrupo && !['lista', 'listaPin'].includes(datos.acceso?.tipo)) {
+    cambio('acceso.tipo', 'lista');
+    aviso('Se activó la lista de invitados: marca a los del grupo en la columna «Lugar libre».');
+  }
   if (ruta === 'miniatura.conTexto' && datos.miniatura?.foto) { encuadrandoMiniatura = false; setTimeout(() => dibujarPaso(), 0); } // README (ronda 108): la vista previa pasa a la miniatura con nombres
   if (ruta === 'meta.descripcion' && $('#compartir-desc')) $('#compartir-desc').textContent = valor || String(S.textos?.['meta.descripcion'] || '');
   if (ruta === 'std.tipo' || ruta === 'std.diseno') escribir(datos, 'std.tarjeta.textos', {});
@@ -1133,15 +1138,18 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       if (c.tarjetasAcceso) {
         // ¿Quién puede entrar? Cuatro tarjetas con ícono, plan y lo que vive el invitado
         const nombre = `r-${idHtml}`;
-        return el('div', { class: 'opciones-acceso', role: 'radiogroup' }, c.valores.map((o) => {
-          const i = el('input', { type: 'radio', name: nombre, value: o.v, checked: o.v === actual, disabled: dis });
+        // README (ronda 142): con el lugar libre solo para un grupo hace falta la lista de invitados (sin lista, no se elige)
+        const conGrupo = c.id === 'acceso.tipo' && !!(datos.previo?.activo && datos.previo?.soloGrupo);
+        return el('div', { class: 'opciones-acceso', role: 'radiogroup' }, ...(conGrupo ? [el('p', { class: 'ayuda' }, 'El lugar libre es solo para un grupo: la invitación usa la lista de invitados.')] : []), c.valores.map((o) => {
+          const sinLista = conGrupo && !['lista', 'listaPin'].includes(o.v);
+          const i = el('input', { type: 'radio', name: nombre, value: o.v, checked: o.v === actual, disabled: dis || sinLista });
           i.addEventListener('change', () => {
             // README (ronda 108): la ficha «A medida» de la Save The Date: se recuerda lo que estaba elegido (para «Volver a los diseños»)
             if (o.medida && actual && !/-medida$/.test(actual)) cambio('std.tipoAntes', actual);
             alCambiar(o.v, { rearmar: true });
             if (o.medida) aviso('Cuéntanos tu idea y envíala al equipo de diseño');
           });
-          return el('label', { class: `opcion-acceso${o.v === actual ? ' elegida' : ''}` }, i,
+          return el('label', { class: `opcion-acceso${o.v === actual ? ' elegida' : ''}${sinLista ? ' apagada' : ''}` }, i,
             el('span', { class: 'oa-icono', 'aria-hidden': 'true' }, o.icono),
             el('span', { class: 'oa-texto' }, el('strong', {}, o.etiqueta, ' ', insigniaNivel(o.nivel)), el('small', {}, o.ayuda)));
         }));
@@ -2020,7 +2028,9 @@ function pintarBarraPago() {
   // Con el botón, a la izquierda el plan (y lo agregado) con el precio anterior tachado; el precio va en el botón
   if (debe && $('#plan-mini')) {
     const sinPagar = pl.complementos.filter((x) => !x.pagado);
-    $('#plan-mini').replaceChildren(el('span', {}, pl.activar || pl.aPagar?.eurPlan ? ['Plan: ', el('strong', {}, pl.nombre)] : [], pl.promo?.total ? [' ', el('s', { class: 'tachado' }, pl.aPagar.texto)] : []),
+    // README (ronda 142): la misma barra en Editar y en Administración (celular); el aviso rojo solo se ve en Administración
+    $('#plan-mini').replaceChildren(el('small', { class: 'bp-aviso' }, pl.activar ? 'Falta activar la invitación' : 'Falta pagar lo agregado'),
+      el('span', {}, pl.activar || pl.aPagar?.eurPlan ? ['Plan: ', el('strong', {}, pl.nombre)] : [], pl.promo?.total ? [' ', el('s', { class: 'tachado' }, pl.aPagar.texto)] : []),
       ...(sinPagar.length ? [el('small', {}, `+ ${sinPagar.length} complemento${sinPagar.length > 1 ? 's' : ''}`)] : []));
   }
   if (!debe) return;
@@ -2397,6 +2407,7 @@ function aplicarMarca(m) {
   if (!m?.blanca) return;
   const raiz = document.documentElement.style;
   if (m.colores?.principal) raiz.setProperty('--acento', m.colores.principal);
+  if (m.colores?.principal) raiz.setProperty('--claro-panel', `color-mix(in srgb, ${m.colores.principal} 14%, #fff)`); // README (ronda 142)
   if (m.colores?.texto) raiz.setProperty('--acento-texto', m.colores.texto);
   const a = $('#marca');
   a.href = m.web || '#'; a.classList.add('propia');
@@ -2428,8 +2439,10 @@ function aplicarEmpresa(e) {
   if (!e) return;
   document.body.classList.add('con-empresa');
   if (PALETAS[e.paleta]) document.documentElement.style.setProperty('--acento', PALETAS[e.paleta]);
+  if (PALETAS[e.paleta]) document.documentElement.style.setProperty('--claro-panel', `color-mix(in srgb, ${PALETAS[e.paleta]} 14%, #fff)`); // README (ronda 142)
   // README (ronda 128): colores libres elegidos por el profesional (uno oscuro para botones y barras, uno claro de fondo)
   if (e.paleta === 'libre' && /^#[0-9a-f]{6}$/i.test(e.panelOscuro || '')) document.documentElement.style.setProperty('--acento', e.panelOscuro);
+  if (e.paleta === 'libre' && /^#[0-9a-f]{6}$/i.test(e.panelOscuro || '')) document.documentElement.style.setProperty('--claro-panel', `color-mix(in srgb, ${e.panelOscuro} 14%, #fff)`);
   if (e.paleta === 'libre' && /^#[0-9a-f]{6}$/i.test(e.panelClaro || '')) document.documentElement.style.setProperty('--fondo', e.panelClaro);
   // README (ronda 128): favicon del profesional (el ícono que subió o uno genérico), nunca el de Amo Invitar!
   document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((x) => x.remove());
@@ -2547,7 +2560,7 @@ function ponerModo(m) {
   const admin = m === 'admin';
   document.body.classList.toggle('modo-admin', admin);
   $('#admin').hidden = !admin;
-  document.querySelectorAll('#modos > button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
+  document.querySelectorAll('#modos .modos-switch > button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
   if (admin) {
     history.replaceState(null, '', '#admin');
     montarAdmin($('#admin'), { S, datos, api, el, aviso, abrirModal, icono,
@@ -2560,4 +2573,4 @@ function ponerModo(m) {
       guardarInvitados: async () => { const r = await api('/invitados', { method: 'PUT', body: JSON.stringify({ invitados: S.invitados }) }); S.invitados = r.invitados; } });
   } else if (pasoActual) { history.replaceState(null, '', `#${pasoActual.id}`); requestAnimationFrame(escalarPrevia); }
 }
-document.querySelectorAll('#modos > button').forEach((b) => b.addEventListener('click', () => ponerModo(b.dataset.modo)));
+document.querySelectorAll('#modos .modos-switch > button').forEach((b) => b.addEventListener('click', () => ponerModo(b.dataset.modo)));

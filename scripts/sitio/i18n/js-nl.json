@@ -2283,5 +2283,9 @@
  "2286": "Link voor de groep",
  "2287": "Een derde vrije locatie toevoegen",
  "2288": "Nog een vrije locatie toevoegen",
- "2289": "Foto van de vrije locatie"
+ "2289": "Foto van de vrije locatie",
+ "2290": "De gastenlijst is ingeschakeld: vink de groep aan in de kolom ‘Vrije locatie’.",
+ "2291": "De vrije locatie is alleen voor een groep: de uitnodiging gebruikt de gastenlijst.",
+ "2292": "Nog een locatie met titel, datum en kaart (een welkomstdiner, het gemeentehuis, een brunch…).",
+ "2293": "Alleen de gasten van de groep zien hem. De anderen zien de uitnodiging zonder deze locatie. Vink in de gastenlijst de groep aan in de kolom ‘Vrije locatie’: hun persoonlijke link toont hem dan al."
 }

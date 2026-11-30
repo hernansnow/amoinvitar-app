@@ -150,13 +150,13 @@ const lugarCampos = (p, { fecha, ejemplo, cual = fecha.replace(/^Fecha de(l| la)
 const siPrevio = (si) => [...(si ? [si] : []), { campo: 'previo.activo', es: true }];
 const camposPrevio = ({ si = null, etiqueta }) => [
   { id: 'previo.activo', tipo: 'switch', etiqueta, paquete: 'deluxe', rearmar: true, ...(si ? { si } : {}),
-    ayuda: 'Un lugar más con su título, fecha y mapa (una cena previa, el civil, un brunch…). Va primero. Con tres lugares, ninguno lleva ícono.' },
+    ayuda: 'Un lugar más con su título, fecha y mapa (una cena previa, el civil, un brunch…).' },
   { id: 'separador.previo', tipo: 'nota', texto: 'Lugar libre', si: siPrevio(si), estilo: 'subtitulo' },
+  // README (ronda 142): sin insignia (ya la tiene el lugar libre), arriba y con la lista de invitados
+  { id: 'previo.soloGrupo', tipo: 'switch', etiqueta: 'Solo para un grupo de invitados', rearmar: true, si: siPrevio(si),
+    ayuda: 'Lo ven solo los invitados del grupo. Los demás ven la invitación sin este lugar. En la lista de invitados, marca a los del grupo en la columna «Lugar libre»: su link personal ya lo muestra.' },
   { id: 'previo.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'previo.titulo', placeholder: 'Cena de bienvenida', si: siPrevio(si) },
   ...lugarCampos('previo', { fecha: 'Fecha', ejemplo: 'Restaurante La Terraza', cual: 'lugar libre' }).map((c) => ({ ...c, si: siPrevio(si) })),
-  { id: 'previo.soloGrupo', tipo: 'switch', etiqueta: 'Solo para un grupo de invitados', paquete: 'deluxe', rearmar: true, si: siPrevio(si),
-    ayuda: 'Lo ven solo los invitados del grupo: los que marques en la lista de invitados (link personal) o quienes abran el link del grupo. Los demás ven la invitación sin este lugar.' },
-  { id: 'previo.link', tipo: 'linkGrupo', etiqueta: 'Link para el grupo', si: [...siPrevio(si), { campo: 'previo.soloGrupo', es: true }] },
 ];
 
 // Cómo se muestran las fotos de la galería

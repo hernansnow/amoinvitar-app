@@ -2283,5 +2283,9 @@
  "2286": "Link per il gruppo",
  "2287": "Aggiungi un terzo luogo libero",
  "2288": "Aggiungi un altro luogo libero",
- "2289": "Foto del luogo libero"
+ "2289": "Foto del luogo libero",
+ "2290": "La lista degli invitati è stata attivata: spunta quelli del gruppo nella colonna «Luogo libero».",
+ "2291": "Il luogo libero è solo per un gruppo: l’invito usa la lista degli invitati.",
+ "2292": "Un luogo in più con titolo, data e mappa (una cena di benvenuto, il rito civile, un brunch…).",
+ "2293": "Lo vedono solo gli invitati del gruppo. Gli altri vedono l’invito senza questo luogo. Nella lista degli invitati, spunta quelli del gruppo nella colonna «Luogo libero»: il loro link personale lo mostra già."
 }

@@ -1554,3 +1554,34 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 }
 .barra-pago .bp-txt small.bp-aviso { color: #c0392b; font-weight: 600; font-size: .82rem; }
 .barra-pago .bp-detalle .tachado { color: var(--suave); font-size: .85em; }
+
+/* README (ronda 142): Editar / Administración como interruptor; en el celular, la barra de abajo es la misma en Editar y en
+   Administración (fondo claro con borde verde; el aviso rojo solo en Administración) y Atrás / Siguiente son solo texto */
+:root { --claro-panel: #e5f4f1; }
+.modos-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--claro-panel); flex: none; }
+.modos-switch > button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font-weight: 600; color: var(--suave); cursor: pointer; transition: background .2s, color .2s; }
+.modos-switch > button[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+@media (max-width: 1023px) {
+  .modos { background: var(--acento); border-bottom: 0; padding: 0 12px 10px; margin-top: -1px; }
+  .modos-switch { display: flex; width: 100%; padding: 4px; background: rgba(255, 255, 255, .18); }
+  .modos-switch > button { flex: 1; padding: 9px 10px; font-size: 1.02rem; color: rgba(255, 255, 255, .92); }
+  .modos-switch > button[aria-pressed="true"] { background: var(--claro-panel); color: var(--acento); }
+  /* Paso a paso: más bajo, fondo claro, Atrás gris y Siguiente verde (solo texto) */
+  .hoja-cabeza { background: var(--claro-panel) !important; padding-bottom: 6px !important; }
+  .nav-arriba { margin-top: 6px !important; }
+  .nav-arriba .btn-link.nav-btn { font-size: .95rem; font-weight: 500; padding: 4px 2px; }
+  .nav-arriba .nav-sig { color: var(--acento) !important; font-weight: 600 !important; }
+  /* Barra de abajo: la misma en las dos vistas */
+  .barra-inferior { background: var(--claro-panel) !important; border-top: 2px solid var(--acento) !important; box-shadow: none !important; }
+  .plan-mini .bp-aviso { display: none; color: #c0392b !important; font-weight: 600; font-size: .82rem !important; }
+  body.modo-admin.con-pagar-mini .barra-inferior { display: grid !important; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; }
+  body.modo-admin .plan-mini .bp-aviso { display: block; }
+  body.modo-admin .barra-pago { display: none !important; }
+}
+/* README (ronda 141/142): lista de invitados · «Lugar libre» junto a su casilla */
+.tabla-invitados td.inv-grupo input { width: 20px; height: 20px; accent-color: var(--acento); vertical-align: middle; }
+@media (max-width: 1023px) {
+  .tabla-invitados td.inv-grupo { display: flex !important; align-items: center; gap: 10px; }
+  .tabla-invitados td.inv-grupo::before { order: 2; margin: 0 !important; font-size: .95rem !important; font-weight: 600; color: var(--texto) !important; text-transform: none !important; letter-spacing: 0 !important; }
+}
+.opcion-acceso.apagada { opacity: .45; cursor: default; } /* README (ronda 142): sin lista no se puede con el lugar libre para un grupo */
