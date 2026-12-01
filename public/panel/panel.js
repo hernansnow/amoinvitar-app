@@ -221,7 +221,9 @@ addEventListener('resize', escalarPrevia);
 // ── Miniatura para compartir ──────────────────────────────────────────
 let firmaMiniatura = null;
 const nombresInvitacion = () => [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
-const nombresMiniatura = () => String(datos.miniatura?.nombres || '').trim() || nombresInvitacion();
+// README (ronda 151): con Dantina (Black, Lovestory, Rouge, White…), ❤ en lugar de & (su & parece un símbolo de moneda)
+const nombresMiniDefecto = () => (/dantina/i.test(S.modelo?.miniatura?.fuenteTitulos || '') ? nombresInvitacion().replace(/ & /g, ' ❤ ') : nombresInvitacion());
+const nombresMiniatura = () => String(datos.miniatura?.nombres || '').trim() || nombresMiniDefecto();
 async function quizasMiniatura() {
   if (!S.esquema.pasos.some((p) => p.campos.some((c) => c.id === 'miniatura.generada'))) return;
   const portada = (datos.fotos?.portada || [])[0];
@@ -1087,8 +1089,8 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       // README (ronda 150): los nombres de la miniatura: escritos con los de la invitación; si no se cambian, quedan vacíos
       // (siguen a los de la invitación)
       if (c.nombresInvitacion) {
-        if (!i.value) i.value = nombresInvitacion();
-        i.addEventListener('input', () => alCambiar(i.value.trim() === nombresInvitacion() ? '' : i.value));
+        if (!i.value) i.value = nombresMiniDefecto();
+        i.addEventListener('input', () => alCambiar(i.value.trim() === nombresMiniDefecto() ? '' : i.value));
         return [conContador(i, 0)];
       }
       const volver = conBase(c, i, valor, alCambiar);

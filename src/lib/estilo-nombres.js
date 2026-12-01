@@ -45,11 +45,15 @@ const AJUSTE = {
 };
 export const ajusteDe = (fuente) => AJUSTE[fuente] || { tam: 1, linea: 1.2, aire: 0 };
 
+// README (ronda 151): modelos cuyo color de paleta no va sobre blanco (Black: el dorado → negro)
+const COLOR_DE = { black: '#000000' };
 export function estiloNombres(modelo, { medida = false } = {}) {
   if (medida || !modelo) return { fuente: FUENTE_MEDIDA, color: '#000000', css: CSS_FUENTES, ...ajusteDe(FUENTE_MEDIDA) };
   const fuente = FUENTE_PORTADA[modelo.id] || modelo.tarjetas?.fuentes?.titulos || FUENTE_DE[modelo.id] || 'Great Vibes';
-  return { fuente, color: colorLegible(modelo.paleta), css: CSS_FUENTES, ...ajusteDe(fuente) };
+  return { fuente, color: COLOR_DE[modelo.id] || colorLegible(modelo.paleta), css: CSS_FUENTES, ...ajusteDe(fuente) };
 }
+// README (ronda 151): el «&» de Dantina parece un símbolo de moneda: con dos nombres va un corazón
+export const conCorazon = (nombres, fuente) => (/dantina/i.test(String(fuente || '')) ? String(nombres || '').replace(/ & /g, ' ❤ ') : nombres);
 // CSS de los nombres para una página: base = tamaño normal en rem
 export function cssNombres(sel, ne, base) {
   if (!ne) return '';

@@ -28,7 +28,7 @@ import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
 import { bienvenida as bienvenidaGenerica } from './componentes/bloques.js'; // README (ronda 94)
 import { pagarHTML } from './componentes/pagar.js'; // README (ronda 95)
-import { estiloNombres, esMedida } from './lib/estilo-nombres.js'; // README (ronda 95)
+import { estiloNombres, esMedida, conCorazon } from './lib/estilo-nombres.js'; // README (ronda 95)
 import { mesaHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
@@ -405,7 +405,8 @@ async function publicada(env, url, request, tipo, slug, ctx = null) {
     // README (ronda 98): en el idioma elegido con el selector, el del panel o el de la invitación
     const vi = variante(ev.datos.variante), { variante: v, corto } = idiomaPagina(request, url, vi);
     const t = traductor(ev.tipo, v, v === vi ? ev.datos.textos : {});
-    return html(puertaHTML({ t, pantalla: acc.pantalla, nombres: nombresDe(ev.datos.nombres), evento: eventoDe(ev.tipo, v), accion: `/acceso/${ev.id}`, inv: url.searchParams.get('inv') || '', error: url.searchParams.has('error'), lang: corto, marca, nombresEstilo: await nombresEstiloDe(env, ev, url),
+    const neP = await nombresEstiloDe(env, ev, url); // README (ronda 151): con Dantina, ❤ en lugar de &
+    return html(puertaHTML({ t, pantalla: acc.pantalla, nombres: conCorazon(nombresDe(ev.datos.nombres), neP.fuente), evento: eventoDe(ev.tipo, v), accion: `/acceso/${ev.id}`, inv: url.searchParams.get('inv') || '', error: url.searchParams.has('error'), lang: corto, marca, nombresEstilo: neP,
       selector: selectorIdioma(corto), langPedido: url.searchParams.get('lang') || '' }),
       acc.pantalla === 'pin' ? 401 : 403, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
   }
@@ -601,7 +602,8 @@ async function paginaMesa(env, url, id, request) {
   const vi = variante(ev.datos.variante), { variante: v, corto } = idiomaPagina(request, url, vi);
   const t = traductor(ev.tipo, v, v === vi ? ev.datos.textos : {});
   const empresa = ev.empresaId ? await almacenDe(env).empresa(ev.empresaId) : null;
-  return html(mesaHTML({ t, id: ev.id, nombres: nombresDe(ev.datos.nombres), evento: eventoDe(ev.tipo, v), lang: corto, activa: !!(await eventoConMesas(env, id)), nombresEstilo: await nombresEstiloDe(env, ev, url), marca: await marcaEfectiva(env, empresa), selector: selectorIdioma(corto) }), 200,
+  const neM = await nombresEstiloDe(env, ev, url); // README (ronda 151): con Dantina, ❤ en lugar de &
+  return html(mesaHTML({ t, id: ev.id, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, activa: !!(await eventoConMesas(env, id)), nombresEstilo: neM, marca: await marcaEfectiva(env, empresa), selector: selectorIdioma(corto) }), 200,
     { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
 }
 async function buscarMesa(env, request, url) {

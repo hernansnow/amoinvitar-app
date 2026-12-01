@@ -223,7 +223,7 @@ function libroMensajes(msgs) {
     @media (max-width: 640px) { .grilla { columns: 1; } .portada h1 { font-size: ${Math.round(54 * (Number(ne.tam) || 1))}px; } }
     </style></head><body>
     <div class="aviso">${tr('Para guardarlo: Imprimir → "Guardar como PDF"')}</div>
-    <section class="portada"><small>${tr('Libro de mensajes')}</small><h1>${esc(nombres())}</h1><div class="linea"></div><p>${esc(fecha)}</p><p>${msgs.length === 1 ? tr('1 mensaje con cariño') : tr('{n} mensajes con cariño', { n: msgs.length })}</p></section>
+    <section class="portada"><small>${tr('Libro de mensajes')}</small><h1>${esc(/dantina/i.test(fuente) ? nombres().replace(/ & /g, ' ❤ ') : nombres())}</h1><div class="linea"></div><p>${esc(fecha)}</p><p>${msgs.length === 1 ? tr('1 mensaje con cariño') : tr('{n} mensajes con cariño', { n: msgs.length })}</p></section>
     <section class="grilla">${tarjetas}</section>
     ${firma ? `<footer class="firma">${firma}</footer>` : ''}
     <script>document.fonts.ready.then(() => setTimeout(() => print(), 400))<\/script></body></html>`);
