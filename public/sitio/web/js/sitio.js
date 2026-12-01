@@ -200,7 +200,10 @@
   // README (ronda 43): en la web, la carpeta de la página; fuera de la web (Mi cuenta, Entrar), la última elegida o vista
   var EN_WEB = d.documentElement.hasAttribute('data-carpeta');
   var sedeCookie = getCookie('ai_sede'); if (sedeCookie === 'raiz') sedeCookie = '';
-  var CARPETA = EN_WEB ? d.documentElement.getAttribute('data-carpeta') || '' : sedeCookie;
+  // README (ronda 152): fuera de la web, sin un país elegido todavía (sin la cookie), el de la IP (data-pais-ip, lo pone el Worker)
+  var paisIP = d.documentElement.getAttribute('data-pais-ip') || '';
+  var deIP = !getCookie('ai_sede') && paisIP ? (LISTA_PAISES.filter(function (y) { return y[0] === paisIP && y[6]; })[0] || [])[3] || '' : '';
+  var CARPETA = EN_WEB ? d.documentElement.getAttribute('data-carpeta') || '' : sedeCookie || deIP;
   function irAPais(carpeta) {
     var x = LISTA_PAISES.filter(function (y) { return y[3] === carpeta; })[0]; if (!x) return;
     var s = 'Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');

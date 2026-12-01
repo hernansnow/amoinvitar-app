@@ -46,11 +46,13 @@ import { vencido, venceEvento } from './vencimiento.js';
 // La invitación ya cumplió su plazo
 // README (ronda 89): las páginas fuera de la web (panel, tablero, muestrario) llevan el país del visitante en <html data-pais>,
 // así la bandera del selector muestra su país aunque nunca haya elegido uno en la web
-async function conPais(r, request) {
+// README (ronda 152): attr: en las páginas con sitio.js (Mis invitaciones, Entrar) va data-pais-ip, porque sitio.js
+// escribe el nombre del país dentro de los elementos con data-pais (en <html> borraba la página)
+async function conPais(r, request, attr = 'data-pais') {
   if (!r.ok || !(r.headers.get('content-type') || '').includes('text/html')) return r;
   const pais = String(paisVisitante(request) || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
   if (!pais) return r;
-  const t = (await r.text()).replace(/<html([^>]*)>/i, `<html$1 data-pais="${pais}">`);
+  const t = (await r.text()).replace(/<html([^>]*)>/i, `<html$1 ${attr}="${pais}">`);
   const h = new Headers(r.headers); h.delete('content-length');
   return new Response(t, { status: r.status, headers: h });
 }
@@ -1950,6 +1952,8 @@ export default {
       if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const r = await aMedidaEnPasos(env, request, url, p1); if (r) return r; return await conPais(await env.ASSETS.fetch(new URL('/panel/', url.origin)), request); }
       if (p0 === 'medida' && partes.length === 2 && p1.startsWith('ev_')) return await conPais(await env.ASSETS.fetch(new URL('/medida/', url.origin)), request);
       // README (ronda 89): el tablero profesional con el país del visitante (para la bandera, sin pasar por la web)
+      // README (ronda 152): Mis invitaciones y Entrar con el país del visitante (la bandera y la moneda, sin pasar por la web)
+      if ((p0 === 'mi-cuenta' || p0 === 'entrar') && partes.length === 1 && M === 'GET') return await conPais(await env.ASSETS.fetch(new URL(`/${p0}/`, url.origin)), request, 'data-pais-ip');
       if (p0 === 'empresa' && partes.length === 1 && M === 'GET') return await conPais(await env.ASSETS.fetch(new URL('/empresa/', url.origin)), request);
       if (p0 === 'mesa' && partes.length === 2) return await paginaMesa(env, url, p1, request);
       if (p0 === 'puerta' && partes.length === 2) return await paginaPuerta(env, url, p1, request);
