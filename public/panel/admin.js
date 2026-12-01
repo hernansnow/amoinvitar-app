@@ -361,8 +361,11 @@ const avisoGratis = () => (enGratis() ? ctx.el('div', { class: 'aviso-nivel nive
   ctx.el('p', {}, tr('El plan gratis solo permite recibir confirmaciones de hasta {n} invitados. Activa Basic para invitados ilimitados.', { n: ctx.S.plan?.topeGratis || 35 })), // README (ronda 146)
   boton('Activar Basic', () => ctx.subirBasic?.(), 'btn')) : null);
 function vistaEnviar() {
-  if (!publicada()) return enviarSinPagar();
-  return [avisoGratis(), ...vistaEnviarPagada()].filter(Boolean);
+  // README (ronda 153): arriba de todo, las tarjetas Save The Date y de agradecimiento ya generadas (aunque la invitación
+  // todavía no esté publicada: se pagan y se generan aparte)
+  const tjs = ctx.tarjetasEnviar?.() || [];
+  if (!publicada()) return [...tjs, ...[].concat(enviarSinPagar())].filter(Boolean);
+  return [...tjs, avisoGratis(), ...vistaEnviarPagada()].filter(Boolean);
 }
 function vistaEnviarPagada() {
   if (conLista()) return vistaEnviarLista();

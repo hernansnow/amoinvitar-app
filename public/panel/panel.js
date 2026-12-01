@@ -1691,6 +1691,35 @@ function tarjetaPagada(clase) {
   return ext.includes('agradecimiento');
 }
 const sinPagarTarjeta = (clase) => !S.usuario?.admin && !tarjetaPagada(clase);
+// README (ronda 153): en Administración → Enviar, arriba, las tarjetas complemento ya generadas y pagadas (Save The Date con
+// tarjeta o foto, agradecimiento): título y los mismos botones que en la edición (descargar, WhatsApp y compartir)
+async function compartirTarjeta(url, nombre, soloWa = false) {
+  if (!soloWa) {
+    try {
+      const blob = await (await fetch(url)).blob();
+      const archivo = new File([blob], nombre, { type: blob.type || 'image/jpeg' });
+      if (navigator.canShare?.({ files: [archivo] })) { await navigator.share({ files: [archivo] }); return; }
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(new URL(url, location.origin).href)}`, '_blank', 'noopener');
+}
+function tarjetasParaEnviar() {
+  if (S.esquema?.sinAdmin || S.esquema?.suelta) return [];
+  const on = (k) => leer(datos, `secciones.${k}`) === true;
+  const lista = [];
+  if (on('std') && datos.std?.tipo !== 'web' && tarjetaPagada('std')) {
+    const urls = datos.std?.tarjeta?.generada ? [datos.std.tarjeta.generada] : (datos.std?.medida?.listo ? datos.std.medida.entrega || [] : []);
+    urls.forEach((u, i) => lista.push({ titulo: 'Tarjeta Save The Date', url: u, archivo: urls.length > 1 ? `save-the-date-${i + 1}.jpg` : 'save-the-date.jpg' }));
+  }
+  if (on('agradecimiento') && datos.agradecimiento?.tarjeta?.generada && tarjetaPagada('agradecimiento')) {
+    lista.push({ titulo: 'Tarjeta de agradecimiento', url: datos.agradecimiento.tarjeta.generada, archivo: 'gracias.jpg' });
+  }
+  return lista.map((t) => el('section', { class: 'ad-tarjeta ad-tarjeta-lista' }, el('h2', {}, t.titulo),
+    el('div', { class: 'ad-enviar' },
+      el('a', { class: 'btn', href: t.url, download: t.archivo, html: `${icono('descargar', 16) || ''}<span>${tr('Descargar')}</span>` }),
+      el('button', { type: 'button', class: 'btn btn-wa', onclick: () => compartirTarjeta(t.url, t.archivo, true), html: `${ICONO_WA}<span>${tr('Enviar por WhatsApp')}</span>` }),
+      navigator.share ? el('button', { type: 'button', class: 'btn btn-sec', onclick: () => compartirTarjeta(t.url, t.archivo) }, 'Compartir…') : null)));
+}
 const avisoPagarTarjeta = (texto) => el('div', { class: 'aviso-pagar-tarjeta' }, el('p', {}, texto),
   S.plan ? el('button', { type: 'button', class: 'btn btn-chico', onclick: () => mostrarResumen(true) }, 'Ir a pagar') : null);
 function campoTarjeta(c, valor, alCambiar) {
@@ -2684,6 +2713,7 @@ function ponerModo(m) {
       activarSeccion: (sec) => { const p = S.esquema.pasos.find((x) => x.seccion === sec); if (!p) return; prenderPaso(p, true); ponerModo('editar'); irA(p.id); aviso(tr('Listo: se sumó "{seccion}"', { seccion: tr(p.titulo) })); },
       // README (ronda 85): pagar lo que falte y pasar de Gratis a Basic desde Administración
       pagar: () => mostrarResumen(true), subirBasic: () => pasarAGratis(false),
+      tarjetasEnviar: tarjetasParaEnviar, // README (ronda 153)
       verDeluxe: () => { ponerModo('editar'); const p = S.esquema.pasos.find((x) => x.nivel === 'deluxe' && x.seccion && !pasoActivo(x)); if (p) irA(p.id); aviso('Prende cualquier sección Deluxe y la invitación pasa a Deluxe'); },
       guardarInvitados: async () => { const r = await api('/invitados', { method: 'PUT', body: JSON.stringify({ invitados: S.invitados }) }); S.invitados = r.invitados; } });
   } else if (pasoActual) { history.replaceState(null, '', `#${pasoActual.id}`); requestAnimationFrame(escalarPrevia); }
