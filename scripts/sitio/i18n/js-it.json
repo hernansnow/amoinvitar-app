@@ -2331,5 +2331,11 @@
  "2334": "Il logo dell'azienda o dell'evento. Carica un PNG o WebP con sfondo trasparente (non JPG: si vede con un riquadro bianco intorno).",
  "2335": "Un logo, monogramma o iniziali, se ne hai. Carica un PNG o WebP con sfondo trasparente (non JPG: si vede con un riquadro bianco intorno).",
  "2336": "Carica un PNG o WebP con sfondo trasparente (non JPG: si vede con un riquadro bianco intorno). Con il logo, la copertina mostra il logo al posto del nome.",
- "2337": "Carica un PNG o WebP con sfondo trasparente (non JPG: si vede con un riquadro bianco intorno). Con il logo, la chiusura mostra il logo al posto del titolo."
+ "2337": "Carica un PNG o WebP con sfondo trasparente (non JPG: si vede con un riquadro bianco intorno). Con il logo, la chiusura mostra il logo al posto del titolo.",
+ "2338": "Qualsiasi dettaglio o chiarimento sul design del biglietto. Il più dettagliato possibile.",
+ "2339": "Qualsiasi dettaglio o chiarimento sul design dell'invito. Il più dettagliato possibile.",
+ "2340": "Fino a 4 colori.",
+ "2341": "Fino a 5 colori.",
+ "2342": "Carica immagini, sfondi, design, loghi, decorazioni, ecc. (fino a 8).",
+ "2343": "Carica immagini, sfondi, design, loghi, decorazioni, ecc. (fino a 16)."
 }

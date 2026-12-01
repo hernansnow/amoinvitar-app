@@ -2331,5 +2331,11 @@
  "2334": "El logo de la empresa o del evento. Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor).",
  "2335": "Un logo, monograma o iniciales, si tienes. Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor).",
  "2336": "Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor). Con logo, la portada muestra el logo en lugar del nombre.",
- "2337": "Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor). Con logo, el cierre muestra el logo en lugar del título."
+ "2337": "Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor). Con logo, el cierre muestra el logo en lugar del título.",
+ "2338": "Cualquier detalle o aclaración relacionada al diseño de la tarjeta. Lo más detallado posible.",
+ "2339": "Cualquier detalle o aclaración relacionada al diseño de la invitación. Lo más detallado posible.",
+ "2340": "Hasta 4 colores.",
+ "2341": "Hasta 5 colores.",
+ "2342": "Carga imágenes, fondos, diseños, logos, decoraciones, etc. (hasta 8).",
+ "2343": "Carga imágenes, fondos, diseños, logos, decoraciones, etc. (hasta 16)."
 }

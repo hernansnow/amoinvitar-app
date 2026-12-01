@@ -2331,5 +2331,11 @@
  "2334": "Le logo de l'entreprise ou de l'événement. Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour).",
  "2335": "Un logo, monogramme ou initiales, si vous en avez. Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour).",
  "2336": "Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour). Avec un logo, la couverture affiche le logo à la place du nom.",
- "2337": "Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour). Avec un logo, la fin affiche le logo à la place du titre."
+ "2337": "Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour). Avec un logo, la fin affiche le logo à la place du titre.",
+ "2338": "Tout détail ou précision concernant le design de la carte. Le plus détaillé possible.",
+ "2339": "Tout détail ou précision concernant le design de l'invitation. Le plus détaillé possible.",
+ "2340": "Jusqu'à 4 couleurs.",
+ "2341": "Jusqu'à 5 couleurs.",
+ "2342": "Importez des images, fonds, designs, logos, décorations, etc. (jusqu'à 8).",
+ "2343": "Importez des images, fonds, designs, logos, décorations, etc. (jusqu'à 16)."
 }

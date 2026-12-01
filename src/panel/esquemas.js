@@ -697,7 +697,6 @@ const DOMINANCIA = [
 ];
 export function camposBrief({ aMedida = null, clase = 'invitacion', pre = 'brief', si = null } = {}) {
   const std = clase === 'std';
-  const pieza = std ? 'la tarjeta' : 'la invitación';
   const conSi = (c) => (si ? { ...c, si: c.si ? [si, c.si].flat() : si } : c);
   // README (ronda 133): la portada (obligatoria) en el brief de la invitación: color liso, hasta 4 fotos o video (sin el
   // cargo del video, que es solo para el catálogo) y el logo
@@ -714,19 +713,20 @@ export function camposBrief({ aMedida = null, clase = 'invitacion', pre = 'brief
     ...portada.map(conSi),
     aMedida === 'empresarial' || std
       ? { id: `${pre}.tematica`, tipo: 'texto', etiqueta: 'Temática', requerido: true, max: 120, placeholder: std ? 'Viaje, playa, campo, vintage…' : 'Lanzamiento, aniversario de la empresa, congreso…' }
-      : { id: `${pre}.personaje`, tipo: 'texto', etiqueta: 'Temática o personaje (si es infantil)', requerido: true, etiquetaFalta: 'Temática', max: 120, placeholder: 'Bluey, Frozen, Minecraft, rústico, playa…' },
+      : { id: `${pre}.personaje`, tipo: 'texto', etiqueta: 'Temática', requerido: true, max: 120, placeholder: 'Bluey, Frozen, Minecraft, rústico, playa…' },
     { id: `${pre}.estilo`, tipo: 'area', etiqueta: 'Estilo, sensaciones, ideas', requerido: true, max: 1500,
-      subtitulo: `Cualquier detalle o aclaración relacionada al diseño de ${pieza}. Lo más detallado posible.` },
+      // README (ronda 147): textos completos (no armados con ${…}) para que el extractor de traducciones los tome enteros
+      subtitulo: std ? 'Cualquier detalle o aclaración relacionada al diseño de la tarjeta. Lo más detallado posible.' : 'Cualquier detalle o aclaración relacionada al diseño de la invitación. Lo más detallado posible.' },
     ...(std ? [] : [
       { id: `${pre}.referencia`, tipo: 'area', etiqueta: 'Modelo o diseño de referencia', max: 1000,
         subtitulo: 'Si quieres que el diseño se base en algún modelo de nuestro catálogo, o en uno que te gusta como referencia, indícalo aquí y cuéntanos qué te gusta y qué no, para armarlo a tu estilo.' },
       { id: `${pre}.dominancia`, tipo: 'opciones', etiqueta: 'Dominancia de color', requerido: true, subtitulo: '¿Cómo imaginas el fondo general de la invitación?', valores: DOMINANCIA },
     ]),
-    { id: `${pre}.colores`, tipo: 'colores', etiqueta: 'Paleta de colores', requerido: true, max: std ? 4 : 5, ayuda: `Hasta ${std ? 4 : 5} colores.` },
+    { id: `${pre}.colores`, tipo: 'colores', etiqueta: 'Paleta de colores', requerido: true, max: std ? 4 : 5, ayuda: std ? 'Hasta 4 colores.' : 'Hasta 5 colores.' },
     { id: `${pre}.tipografia`, tipo: 'fuente', etiqueta: 'Tipografía preferida', requerido: true, requeridoO: `${pre}.tipografiaOtra`, valores: FUENTES },
     { id: `${pre}.tipografiaOtra`, tipo: 'texto', etiqueta: '¿Otra fuente? Escribe el nombre', max: 80, placeholder: 'Por ejemplo: Parisienne' },
     { id: `${pre}.referencias`, tipo: 'fotos', etiqueta: 'Imágenes de referencia', requerido: true, max: std ? 8 : 16,
-      subtitulo: `Carga imágenes, fondos, diseños, logos, decoraciones, etc. (hasta ${std ? 8 : 16}).` },
+      subtitulo: std ? 'Carga imágenes, fondos, diseños, logos, decoraciones, etc. (hasta 8).' : 'Carga imágenes, fondos, diseños, logos, decoraciones, etc. (hasta 16).' },
     { id: `${pre}.propios`, tipo: 'area', etiqueta: 'Uso de elementos propios', max: 800,
       subtitulo: 'Si cargaste un logo, monograma o ilustración personalizada, ya sea para el título principal o íconos, indícanos los lugares específicos donde debe ir cada uno.' },
     ...(std ? [] : [{ id: `${pre}.links`, tipo: 'lista', etiqueta: 'Links de referencia (Pinterest, Instagram…)', max: 6, campos: [{ id: 'url', tipo: 'url', etiqueta: 'Link' }] }]),
