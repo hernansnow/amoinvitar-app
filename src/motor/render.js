@@ -36,6 +36,10 @@ function cambiarPosicion(style, pos) {
 
 // ── data-seccion: fuera lo que el paquete no trae o el cliente apagó ─────
 function secciones(doc, v) {
+  // README (ronda 149): las cajas que solo envuelven secciones (Música + Hashtag en Black…): si se apagan todas las de
+  // adentro, la caja con su fondo quedaba vacía entre las secciones prendidas
+  const cajas = todos(doc, 'section, .site-section').filter((c) => !c.hasAttribute('data-seccion') && c.querySelector('[data-seccion]'))
+    .map((c) => ({ c, hijas: todos(c, '[data-seccion]') }));
   for (const el of todos(doc, '[data-seccion]')) {
     if (!el.parentNode) continue;
     if (v.secciones[el.getAttribute('data-seccion')]) { el.removeAttribute('data-seccion'); continue; }
@@ -51,6 +55,10 @@ function secciones(doc, v) {
     el.removeAttribute('data-seccion');
   }
   for (const el of todos(doc, '[data-mantener]')) el.removeAttribute('data-mantener');
+  for (const { c, hijas } of cajas) {
+    if (!c.parentNode || hijas.some((h) => c.contains(h))) continue;
+    if (!c.textContent.trim() && !c.querySelector('[data-componente], iframe, video, form, [data-campo], [data-t], [data-repetir]')) c.remove();
+  }
 }
 
 // ── data-repetir: un ítem por elemento de la lista ───────────────────────
