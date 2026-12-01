@@ -1602,3 +1602,19 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 /* README (ronda 145): la muestra de cada tipografía no se sale de su botón (Dantina, Amsterdam y otras con trazos largos) */
 .fuente { overflow: hidden; }
 .fuente .abc { height: 40px; max-height: none; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; max-width: 100%; }
+
+/* README (ronda 139): detalle del plan en Ajustes y libro de firmas dentro del álbum */
+.aq-plan { background: #fff; border-radius: 12px; padding: 14px 16px; border: 1px solid var(--borde); }
+.aq-plan-k { margin: 0 0 2px; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.aq-plan h3 { margin: 0 0 6px; }
+.aq-plan ul { margin: 0; padding-left: 18px; font-size: .9rem; color: #4a4f4c; display: grid; gap: 2px; }
+.aq-firmas { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; }
+.aq-firma { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 12px; padding: 10px 12px; }
+.aq-firma.oculta { opacity: .55; }
+.aq-firma-av { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #d7e9e0; display: grid; place-items: center; font-weight: 700; }
+.aq-firma-txt { flex: 1; min-width: 0; }
+.aq-firma-txt p { margin: 4px 0 0; overflow-wrap: anywhere; font-size: .92rem; }
+.aq-firma-acc { display: flex; gap: 4px; }
+.aq-firma-acc button { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: inherit; }
+.aq-firma-acc button:hover { background: #eef5f1; }
+.aq-firma-acc .peligro { color: #c0392b; }

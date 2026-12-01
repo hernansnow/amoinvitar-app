@@ -2322,5 +2322,10 @@
  "2325": "Le plan gratuit ne permet de recevoir des confirmations que pour {n} invités maximum. Activez Basic pour des invités illimités.",
  "2326": "Avec le plan Gratuit, jusqu’à 20 personnes (invités, accompagnants et enfants). Une fois la limite atteinte, c’est fermé.",
  "2327": "Les prénoms affichés sur l'image lors du partage du lien.",
- "2328": "Le prénom affiché sur l'image lors du partage du lien."
+ "2328": "Le prénom affiché sur l'image lors du partage du lien.",
+ "2329": "Livre d'or",
+ "2331": "Les dédicaces que vos invités laissent dans l'album. Vous pouvez les masquer ou les supprimer.",
+ "2333": "Il n'y a pas encore de dédicaces.",
+ "2332": "Supprimer cette dédicace ? Cette action est irréversible.",
+ "2330": "Le livre d'or est inclus dans les albums Classic et Platinum."
 }

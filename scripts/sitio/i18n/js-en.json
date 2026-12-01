@@ -2322,5 +2322,10 @@
  "2325": "The free plan only accepts confirmations for up to {n} guests. Activate Basic for unlimited guests.",
  "2326": "On the Free plan, up to 20 people (guests, companions and children). When the limit is reached, it closes.",
  "2327": "The names shown in the image when the link is shared.",
- "2328": "The name shown in the image when the link is shared."
+ "2328": "The name shown in the image when the link is shared.",
+ "2329": "Guestbook",
+ "2331": "The messages your guests leave in the album. You can hide or delete them.",
+ "2333": "There are no messages yet.",
+ "2332": "Delete this message? This cannot be undone.",
+ "2330": "The guestbook is included in Classic and Platinum albums."
 }

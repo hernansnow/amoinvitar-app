@@ -2322,5 +2322,10 @@
  "2325": "El plan gratis solo permite recibir confirmaciones de hasta {n} invitados. Activa Basic para invitados ilimitados.",
  "2326": "En el plan Gratis, hasta 20 personas (invitados, acompañantes y niños). Al llegar al límite se cierra.",
  "2327": "Los nombres que se ven en la imagen al compartir el link.",
- "2328": "El nombre que se ve en la imagen al compartir el link."
+ "2328": "El nombre que se ve en la imagen al compartir el link.",
+ "2329": "Libro de firmas",
+ "2330": "El libro de firmas está incluido en los álbumes Classic y Platinum.",
+ "2331": "Las dedicatorias que dejan tus invitados en el álbum. Puedes ocultarlas o borrarlas.",
+ "2332": "¿Borrar esta dedicatoria? No se puede deshacer.",
+ "2333": "Todavía no hay dedicatorias."
 }

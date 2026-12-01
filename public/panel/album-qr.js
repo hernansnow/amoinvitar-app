@@ -34,6 +34,7 @@ const I = {
   vistaMedia: SVG('<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>'),
   video: SVG('<path d="M7 5l12 7-12 7z"/>'),
   estrella: SVG('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
+  libro: SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>'),
   texto: SVG('<path d="M4 6h16M4 12h10M4 18h13"/>'),
   vistaGrande: SVG('<rect x="3" y="3" width="18" height="18" rx="1"/>'),
 };
@@ -60,22 +61,27 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
   const ico = (k) => el('span', { class: 'aq-ico', html: I[k] });
   const conIco = (k, texto) => [ico(k), el('span', {}, tr(texto))];
   const idioma = () => { const c = window.AI_REGIONAL?.clave?.() || 'es'; return c.slice(0, 2); };
-  let info = null;           // { event, counts } de Albunear
+  // Idioma del panel completo (es-mx, pt-br…): Albunear arma el detalle del plan en ese idioma
+  const idiomaPanel = () => String(window.AI_REGIONAL?.clave?.() || 'es').toLowerCase();
+  let info = null;           // { event, counts, plan } de Albunear
   let pestana = inicial;
   let zipMod = null;
 
   const cuerpo = el('div', { class: 'aq-cuerpo' }, el('p', { class: 'ayuda' }, tr('Cargando…')));
   // README (ronda 122): Diseño y Ajustes también se manejan desde acá (sin entrar a Albunear)
-  const BOTONES = [['fotos', 'Fotos'], ['qr', 'QR'], ['link', 'Link'], ['moderar', 'Moderar'], ['diseno', 'Diseño'], ['ajustes', 'Ajustes']];
-  const ICONO_TAB = { diseno: 'paleta' };
+  const BOTONES = [['fotos', 'Fotos'], ['qr', 'QR'], ['link', 'Link'], ['firmas', 'Libro de firmas'], ['moderar', 'Moderar'], ['diseno', 'Diseño'], ['ajustes', 'Ajustes']];
+  const ICONO_TAB = { diseno: 'paleta', firmas: 'libro' };
   const botonesTab = BOTONES.map(([id, t]) => el('button', { type: 'button', class: 'aq-tab', 'data-id': id, onclick: () => abrir(id) }, ...conIco(ICONO_TAB[id] || id, t)));
   // El slideshow se abre en una página de Amo Invitar! (también en el dominio del profesional), con la pantalla del álbum adentro
   const claveCli = (() => { try { return sessionStorage.getItem(`clave_${ctx.S.evento.id}`) || ''; } catch { return ''; } })();
   const slideshow = el('a', { class: 'aq-tab aq-tab-verde', target: '_blank', rel: 'noopener', href: `/panel/slideshow.html?ev=${encodeURIComponent(ctx.S.evento.id)}${claveCli ? `&k=${encodeURIComponent(claveCli)}` : ''}` }, ...conIco('pantalla', 'Slideshow en vivo'));
   const zipBtn = el('button', { type: 'button', class: 'aq-tab aq-tab-verde', onclick: () => descargarZip() }, ...conIco('zip', 'Descargar todo (ZIP)'));
+  // README (ronda 139): el título sigue al plan del álbum: «Álbum QR Classic» / «Álbum QR Platinum» (solo el título; las pestañas no cambian)
+  const titulo = el('h3', {}, tr('Álbum QR'));
+  const nombreTitulo = () => { const pl = info?.event?.planId; return `${tr('Álbum QR')}${pl === 'platinum' ? ' Platinum' : ['classic', 'esencial'].includes(pl) ? ' Classic' : ''}`; };
   const caja = el('section', { class: 'ad-tarjeta aq' },
     el('div', { class: 'aq-cabeza' },
-      el('div', {}, el('h3', {}, tr('Álbum de fotos')), el('p', { class: 'aq-sub' }, tr('Activo reemplaza Instagram Wall.'))),
+      el('div', {}, titulo, el('p', { class: 'aq-sub' }, tr('Activo reemplaza Instagram Wall.'))),
       el('div', { class: 'aq-acciones' },
         el('a', { class: 'aq-chip', href: album.link, target: '_blank', rel: 'noopener' }, ...conIco('ojo', 'Ver álbum')))),
     // README (ronda 123): como en el panel de Albunear, primero Slideshow y ZIP (verdes, rellenos) y abajo las pestañas
@@ -98,7 +104,8 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
 
   // ── Datos del álbum (contadores, ajustes, link del slideshow) ──
   const cargarInfo = async () => {
-    info = await pedir('info');
+    info = await pedir('info', { lang: idiomaPanel() });
+    titulo.textContent = nombreTitulo();
     const url = info.event?.screenUrl;
     slideshow.classList.toggle('apagado', !url);
     slideshow.onclick = url ? null : (e) => { e.preventDefault(); ctx.aviso(tr('El slideshow en vivo no está incluido en el plan de este álbum.'), true); };
@@ -110,7 +117,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
     pestana = id;
     botonesTab.forEach((b) => b.classList.toggle('activo', b.dataset.id === id));
     clearInterval(caja._reloj);
-    ({ fotos: tabFotos, qr: tabQr, link: tabLink, moderar: tabModerar, diseno: tabDiseno, ajustes: tabAjustes })[id]();
+    ({ fotos: tabFotos, qr: tabQr, link: tabLink, firmas: tabFirmas, moderar: tabModerar, diseno: tabDiseno, ajustes: tabAjustes })[id]();
   }
 
   // ── Fotos ──
@@ -438,12 +445,45 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
         ctx.redibujarAdmin?.();
       } catch (x) { ctx.aviso(x.message, true); borrarBtn.disabled = false; }
     } }, ...conIco('borrar', 'Borrar el álbum'));
-    cuerpo.replaceChildren(el('h3', {}, tr('Ajustes del álbum')),
+    // README (ronda 139): detalle del plan del álbum (lo arma Albunear ya traducido; si suma características, se ven acá solas)
+    const pl = info?.plan;
+    const planBloque = pl?.title ? el('div', { class: 'aq-plan' },
+      el('p', { class: 'aq-plan-k' }, pl.kicker), el('h3', {}, pl.title),
+      pl.lines?.length ? el('ul', {}, ...pl.lines.map((l) => el('li', {}, l))) : null) : null;
+    cuerpo.replaceChildren(...[planBloque, el('h3', {}, tr('Ajustes del álbum')),
       el('p', { class: 'aq-texto' }, tr('El nombre, la fecha, el tipo de evento y el link se toman de la invitación.')),
       cTitulo, cSub, cBienvenida, el('div', { class: 'aq-fila' }, guardarBtn),
       el('h4', {}, tr('Borrar el álbum')),
       el('p', { class: 'aq-texto' }, tr('Se borran todas las fotos, videos y mensajes del álbum. Descárgalas antes en ZIP.')),
-      el('div', { class: 'aq-fila' }, borrarBtn));
+      el('div', { class: 'aq-fila' }, borrarBtn)].filter(Boolean));
+  }
+
+  // ── Libro de firmas: las dedicatorias de los invitados (ocultar, mostrar y borrar) ──
+  async function tabFirmas() {
+    if (info?.plan && info.plan.guestbook === false) {
+      cuerpo.replaceChildren(el('h3', {}, tr('Libro de firmas')), el('p', { class: 'aq-texto' }, tr('El libro de firmas está incluido en los álbumes Classic y Platinum.')));
+      return;
+    }
+    const lista = el('div', { class: 'aq-firmas' }, el('p', { class: 'aq-texto' }, tr('Cargando…')));
+    cuerpo.replaceChildren(el('h3', {}, tr('Libro de firmas')),
+      el('p', { class: 'aq-texto' }, tr('Las dedicatorias que dejan tus invitados en el álbum. Puedes ocultarlas o borrarlas.')), lista);
+    const accion = async (m, que) => {
+      if (que === 'delete' && !confirm(tr('¿Borrar esta dedicatoria? No se puede deshacer.'))) return;
+      try { await pedir('firma', { ids: [m.id], que }); ctx.aviso(tr(que === 'delete' ? 'Borrada' : que === 'hide' ? 'Oculta' : 'Visible de nuevo')); tabFirmas(); } catch (x) { ctx.aviso(x.message, true); }
+    };
+    try {
+      const r = await pedir('firmas');
+      const msgs = r.messages || [];
+      if (!msgs.length) { lista.replaceChildren(el('p', { class: 'aq-vacio' }, tr('Todavía no hay dedicatorias.'))); return; }
+      lista.replaceChildren(...msgs.map((m) => el('article', { class: `aq-firma${m.hidden ? ' oculta' : ''}` },
+        el('span', { class: 'aq-firma-av' }, (m.name || '·').trim().charAt(0).toUpperCase() || '·'),
+        el('div', { class: 'aq-firma-txt' },
+          el('b', {}, m.name || tr('Invitado')), ' ', el('small', {}, `${fechaCorta(m.t)}${m.hidden ? ` · ${tr('Oculta')}` : ''}`),
+          el('p', {}, `«${m.body}»`)),
+        el('span', { class: 'aq-firma-acc' },
+          el('button', { type: 'button', title: tr(m.hidden ? 'Mostrar' : 'Ocultar'), html: m.hidden ? I.ojo : I.ocultar, onclick: () => accion(m, m.hidden ? 'show' : 'hide') }),
+          el('button', { type: 'button', class: 'peligro', title: tr('Borrar'), html: I.borrar, onclick: () => accion(m, 'delete') })))));
+    } catch (x) { lista.replaceChildren(el('p', { class: 'aq-texto' }, x.message)); }
   }
 
   // ── Link para compartir ──

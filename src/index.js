@@ -113,7 +113,7 @@ const secretoDe = (env) => env.SECRETO_ACCESO || 'solo-para-pruebas-locales';
 const variante = (v) => (VARIANTES.includes(v) ? v : 'es');
 
 // Los textos de muestra del diseño (historia y despedida) pisan los generales, solo en castellano
-// README (ronda 136): textosTodos = textos propios del diseño en todos los idiomas (en español; los demás idiomas los
+// README (ronda 139): textosTodos = textos propios del diseño en todos los idiomas (en español; los demás idiomas los
 // traduce traducirEstaticos, p. ej. «Plan de Vuelo» de Travel como título del itinerario, que el cliente puede cambiar)
 const conTextosModelo = (dic, modelo, varnt) => {
   const d = modelo?.textosTodos ? { ...dic, ...modelo.textosTodos } : dic;
@@ -842,6 +842,7 @@ async function crearAlbumIncluido(env, ev, { email, pais }) {
       ev.datos.album = { ...(ev.datos.album || {}), origen: 'albunear', albunear: r.album.link, vinculado: true };
       ev.datos.secciones = { ...(ev.datos.secciones || {}), album: true, instagram: false };
       await almacenDe(env).guardarEvento(ev);
+      await sincronizarAdminsAlbum(env, ev);
     }
     return r;
   }
@@ -862,8 +863,21 @@ async function crearAlbumIncluido(env, ev, { email, pais }) {
     await almacenDe(env).guardarEvento(ev);
     // README (ronda 126): con marca blanca, el link pasa enseguida al dominio del profesional
     if ((await marcaAlbumDe(env, ev)) === 'none') { await sincronizarMarcaAlbum(env, ev, null); r.album.link = ev.datos.album.albunear; }
+    await sincronizarAdminsAlbum(env, ev);
   }
   return r;
+}
+// README (ronda 139): los accesos de la invitación (pareja y administradores que carga el cliente) son también los
+// administradores de su álbum en Albunear. Se manda la lista completa y Albunear la deja igual (suma, actualiza y quita los
+// que vinieron de acá). Sin álbum conectado o en los eventos de profesionales (Duo) no hace nada. Nunca corta el flujo.
+async function sincronizarAdminsAlbum(env, ev) {
+  try {
+    if (!env.ALBUNEAR?.album || ev.empresaId || !ev.datos?.album?.albunear || !albumConectado(ev)) return null;
+    const almacen = almacenDe(env), info = ev.datos.accesosInfo || {};
+    const lista = (await almacen.accesos(ev.id)).filter((a) => a.rol !== 'cliente')
+      .map((a) => ({ email: a.email, nombre: info[a.id]?.nombre || a.nombre || '', cargo: info[a.id]?.cargo || '' }));
+    return await env.ALBUNEAR.album(ev.id, { accion: 'admins', lista });
+  } catch (e) { console.error('admins álbum', e); return null; }
 }
 // Publicada y pagada: el álbum se crea a nombre del dueño y queda vinculado, sin que el cliente tenga que entrar a
 // Albunear. No se crea si eligió un álbum propio o apagó la sección. Si algo falla, queda el botón del panel.
@@ -1435,6 +1449,7 @@ async function apiPanel(env, request, url, partes) {
       if (lista.find((a) => a.id === uid)?.rol === 'cliente') return json({ error: 'El titular no se puede quitar.' }, 400);
       await almacen.quitarAcceso(ev.id, uid);
       if (ev.datos.accesosInfo?.[uid]) { delete ev.datos.accesosInfo[uid]; await almacen.guardarEvento(ev); }
+      await sincronizarAdminsAlbum(env, ev); // README (ronda 139): también en el álbum de Albunear
       return json({ ok: true });
     }
     if (request.method === 'POST') {
@@ -1448,6 +1463,7 @@ async function apiPanel(env, request, url, partes) {
       await almacen.darAcceso(ev.id, u.id, rol);
       const nombreAcc = String(b.nombre || '').trim().slice(0, 80), cargo = String(b.cargo || '').trim().slice(0, 60);
       if (nombreAcc || cargo) { ev.datos.accesosInfo = { ...(ev.datos.accesosInfo || {}), [u.id]: { nombre: nombreAcc, cargo } }; await almacen.guardarEvento(ev); }
+      await sincronizarAdminsAlbum(env, ev); // README (ronda 139): también en el álbum de Albunear
       const base = String(env.SITE_URL || url.origin).replace(/\/$/, '');
       await sendEmail(env, { to: email, ...mailNuevoAcceso(env, { idioma: await idiomaPara(env, email, { request }), nombres: nombresDe(ev.datos.nombres) || '', rol, quien: mio?.nombre || mio?.email || '',
         url: `${base}/entrar?siguiente=${encodeURIComponent(`/panel/${ev.id}`)}` }) }).catch((e) => console.error('[acceso]', e));
@@ -1528,7 +1544,7 @@ async function apiPanel(env, request, url, partes) {
     if (!env.ALBUNEAR?.album) return json({ error: 'Albunear no responde en este momento. Prueba en un rato.', sinPuerta: true }, 503);
     const b = await request.json().catch(() => ({}));
     // README (ronda 122): también ajustes de textos, diseño, borrar y pasar a Platinum (solo Deluxe, con 5 % de descuento)
-    const ACCIONES = ['info', 'media', 'lote', 'ajustes', 'zip', 'entrar', 'qr', 'diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'portada'];
+    const ACCIONES = ['info', 'media', 'lote', 'ajustes', 'zip', 'entrar', 'qr', 'diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'portada', 'firmas', 'firma'];
     if (!ACCIONES.includes(b.accion)) return json({ error: 'Acción desconocida' }, 400);
     // Los profesionales y sus clientes no salen de Amo Invitar!: ni panel de Albunear ni pago allá
     if (ev.empresaId && ['entrar', 'mejora'].includes(b.accion)) return json({ error: 'No disponible' }, 403);
@@ -1552,13 +1568,14 @@ async function apiPanel(env, request, url, partes) {
     if (!r || r.album === null) return json({ error: 'Todavía no hay un álbum creado para esta invitación.', sinAlbum: true }, 404);
     // README (ronda 123): si Albunear todavía no tiene publicada una acción nueva (diseno, borrar, mejora), responde
     // err.badData: se muestra un aviso legible en lugar del código.
-    if (r.error === 'err.badData' && ['diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre'].includes(b.accion)) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.', codigo: r.error }, 503);
+    if (r.error === 'err.badData' && ['diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'firmas', 'firma'].includes(b.accion)) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.', codigo: r.error }, 503);
     // Mensajes de Albunear que llegan como código (reglas del plan del álbum)
     const ERR_ALBUM = { 'err.upgradeCover': 'La foto de portada está incluida en el álbum Platinum.', 'err.upgradePremium': 'Ese diseño está incluido en el álbum Platinum.',
       'err.upgradeThemes': 'Los diseños están incluidos en los álbumes Classic y Platinum.' };
     if (r.error) return json({ error: ERR_ALBUM[r.error] || r.error, codigo: r.error }, r.status || 400);
     // La marca del slideshow sigue al nivel del profesional (si pasa a Studio, sin logos; si vuelve a Pro, Amo Invitar!)
     if (b.accion === 'info' && r.event && env.ALBUNEAR.album) {
+      await sincronizarAdminsAlbum(env, ev); // README (ronda 139): al abrir el álbum, los accesos quedan al día (cubre los cargados antes)
       // README (ronda 126): marca y, con marca blanca, link propio de los invitados (también el del QR)
       await sincronizarMarcaAlbum(env, ev, r.event);
       if (r.album && r.event.guestUrl) r.album.link = r.event.guestUrl;
