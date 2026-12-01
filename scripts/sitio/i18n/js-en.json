@@ -2327,5 +2327,9 @@
  "2331": "The messages your guests leave in the album. You can hide or delete them.",
  "2333": "There are no messages yet.",
  "2332": "Delete this message? This cannot be undone.",
- "2330": "The guestbook is included in Classic and Platinum albums."
+ "2330": "The guestbook is included in Classic and Platinum albums.",
+ "2334": "The logo of the company or the event. Upload a PNG or WebP with a transparent background (not JPG: it shows with a white box around it).",
+ "2335": "A logo, monogram or initials, if you have one. Upload a PNG or WebP with a transparent background (not JPG: it shows with a white box around it).",
+ "2336": "Upload a PNG or WebP with a transparent background (not JPG: it shows with a white box around it). Shows the logo on the cover instead of the name.",
+ "2337": "Upload a PNG or WebP with a transparent background (not JPG: it shows with a white box around it). Shows the logo in the closing instead of the title."
 }

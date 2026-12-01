@@ -540,20 +540,20 @@ function encuadrePortada({ url, pos, posPc, zoom, zoomPc, alCambiar }) {
 const LADO_FOTO = { 'fotos.portada': 1600, 'fotos.principal': 1600, 'fotos.extra': 1600, 'fotos.galeria': 1000, 'fotos.historia': 800, 'fotos.rsvp': 800,
   'fotos.instagram': 800, 'dresscode.fotos': 800, 'ceremonia.foto': 800, 'celebracion.foto': 800, foto: 500 };
 const ladoDe = (c) => (c?.tipo === 'fotoCompartir' ? 1200 : LADO_FOTO[c?.id] || 1600);
-async function subirVarias(input, cuantas, lado) {
+async function subirVarias(input, cuantas, lado, alfa = false) {
   const urls = [];
   for (const a of [...input.files].slice(0, cuantas)) {
-    try { urls.push(await subirArchivo(await achicarFoto(a, lado))); } catch (e) { aviso(e.message || 'No se pudo subir la foto', true); }
+    try { urls.push(await subirArchivo(await achicarFoto(a, lado, alfa))); } catch (e) { aviso(e.message || 'No se pudo subir la foto', true); }
   }
   return urls;
 }
 
-function botonSubir({ texto, multiple, alSubir, cuantas, proporcion, clase = '', lado = 1600 }) {
+function botonSubir({ texto, multiple, alSubir, cuantas, proporcion, clase = '', lado = 1600, alfa = false }) {
   const input = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple });
   const boton = el('label', { class: `agregar ${clase}`, style: proporcion ? `aspect-ratio:${proporcionCSS(proporcion)}` : null }, input, el('span', { class: 'con-ico', html: `${icono('camara')}` }, String(texto).replace(/^＋\s*/, '')));
   input.addEventListener('change', async () => {
     boton.classList.add('subiendo'); boton.lastChild.lastChild.textContent = 'Subiendo…';
-    alSubir(await subirVarias(input, cuantas, lado));
+    alSubir(await subirVarias(input, cuantas, lado, alfa));
   });
   return boton;
 }
@@ -571,7 +571,7 @@ function campoFoto(c, valor, alCambiar, { pos, alPos, zoom, alZoom } = {}) {
       caja.append(el('div', { class: `con-quitar${c.sinRecorte ? ' tal-cual' : ''}` }, vista,
         el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar foto', onclick: () => { alCambiar(''); alPos?.(undefined); alZoom?.(undefined); dibujar(''); } }, '✕')));
     } else if (!c.bloqueado && !c.cerrado) {
-      caja.append(botonSubir({ lado: ladoDe(c), texto: '＋ Subir foto', multiple: false, cuantas: 1, proporcion: c.sinRecorte ? null : (c.proporcion || '4:3'),
+      caja.append(botonSubir({ lado: ladoDe(c), alfa: !!c.sinRecorte, texto: '＋ Subir foto', multiple: false, cuantas: 1, proporcion: c.sinRecorte ? null : (c.proporcion || '4:3'),
         alSubir: (urls) => { if (urls[0]) { alPos?.(undefined); alZoom?.(undefined); alCambiar(urls[0]); } dibujar(urls[0] || ''); } }));
     }
   };

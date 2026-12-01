@@ -2327,5 +2327,9 @@
  "2331": "Les dédicaces que vos invités laissent dans l'album. Vous pouvez les masquer ou les supprimer.",
  "2333": "Il n'y a pas encore de dédicaces.",
  "2332": "Supprimer cette dédicace ? Cette action est irréversible.",
- "2330": "Le livre d'or est inclus dans les albums Classic et Platinum."
+ "2330": "Le livre d'or est inclus dans les albums Classic et Platinum.",
+ "2334": "Le logo de l'entreprise ou de l'événement. Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour).",
+ "2335": "Un logo, monogramme ou initiales, si vous en avez. Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour).",
+ "2336": "Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour). Avec un logo, la couverture affiche le logo à la place du nom.",
+ "2337": "Importez un PNG ou WebP à fond transparent (pas de JPG : il apparaît avec un cadre blanc autour). Avec un logo, la fin affiche le logo à la place du titre."
 }

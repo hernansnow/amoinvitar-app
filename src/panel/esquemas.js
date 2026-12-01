@@ -708,7 +708,7 @@ export function camposBrief({ aMedida = null, clase = 'invitacion', pre = 'brief
     { id: `${pre}.portadaColor`, tipo: 'color', etiqueta: 'Color del fondo', requerido: true, etiquetaFalta: 'Portada: color del fondo', si: siPortada('color') },
     { id: `${pre}.portadaFotos`, tipo: 'fotos', etiqueta: 'Fotos de la portada', requerido: true, etiquetaFalta: 'Portada: fotos', max: 4, si: siPortada('fotos') },
     { id: `${pre}.portadaVideo`, tipo: 'video', etiqueta: 'Video de la portada', requerido: true, etiquetaFalta: 'Portada: video', si: siPortada('video'), ayuda: 'MP4 de hasta 30 segundos.' },
-    { id: `${pre}.logo`, tipo: 'foto', etiqueta: 'Logo (opcional)', sinRecorte: true, ayuda: aMedida === 'empresarial' ? 'El logo de la empresa o del evento.' : 'Un logo, monograma o iniciales, si tienes.' },
+    { id: `${pre}.logo`, tipo: 'foto', etiqueta: 'Logo (opcional)', sinRecorte: true, ayuda: aMedida === 'empresarial' ? 'El logo de la empresa o del evento. Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor).' : 'Un logo, monograma o iniciales, si tienes. Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor).' },
   ];
   return [
     ...portada.map(conSi),
@@ -1154,7 +1154,7 @@ function paraCorporativo(pasos) {
     if (p.id === 'portada') {
       p.campos = p.campos.flatMap((c) => {
         if (c.id === 'nombres.a') return [{ ...c, etiqueta: 'Nombre del evento o de la empresa', max: 40, ancho: null, placeholder: 'Acme · Fiesta de fin de año' },
-          { id: 'fotos.logo', tipo: 'foto', etiqueta: 'Logo (opcional)', sinRecorte: true, ayuda: 'Mejor en PNG con fondo transparente. Con logo, la portada muestra el logo en lugar del nombre.' }];
+          { id: 'fotos.logo', tipo: 'foto', etiqueta: 'Logo (opcional)', sinRecorte: true, ayuda: 'Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor). Con logo, la portada muestra el logo en lugar del nombre.' }];
         if (c.id === 'nombres.b') return [];
         if (c.id === 'nota.nombres') return [{ ...c, texto: 'Sin logo, en la portada se ve este nombre. Con logo, el nombre se usa en el título del link y al compartir.' }];
         if (c.id === 'textos.portada.subtitulo') return [{ ...c, ayuda: 'Por ejemplo "Te invitamos", "Fiesta de fin de año", "Lanzamiento"…' }];
@@ -1164,7 +1164,7 @@ function paraCorporativo(pasos) {
     }
     if (p.id === 'historia') p.titulo = 'Relato inicial o historia';
     if (p.id === 'pie') p.campos = [
-      { id: 'fotos.logoPie', tipo: 'foto', etiqueta: 'Logo del cierre (opcional)', sinRecorte: true, ayuda: 'Con logo, el cierre muestra el logo en lugar del título.' },
+      { id: 'fotos.logoPie', tipo: 'foto', etiqueta: 'Logo del cierre (opcional)', sinRecorte: true, ayuda: 'Sube un PNG o WebP con fondo transparente (no JPG: se ve con un recuadro blanco alrededor). Con logo, el cierre muestra el logo en lugar del título.' },
       { id: 'textos.pie.titulo', tipo: 'texto', etiqueta: 'Título del cierre', max: 40, base: 'pie.titulo', ayuda: 'Se ve cuando no hay logo.',
         desactivarSi: { campo: 'fotos.logoPie' }, motivo: 'Con logo en el cierre, el título no se muestra. Para usar el título, quita el logo.' }, // README (ronda 92)
       ...p.campos];

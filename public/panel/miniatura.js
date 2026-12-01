@@ -77,15 +77,17 @@ export async function armarMiniatura({ foto, pos, nombres, fecha, conTexto, esti
 }
 
 // Achica una foto antes de subirla (más rápido para el cliente y para los invitados)
-export async function achicarFoto(archivo, lado = 1800) {
+// README (ronda 146): con `alfa` (logos) un PNG o WebP conserva el fondo transparente, sin importar cómo se llame el archivo
+export async function achicarFoto(archivo, lado = 1800, alfa = false) {
   if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) throw new Error('Formato no permitido');
   const bmp = await createImageBitmap(archivo);
   const escala = Math.min(1, lado / Math.max(bmp.width, bmp.height));
   // README (ronda 64): una foto ya chica y liviana se sube tal cual; si no, se achica y se recomprime
   if (escala === 1 && archivo.size < 300 * 1024 && archivo.type !== 'image/png') return archivo;
+  if (alfa && escala === 1 && archivo.type !== 'image/jpeg' && archivo.size < 1.5 * 1024 * 1024) return archivo;
   const c = document.createElement('canvas');
   c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const tipo = archivo.type === 'image/png' && /logo/i.test(archivo.name) ? 'image/png' : 'image/jpeg';
+  const tipo = archivo.type !== 'image/jpeg' && (alfa || (archivo.type === 'image/png' && /logo/i.test(archivo.name))) ? 'image/png' : 'image/jpeg';
   return new Promise((ok) => c.toBlob((b) => ok(new File([b], archivo.name.replace(/\.\w+$/, tipo === 'image/png' ? '.png' : '.jpg'), { type: tipo })), tipo, 0.8));
 }
