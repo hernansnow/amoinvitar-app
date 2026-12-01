@@ -620,6 +620,12 @@ const pasoPublicar = (tipo) => ({
     // La foto para compartir se sube y se encuadra directo en la vista previa (como se ve en WhatsApp o Facebook)
     { id: 'miniatura.foto', tipo: 'fotoCompartir', etiqueta: 'Foto al compartir el link (opcional)', proporcion: PROPORCION.miniatura, encuadre: true, ayuda: 'Sin foto se usa la de portada; sin fotos, una imagen del diseño con los nombres.' },
     { id: 'miniatura.conTexto', tipo: 'switch', etiqueta: 'Poner los nombres sobre la foto', opciones: ['Imagen sola', 'Imagen y nombres'] },
+    // README (ronda 150): los nombres de la miniatura, ya escritos con los de la invitación y editables (vacío = los de la invitación)
+    // Solo cuando los nombres van en la imagen: con «Imagen y nombres» o sin ninguna foto (la misma cuenta que arma la miniatura)
+    { id: 'miniatura.nombres', tipo: 'texto', etiqueta: PLURAL.has(tipo) ? 'Nombres' : 'Nombre', max: 40, nombresInvitacion: true,
+      si: { o: [{ campo: 'miniatura.conTexto', es: true }, [{ campo: 'miniatura.foto', vacio: true }, { o: [{ campo: 'fotosOn.portada', es: false }, { campo: 'fotos.portada', vacio: true }] },
+        { campo: 'fotos.rsvp', vacio: true }, { campo: 'fotos.galeria', vacio: true }]] },
+      ayuda: PLURAL.has(tipo) ? 'Los nombres que se ven en la imagen al compartir el link.' : 'El nombre que se ve en la imagen al compartir el link.' },
     { id: 'meta.descripcion', tipo: 'texto', etiqueta: 'Frase para acompañar el link', max: 120, base: 'meta.descripcion', ayuda: 'Aparece debajo del título en WhatsApp, Facebook, etc.' },
     { id: 'vista.compartir', tipo: 'vistaCompartir', etiqueta: 'Vista previa' },
     // La arma el panel (1200×630) cada vez que cambian la foto, los nombres o el switch
@@ -1205,6 +1211,7 @@ export function cumple(s, datos) {
   if (Array.isArray(s)) return s.every((x) => cumple(x, datos));
   if (s.o) return s.o.some((x) => cumple(x, datos));
   const v = leer(datos, s.campo);
+  if (s.vacio) return Array.isArray(v) ? !v.length : v == null || v === ''; // README (ronda 150)
   return s.es !== undefined ? v === s.es : s.no !== undefined ? (v ?? '') !== s.no : Array.isArray(v) ? v.length > 0 : !!v;
 }
 

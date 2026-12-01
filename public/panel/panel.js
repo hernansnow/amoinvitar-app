@@ -220,6 +220,8 @@ addEventListener('resize', escalarPrevia);
 
 // ── Miniatura para compartir ──────────────────────────────────────────
 let firmaMiniatura = null;
+const nombresInvitacion = () => [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
+const nombresMiniatura = () => String(datos.miniatura?.nombres || '').trim() || nombresInvitacion();
 async function quizasMiniatura() {
   if (!S.esquema.pasos.some((p) => p.campos.some((c) => c.id === 'miniatura.generada'))) return;
   const portada = (datos.fotos?.portada || [])[0];
@@ -228,7 +230,7 @@ async function quizasMiniatura() {
   // La miniatura es horizontal: el encuadre elegido para ella, o el de la portada en computadora
   const pos = datos.miniatura?.foto ? datos.miniatura?.fotoPos || '50% 50%' : portada?.posPc || portada?.pos;
   const conTexto = !!datos.miniatura?.conTexto;
-  const nombres = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
+  const nombres = nombresMiniatura();
   const fecha = (datos.celebracion?.fecha || datos.celebracion?.inicio || datos.std?.fecha || '').slice(0, 10).split('-').reverse().join(' • ');
   const firma = firmaDeMiniatura();
   // README (ronda 58): también se compara con la firma guardada (si cambió la fecha o los nombres, se vuelve a armar)
@@ -252,7 +254,7 @@ function firmaDeMiniatura() {
   const conFotoPortada = datos.fotosOn?.portada !== false;
   const foto = datos.miniatura?.foto || (conFotoPortada ? portada?.url : '') || datos.fotos?.rsvp || (datos.fotos?.galeria || [])[0]?.url || '';
   const pos = datos.miniatura?.foto ? datos.miniatura?.fotoPos || '50% 50%' : portada?.posPc || portada?.pos;
-  const nombres = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
+  const nombres = nombresMiniatura();
   const fecha = (datos.celebracion?.fecha || datos.celebracion?.inicio || datos.std?.fecha || '').slice(0, 10).split('-').reverse().join(' • ');
   // README (ronda 149): 'r149' para que se vuelva a armar con las letras a medida y los fondos oscuros
   return nombres ? JSON.stringify([foto, pos || null, !!datos.miniatura?.conTexto, nombres, fecha, 'r149']) : null;
@@ -274,6 +276,7 @@ function cumple(s) {
   if (Array.isArray(s)) return s.every(cumple);
   if (s.o) return s.o.some(cumple);
   const v = leer(datos, s.campo);
+  if (s.vacio) return Array.isArray(v) ? !v.length : v == null || v === ''; // README (ronda 150): sin foto, sin texto…
   return s.es !== undefined ? v === s.es : s.no !== undefined ? (v ?? '') !== s.no : Array.isArray(v) ? v.length > 0 : !!v;
 }
 const visible = (c) => !c.si || cumple(c.si);
@@ -840,7 +843,7 @@ function campoFotoCompartir(c, valor, alCambiar) {
 // encuadra arrastrándola ahí mismo; la ✕ la quita.
 let encuadrandoMiniatura = false; // README (ronda 108)
 function vistaCompartir() {
-  const nombres = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
+  const nombres = nombresInvitacion();
   const t = (k) => String(S.textos?.[k] || '');
   const tituloLink = t('meta.titulo').replace('{evento}', t('evento.nombre')).replace('{nombres}', nombres || '…');
   const desc = datos.meta?.descripcion || t('meta.descripcion');
@@ -1080,6 +1083,13 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       if (c.titulo) {
         i.addEventListener('input', () => alCambiar(i.value.trim() === textoBase(c).trim() ? '' : i.value));
         return [conContador(i, c.max > 20 ? c.max : 0)];
+      }
+      // README (ronda 150): los nombres de la miniatura: escritos con los de la invitación; si no se cambian, quedan vacíos
+      // (siguen a los de la invitación)
+      if (c.nombresInvitacion) {
+        if (!i.value) i.value = nombresInvitacion();
+        i.addEventListener('input', () => alCambiar(i.value.trim() === nombresInvitacion() ? '' : i.value));
+        return [conContador(i, 0)];
       }
       const volver = conBase(c, i, valor, alCambiar);
       i.addEventListener('input', () => alCambiar(c.base && i.value === textoBase(c) ? '' : i.value));
@@ -2623,7 +2633,7 @@ function recordarBorrador() {
   if (clave) recordarBorrador();
   const medirBarra = () => document.documentElement.style.setProperty('--alto-barra', `${$('.barra').offsetHeight}px`);
   medirBarra(); addEventListener('resize', medirBarra);
-  const nombres = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
+  const nombres = nombresInvitacion();
   $('#titulo-evento').textContent = nombres || 'Mi invitación';
   if (!hayVista()) { $('#btn-ojo').hidden = true; $('#previa').remove(); document.body.classList.add('sin-previa'); }
   pintarPublicar();
