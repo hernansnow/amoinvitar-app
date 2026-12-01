@@ -635,6 +635,8 @@
     var est = function (m) { return m.listo ? 2 : m.aprobado ? 1 : 0; };
     v.append(tabla(['Proyecto', 'Enviado', 'Estado', ''], D.medidas.slice().sort(function (a, b) { return est(a) - est(b); }).map(function (m) {
       var ba = btn('Aprobar proyecto', '', function (b) { accion(b, '/api/admin/medidas/' + m.id + '/aprobar', { parte: m.parte }, 'Aprobado: se avisó al cliente', refrescarTodo); });
+      // README (ronda 145): volver el proyecto a «Ideas para el diseño» (el cliente quiere hacer cambios y volver a enviarlo)
+      var br = btn('Volver a «Ideas para el diseño»', 'sec', function (b) { if (confirm('¿Volver este proyecto al paso inicial «Ideas para el diseño»? El cliente podrá cambiarlo y tendrá que enviarlo de nuevo para su aprobación' + (m.aprobado ? ' (se pierde la aprobación)' : '') + '. No se borra nada de lo que completó.')) accion(b, '/api/admin/medidas/' + m.id + '/reiniciar', { parte: m.parte }, 'Proyecto vuelto a «Ideas para el diseño»', refrescarTodo); });
       var bl = btn('Marcar listo', 'sec', function (b) { accion(b, '/api/admin/medidas/' + m.id + '/lista', { parte: m.parte }, 'Marcado como listo', refrescarTodo); });
       // README (ronda 92): la tarjeta STD se entrega subiendo las imágenes en el panel del cliente; la web y la invitación, con «Diseño propio»
       var que = m.entrega === 'tarjeta' ? 'Save The Date · tarjeta' : m.entrega === 'web' ? 'Save The Date · web' : 'Invitación';
@@ -642,7 +644,7 @@
         : m.entrega === 'web' ? 'Entrega: «Diseño propio» (base Save The Date), activar y marcar listo. Se ve en /std/' + m.id : 'Entrega: «Diseño propio», activar y marcar listo.';
       return [el('div', {}, [el('strong', {}, m.nombres || m.id), el('div', { class: 'meta' }, que + ' · ' + m.producto + ' · ' + m.tipo), el('div', { class: 'meta' }, como)]), fecha(m.enviado), tag(m.listo ? 'Listo' : m.aprobado ? 'Aprobado · en diseño' : 'Por aprobar', m.listo || m.aprobado ? '' : 'aviso'),
         el('div', { class: 'acciones' }, [el('a', { class: 'b sec', href: '/panel/' + m.id + '?admin=1' + (m.parte === 'std' ? '#std' : ''), target: '_blank', rel: 'noopener' }, m.entrega === 'tarjeta' ? 'Abrir panel (entregar tarjeta)' : 'Abrir panel'),
-          m.entrega !== 'tarjeta' ? el('a', { class: 'b', href: '/admin/diseno.html?id=' + (m.disenoId || m.id), target: '_blank', rel: 'noopener' }, 'Diseño propio') : null, !m.aprobado ? ba : null, m.aprobado && !m.listo ? bl : null, botonEdicion(m.id, m.parte, m.abierta)])];
+          m.entrega !== 'tarjeta' ? el('a', { class: 'b', href: '/admin/diseno.html?id=' + (m.disenoId || m.id), target: '_blank', rel: 'noopener' }, 'Diseño propio') : null, !m.aprobado ? ba : null, m.aprobado && !m.listo ? bl : null, !m.listo ? br : null, botonEdicion(m.id, m.parte, m.abierta)])];
     })));
     return v;
   }

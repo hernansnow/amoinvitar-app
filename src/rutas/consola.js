@@ -8,7 +8,7 @@
 //   POST /api/admin/pro/empresas/<id>/complementos { habilitado }   (README ronda 87) el profesional ve y compra créditos de complementos
 //   POST /api/admin/pro/empresas/<id>/regalar      { item, cantidad, nota }   créditos de complementos sin cargo (negativo = descontar)
 //   POST /api/admin/pro/empresas/<id>/demo         { demo }   demo Event Studio Duo de 7 días (README ronda 128)
-//   POST /api/admin/medidas/<evento>/<aprobar|lista|abrir|cerrar>  { parte: 'std' | 'medida' | 'diseno' }
+//   POST /api/admin/medidas/<evento>/<aprobar|lista|abrir|cerrar|reiniciar>  { parte: 'std' | 'medida' | 'diseno' }
 // Quien entra: un administrador (ADMINS) con su sesión, o la clave ADMIN_CLAVE.
 import { json, readJson, str, randomId, HttpError } from '../lib/util.js';
 import { requiereAdmin } from './admin.js';
@@ -213,6 +213,18 @@ export async function medida(request, env, eventoId, accion) {
     obj.abierta = accion === 'abrir';
     await alm.guardarEvento(ev);
     return json({ ok: true, abierta: obj.abierta });
+  }
+  // README (ronda 145): el cliente mandó el proyecto pero quiere cambiarlo: vuelve al paso inicial «Ideas para el diseño».
+  // Se borran las marcas de envío, aprobación, edición abierta y listo; las ideas, fotos y textos quedan como estaban.
+  // No se puede si ya está publicada o el diseño ya está listo (ahí hay que usar «Habilitar edición al cliente»).
+  if (accion === 'reiniciar') {
+    const md = parte === 'std' ? ev.datos.std?.medida : ev.datos.medida;
+    if (!md?.enviado) throw new HttpError(409, 'Todavía no se envió: el cliente ya está en «Ideas para el diseño»');
+    if (md.listo) throw new HttpError(409, 'El diseño ya está marcado como listo: no se puede volver al inicio');
+    if (ev.estado === 'publicado') throw new HttpError(409, 'Ya está publicada: no se puede volver al inicio');
+    for (const k of ['enviado', 'aprobado', 'abierta']) delete md[k];
+    await alm.guardarEvento(ev);
+    return json({ ok: true });
   }
   const clave = parte === 'std' ? 'std' : 'medida';
   const actual = clave === 'std' ? ev.datos.std?.medida : ev.datos.medida;
