@@ -97,8 +97,10 @@
     "solo": "{a}"
   },
   "miniatura": {
+    "oscuro": true,
+    "colorFondo": "#1b1b1b",
+    "colorNombres": "#ffffff",
     "fondo": null,
-    "colorFondo": "#606060",
     "colorTitulos": "#7a2fb3",
     "fuenteTitulos": "Sacramento",
     "fuenteTexto": "Jost"

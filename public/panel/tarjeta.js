@@ -337,7 +337,8 @@ export function editorTarjeta({ def, diseno: d0, base, valor, vars, varsDe, tipo
     const fechaIds = diseno.textos.filter((t) => /\{(fecha\w*|dia|dd|mes\w*|anio\w*|diaSemana\w*)\}/.test(t.texto)).map((t) => t.id);
     campos.append(el('div', { class: 'tj-par' },
       entrada('Fecha del evento', v.datos.fecha ?? vv.iso, (x) => { v.datos.fecha = x; sinManual(fechaIds); }, { tipo: 'date' }),
-      entrada('Horario (opcional)', v.datos.hora ?? vv.horaIso, (x) => { v.datos.hora = x; }, { tipo: 'time' })));
+      // README (ronda 149): ningún diseño de tarjeta muestra la hora: el horario se pide solo si el diseño lo usa
+      diseno.textos.some((t) => /\{(hora|hh|mi)\}/.test(t.texto)) ? entrada('Horario (opcional)', v.datos.hora ?? vv.horaIso, (x) => { v.datos.hora = x; }, { tipo: 'time' }) : null));
     const porTexto = (id, etiqueta, opciones) => {
       const t = textoDe(id); if (!t) return;
       campos.append(entrada(etiqueta, v.textos[id]?.texto ?? rellenar(t.texto, vv), (x) => { (v.textos[id] ??= {}).texto = x; }, opciones));

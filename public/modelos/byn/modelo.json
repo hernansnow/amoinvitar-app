@@ -95,8 +95,10 @@
     "solo": "{a}"
   },
   "miniatura": {
+    "oscuro": true,
+    "colorFondo": "#111111",
+    "colorNombres": "#ffffff",
     "fondo": null,
-    "colorFondo": "#606060",
     "colorTitulos": "#9c916b",
     "fuenteTitulos": "Montserrat",
     "fuenteTexto": "Jost"

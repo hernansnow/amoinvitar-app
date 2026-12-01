@@ -18,9 +18,16 @@ function cubrir(ctx, img, pos = '50% 50%') {
   ctx.drawImage(img, (ANCHO - w) * (isNaN(px) ? 0.5 : px), (ALTO - h) * (isNaN(py) ? 0.5 : py), w, h);
 }
 
-function textoQueEntre(ctx, texto, fuente, tam, max) {
-  let t = tam;
-  do { ctx.font = `${t}px ${fuente}`; t -= 4; } while (ctx.measureText(texto).width > max && t > 40);
+// README (ronda 149): el tamaño se mide con el dibujo real de las letras (no con el ancho de avance): las tipografías
+// con trazos largos (Dantina, Amsterdam…) quedaban enormes, salían del cuadro y pisaban la fecha
+function medir(ctx, texto) {
+  const m = ctx.measureText(texto);
+  const ancho = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width);
+  return { ancho: Math.max(ancho, m.width), corrida: ((m.actualBoundingBoxLeft || 0) - (m.actualBoundingBoxRight || m.width)) / 2, arriba: m.actualBoundingBoxAscent || 0, abajo: m.actualBoundingBoxDescent || 0 };
+}
+function textoQueEntre(ctx, texto, fuente, tam, maxAncho, maxAlto) {
+  let t = tam, d;
+  for (;;) { ctx.font = `${t}px ${fuente}`; d = medir(ctx, texto); if ((d.ancho <= maxAncho && d.arriba + d.abajo <= maxAlto) || t <= 30) return d; t -= 4; }
 }
 
 export async function armarMiniatura({ foto, pos, nombres, fecha, conTexto, estilo = {} }) {
@@ -31,13 +38,15 @@ export async function armarMiniatura({ foto, pos, nombres, fecha, conTexto, esti
   const ctx = c.getContext('2d');
   const sinFoto = !foto;
   const conNombres = conTexto || sinFoto;
+  // README (ronda 149): modelos oscuros (Black, Corporativo, Marino…): fondo oscuro con velo negro y letras claras
+  const oscuro = !!estilo.oscuro;
 
   if (foto) cubrir(ctx, await cargar(foto), pos);
   else {
     ctx.fillStyle = estilo.colorFondo || '#86a388';
     ctx.fillRect(0, 0, ANCHO, ALTO);
     if (estilo.fondo) { try { cubrir(ctx, await cargar(estilo.fondo)); } catch { /* sin fondo */ } }
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fillStyle = oscuro ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.55)';
     ctx.fillRect(0, 0, ANCHO, ALTO);
   }
 
@@ -47,17 +56,21 @@ export async function armarMiniatura({ foto, pos, nombres, fecha, conTexto, esti
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, ANCHO, ALTO);
     }
-    const color = sinFoto ? (estilo.colorTitulos || '#a78977') : '#fff';
+    const color = sinFoto ? (estilo.colorNombres || estilo.colorTitulos || '#a78977') : '#fff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = color;
     ctx.shadowColor = sinFoto ? 'transparent' : 'rgba(0,0,0,.35)'; ctx.shadowBlur = 12;
-    const yNombres = sinFoto ? ALTO / 2 + 30 : ALTO - 130;
-    textoQueEntre(ctx, nombres, fTit, 140, ANCHO - 120);
-    ctx.fillText(nombres, ANCHO / 2, yNombres);
+    const d = textoQueEntre(ctx, nombres, fTit, 140, ANCHO - 160, sinFoto ? 230 : 190);
+    const hFecha = fecha ? 34 : 0, aire = fecha ? 40 : 0;
+    // El bloque (nombres + fecha) centrado; con foto, abajo
+    const alto = d.arriba + d.abajo + aire + hFecha;
+    const arriba = sinFoto ? (ALTO - alto) / 2 : ALTO - 60 - alto;
+    const yNombres = arriba + d.arriba;
+    ctx.fillText(nombres, ANCHO / 2 + (d.corrida || 0), yNombres); // centrado según el dibujo real
     if (fecha) {
       ctx.font = `500 34px ${fTxt}`;
       if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
-      ctx.fillText(fecha, ANCHO / 2, yNombres + 70);
+      ctx.fillText(fecha, ANCHO / 2, yNombres + d.abajo + aire + 28);
     }
   }
   return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));

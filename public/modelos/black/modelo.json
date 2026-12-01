@@ -96,8 +96,10 @@
     "solo": "{a}"
   },
   "miniatura": {
+    "oscuro": true,
+    "colorFondo": "#000000",
+    "colorNombres": "#ffffff",
     "fondo": "/modelos/black/img/bg-dark0a.jpg",
-    "colorFondo": "#606060",
     "colorTitulos": "#c2a46c",
     "fuenteTitulos": "Dantina",
     "fuenteTexto": "Jost"

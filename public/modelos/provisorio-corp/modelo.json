@@ -101,6 +101,7 @@
     "solo": "{a}"
   },
   "miniatura": {
+    "oscuro": true,
     "fondo": null,
     "colorFondo": "#1b1b1b",
     "colorTitulos": "#f88a69",

@@ -1054,6 +1054,7 @@ body.modo-admin #btn-ojo { display: none !important; }
 .tj-campos { display: grid; gap: 10px; width: min(100%, 420px); text-align: left; }
 .tj-fila { display: grid; gap: 4px; font-size: .85rem; color: var(--suave); }
 .tj-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tj-par > :only-child { grid-column: 1 / -1; } /* README (ronda 149): la fecha sola, a lo ancho */
 .tj-par > :only-child { grid-column: 1 / -1; }
 .tj-entrada { width: 100%; padding: 9px 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; color: var(--texto); background: #fff; box-sizing: border-box; }
 textarea.tj-entrada { resize: vertical; }

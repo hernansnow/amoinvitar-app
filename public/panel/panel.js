@@ -254,7 +254,8 @@ function firmaDeMiniatura() {
   const pos = datos.miniatura?.foto ? datos.miniatura?.fotoPos || '50% 50%' : portada?.posPc || portada?.pos;
   const nombres = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
   const fecha = (datos.celebracion?.fecha || datos.celebracion?.inicio || datos.std?.fecha || '').slice(0, 10).split('-').reverse().join(' • ');
-  return nombres ? JSON.stringify([foto, pos || null, !!datos.miniatura?.conTexto, nombres, fecha]) : null;
+  // README (ronda 149): 'r149' para que se vuelva a armar con las letras a medida y los fondos oscuros
+  return nombres ? JSON.stringify([foto, pos || null, !!datos.miniatura?.conTexto, nombres, fecha, 'r149']) : null;
 }
 // Lo que se ve al compartir: la armada (con o sin nombres) o, si no hace falta armarla, la foto
 const fuenteMiniatura = () => datos.miniatura?.generada || datos.miniatura?.foto || (datos.fotosOn?.portada !== false ? datos.fotos?.portada?.[0]?.url : '') || (S.evento.modelo ? `/modelos/${S.evento.modelo}/miniatura.jpg` : '');
