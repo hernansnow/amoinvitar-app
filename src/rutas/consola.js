@@ -8,7 +8,7 @@
 //   POST /api/admin/pro/empresas/<id>/complementos { habilitado }   (README ronda 87) el profesional ve y compra créditos de complementos
 //   POST /api/admin/pro/empresas/<id>/regalar      { item, cantidad, nota }   créditos de complementos sin cargo (negativo = descontar)
 //   POST /api/admin/pro/empresas/<id>/demo         { demo }   demo Event Studio Duo de 7 días (README ronda 128)
-//   POST /api/admin/medidas/<evento>/<aprobar|lista|abrir|cerrar|reiniciar>  { parte: 'std' | 'medida' | 'diseno' }
+//   POST /api/admin/medidas/<evento>/<aprobar|lista|abrir|cerrar|reiniciar|consulta|consultar>  { parte: 'std' | 'medida' | 'diseno' }
 // Quien entra: un administrador (ADMINS) con su sesión, o la clave ADMIN_CLAVE.
 import { json, readJson, str, randomId, HttpError } from '../lib/util.js';
 import { requiereAdmin } from './admin.js';
@@ -16,7 +16,9 @@ import { asegurarTablasPro } from '../pro/esquema.js';
 import { crearUsuario } from '../lib/auth.js';
 import { almacenD1 } from '../almacen.js';
 import { prepararLista } from '../propio.js'; // README (ronda 92)
-import { sendEmail, mailMedidaAprobada, mailProAprobada, mailProRechazada } from '../lib/email.js';
+import { sendEmail, mailMedidaAprobada, mailProAprobada, mailProRechazada, mailConsultaMedida } from '../lib/email.js';
+import { baseConsulta, IDIOMAS_CONSULTA } from '../lib/medida-consulta.js';
+import { lenguaMail } from '../lib/idioma-mail.js';
 import { avisarMedidaLista } from '../medida-avisos.js'; // README (ronda 133)
 import { PROFESIONALES } from '../catalogo.js';
 import { sumarMeses, nuevoLote, renovarPase as renovarPaseBase, catalogoCompras } from '../pro/empresa.js';
@@ -54,7 +56,7 @@ export async function resumen(request, env) {
       const t = parte === 'std' ? d.std?.tipo : f.producto;
       const entrega = t === 'tarjeta-medida' || t === 'std-tarjeta-medida' ? 'tarjeta' : t === 'web-medida' || t === 'std-web-medida' ? 'web' : 'invitacion';
       medidas.push({ id: f.id, parte, producto: f.producto, tipo: f.tipo, nombres: [d.nombres?.a, d.nombres?.b].filter(Boolean).join(' & '), enviado: m.enviado, aprobado: m.aprobado || null, listo: m.listo || null,
-        entrega, entregadas: (m.entrega || []).length, abierta: !!m.abierta, disenoId: parte === 'std' ? `${f.id}std` : f.id });
+        entrega, entregadas: (m.entrega || []).length, abierta: !!m.abierta, consultada: (m.consultas || []).slice(-1)[0]?.fecha || null, disenoId: parte === 'std' ? `${f.id}std` : f.id });
     }
   }
   const transferencias = (await q("SELECT id, numero, email, importe, moneda, detalle, creado FROM pedidos WHERE estado = 'pendiente' AND medio = 'transferencia' ORDER BY creado DESC LIMIT 100"))
@@ -204,7 +206,8 @@ export async function medida(request, env, eventoId, accion) {
   const alm = almacenD1(env);
   const ev = await alm.evento(str(eventoId, 40));
   if (!ev) throw new HttpError(404, 'No existe ese evento');
-  const { parte } = await readJson(request);
+  const pedido = await readJson(request);
+  const { parte } = pedido;
   // README (ronda 93): volver a abrir (o cerrar) la edición del cliente: invitación a medida / STD suelta («medida»),
   // Save The Date a medida complemento («std») o el pedido de «Cambios de diseño» («diseno»)
   if (accion === 'abrir' || accion === 'cerrar') {
@@ -213,6 +216,29 @@ export async function medida(request, env, eventoId, accion) {
     obj.abierta = accion === 'abrir';
     await alm.guardarEvento(ev);
     return json({ ok: true, abierta: obj.abierta });
+  }
+  // README (ronda 150): consultar al cliente antes de aprobar. «consulta» devuelve el texto base en su idioma (o el pedido);
+  // «consultar» manda el mail (asunto y texto que escribió el equipo) a los titulares del proyecto y deja el registro.
+  if (accion === 'consulta' || accion === 'consultar') {
+    const md = parte === 'std' ? ev.datos.std?.medida : ev.datos.medida;
+    if (!md?.enviado) throw new HttpError(409, 'Ese diseño todavía no se envió al equipo');
+    const clientes = (await alm.accesos(ev.id)).filter((x) => x.rol === 'cliente' && x.email);
+    if (!clientes.length) throw new HttpError(409, 'El proyecto no tiene un cliente con mail');
+    const nombres = [ev.datos.nombres?.a, ev.datos.nombres?.b].filter(Boolean).join(' & ');
+    const body = pedido;
+    const idioma = body.idioma ? lenguaMail(body.idioma) : await idiomaPara(env, clientes[0].email, { evento: ev.id, variante: ev.datos?.variante });
+    if (accion === 'consulta') return json({ ok: true, idioma, idiomas: IDIOMAS_CONSULTA, para: clientes.map((c) => c.email), ...baseConsulta(idioma, { nombres, nombre: clientes[0].nombre }) });
+    const asunto = str(body.asunto, 200), cuerpo = str(body.cuerpo, 5000);
+    if (!asunto || !cuerpo) throw new HttpError(400, 'Falta el asunto o el mensaje');
+    const url = `${sitio(env, request)}/medida/${ev.id}?k=${ev.clave}`;
+    let enviados = 0;
+    for (const c of clientes) {
+      await sendEmail(env, { to: c.email, ...mailConsultaMedida(env, { asunto, cuerpo, url, idioma }) });
+      enviados++;
+    }
+    md.consultas = [...(md.consultas || []), { fecha: ahora(), asunto, idioma }].slice(-20);
+    await alm.guardarEvento(ev);
+    return json({ ok: true, enviados });
   }
   // README (ronda 145): el cliente mandó el proyecto pero quiere cambiarlo: vuelve al paso inicial «Ideas para el diseño».
   // Se borran las marcas de envío, aprobación, edición abierta y listo; las ideas, fotos y textos quedan como estaban.

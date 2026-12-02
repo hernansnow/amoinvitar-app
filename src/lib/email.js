@@ -3,6 +3,7 @@
 import { escapeHtml } from './util.js';
 import { TEXTOS_MAIL, FIJOS_MAIL, productoEn } from './email-textos.js';
 import { lenguaMail } from './idioma-mail.js';
+import { CONSULTA } from './medida-consulta.js';
 
 export async function sendEmail(env, { to, subject, html, text, replyTo }) {
   if (!env.RESEND_API_KEY) {
@@ -165,6 +166,14 @@ export const mailNuevoAcceso = (env, { nombres, rol, url, quien, idioma }) => {
 export const mailMedidaAprobada = (env, { url, nombres, idioma }) => {
   const L = T(idioma).medida;
   return { subject: L.asunto, ...plantilla(env, { titulo: L.titulo, lineas: [poner(escapeHtml(L.linea1), { de: nombres ? poner(escapeHtml(L.de), { x: b(nombres) }) : '' }), escapeHtml(L.linea2)], boton: L.boton, url, fijos: fijosDe(idioma) }) };
+};
+
+// README (ronda 150): consulta del equipo al cliente antes de aprobar su diseño a medida. El asunto y el texto los escribe el
+// equipo (en el idioma del cliente); el botón y el pie salen del idioma elegido.
+export const mailConsultaMedida = (env, { asunto, cuerpo, url, idioma }) => {
+  const L = CONSULTA[lenguaMail(idioma)];
+  const parrafos = String(cuerpo || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).map((p) => escapeHtml(p).replace(/\n/g, '<br>'));
+  return { subject: asunto, ...plantilla(env, { titulo: asunto, lineas: parrafos, boton: L.boton, url, pie: escapeHtml(L.pie), fijos: fijosDe(idioma) }) };
 };
 
 // README (ronda 133): el diseño a medida está listo: entrar al panel a completar todo

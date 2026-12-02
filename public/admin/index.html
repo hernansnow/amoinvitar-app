@@ -629,6 +629,31 @@
       ? btn('Volver a bloquear la edición', 'sec', function (b) { accion(b, '/api/admin/medidas/' + id + '/cerrar', { parte: parte }, 'Edición bloqueada', refrescarTodo); })
       : btn('Habilitar edición al cliente', 'sec', function (b) { if (confirm('¿Habilitar que el cliente vuelva a modificar los campos, las fotos y el diseño?')) accion(b, '/api/admin/medidas/' + id + '/abrir', { parte: parte }, 'Edición habilitada', refrescarTodo); });
   }
+  // README (ronda 150): consultar al cliente antes de aprobar (mail en su idioma; el equipo edita el texto base)
+  function consultarCliente(m) {
+    api('/api/admin/medidas/' + m.id + '/consulta', { parte: m.parte }).then(function (r) {
+      var idi = el('select', {}, r.idiomas.map(function (o) { return el('option', { value: o[0] }, o[1]); })); idi.value = r.idioma;
+      var asunto = el('input', { type: 'text', maxlength: 200 }), cuerpo = el('textarea', { rows: 14 });
+      var base = { a: r.asunto, c: r.cuerpo };
+      asunto.value = r.asunto; cuerpo.value = r.cuerpo;
+      idi.onchange = function () {
+        var cambiado = asunto.value !== base.a || cuerpo.value !== base.c;
+        if (cambiado && !confirm('Cambiaste el texto. ¿Reemplazarlo por el texto base de este idioma?')) return;
+        api('/api/admin/medidas/' + m.id + '/consulta', { parte: m.parte, idioma: idi.value }).then(function (x) { base = { a: x.asunto, c: x.cuerpo }; asunto.value = x.asunto; cuerpo.value = x.cuerpo; }).catch(function (e) { aviso(e.message, true); });
+      };
+      var enviar = btn('Enviar mail', '', function (b) {
+        if (!asunto.value.trim() || !cuerpo.value.trim()) { aviso('Falta el asunto o el mensaje', true); return; }
+        if (!confirm('¿Enviar este mail a ' + r.para.join(', ') + '?')) return;
+        b.disabled = true;
+        api('/api/admin/medidas/' + m.id + '/consultar', { parte: m.parte, idioma: idi.value, asunto: asunto.value, cuerpo: cuerpo.value }).then(function () {
+          aviso('Mail enviado a ' + r.para.join(', ')); $('#dlg').close(); return refrescarTodoBase();
+        }).catch(function (e) { aviso(e.message, true); b.disabled = false; });
+      });
+      ventana('Pedir más información al cliente', el('div', { style: 'display:grid;gap:10px' }, [
+        el('p', { class: 'meta', style: 'margin:0' }, 'Para: ' + r.para.join(', ') + ' · Quien responda lo hace a tu mail de soporte. El mail lleva un botón para abrir su proyecto.'),
+        el('label', {}, ['Idioma del mail (botón, pie y texto base)', idi]), el('label', {}, ['Asunto', asunto]), el('label', {}, ['Mensaje (completá las preguntas y escribilo en su idioma)', cuerpo]), el('div', { class: 'acciones' }, [enviar])]));
+    }).catch(function (e) { aviso(e.message, true); });
+  }
   function vistaMedidas() {
     var v = el('div', {}, [el('h2', {}, 'Diseños a medida')]);
     if (!D.medidas.length) return append(v, vacio('No hay proyectos enviados.'));
@@ -637,14 +662,15 @@
       var ba = btn('Aprobar proyecto', '', function (b) { accion(b, '/api/admin/medidas/' + m.id + '/aprobar', { parte: m.parte }, 'Aprobado: se avisó al cliente', refrescarTodo); });
       // README (ronda 145): volver el proyecto a «Ideas para el diseño» (el cliente quiere hacer cambios y volver a enviarlo)
       var br = btn('Volver a «Ideas para el diseño»', 'sec', function (b) { if (confirm('¿Volver este proyecto al paso inicial «Ideas para el diseño»? El cliente podrá cambiarlo y tendrá que enviarlo de nuevo para su aprobación' + (m.aprobado ? ' (se pierde la aprobación)' : '') + '. No se borra nada de lo que completó.')) accion(b, '/api/admin/medidas/' + m.id + '/reiniciar', { parte: m.parte }, 'Proyecto vuelto a «Ideas para el diseño»', refrescarTodo); });
+      var bc = btn('Pedir más información', 'sec', function () { consultarCliente(m); });
       var bl = btn('Marcar listo', 'sec', function (b) { accion(b, '/api/admin/medidas/' + m.id + '/lista', { parte: m.parte }, 'Marcado como listo', refrescarTodo); });
       // README (ronda 92): la tarjeta STD se entrega subiendo las imágenes en el panel del cliente; la web y la invitación, con «Diseño propio»
       var que = m.entrega === 'tarjeta' ? 'Save The Date · tarjeta' : m.entrega === 'web' ? 'Save The Date · web' : 'Invitación';
       var como = m.entrega === 'tarjeta' ? 'Entrega: en el panel del cliente, paso «Save The Date», botón «Subir la tarjeta terminada».' + (m.entregadas ? ' (' + m.entregadas + ' imagen/es entregadas)' : '')
         : m.entrega === 'web' ? 'Entrega: «Diseño propio» (base Save The Date), activar y marcar listo. Se ve en /std/' + m.id : 'Entrega: «Diseño propio», activar y marcar listo.';
-      return [el('div', {}, [el('strong', {}, m.nombres || m.id), el('div', { class: 'meta' }, que + ' · ' + m.producto + ' · ' + m.tipo), el('div', { class: 'meta' }, como)]), fecha(m.enviado), tag(m.listo ? 'Listo' : m.aprobado ? 'Aprobado · en diseño' : 'Por aprobar', m.listo || m.aprobado ? '' : 'aviso'),
+      return [el('div', {}, [el('strong', {}, m.nombres || m.id), el('div', { class: 'meta' }, que + ' · ' + m.producto + ' · ' + m.tipo), el('div', { class: 'meta' }, como), m.consultada ? el('div', { class: 'meta' }, 'Última consulta al cliente: ' + String(m.consultada).slice(0, 10)) : null].filter(Boolean)), fecha(m.enviado), tag(m.listo ? 'Listo' : m.aprobado ? 'Aprobado · en diseño' : 'Por aprobar', m.listo || m.aprobado ? '' : 'aviso'),
         el('div', { class: 'acciones' }, [el('a', { class: 'b sec', href: '/panel/' + m.id + '?admin=1' + (m.parte === 'std' ? '#std' : ''), target: '_blank', rel: 'noopener' }, m.entrega === 'tarjeta' ? 'Abrir panel (entregar tarjeta)' : 'Abrir panel'),
-          m.entrega !== 'tarjeta' ? el('a', { class: 'b', href: '/admin/diseno.html?id=' + (m.disenoId || m.id), target: '_blank', rel: 'noopener' }, 'Diseño propio') : null, !m.aprobado ? ba : null, m.aprobado && !m.listo ? bl : null, !m.listo ? br : null, botonEdicion(m.id, m.parte, m.abierta)])];
+          m.entrega !== 'tarjeta' ? el('a', { class: 'b', href: '/admin/diseno.html?id=' + (m.disenoId || m.id), target: '_blank', rel: 'noopener' }, 'Diseño propio') : null, !m.aprobado ? ba : null, m.aprobado && !m.listo ? bl : null, !m.listo ? bc : null, !m.listo ? br : null, botonEdicion(m.id, m.parte, m.abierta)])];
     })));
     return v;
   }
