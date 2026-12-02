@@ -1194,6 +1194,10 @@ body.ver-previa .btn-vista-flotante, body.modo-admin .btn-vista-flotante { displ
   .tabla-invitados .inv-familia, .tabla-invitados .inv-tel { grid-column: 1 / 4; }
   .tabla-invitados .tel { width: 100%; }
   .tabla-invitados .pin { grid-column: 1 / -1; }
+  /* README (ronda 148): «Lugar libre» (solo para un grupo) en su propia línea, debajo del invitado, con la casilla y el texto completo */
+  .tabla-invitados td.inv-grupo { grid-column: 1 / -1; display: flex !important; align-items: center; gap: 10px; padding-top: 2px; }
+  .tabla-invitados td.inv-grupo::before { order: 2; margin: 0 !important; font-size: .95rem !important; font-weight: 600; color: var(--texto) !important; text-transform: none !important; letter-spacing: 0 !important; white-space: normal; overflow: visible; }
+  .tabla-invitados td.inv-grupo input { width: 22px; height: 22px; flex: none; }
   .tabla-invitados { width: 100%; }
   .tabla-invitados tr > * { box-sizing: border-box; }
 }
