@@ -2337,5 +2337,13 @@
  "2340": "Jusqu'à 4 couleurs.",
  "2341": "Jusqu'à 5 couleurs.",
  "2342": "Importez des images, fonds, designs, logos, décorations, etc. (jusqu'à 8).",
- "2343": "Importez des images, fonds, designs, logos, décorations, etc. (jusqu'à 16)."
+ "2343": "Importez des images, fonds, designs, logos, décorations, etc. (jusqu'à 16).",
+ "2344": "La liste des invités est activée : cochez les membres du groupe dans la colonne «Lieu/date supplémentaire».",
+ "2345": "Lieu/date supplémentaire",
+ "2346": "Avec la liste des invités, cochez les membres du groupe dans la colonne «Lieu/date supplémentaire» : leur lien personnel l'affiche déjà.",
+ "2347": "Seuls les invités du groupe le voient. Les autres voient l'invitation sans ce lieu. Dans la liste des invités, cochez les membres du groupe dans la colonne «Lieu/date supplémentaire» : leur lien personnel l'affiche déjà.",
+ "2348": "Voit le lieu/date supplémentaire (groupe uniquement)",
+ "2349": "Le lieu/date supplémentaire est réservé à un groupe : l'invitation utilise la liste des invités.",
+ "2350": "Ajouter un lieu/date supplémentaire",
+ "2351": "Photo du lieu/date supplémentaire"
 }

@@ -1194,7 +1194,7 @@ body.ver-previa .btn-vista-flotante, body.modo-admin .btn-vista-flotante { displ
   .tabla-invitados .inv-familia, .tabla-invitados .inv-tel { grid-column: 1 / 4; }
   .tabla-invitados .tel { width: 100%; }
   .tabla-invitados .pin { grid-column: 1 / -1; }
-  /* README (ronda 148): «Lugar libre» (solo para un grupo) en su propia línea, debajo del invitado, con la casilla y el texto completo */
+  /* README (ronda 148): «Lugar/fecha adicional» (solo para un grupo) en su propia línea, debajo del invitado, con la casilla y el texto completo */
   .tabla-invitados td.inv-grupo { grid-column: 1 / -1; display: flex !important; align-items: center; gap: 10px; padding-top: 2px; }
   .tabla-invitados td.inv-grupo::before { order: 2; margin: 0 !important; font-size: .95rem !important; font-weight: 600; color: var(--texto) !important; text-transform: none !important; letter-spacing: 0 !important; white-space: normal; overflow: visible; }
   .tabla-invitados td.inv-grupo input { width: 22px; height: 22px; flex: none; }
@@ -1583,7 +1583,7 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   body.modo-admin .plan-mini .bp-aviso { display: block; }
   body.modo-admin .barra-pago { display: none !important; }
 }
-/* README (ronda 141/142): lista de invitados · «Lugar libre» junto a su casilla */
+/* README (ronda 141/142): lista de invitados · «Lugar/fecha adicional» junto a su casilla */
 .tabla-invitados td.inv-grupo input { width: 20px; height: 20px; accent-color: var(--acento); vertical-align: middle; }
 @media (max-width: 1023px) {
   .tabla-invitados td.inv-grupo { display: flex !important; align-items: center; gap: 10px; }

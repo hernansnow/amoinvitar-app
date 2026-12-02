@@ -98,7 +98,7 @@ function cambio(ruta, valor, { rearmar = false } = {}) {
   // README (ronda 142): el lugar libre solo para un grupo usa la lista de invitados: se prende sola
   if ((ruta === 'previo.soloGrupo' || ruta === 'previo.activo') && valor && datos.previo?.activo && datos.previo?.soloGrupo && !['lista', 'listaPin'].includes(datos.acceso?.tipo)) {
     cambio('acceso.tipo', 'lista');
-    aviso('Se activó la lista de invitados: marca a los del grupo en la columna «Lugar libre».');
+    aviso('Se activó la lista de invitados: marca a los del grupo en la columna «Lugar/fecha adicional».');
   }
   if (ruta === 'miniatura.conTexto' && datos.miniatura?.foto) { encuadrandoMiniatura = false; setTimeout(() => dibujarPaso(), 0); } // README (ronda 108): la vista previa pasa a la miniatura con nombres
   if (ruta === 'meta.descripcion' && $('#compartir-desc')) $('#compartir-desc').textContent = valor || String(S.textos?.['meta.descripcion'] || '');
@@ -993,12 +993,12 @@ function campoInvitados() {
         oninput: (e) => { i.telefono = e.target.value; guardarLista(); },
         onblur: (e) => { const v = telInternacional(e.target.value); if (v !== e.target.value) { e.target.value = v; i.telefono = v; guardarLista(); } } })) : null,
       pinVisible ? el('td', { class: 'pin', 'data-n': n, 'data-et': tr('PIN') }, i.pin || '…') : null,
-      verGrupo ? el('td', { class: 'inv-grupo', 'data-et': tr('Lugar libre') }, el('input', { type: 'checkbox', checked: !!i.grupo, 'aria-label': tr('Lugar libre'), onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } })) : null,
+      verGrupo ? el('td', { class: 'inv-grupo', 'data-et': tr('Lugar/fecha adicional') }, el('input', { type: 'checkbox', checked: !!i.grupo, 'aria-label': tr('Lugar/fecha adicional'), onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } })) : null,
       el('td', { class: 'acciones-fila' },
         el('button', { type: 'button', class: 'btn-icono', title: 'Quitar', onclick: () => { lista.splice(n, 1); dibujar(); guardarLista(); } }, '✕'))));
     caja.replaceChildren(
       el('div', { class: 'envolver-tabla' }, el('table', { class: 'tabla-invitados' },
-        el('thead', {}, el('tr', {}, el('th', {}, 'Nombre'), el('th', {}, 'Pases extra'), el('th', {}, 'Mesa'), verFamilias ? el('th', {}, 'Integrantes (familia)') : null, verTel ? el('th', {}, 'WhatsApp') : null, pinVisible ? el('th', {}, 'PIN') : null, verGrupo ? el('th', { title: tr('Ve el lugar libre (solo para un grupo)') }, 'Lugar libre') : null, el('th', {}, ''))),
+        el('thead', {}, el('tr', {}, el('th', {}, 'Nombre'), el('th', {}, 'Pases extra'), el('th', {}, 'Mesa'), verFamilias ? el('th', {}, 'Integrantes (familia)') : null, verTel ? el('th', {}, 'WhatsApp') : null, pinVisible ? el('th', {}, 'PIN') : null, verGrupo ? el('th', { title: tr('Ve el lugar/fecha adicional (solo para un grupo)') }, 'Lugar/fecha adicional') : null, el('th', {}, ''))),
         el('tbody', {}, filas))),
       el('p', {}, el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => { if (TOPE && lista.length >= TOPE) { aviso(tr('El plan Gratis admite hasta {tope} invitados. Mejora tu plan para sumar más.', { tope: TOPE }), true); return; } lista.push({ nombre: '', pases: 0 }); dibujar(); caja.querySelector('tbody tr:last-child input')?.focus(); } }, '＋ Agregar invitado')),
       el('div', { class: 'casillas-lista' },
@@ -1163,7 +1163,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         const nombre = `r-${idHtml}`;
         // README (ronda 142): con el lugar libre solo para un grupo hace falta la lista de invitados (sin lista, no se elige)
         const conGrupo = c.id === 'acceso.tipo' && !!(datos.previo?.activo && datos.previo?.soloGrupo);
-        return el('div', { class: 'opciones-acceso', role: 'radiogroup' }, ...(conGrupo ? [el('p', { class: 'ayuda' }, 'El lugar libre es solo para un grupo: la invitación usa la lista de invitados.')] : []), c.valores.map((o) => {
+        return el('div', { class: 'opciones-acceso', role: 'radiogroup' }, ...(conGrupo ? [el('p', { class: 'ayuda' }, 'El lugar/fecha adicional es solo para un grupo: la invitación usa la lista de invitados.')] : []), c.valores.map((o) => {
           const sinLista = conGrupo && !['lista', 'listaPin'].includes(o.v);
           const i = el('input', { type: 'radio', name: nombre, value: o.v, checked: o.v === actual, disabled: dis || sinLista });
           i.addEventListener('change', () => {
@@ -1285,7 +1285,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         el('div', { class: 'link-std-botones' },
           el('button', { type: 'button', class: 'btn btn-chico', onclick: async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado'); } catch { aviso('No se pudo copiar: seleccionarlo y copiarlo a mano', true); } } }, 'Copiar link'),
           el('a', { class: 'btn btn-sec btn-chico', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(link)}` }, 'Mandar por WhatsApp')),
-        el('p', { class: 'ayuda' }, 'Con la lista de invitados, marca a los del grupo en la columna «Lugar libre»: su link personal ya lo muestra.'));
+        el('p', { class: 'ayuda' }, 'Con la lista de invitados, marca a los del grupo en la columna «Lugar/fecha adicional»: su link personal ya lo muestra.'));
     }
     case 'botonTextos': {
       const abierto = uiIdiomas.abiertos.has(c.idioma);
