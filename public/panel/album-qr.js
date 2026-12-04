@@ -35,6 +35,7 @@ const I = {
   video: SVG('<path d="M7 5l12 7-12 7z"/>'),
   estrella: SVG('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
   subir: SVG('<path d="M12 16V4M7 8.5l5-5 5 5M5 20h14"/>'),
+  camara: SVG('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
   candado: SVG('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   libro: SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>'),
   texto: SVG('<path d="M4 6h16M4 12h10M4 18h13"/>'),
@@ -72,9 +73,10 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
   const cuerpo = el('div', { class: 'aq-cuerpo' }, el('p', { class: 'ayuda' }, tr('Cargando…')));
   // README (ronda 122): Diseño y Ajustes también se manejan desde acá (sin entrar a Albunear)
   // README (ronda 154): como en Albunear, «QR» y «Link» son una sola pestaña y el libro pasa a llamarse «Libro de visitas»
-  const BOTONES = [['fotos', 'Fotos'], ['qr', 'QR y Link'], ['firmas', 'Libro de visitas'], ['moderar', 'Moderar'], ['diseno', 'Diseño'], ['ajustes', 'Ajustes']];
+  // README (ronda 156): pestaña Momentos (como en Albunear; en Classic se ve con todo desactivado y el candado)
+  const BOTONES = [['fotos', 'Fotos'], ['momentos', 'Momentos'], ['qr', 'QR y Link'], ['firmas', 'Libro de visitas'], ['moderar', 'Moderar'], ['diseno', 'Diseño'], ['ajustes', 'Ajustes']];
   if (pestana === 'link') pestana = 'qr';
-  const ICONO_TAB = { diseno: 'paleta', firmas: 'libro' };
+  const ICONO_TAB = { diseno: 'paleta', firmas: 'libro', momentos: 'camara' };
   const botonesTab = BOTONES.map(([id, t]) => el('button', { type: 'button', class: 'aq-tab', 'data-id': id, onclick: () => abrir(id) }, ...conIco(ICONO_TAB[id] || id, t)));
   // El slideshow se abre en una página de Amo Invitar! (también en el dominio del profesional), con la pantalla del álbum adentro
   const claveCli = (() => { try { return sessionStorage.getItem(`clave_${ctx.S.evento.id}`) || ''; } catch { return ''; } })();
@@ -133,7 +135,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
     pestana = id;
     botonesTab.forEach((b) => b.classList.toggle('activo', b.dataset.id === id));
     clearInterval(caja._reloj);
-    ({ fotos: tabFotos, qr: tabQr, firmas: tabFirmas, moderar: tabModerar, diseno: tabDiseno, ajustes: tabAjustes })[id]();
+    ({ fotos: tabFotos, momentos: tabMomentos, qr: tabQr, firmas: tabFirmas, moderar: tabModerar, diseno: tabDiseno, ajustes: tabAjustes })[id]();
   }
 
   // ── Fotos ──
@@ -192,7 +194,6 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
       el('div', { class: 'aq-fbotones' },
         el('a', { class: 'btn btn-chico aq-fsubir', href: L.subir, target: '_blank', rel: 'noopener', title: tr('Cargar fotos') }, ico('subir'), el('span', {}, tr('Cargar fotos'))),
         el('a', { class: 'btn btn-sec btn-chico', href: L.ver, target: '_blank', rel: 'noopener' }, ico('ojo'), el('span', {}, tr('Ver álbum'))),
-        L.momentos ? el('a', { class: 'btn btn-sec btn-chico', href: L.momentos, target: '_blank', rel: 'noopener' }, ico('estrella'), el('span', {}, tr('Álbum Momentos'))) : null,
         el('button', { type: 'button', class: 'aq-ic', title: tr('Compartir'), 'aria-label': tr('Compartir'), html: I.compartir, onclick: () => compartirLink(L.ver, `${tr('Álbum de fotos')} · ${titulo1()}`) })));
     cuerpo.replaceChildren(cabeza, el('div', { class: 'aq-barra' }, filtros, el('div', { class: 'aq-barra-der' }, ordenSel, selBtn), vistas), barraLote, grid, vacio, masBtn);
     pintarLote();
@@ -292,6 +293,199 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
       await cargarInfo().catch(() => {});
       if (info?.counts?.total !== antes) tabFotos();
     }, 20000);
+  }
+
+  // ── Momentos (ronda 156): el álbum oficial con las fotos que elige el cliente, ordenadas por momentos (solo Platinum).
+  // Todo pasa por Socios.album { accion: 'momentos' }; las fotos se achican en el navegador (1600 px + miniatura de 480 px,
+  // WebP o JPEG) y se suben por el Worker (/album-recursos/api/up), así no dependen del almacenamiento ni de su CORS.
+  let moFiltro = 'all', moTam = 'm', mo = null;
+  const SALIDA = (() => { try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg'; } catch { return 'image/jpeg'; } })();
+  const pedirMo = (que, extra = {}) => pedir('momentos', { que, ...extra });
+  async function tabMomentos() {
+    const puede = esPlatinum();
+    const L = links();
+    const verLink = L.momentos || String(L.subir || '').replace(/\/a\/([\w-]+)$/, '/momentos/$1');
+    const pill = el('span', { class: 'aq-pill' }, tr('{n} de {max} fotos', { n: 0, max: 400 }));
+    const subir = el('button', { type: 'button', class: 'btn btn-chico aq-fsubir', disabled: !puede, title: tr('Cargar fotos'), onclick: () => dialogoSubir(moFiltro !== 'all' ? moFiltro : '') }, ico('subir'), el('span', {}, tr('Cargar fotos')));
+    const ver = el(puede ? 'a' : 'button', { class: 'btn btn-sec btn-chico', ...(puede ? { href: verLink, target: '_blank', rel: 'noopener' } : { type: 'button', disabled: true }) }, ico('ojo'), el('span', {}, tr('Ver álbum')));
+    const compartir = el('button', { type: 'button', class: 'aq-ic', disabled: !puede, title: tr('Compartir'), 'aria-label': tr('Compartir'), html: I.compartir, onclick: () => compartirLink(verLink, `${tr('Álbum Momentos')} · ${titulo1()}`) });
+    const ajustes = el('button', { type: 'button', class: 'btn btn-sec btn-chico', disabled: !puede, onclick: () => dialogoAjustesMo() }, ico('ajustes'), el('span', {}, tr('Ajustes del álbum')));
+    const filtros = el('div', { class: 'aq-filtros', role: 'tablist' });
+    const vistas = el('div', { class: 'aq-vistas' }, [['l', 'vistaGrande'], ['m', 'vistaMedia'], ['s', 'vistaChica']].map(([v, k]) => el('button', { type: 'button', class: moTam === v ? 'activo' : '', disabled: !puede, 'aria-label': tr('Vista'), html: I[k],
+      onclick: (e) => { moTam = v; e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b === e.currentTarget)); pintarMo(); } })));
+    const secs = el('div', { class: 'aq-mo-secs' });
+    const mejoraLink = mejora && !empresa ? el('button', { type: 'button', class: 'btn-link aq-candado-link', onclick: async (e) => {
+      const b = e.currentTarget; b.disabled = true; const w = window.open('', '_blank');
+      try { const r = await pedir('mejora', { lang: idioma() }); if (w) w.location = r.url; else location.href = r.url; } catch (x) { w?.close(); ctx.aviso(x.message, true); }
+      b.disabled = false;
+    } }, tr('Pasar a Platinum')) : null;
+    cuerpo.replaceChildren(...[
+      el('div', { class: 'aq-fcab-t' }, el('h3', {}, tr('Álbum Momentos')), pill),
+      el('p', { class: 'aq-texto' }, tr(boda ? 'El álbum oficial de su boda: las fotos que ustedes elijan (del fotógrafo, de la familia…), ordenadas por momentos. Sus invitados lo ven con un diseño especial y pueden darle «me gusta».' : 'El álbum oficial de tu evento: las fotos que elijas (del fotógrafo, de la familia…), ordenadas por momentos. Tus invitados lo ven con un diseño especial y pueden darle «me gusta».')),
+      puede ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('El álbum Momentos está incluido en el álbum Platinum.'), mejoraLink ? ' ' : null, mejoraLink),
+      el('div', { class: 'aq-fbotones' }, subir, ver, compartir, ajustes),
+      el('div', { class: 'aq-barra' }, filtros, vistas),
+      secs].filter(Boolean));
+    function pintarMo() {
+      if (!mo) return;
+      pill.textContent = tr('{n} de {max} fotos', { n: mo.count || 0, max: mo.max || 400 });
+      if (moFiltro !== 'all' && !mo.moments.some((m) => m.id === moFiltro)) moFiltro = 'all';
+      filtros.replaceChildren(...[{ id: 'all', title: tr('Todos') }, ...mo.moments].map((m) => el('button', { type: 'button', class: `aq-filtro${m.id === moFiltro ? ' activo' : ''}`, onclick: () => { moFiltro = m.id; pintarMo(); } }, m.title)));
+      if (!mo.moments.length) {
+        secs.replaceChildren(el('div', { class: 'aq-vacio' }, el('p', {}, tr('Todavía no hay momentos. Crea el primero al cargar las fotos: «Preparativos», «Ceremonia», «Fiesta»…')),
+          el('button', { type: 'button', class: 'btn btn-chico', onclick: () => dialogoSubir('') }, ico('subir'), el('span', {}, tr('Cargar fotos')))));
+        return;
+      }
+      const lista = mo.moments.filter((m) => moFiltro === 'all' || m.id === moFiltro);
+      const liked = new Set(mo.liked || []);
+      secs.replaceChildren(...lista.map((m, i) => {
+        const fotos = mo.photos.filter((f) => f.moment === m.id);
+        const acc = (html, titulo, fn, peligro) => el('button', { type: 'button', class: peligro ? 'peligro' : '', title: tr(titulo), 'aria-label': tr(titulo), html, onclick: fn });
+        return el('section', { class: 'aq-mo-sec' },
+          el('div', { class: 'aq-mo-cab' }, el('h4', {}, m.title), el('span', { class: 'aq-mo-n' }, String(fotos.length)),
+            el('span', { class: 'aq-mo-acc' },
+              acc(I.subir, 'Cargar fotos', () => dialogoSubir(m.id)),
+              acc('✎', 'Cambiar el nombre', async () => { const n = prompt(tr('Cambiar el nombre'), m.title); if (n && n.trim() && n.trim() !== m.title) { await accionMo(() => pedirMo('editar', { id: m.id, title: n.trim() })); } }),
+              moFiltro === 'all' && i > 0 ? acc('↑', 'Subir', () => accionMo(() => pedirMo('editar', { id: m.id, move: 'up' }))) : null,
+              moFiltro === 'all' && i < lista.length - 1 ? acc('↓', 'Bajar', () => accionMo(() => pedirMo('editar', { id: m.id, move: 'down' }))) : null,
+              acc(I.borrar, 'Borrar el momento', async () => { if (confirm(tr('¿Borrar este momento con todas sus fotos? No se puede deshacer.'))) await accionMo(() => pedirMo('borrarMomento', { id: m.id }), 'Borrado'); }, true))),
+          fotos.length ? el('div', { class: `aq-grid v-${moTam}` }, ...fotos.map((f, k) => el('div', { class: 'aq-item', role: 'button', tabindex: '0', onclick: () => verMo(fotos, k) },
+            el('img', { src: f.thumb, alt: '', loading: 'lazy' }),
+            f.likes ? el('span', { class: 'aq-likes' }, '♥ ', String(f.likes)) : null,
+            f.pinned ? el('span', { class: 'aq-badge' }, '📌') : null,
+            el('div', { class: 'aq-acc' },
+              el('button', { type: 'button', class: liked.has(f.id) ? 'activo' : '', title: tr('Me gusta'), html: liked.has(f.id) ? I.corazonLleno : I.corazon, onclick: (e) => { e.stopPropagation(); accionMo(() => pedirMo('fotos', { ids: [f.id], action: liked.has(f.id) ? 'unlike' : 'like' })); } }),
+              el('button', { type: 'button', class: f.pinned ? 'activo' : '', title: tr('Fijar arriba'), html: I.pin, onclick: (e) => { e.stopPropagation(); accionMo(() => pedirMo('fotos', { ids: [f.id], action: f.pinned ? 'unpin' : 'pin' })); } }),
+              el('button', { type: 'button', class: 'peligro', title: tr('Borrar'), html: I.borrar, onclick: (e) => { e.stopPropagation(); if (confirm(tr('¿Borrar esta foto? No se puede deshacer.'))) accionMo(() => pedirMo('fotos', { ids: [f.id], action: 'delete' }), 'Borrada'); } })))))
+            : el('p', { class: 'aq-texto' }, tr('Este momento todavía no tiene fotos.')));
+      }));
+    }
+    async function cargarMo() {
+      try { mo = await pedirMo('lista'); pintarMo(); } catch (e) { secs.replaceChildren(el('p', { class: 'aq-vacio' }, e.message)); }
+    }
+    async function accionMo(fn, aviso) {
+      try { await fn(); if (aviso) ctx.aviso(tr(aviso)); await cargarMo(); } catch (e) { ctx.aviso(e.message, true); }
+    }
+    // Vista grande: flechas y cerrar
+    function verMo(lista, i) {
+      let k = i;
+      const fondo = el('div', { class: 'aq-lightbox', role: 'dialog', 'aria-modal': 'true' });
+      const cerrar = () => { fondo.remove(); removeEventListener('keydown', teclas); };
+      const ir = (d) => { k = (k + d + lista.length) % lista.length; mostrar(); };
+      const teclas = (e) => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') ir(1); if (e.key === 'ArrowLeft') ir(-1); };
+      const mostrar = () => fondo.replaceChildren(
+        el('div', { class: 'aq-lb-barra' }, el('span', { class: 'aq-lb-info' }, `${k + 1}/${lista.length}`), el('div', { class: 'aq-lb-acc' }, el('button', { type: 'button', title: tr('Cerrar'), html: I.cerrar, onclick: cerrar }))),
+        el('button', { type: 'button', class: 'aq-lb-flecha izq', 'aria-label': tr('Anterior'), html: I.izq, onclick: () => ir(-1) }),
+        el('img', { src: lista[k].src, alt: '' }),
+        el('button', { type: 'button', class: 'aq-lb-flecha der', 'aria-label': tr('Siguiente'), html: I.der, onclick: () => ir(1) }));
+      fondo.addEventListener('click', (e) => { if (e.target === fondo) cerrar(); });
+      addEventListener('keydown', teclas); document.body.append(fondo); mostrar();
+    }
+    // Ventana: cargar fotos en un momento (o en uno nuevo)
+    function dialogoSubir(mid) {
+      if (!mo) return;
+      const fondo = el('div', { class: 'aq-dlg-fondo' });
+      const radios = [...mo.moments.map((m) => [m.id, m.title]), ['__nuevo', `+ ${tr('Nuevo momento')}`]].map(([v, t]) =>
+        el('label', { class: 'aq-mo-opt' }, el('input', { type: 'radio', name: 'aq-mo-pick', value: v, checked: v === (mid || '__nuevo') }), el('span', {}, t)));
+      const nombre = el('input', { class: 'aq-input', maxlength: 60, placeholder: tr('Preparativos, Ceremonia, Fiesta…') });
+      const cajaNombre = el('label', { class: 'aq-campo' }, el('span', { class: 'aq-etiqueta' }, tr('Nombre del nuevo momento')), nombre);
+      const archivos = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/heic,image/heif,image/gif,image/avif', multiple: true, hidden: true });
+      const elegidas = el('small', { class: 'aq-ayuda' });
+      const barra = el('div', { class: 'aq-mo-prog', hidden: true }, el('i'));
+      const ir = el('button', { type: 'button', class: 'btn btn-chico' }, tr('Subir fotos'));
+      const cancelar = el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => { if (!ocupado) fondo.remove(); } }, tr('Cancelar'));
+      const elegido = () => fondo.querySelector('input[name="aq-mo-pick"]:checked')?.value || '__nuevo';
+      const verNombre = () => { cajaNombre.hidden = elegido() !== '__nuevo'; };
+      fondo.addEventListener('change', (e) => { if (e.target.name === 'aq-mo-pick') verNombre(); });
+      archivos.onchange = () => { elegidas.textContent = archivos.files.length ? tr('{n} fotos elegidas', { n: archivos.files.length }) : ''; };
+      let ocupado = false;
+      ir.onclick = async () => {
+        const fs = [...archivos.files].filter((f) => /^image\//.test(f.type) && !/svg/.test(f.type));
+        if (!fs.length) { ctx.aviso(tr('Elige las fotos.'), true); return; }
+        const libres = (mo.max || 400) - (mo.count || 0);
+        if (fs.length > libres) { ctx.aviso(tr('El álbum Momentos admite hasta {max} fotos: quedan {n}.', { max: mo.max || 400, n: Math.max(0, libres) }), true); return; }
+        let destino = elegido();
+        if (destino === '__nuevo' && !nombre.value.trim()) { ctx.aviso(tr('Escribe el nombre del momento.'), true); nombre.focus(); return; }
+        ocupado = true; ir.disabled = cancelar.disabled = true; barra.hidden = false;
+        let hechas = 0, fallas = 0;
+        const avance = () => { barra.firstChild.style.width = `${Math.round(hechas / fs.length * 100)}%`; };
+        try {
+          if (destino === '__nuevo') destino = (await pedirMo('crear', { title: nombre.value.trim() })).moment.id;
+          for (let i = 0; i < fs.length; i += 6) {
+            const grupo = fs.slice(i, i + 6);
+            const listas = (await Promise.all(grupo.map((f) => prepararMo(f).catch(() => null)))).filter(Boolean);
+            fallas += grupo.length - listas.length;
+            if (listas.length) {
+              const r = await pedirMo('subidas', { moment: destino, items: listas.map((x, j) => ({ ref: j, w: x.w, h: x.h, parts: { disp: { mime: x.disp.type, size: x.disp.size }, thumb: { mime: x.thumb.type, size: x.thumb.size } } })) });
+              await Promise.all((r.items || []).map(async (it) => {
+                const x = listas[it.ref];
+                try { await subirPorWorker(it.targets.disp, x.disp); await subirPorWorker(it.targets.thumb, x.thumb); await pedirMo('completar', { id: it.id }); } catch { fallas++; }
+                hechas++; avance();
+              }));
+            }
+            hechas += grupo.length - listas.length; avance();
+          }
+          moFiltro = destino;
+          ctx.aviso(fallas ? tr('Se subieron {n} fotos; {f} no se pudieron subir.', { n: fs.length - fallas, f: fallas }) : tr('{n} fotos subidas', { n: fs.length }), !!fallas);
+          fondo.remove();
+        } catch (e) { ctx.aviso(e.message, true); ir.disabled = cancelar.disabled = false; }
+        ocupado = false;
+        cargarMo();
+      };
+      fondo.append(el('div', { class: 'aq-dlg' }, el('h3', {}, tr('Cargar fotos')),
+        el('p', { class: 'aq-texto' }, tr('Elige el momento (o crea uno nuevo) y las fotos. Se guardan en resolución web, solo fotos.')),
+        el('div', { class: 'aq-mo-pick' }, ...radios), cajaNombre,
+        el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => archivos.click() }, ico('fotos'), el('span', {}, tr('Elegir fotos'))), archivos, elegidas, barra,
+        el('div', { class: 'aq-fila aq-dlg-pie' }, cancelar, ir)));
+      document.body.append(fondo); verNombre();
+    }
+    // Ventana: ajustes del álbum Momentos
+    function dialogoAjustesMo() {
+      const st = mo?.settings || {};
+      const fondo = el('div', { class: 'aq-dlg-fondo' });
+      const interruptor = (clave, titulo, ayuda) => {
+        const i = el('input', { type: 'checkbox', checked: clave === 'public' ? st.public !== false : !!st[clave] });
+        i.addEventListener('change', async () => {
+          i.disabled = true;
+          try { const r = await pedirMo('ajustes', { [clave]: i.checked }); mo.settings = r.settings || { ...st, [clave]: i.checked }; ctx.aviso(tr('Guardado')); }
+          catch (x) { i.checked = !i.checked; ctx.aviso(x.message, true); }
+          i.disabled = false;
+        });
+        return el('div', { class: 'aq-ajuste' }, el('div', {}, el('strong', {}, tr(titulo)), el('small', {}, tr(ayuda))), el('label', { class: 'ad-alb-switch' }, i, el('span', { class: 'ad-alb-pista' })));
+      };
+      fondo.addEventListener('click', (e) => { if (e.target === fondo) fondo.remove(); });
+      fondo.append(el('div', { class: 'aq-dlg' }, el('h3', {}, tr('Ajustes del álbum Momentos')),
+        interruptor('public', 'Los invitados pueden ver el álbum', 'Aparece el botón Momentos en la página de los invitados y el link se puede compartir.'),
+        interruptor('download', 'Las visitas pueden descargar las fotos', 'Una a una, desde el visor.'),
+        interruptor('slideshow', 'Proyectarlas en el slideshow', 'Se suman a las fotos de los invitados en el slideshow en vivo.'),
+        interruptor('guests', 'Sumar las fotos de los invitados', 'Aparecen en Momentos como un momento más, siempre al final.'),
+        el('div', { class: 'aq-fila aq-dlg-pie' }, el('button', { type: 'button', class: 'btn btn-chico', onclick: () => fondo.remove() }, tr('Cerrar')))));
+      document.body.append(fondo);
+    }
+    if (!puede) {
+      filtros.replaceChildren(el('button', { type: 'button', class: 'aq-filtro activo', disabled: true }, tr('Todos')));
+      secs.replaceChildren(el('p', { class: 'aq-vacio' }, tr('Con el álbum Platinum, arma aquí el álbum oficial con las mejores fotos, ordenadas por momentos.')));
+      return;
+    }
+    secs.replaceChildren(el('p', { class: 'ayuda' }, tr('Cargando…')));
+    await cargarMo();
+  }
+  // Foto → versión web (1600 px) y miniatura (480 px), en WebP si el navegador puede (si no, JPEG)
+  async function prepararMo(f) {
+    const src = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(f));
+    const w = src.width, h = src.height;
+    const dibujar = (img, max) => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return c; };
+    const d = dibujar(src, 1600), t = dibujar(d, 480);
+    src.close?.();
+    const blob = (c, q) => new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error('blob'))), SALIDA, q));
+    const [disp, thumb] = await Promise.all([blob(d, 0.82), blob(t, 0.72)]);
+    return { w, h, disp, thumb };
+  }
+  // Subida por el Worker de Albunear a través de este dominio (el destino «via» es relativo a Albunear)
+  async function subirPorWorker(destino, blob) {
+    const url = destino.via ? `/album-recursos${destino.via}` : destino.url;
+    const r = await fetch(url, { method: 'PUT', headers: destino.headers || { 'content-type': blob.type }, body: blob });
+    if (!r.ok) throw new Error(tr('No se pudo subir la foto.'));
   }
 
   // ── QR y Link (ronda 154): una sola pestaña, como en Albunear. El QR (lo dibuja Albunear en un iframe con permiso temporal)

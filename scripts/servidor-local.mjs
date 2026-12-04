@@ -48,6 +48,7 @@ const env = {
       if (process.env.ALBUNEAR_LOCAL && /^\/(a\/|api\/|i18n\/)/.test(ruta)) {
         const u = new URL(req.url); return fetch(process.env.ALBUNEAR_LOCAL + ruta + u.search, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.arrayBuffer() });
       }
+      if (ruta === '/api/up' && req.method === 'PUT') { const n = (await req.arrayBuffer()).byteLength; env.ULTIMA_SUBIDA = n; return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json' } }); }
       const f = path.join(process.env.ALBUNEAR_PUBLIC || path.resolve('../albunear/public'), ruta);
       if (!fs.existsSync(f)) return new Response('', { status: 404 });
       const tipo = { '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.jpg': 'image/jpeg', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream';
@@ -81,6 +82,17 @@ function albumDePrueba(p) {
     case 'firmas': return { messages: [{ id: 'g1', name: 'Ana', body: '¡Qué lindo día!', t: 1795000000, hidden: false },
       ...(ALBUM_PRUEBA.planId === 'platinum' ? [{ id: 'g2', name: 'Leo', body: '', t: 1795003600, hidden: false, audio: '/comun/img/albunear.svg', secs: 12 }] : [])] };
     case 'momentos': if (ALBUM_PRUEBA.planId !== 'platinum') return { error: 'mo.err.platinum', status: 403 };
+      // README (ronda 156): pestaña Momentos completa
+      { const M = (ALBUM_PRUEBA.mo ||= { moments: [{ id: 'mA', title: 'Ceremonia' }], photos: FOTOS_PRUEBA.slice(0, 4).map((f, i) => ({ id: `p${i}`, moment: 'mA', thumb: f.thumb, src: f.src, likes: i, pinned: false })), liked: [], settings: { public: true, download: false, slideshow: false, guests: false } });
+        const lista = () => ({ max: 400, count: M.photos.length, settings: M.settings, cover: ALBUM_PRUEBA.moCover || null, coverPos: '50% 50%', coverPosM: '50% 50%', firstPhoto: M.photos[0]?.src || null, url: '/momentos/prueba', moments: M.moments, photos: M.photos, liked: M.liked });
+        if (p.que === 'lista') return lista();
+        if (p.que === 'crear') { const m = { id: `m${Date.now()}`, title: p.title }; M.moments.push(m); return { moment: m }; }
+        if (p.que === 'editar') { const m = M.moments.find((x) => x.id === p.id); if (p.title) m.title = p.title; if (p.move) { const i = M.moments.indexOf(m), j = p.move === 'up' ? i - 1 : i + 1; if (M.moments[j]) [M.moments[i], M.moments[j]] = [M.moments[j], M.moments[i]]; } return { ok: true }; }
+        if (p.que === 'borrarMomento') { M.moments = M.moments.filter((x) => x.id !== p.id); M.photos = M.photos.filter((x) => x.moment !== p.id); return { ok: true }; }
+        if (p.que === 'fotos') { for (const f of M.photos.filter((x) => p.ids.includes(x.id))) { if (p.action === 'pin') f.pinned = true; if (p.action === 'unpin') f.pinned = false; if (p.action === 'like') M.liked.push(f.id); if (p.action === 'unlike') M.liked = M.liked.filter((x) => x !== f.id); if (p.action === 'delete') M.photos = M.photos.filter((x) => x !== f); } return { ok: true }; }
+        if (p.que === 'subidas') return { items: p.items.map((it) => { const id = `n${Math.random().toString(36).slice(2, 8)}`; M.pend = { ...(M.pend || {}), [id]: p.moment }; return { ref: it.ref, id, targets: { disp: { url: 'https://r2.invalid/x', headers: { 'content-type': it.parts.disp.mime }, via: `/api/up?t=${id}d` }, thumb: { url: 'https://r2.invalid/y', headers: { 'content-type': it.parts.thumb.mime }, via: `/api/up?t=${id}t` } } }; }) };
+        if (p.que === 'completar') { M.photos.push({ id: p.id, moment: M.pend[p.id], thumb: '/modelos/garden/img/bg33.jpg', src: '/modelos/garden/img/bg33.jpg', likes: 0, pinned: false }); return { ok: true }; }
+        if (p.que === 'ajustes') { Object.assign(M.settings, Object.fromEntries(['download', 'slideshow', 'guests', 'public'].filter((k) => typeof p[k] === 'boolean').map((k) => [k, p[k]]))); return { ok: true, settings: M.settings }; } }
       if (p.que === 'portada') ALBUM_PRUEBA.moCover = '/modelos/garden/img/bg33.jpg'; if (p.que === 'quitar') ALBUM_PRUEBA.moCover = null;
       if (p.que === 'encuadre') { ALBUM_PRUEBA.moPos = p.pos; ALBUM_PRUEBA.moPosM = p.posM; }
       return { cover: ALBUM_PRUEBA.moCover || null, coverPos: ALBUM_PRUEBA.moPos || '50% 50%', coverPosM: ALBUM_PRUEBA.moPosM || '50% 50%', firstPhoto: '/modelos/garden/img/bg20.jpg', settings: { public: true }, count: 3, ok: true };

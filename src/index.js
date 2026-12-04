@@ -1564,7 +1564,13 @@ async function apiPanel(env, request, url, partes) {
       ...(b.accion === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), ...(b.posM ? { posM: String(b.posM).slice(0, 20) } : {}) } : {}),
       ...(b.accion === 'portada' ? (b.quitar ? { quitar: true } : bytesDe(b)) : {}),
       // README (ronda 154): portada del álbum Momentos (Platinum): info · encuadre · portada · quitar
-      ...(b.accion === 'momentos' ? { que: ['info', 'encuadre', 'portada', 'quitar'].includes(b.que) ? b.que : 'info',
+      // README (ronda 156): la pestaña Momentos completa (lista, momentos, fotos, subidas por el Worker y ajustes)
+      ...(b.accion === 'momentos' ? { que: ['info', 'encuadre', 'portada', 'quitar', 'lista', 'crear', 'editar', 'borrarMomento', 'fotos', 'subidas', 'completar', 'ajustes'].includes(b.que) ? b.que : 'info',
+        ...(['crear', 'editar'].includes(b.que) && typeof b.title === 'string' ? { title: b.title.trim().slice(0, 60) } : {}),
+        ...(['editar', 'borrarMomento', 'completar'].includes(b.que) ? { id: String(b.id || '').slice(0, 20), ...(['up', 'down'].includes(b.move) ? { move: b.move } : {}) } : {}),
+        ...(b.que === 'fotos' ? { ids: [].concat(b.ids || []).map(String).slice(0, 500), action: String(b.action || '').slice(0, 10), ...(b.moment ? { moment: String(b.moment).slice(0, 20) } : {}) } : {}),
+        ...(b.que === 'subidas' ? { moment: String(b.moment || '').slice(0, 20), items: [].concat(b.items || []).slice(0, 40) } : {}),
+        ...(b.que === 'ajustes' ? Object.fromEntries(['download', 'slideshow', 'guests', 'public'].filter((k) => typeof b[k] === 'boolean').map((k) => [k, b[k]])) : {}),
         ...(b.que === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), posM: String(b.posM || '').slice(0, 20) } : {}),
         ...(b.que === 'portada' ? bytesDe(b) : {}) } : {}),
       ...(eventoDuo(ev) ? { plan: 'platinum' } : {}) };
@@ -1582,7 +1588,9 @@ async function apiPanel(env, request, url, partes) {
     const ERR_ALBUM = { 'err.upgradeCover': 'La foto de portada está incluida en el álbum Platinum.', 'err.upgradePremium': 'Ese diseño está incluido en el álbum Platinum.',
       'err.upgradeThemes': 'Los diseños están incluidos en los álbumes Classic y Platinum.',
       'err.upgradeCode': 'La clave del álbum está incluida en los álbumes Classic y Platinum.', 'err.codeFormat': 'De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.',
-      'mo.err.platinum': 'El álbum Momentos está incluido en el álbum Platinum.' };
+      'mo.err.platinum': 'El álbum Momentos está incluido en el álbum Platinum.', 'mo.err.title': 'Escribe el nombre del momento.',
+      'mo.err.full': 'El álbum Momentos ya tiene todas las fotos que admite.', 'mo.err.tooMany': 'Se pueden crear hasta 50 momentos.',
+      'mo.err.format': 'Solo se pueden subir fotos.', 'mo.err.noMoment': 'Ese momento ya no existe.', 'err.notUploaded': 'La foto no terminó de subir. Prueba de nuevo.' };
     if (r.error) return json({ error: ERR_ALBUM[r.error] || r.error, codigo: r.error }, r.status || 400);
     // La marca del slideshow sigue al nivel del profesional (si pasa a Studio, sin logos; si vuelve a Pro, Amo Invitar!)
     if (b.accion === 'info' && r.event && env.ALBUNEAR.album) {
@@ -1849,7 +1857,7 @@ async function pasarAAlbunear(env, request, ruta, url) {
   if (cookies.length) h.set('cookie', cookies.join('; '));
   h.set('x-socio-base', '/album-recursos');
   // El cuerpo pasa sin copiarlo en memoria (la subida por el Worker cuando la red no llega a R2: hasta ~100 MB)
-  const r = await env.ALBUNEAR.fetch(new Request('https://albunear.interno/' + ruta + url.search, { method: request.method, headers: h, body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body }));
+  const r = await env.ALBUNEAR.fetch(new Request('https://albunear.interno/' + ruta + url.search, { method: request.method, headers: h, body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body, duplex: 'half' }));
   const out = new Headers();
   for (const k of ['content-type', 'cache-control', 'content-range', 'accept-ranges', 'vary', 'location']) { const v = r.headers.get(k); if (v) out.set(k, v); }
   const setCookies = typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : r.headers.getAll?.('set-cookie') || [];

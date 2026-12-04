@@ -1663,3 +1663,27 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .aq-fr-pie small { color: var(--suave); font-size: .78rem; }
 .aq-voz { display: block; width: 100%; max-width: 320px; height: 36px; margin-top: 6px; }
 .aq > .aq-mejora { margin-top: 2px; }
+
+/* README (ronda 156): pestaña Momentos del Álbum QR (momentos con sus fotos, ventanas de carga y ajustes) */
+.aq-mo-secs { display: grid; gap: 18px; }
+.aq-mo-sec { display: grid; gap: 8px; }
+.aq-mo-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.aq-mo-cab h4 { margin: 0; font-size: 1rem; }
+.aq-mo-n { font-size: .78rem; color: var(--suave); }
+.aq-mo-acc { margin-left: auto; display: inline-flex; gap: 4px; }
+.aq-mo-acc button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--borde); background: #fff; color: #1f2421; display: grid; place-items: center; cursor: pointer; font-size: 14px; padding: 0; }
+.aq-mo-acc button svg { width: 15px; height: 15px; }
+.aq-mo-acc button.peligro { color: #c0392b; }
+.aq-ic:disabled, .aq-fbotones .btn:disabled, .aq-vistas button:disabled { opacity: .45; cursor: not-allowed; }
+.aq-candado-link { font-size: inherit; color: #8a5a00; font-weight: 600; text-decoration: underline; padding: 0; }
+.aq-dlg-fondo { position: fixed; inset: 0; z-index: 1000; background: rgba(12,14,13,.55); display: grid; place-items: center; padding: 16px; }
+.aq-dlg { background: #fff; border-radius: 16px; padding: 20px; width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.aq-dlg h3 { margin: 0; font-size: 1.1rem; }
+.aq-dlg-pie { justify-content: flex-end; }
+.aq-dlg .aq-ajuste { max-width: none; }
+.aq-mo-pick { display: grid; gap: 6px; }
+.aq-mo-opt { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 10px; cursor: pointer; font-size: .92rem; }
+.aq-mo-opt:has(input:checked) { border-color: var(--acento); background: #eef6f3; }
+.aq-mo-prog { height: 6px; border-radius: 999px; background: #e4ece8; overflow: hidden; }
+.aq-mo-prog[hidden] { display: none; }
+.aq-mo-prog i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .2s; }
