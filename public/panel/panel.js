@@ -1097,8 +1097,9 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         return [conContador(i, 0)];
       }
       if (c.fechaMiniatura) {
-        if (!i.value) i.value = fechaMiniDefecto();
-        i.addEventListener('input', () => alCambiar(i.value.trim() === fechaMiniDefecto() ? '' : i.value));
+        const guardada = String(datos.miniatura?.fecha || '').trim();
+        i.value = guardada === '-' ? '' : guardada || fechaMiniDefecto();
+        i.addEventListener('input', () => { const v = i.value.trim(); alCambiar(v === '' ? '-' : v === fechaMiniDefecto() ? '' : i.value); });
         return [conContador(i, 0)];
       }
       const volver = conBase(c, i, valor, alCambiar);

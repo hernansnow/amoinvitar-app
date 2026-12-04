@@ -631,7 +631,7 @@ const pasoPublicar = (tipo) => ({
     { id: 'miniatura.fecha', tipo: 'texto', etiqueta: 'Fecha en la imagen', max: 30, fechaMiniatura: true,
       si: { o: [{ campo: 'miniatura.conTexto', es: true }, [{ campo: 'miniatura.foto', vacio: true }, { o: [{ campo: 'fotosOn.portada', es: false }, { campo: 'fotos.portada', vacio: true }] },
         { campo: 'fotos.rsvp', vacio: true }, { campo: 'fotos.galeria', vacio: true }]] },
-      ayuda: 'La fecha que se ve en la imagen al compartir el link. Con un guion (-) no se muestra ninguna fecha.' },
+      ayuda: 'La fecha que se ve en la imagen al compartir el link. Si la borras, solo se muestran los nombres.' },
     { id: 'meta.descripcion', tipo: 'texto', etiqueta: 'Frase para acompañar el link', max: 120, base: 'meta.descripcion', ayuda: 'Aparece debajo del título en WhatsApp, Facebook, etc.' },
     { id: 'vista.compartir', tipo: 'vistaCompartir', etiqueta: 'Vista previa' },
     // La arma el panel (1200×630) cada vez que cambian la foto, los nombres o el switch

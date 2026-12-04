@@ -2347,5 +2347,6 @@
  "2350": "Agregar un lugar/fecha adicional",
  "2351": "Foto del lugar/fecha adicional",
  "2352": "Fecha en la imagen",
- "2353": "La fecha que se ve en la imagen al compartir el link. Con un guion (-) no se muestra ninguna fecha."
+ "2353": "La fecha que se ve en la imagen al compartir el link. Con un guion (-) no se muestra ninguna fecha.",
+ "2354": "La fecha que se ve en la imagen al compartir el link. Si la borras, solo se muestran los nombres."
 }
