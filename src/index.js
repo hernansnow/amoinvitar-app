@@ -1873,7 +1873,7 @@ async function recursoAlbum(env, ctx, url, ruta, request) {
     try { return await pasarAAlbunear(env, request, ruta, url); } catch (e) { console.error('álbum api', e); return new Response('', { status: 502 }); }
   }
   if (request.method !== 'GET' || !/^(css\/[\w.-]+\.css|js\/[\w./-]+\.js|img\/[\w./-]+|themes\/[\w.-]+|fonts\/[\w.-]+|fonts\/files\/[\w.-]+)$/.test(ruta) || !env.ALBUNEAR?.fetch) return new Response('', { status: 404 });
-  const cache = globalThis.caches?.default, clave = new Request(url.origin + '/album-recursos/' + ruta);
+  const cache = globalThis.caches?.default, clave = new Request(url.origin + '/album-recursos/' + ruta + '?r=158') /* README (ronda 158): subir el número cuando cambian los archivos de Albunear */;
   const guardada = cache ? await cache.match(clave).catch(() => null) : null;
   if (guardada) return guardada;
   let r;
@@ -1883,7 +1883,13 @@ async function recursoAlbum(env, ctx, url, ruta, request) {
   const cuerpo = /css/.test(tipo) || ruta.endsWith('.css')
     ? (await r.text()).replace(/url\((['"]?)\/(themes|fonts|img)\//g, 'url($1/album-recursos/$2/')
     : await r.arrayBuffer();
-  const res = new Response(cuerpo, { headers: { 'content-type': tipo || 'application/octet-stream', 'cache-control': 'public, max-age=86400' } });
+  // README (ronda 158): el tipo según la extensión (las fuentes llegaban como text/plain) y las fuentes y el logo abiertos a otros
+  // orígenes: el libro de visitas en HTML descargado las pide desde la compu del cliente
+  const ext = (ruta.match(/\.(\w+)$/) || [])[1];
+  const TIPOS = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+  const cab = { 'content-type': TIPOS[ext] || tipo || 'application/octet-stream', 'cache-control': 'public, max-age=86400' };
+  if (/^(fonts|img)\//.test(ruta)) cab['access-control-allow-origin'] = '*';
+  const res = new Response(cuerpo, { headers: cab });
   if (cache) ctx.waitUntil(cache.put(clave, res.clone()).catch(() => {}));
   return res;
 }

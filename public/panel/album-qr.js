@@ -57,7 +57,7 @@ function conFlecha(el, fila, fondo) {
 
 // README (ronda 122): opciones · empresa: evento de un profesional (Duo): nada lleva a Albunear (ni panel, ni pago, ni links)
 //                              · mejora: Deluxe con el álbum Classic → banner para pasar a Platinum (diferencia −5 %)
-export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = false, mejora = true }) {
+export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true }) {
   const el = ctx.el;
   const boda = ctx.S.evento.tipo === 'boda';
   const pedir = (accion, extra = {}) => ctx.api('/albumqr', { method: 'POST', body: JSON.stringify({ accion, ...extra }) });
