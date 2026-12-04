@@ -2345,5 +2345,7 @@
  "2348": "Ziet de extra plaats/datum (alleen voor een groep)",
  "2349": "De extra plaats/datum is alleen voor een groep: de uitnodiging gebruikt de gastenlijst.",
  "2350": "Een extra plaats/datum toevoegen",
- "2351": "Foto van de extra plaats/datum"
+ "2351": "Foto van de extra plaats/datum",
+ "2352": "Datum op de afbeelding",
+ "2353": "De datum die op de afbeelding staat bij het delen van de link. Met een koppelteken (-) wordt geen datum getoond."
 }

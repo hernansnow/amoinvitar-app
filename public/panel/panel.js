@@ -224,6 +224,9 @@ const nombresInvitacion = () => [datos.nombres?.a, datos.nombres?.b].filter(Bool
 // README (ronda 151): con Dantina (Black, Lovestory, Rouge, White…), ❤ en lugar de & (su & parece un símbolo de moneda)
 const nombresMiniDefecto = () => (/dantina/i.test(S.modelo?.miniatura?.fuenteTitulos || '') ? nombresInvitacion().replace(/ & /g, ' ❤ ') : nombresInvitacion());
 const nombresMiniatura = () => String(datos.miniatura?.nombres || '').trim() || nombresMiniDefecto();
+// README (ronda 151): la fecha de la miniatura, editable (vacío = la del evento; «-» = sin fecha)
+const fechaMiniDefecto = () => (datos.celebracion?.fecha || datos.celebracion?.inicio || datos.std?.fecha || '').slice(0, 10).split('-').reverse().join(' • ');
+const fechaMiniatura = () => { const v = String(datos.miniatura?.fecha || '').trim(); return v === '-' ? '' : v || fechaMiniDefecto(); };
 async function quizasMiniatura() {
   if (!S.esquema.pasos.some((p) => p.campos.some((c) => c.id === 'miniatura.generada'))) return;
   const portada = (datos.fotos?.portada || [])[0];
@@ -233,7 +236,7 @@ async function quizasMiniatura() {
   const pos = datos.miniatura?.foto ? datos.miniatura?.fotoPos || '50% 50%' : portada?.posPc || portada?.pos;
   const conTexto = !!datos.miniatura?.conTexto;
   const nombres = nombresMiniatura();
-  const fecha = (datos.celebracion?.fecha || datos.celebracion?.inicio || datos.std?.fecha || '').slice(0, 10).split('-').reverse().join(' • ');
+  const fecha = fechaMiniatura();
   const firma = firmaDeMiniatura();
   // README (ronda 58): también se compara con la firma guardada (si cambió la fecha o los nombres, se vuelve a armar)
   if (!firma || firma === firmaMiniatura || firma === datos.miniatura?.firma) return;
@@ -257,7 +260,7 @@ function firmaDeMiniatura() {
   const foto = datos.miniatura?.foto || (conFotoPortada ? portada?.url : '') || datos.fotos?.rsvp || (datos.fotos?.galeria || [])[0]?.url || '';
   const pos = datos.miniatura?.foto ? datos.miniatura?.fotoPos || '50% 50%' : portada?.posPc || portada?.pos;
   const nombres = nombresMiniatura();
-  const fecha = (datos.celebracion?.fecha || datos.celebracion?.inicio || datos.std?.fecha || '').slice(0, 10).split('-').reverse().join(' • ');
+  const fecha = fechaMiniatura();
   // README (ronda 149): 'r149' para que se vuelva a armar con las letras a medida y los fondos oscuros
   return nombres ? JSON.stringify([foto, pos || null, !!datos.miniatura?.conTexto, nombres, fecha, 'r149']) : null;
 }
@@ -1091,6 +1094,11 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       if (c.nombresInvitacion) {
         if (!i.value) i.value = nombresMiniDefecto();
         i.addEventListener('input', () => alCambiar(i.value.trim() === nombresMiniDefecto() ? '' : i.value));
+        return [conContador(i, 0)];
+      }
+      if (c.fechaMiniatura) {
+        if (!i.value) i.value = fechaMiniDefecto();
+        i.addEventListener('input', () => alCambiar(i.value.trim() === fechaMiniDefecto() ? '' : i.value));
         return [conContador(i, 0)];
       }
       const volver = conBase(c, i, valor, alCambiar);

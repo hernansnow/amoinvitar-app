@@ -2345,5 +2345,7 @@
  "2348": "Vede il luogo/data aggiuntivo (solo per un gruppo)",
  "2349": "Il luogo/data aggiuntivo è solo per un gruppo: l'invito usa la lista degli invitati.",
  "2350": "Aggiungi un luogo/data aggiuntivo",
- "2351": "Foto del luogo/data aggiuntivo"
+ "2351": "Foto del luogo/data aggiuntivo",
+ "2352": "Data sull'immagine",
+ "2353": "La data che compare sull'immagine quando si condivide il link. Con un trattino (-) non viene mostrata nessuna data."
 }

@@ -2345,5 +2345,7 @@
  "2348": "Sieht den zusätzlichen Ort/Termin (nur für eine Gruppe)",
  "2349": "Der zusätzliche Ort/Termin gilt nur für eine Gruppe: Die Einladung nutzt die Gästeliste.",
  "2350": "Zusätzlichen Ort/Termin hinzufügen",
- "2351": "Foto des zusätzlichen Ortes/Termins"
+ "2351": "Foto des zusätzlichen Ortes/Termins",
+ "2352": "Datum im Bild",
+ "2353": "Das Datum, das im Bild beim Teilen des Links angezeigt wird. Mit einem Bindestrich (-) wird kein Datum angezeigt."
 }

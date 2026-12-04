@@ -2345,5 +2345,7 @@
  "2348": "Vê o local/data adicional (só para um grupo)",
  "2349": "O local/data adicional é só para um grupo: o convite usa a lista de convidados.",
  "2350": "Adicionar um local/data adicional",
- "2351": "Foto do local/data adicional"
+ "2351": "Foto do local/data adicional",
+ "2352": "Data na imagem",
+ "2353": "A data que aparece na imagem ao compartilhar o link. Com um hífen (-) nenhuma data é exibida."
 }

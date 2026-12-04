@@ -626,6 +626,12 @@ const pasoPublicar = (tipo) => ({
       si: { o: [{ campo: 'miniatura.conTexto', es: true }, [{ campo: 'miniatura.foto', vacio: true }, { o: [{ campo: 'fotosOn.portada', es: false }, { campo: 'fotos.portada', vacio: true }] },
         { campo: 'fotos.rsvp', vacio: true }, { campo: 'fotos.galeria', vacio: true }]] },
       ayuda: PLURAL.has(tipo) ? 'Los nombres que se ven en la imagen al compartir el link.' : 'El nombre que se ve en la imagen al compartir el link.' },
+    // README (ronda 151): la fecha que va sobreimpresa en la miniatura, ya escrita con la del evento y editable (vacío = la del
+    // evento; un guion «-» = sin fecha). Se ve en las mismas condiciones que los nombres (ahí va la fecha)
+    { id: 'miniatura.fecha', tipo: 'texto', etiqueta: 'Fecha en la imagen', max: 30, fechaMiniatura: true,
+      si: { o: [{ campo: 'miniatura.conTexto', es: true }, [{ campo: 'miniatura.foto', vacio: true }, { o: [{ campo: 'fotosOn.portada', es: false }, { campo: 'fotos.portada', vacio: true }] },
+        { campo: 'fotos.rsvp', vacio: true }, { campo: 'fotos.galeria', vacio: true }]] },
+      ayuda: 'La fecha que se ve en la imagen al compartir el link. Con un guion (-) no se muestra ninguna fecha.' },
     { id: 'meta.descripcion', tipo: 'texto', etiqueta: 'Frase para acompañar el link', max: 120, base: 'meta.descripcion', ayuda: 'Aparece debajo del título en WhatsApp, Facebook, etc.' },
     { id: 'vista.compartir', tipo: 'vistaCompartir', etiqueta: 'Vista previa' },
     // La arma el panel (1200×630) cada vez que cambian la foto, los nombres o el switch

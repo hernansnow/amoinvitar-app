@@ -2345,5 +2345,7 @@
  "2348": "Ve el lugar/fecha adicional (solo para un grupo)",
  "2349": "El lugar/fecha adicional es solo para un grupo: la invitación usa la lista de invitados.",
  "2350": "Agregar un lugar/fecha adicional",
- "2351": "Foto del lugar/fecha adicional"
+ "2351": "Foto del lugar/fecha adicional",
+ "2352": "Fecha en la imagen",
+ "2353": "La fecha que se ve en la imagen al compartir el link. Con un guion (-) no se muestra ninguna fecha."
 }

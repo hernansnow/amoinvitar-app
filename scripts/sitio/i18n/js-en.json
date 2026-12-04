@@ -2345,5 +2345,7 @@
  "2348": "Sees the extra place/date (group only)",
  "2349": "The extra place/date is for a group only: the invitation uses the guest list.",
  "2350": "Add an extra place/date",
- "2351": "Photo of the extra place/date"
+ "2351": "Photo of the extra place/date",
+ "2352": "Date on the image",
+ "2353": "The date shown on the image when the link is shared. With a hyphen (-) no date is shown."
 }

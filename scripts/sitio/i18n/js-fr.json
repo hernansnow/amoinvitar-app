@@ -2345,5 +2345,7 @@
  "2348": "Voit le lieu/date supplémentaire (groupe uniquement)",
  "2349": "Le lieu/date supplémentaire est réservé à un groupe : l'invitation utilise la liste des invités.",
  "2350": "Ajouter un lieu/date supplémentaire",
- "2351": "Photo du lieu/date supplémentaire"
+ "2351": "Photo du lieu/date supplémentaire",
+ "2352": "Date sur l'image",
+ "2353": "La date qui s'affiche sur l'image lors du partage du lien. Avec un tiret (-), aucune date n'est affichée."
 }
