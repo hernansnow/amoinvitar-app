@@ -953,3 +953,21 @@ s.tachado .tn, s.precio-tachado .tn { text-decoration: line-through; text-decora
 .titulo .titulo-o { display: block; font-weight: 700; color: var(--tinta); margin-top: -4px; }
 .comparar-tit .comparar-sub { display: block; font: 600 15px/1.3 var(--sans); color: var(--tinta); margin-top: 6px; letter-spacing: 0; }
 .packs-sigue { margin-top: clamp(28px, 4vw, 44px); }
+
+/* README (ronda 156): página del álbum → sección «Álbum Momentos» (como en la portada de Albunear) */
+.mom-caja { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(26px, 5vw, 64px); align-items: center; }
+.mom-texto .sobre { display: block; font: 600 13px/1.2 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--verde); }
+.mom-texto h2 { margin: 12px 0 14px; }
+.mom-texto p { color: var(--suave, #5f6b66); }
+.mom-lista { margin: 16px 0 24px; padding: 0; list-style: none; display: grid; gap: 9px; }
+.mom-lista li { display: flex; gap: 10px; align-items: flex-start; }
+.mom-lista .icono { flex: none; width: 20px; height: 20px; color: var(--verde, #4e9c87); margin-top: 2px; }
+.mom-mock { background: #fff; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.14); overflow: hidden; border: 1px solid rgba(0,0,0,.06); }
+.mom-barra { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-bottom: 1px solid #eee; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #9a9a9a; overflow: hidden; white-space: nowrap; }
+.mom-barra img { height: 22px; width: auto; margin-right: auto; display: block; }
+.mom-barra .on { color: #1c1c1c; border-bottom: 2px solid #1c1c1c; padding-bottom: 3px; }
+.mom-grilla { columns: 3; column-gap: 6px; padding: 6px; max-height: 470px; overflow: hidden; }
+.mom-grilla figure { position: relative; margin: 0 0 6px; break-inside: avoid; }
+.mom-grilla img { display: block; width: 100%; height: auto; }
+.mom-grilla i { position: absolute; right: 8px; bottom: 6px; color: #fff; font-style: normal; font-size: 18px; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+@media (max-width: 860px) { .mom-caja { grid-template-columns: 1fr; } }

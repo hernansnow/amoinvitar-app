@@ -725,11 +725,15 @@ const ALB_FUNC = [
   ['globe', 'Funciona en cualquier dispositivo', 'Android, iPhone, Windows, tableta… cualquier dispositivo con cámara y navegador alcanza.'],
   ['lock', 'Álbum privado', 'Solo entran quienes tienen el QR. No aparece en buscadores ni hay links públicos. Tú entras con un enlace seguro a tu email, sin contraseñas.'],
   ['image', 'Calidad HD original', 'El plan Platinum guarda las fotos sin comprimir, con sus metadatos, y descargas todo en un ZIP listo para archivar.'],
-  ['video', 'Videos cortos', 'Los invitados también pueden subir los videos que graben durante el evento.'],
+  ['video', 'Videos cortos', 'Los invitados también pueden subir los videos que graben durante el evento: en Full HD con Classic y en 4K con Platinum.'],
   ['shield', 'Moderación con un clic', 'Si alguna foto no debe estar en el álbum, la borras desde el panel. Tú decides qué queda.'],
   ['users', 'Co-administración', 'En una boda, los dos tienen acceso al panel, y también pueden invitar a organizadores o wedding planners.'],
-  ['mensaje', 'Libro de firmas digital', 'Cada invitado puede dejar un mensaje al subir sus fotos. Todos se guardan juntos en tu panel.'],
+  // README (ronda 156): lo nuevo de Albunear (libro de visitas con voz, álbum de los invitados, Momentos, invitación de regalo y clave)
+  ['mensaje', 'Libro de visitas digital', 'Cada invitado puede dejar un mensaje escrito y, en Platinum, también un mensaje de voz. Todos se guardan juntos en tu panel.'],
   ['play', 'Slideshow en vivo', 'Proyecta las fotos en tiempo real en una pantalla durante la fiesta: así todos pueden verse.'],
+  ['eye', 'Álbum de los invitados', 'Todas las fotos y videos de tus invitados en un álbum con el estilo del evento, con «me gusta» y, en Platinum, tu foto de portada.'],
+  ['heart', 'Álbum Momentos', 'El álbum oficial del evento con tus propias fotos, ordenadas por momentos, para compartir antes y después. Incluido en Platinum.'],
+  ['mail', 'Invitación web de regalo', 'Con Platinum, una invitación web de Amo Invitar! de regalo, con el estilo de tu álbum y el link para subir fotos ya incluido.'],
 ];
 const ALB_ICONOS = [`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v4h-3"/></svg>`, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>`, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>`];
 const ALB_PASOS = [
@@ -746,7 +750,9 @@ const ALB_COMP = [
   ['Pago único (sin suscripción)', 'y', 'n', 'y', 'n', 'y'],
   ['Plantillas QR', 'y', 'p', 'n', 'n', 'p'],
   ['Co-administración', 'y', 'n', 'n', 'n', 'n'],
-  ['Libro de firmas digital', 'y', 'n', 'n', 'n', 'n'],
+  ['Libro de visitas digital', 'y', 'n', 'n', 'n', 'n'],
+  ['Mensajes de voz', 'y', 'n', 'p', 'n', 'n'],
+  ['Álbum de momentos ordenado', 'y', 'n', 'n', 'p', 'n'],
 ];
 const MARCA = { y: `<span class="si">${ic('check')}<span class="sr">Incluido</span></span>`, n: '<span class="no" aria-label="No disponible">—</span>', p: '<span class="parcial" aria-label="Parcial o limitado">parcial</span>' };
 
@@ -768,10 +774,17 @@ function paginaAlbum() {
   const pasos = `<section class="seccion" id="como-funciona"><div class="caja">${titulo('Así de simple', '¿Cómo <em>funciona</em>?', 'Para bodas, 15 años, cumpleaños, bautismos, comuniones, graduaciones y eventos corporativos.')}<div class="alb-cards">${ALB_PASOS.map(([h, p], i) => `<article class="alb-card rev"><span class="alb-icon">${ALB_ICONOS[i]}</span><span class="alb-num">${i + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
   const comp = `<section class="seccion alt" id="comparativa"><div class="caja">${titulo('Compara', 'Albunear <em>vs</em> otras opciones', '')}<div class="comparar-caja"><table class="comparar" style="--cols:5"><thead><tr><th scope="col"><span class="sr">Función</span></th><th scope="col" class="col-d">Albunear</th><th scope="col">Otros servicios QR</th><th scope="col">WhatsApp</th><th scope="col">Google Fotos</th><th scope="col">Cabina clásica</th></tr></thead><tbody>${ALB_COMP.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td${i === 0 ? ' class="col-d"' : ''}>${MARCA[v]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="planes-nota" style="margin-top:14px"><small>Parcial: depende del servicio o está limitado.</small></p></div></section>`;
   const func = `<section class="seccion" id="funciones-album"><div class="caja">${titulo('Todo incluido', 'Funciones <em>destacadas</em>', '')}<div class="funciones tres">${ALB_FUNC.map(([i, t, p]) => `<article class="funcion rev"><div class="ic">${ic(i)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
+  // README (ronda 156): Álbum Momentos (Platinum), como en la portada de Albunear
+  const momentos = `<section class="seccion alt" id="momentos"><div class="caja mom-caja"><div class="mom-texto rev"><span class="sobre">Nuevo · Platinum</span><h2>Álbum <em>Momentos</em></h2>
+    <p>El álbum oficial de tu evento, aparte del de tus invitados: tus propias fotos ordenadas en momentos con el nombre que quieras (fotos históricas, sesión preboda, backstage, ceremonia, fiesta…). Lo compartes antes y después del evento, y se combina con el álbum de las fotos de los invitados.</p>
+    <ul class="mom-lista">${['Hasta 400 fotos, en momentos ilimitados', 'Portada con tu foto y los nombres con el estilo del álbum', '«Me gusta», descarga opcional y menú para saltar entre momentos', 'Tú decides si lo ven tus invitados y si aparece en el slideshow'].map((t) => `<li>${ic('heart')}<span>${t}</span></li>`).join('')}</ul>
+    <a class="btn btn-verde" href="https://albunear.com/#precios" target="_blank" rel="noopener">Ver el plan Platinum</a></div>
+    <div class="mom-mock rev" aria-hidden="true"><div class="mom-barra"><img src="/web/img/albunear-dark.svg" alt="" width="90" height="28"><span>Preboda</span><span class="on">Ceremonia</span><span>Fiesta</span></div>
+    <div class="mom-grilla">${[1, 2, 3, 5, 4, 6, 7, 8].map((n) => `<figure><img src="/web/img/momentos/m${n}.webp" alt="" loading="lazy"><i>♡</i></figure>`).join('')}</div></div></div></section>`;
   const cta = `<section class="seccion" id="empezar" style="padding-block:clamp(40px,6vw,80px)"><div class="caja"><div class="llamada rev"><h2>¡Deja de perseguir a los invitados para que te envíen las fotos!</h2><p>Si quieres tener las fotos de tus invitados sin apps que solo complican las cosas a quien no se lleva bien con la tecnología, ni tener que crear grupos de WhatsApp, tu mejor opción es el álbum privado de Albunear.</p><div class="fila-btn"><a class="btn btn-claro btn-grande" href="https://albunear.com/#precios" target="_blank" rel="noopener">Crear mi álbum</a><a class="btn btn-borde-claro btn-grande" href="https://albunear.com/empezar?plan=free" target="_blank" rel="noopener">Probar gratis</a><a class="btn btn-borde-claro btn-grande" href="https://albunear.com/demo" target="_blank" rel="noopener">Ver demo</a></div></div></div></section>`;
   const albumFaq = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'album-faq.json'), 'utf8'));
   P.cabFija = true;
-  escribe('album', P, [hero, pasos, juntos(true), comp, func, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' })].join('\n'));
+  escribe('album', P, [hero, pasos, juntos(true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' })].join('\n'));
 }
 paginaAlbum();
 
@@ -789,7 +802,7 @@ function paginaProfesionales() {
   const mejorStudio = Math.max(...PRO.studio.packs.map((k) => dto(k.precio, k.creditos)));
   const mejorPro = Math.max(...PRO.pro.packs.map((k) => dto(k.precio, k.creditos)));
   const COMUN = ['Invitación web Deluxe Pro', 'Organizador de mesas', 'Administrador de ingresos con QR'];
-  const ALBUM = ['Álbum QR Platinum Pro', 'Slideshow en vivo', 'Fotos originales y videos 4K', 'Libro de firmas'];
+  const ALBUM = ['Álbum QR Platinum Pro', 'Slideshow en vivo', 'Fotos originales y videos 4K', 'Libro de visitas'];
   const STUDIO = [`Hasta ${PRO.studio.administradores} usuarios administradores`, '<strong>Marca blanca:</strong> sin el pie de Amo Invitar; tu logo, tu texto o sin pie', 'Panel sin la marca de Amo Invitar ni links a otros productos', 'Dominio propio: invitaciones.tusalon.com (*)'];
   const niveles = `<section class="seccion" id="niveles"><div class="caja">${titulo('Niveles', 'Elige cómo <em>trabajar</em>', 'Una cuenta profesional. Dos plataformas. Tu marca. Empieza sin costo fijo y crece cuando tu volumen lo pida.')}
   <div class="planes tres">${nivel('pro', { ideal: 'Ideal para fotógrafos y organizadores independientes. Sin costo fijo.', boton: 'Empezar gratis' /* README (ronda 145) */, items: [...COMUN, `Hasta ${PRO.pro.administradores} usuarios administradores`, 'Panel con todos tus eventos', `Créditos sueltos (${eur(PRO.credito)}) o packs chicos`, 'Tu logo junto al pie de Amo Invitar', 'Tus invitaciones en amoinvitar.com/…', 'Tus clientes pueden publicar si les das acceso de administrador', '<strong>Pro Duo:</strong> suma el álbum QR con packs de 5 y 10 créditos'] })}${nivel('studio', { cinta: 'Marca blanca', ideal: 'Ideal para salones de eventos medianos y agencias.', boton: 'Prueba gratis' /* README (ronda 128) */, items: [...COMUN, ...STUDIO, `Packs exclusivos: hasta ${mejorStudio} % de descuento`, 'Tus clientes pueden publicar si les das acceso de administrador'] })}${nivel('studioDuo', { destacado: true, cinta: 'Todo en uno', nivel: 'Event Studio Duo', tachado: PRO.studioDuo.paseSinDescuento, ideal: 'Todo lo que necesitas para gestionar un evento, antes y después.', boton: 'Prueba gratis', items: [COMUN[0], ...ALBUM, COMUN[1], COMUN[2], ...STUDIO, `Packs Duo exclusivos: hasta ${mejorDuo} % de descuento`, 'Tus clientes pueden publicar si les das acceso de administrador'] })}</div>
@@ -831,7 +844,7 @@ function paginaProfesionales() {
     ['qr', 'QR listo para imprimir', 'Tarjetas con el diseño del evento para las mesas, la entrada o la barra.'],
     ['image', 'Fotos originales y videos 4K', 'Cada foto en su calidad original y videos de hasta 4K, sin límite de cantidad.'],
     ['sparkles', 'Slideshow en vivo', 'Las fotos de los invitados se proyectan en vivo en las pantallas del salón.'],
-    ['mensaje', 'Libro de firmas', 'Los invitados dejan sus mensajes junto a las fotos.'],
+    ['mensaje', 'Libro de visitas', 'Los invitados dejan sus mensajes junto a las fotos (y, en Platinum, también de voz).'],
     ['shield', 'Moderación', 'Aprueba, oculta o destaca cada foto antes de que se vea.'],
     ['send', 'Descarga en ZIP', 'Todas las fotos y videos del evento en un solo archivo.'],
   ].map(([i, t, p]) => `<article class="funcion rev"><div class="ic">${ic(i)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div>
