@@ -5218,3 +5218,18 @@ line-height:inherit
 
 /* README (ronda 142): con el lugar libre las tarjetas van sin ícono: el título no pisa la barra de arriba */
 .ai-lugares-extra .ticket-body h3 { padding-top: 1.4rem; }
+
+/* README (ronda 155): Amsterdam Four dibuja letras grandes y con rasgos largos: los títulos de las escalas se salían del boleto
+   y los de sección, con textos largos, de la pantalla. Más chicos y con aire (los nombres de la portada no cambian). */
+.ticket h3.amsterdam-four-font { font-size: 2rem !important; line-height: 1.75 !important; padding: 0 18px; overflow-wrap: break-word; }
+h2.amsterdam-four-font.text-center:not(.mt-auto) { font-size: 2.6rem !important; line-height: 1.8; padding: 0 12px; }
+@media (max-width: 768px) {
+  .ticket h3.amsterdam-four-font { font-size: 1.55rem !important; padding: 0 14px; }
+  h2.amsterdam-four-font.text-center:not(.mt-auto) { font-size: 2rem !important; }
+  /* Itinerario: cada momento entra en su recuadro (palabras largas como «Embarquement») */
+  #timeline .timeline-item .timeline-content { width: 42%; padding: 8px 10px; }
+  #timeline .timeline-item .timeline-content:before { left: 42%; }
+  #timeline .timeline-item .timeline-content.right:before { right: 42%; left: inherit; }
+  #timeline .timeline-item .timeline-content h2 { font-size: 16px; line-height: 1.25; padding: 8px 10px 0; margin: -10px -10px 0; overflow-wrap: anywhere; hyphens: auto; }
+  #timeline .timeline-item .timeline-content p { font-size: 15px; padding-top: 4px; }
+}
