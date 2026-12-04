@@ -10,7 +10,8 @@ const PART_BYTES = 450 * 1024 * 1024; // sin "guardar como" (móviles, Safari): 
 // El ?zip=1 evita una copia en caché guardada sin los permisos CORS (la de una miniatura vista antes en la página).
 async function* entries(files, progress, state) {
   for (const f of files) {
-    let blob = null;
+    // README (ronda 158): archivos armados en el navegador (libro de visitas en PDF y HTML, página para escuchar las voces)
+    let blob = f.blob || null;
     for (let i = 0; i < 3 && !blob; i++) {
       try {
         const res = await fetch(f.url + (f.url.includes('?') ? '&' : '?') + 'zip=1', { mode: 'cors', cache: 'no-store' });

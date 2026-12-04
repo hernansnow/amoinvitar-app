@@ -48,6 +48,7 @@ const env = {
       if (process.env.ALBUNEAR_LOCAL && /^\/(a\/|api\/|i18n\/)/.test(ruta)) {
         const u = new URL(req.url); return fetch(process.env.ALBUNEAR_LOCAL + ruta + u.search, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.arrayBuffer() });
       }
+      if (/^\/i18n\/[a-z0-9-]+\.js$/.test(ruta)) return fetch('https://albunear.com' + ruta); // README (ronda 158): textos de Albunear (libro de visitas)
       if (ruta === '/api/up' && req.method === 'PUT') { const n = (await req.arrayBuffer()).byteLength; env.ULTIMA_SUBIDA = n; return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json' } }); }
       const f = path.join(process.env.ALBUNEAR_PUBLIC || path.resolve('../albunear/public'), ruta);
       if (!fs.existsSync(f)) return new Response('', { status: 404 });

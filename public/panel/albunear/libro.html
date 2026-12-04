@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<!-- README (ronda 158): página oculta (iframe del panel) con el libro de visitas de Albunear: arma el PDF y el HTML con el estilo
+     del álbum (FW.guestbookPdf / FW.guestbookHtml). Todo se sirve desde /album-recursos (este dominio), así el panel no carga
+     nada de albunear.com ni su aviso de cookies. ?lang= el idioma de Albunear (es, es-ar, es-419, en, pt, pt-pt, fr, it, de, nl). -->
+<script>
+  window.FW_BASE = '/album-recursos';
+  (function () {
+    var l = (new URLSearchParams(location.search).get('lang') || 'es').toLowerCase().replace(/[^a-z-]/g, '');
+    var intl = { es: 'es-ES', 'es-ar': 'es-AR', 'es-419': 'es-MX', en: 'en-GB', pt: 'pt-BR', 'pt-pt': 'pt-PT', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', nl: 'nl-NL' }[l] || 'es-ES';
+    window.FW_CTX = { locale: l, lang: intl, country: 'XX', currency: 'USD' };
+    document.documentElement.lang = l;
+    document.write('<script src="/album-recursos/i18n/' + l + '.js"><\/script>');
+  })();
+</script>
+<link rel="stylesheet" href="/album-recursos/css/themes.css">
+</head><body>
+<script src="/album-recursos/js/common.js"></script>
+<script src="/album-recursos/js/qrcard.js"></script>
+<script src="/album-recursos/js/guestbook.js"></script>
+<script>window.LIBRO_LISTO = !!(window.FW && FW.guestbookPdf && FW.guestbookHtml);</script>
+</body></html>

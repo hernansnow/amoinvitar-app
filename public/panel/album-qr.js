@@ -74,7 +74,8 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
   // README (ronda 122): Diseño y Ajustes también se manejan desde acá (sin entrar a Albunear)
   // README (ronda 154): como en Albunear, «QR» y «Link» son una sola pestaña y el libro pasa a llamarse «Libro de visitas»
   // README (ronda 156): pestaña Momentos (como en Albunear; en Classic se ve con todo desactivado y el candado)
-  const BOTONES = [['fotos', 'Fotos'], ['momentos', 'Momentos'], ['qr', 'QR y Link'], ['firmas', 'Libro de visitas'], ['moderar', 'Moderar'], ['diseno', 'Diseño'], ['ajustes', 'Ajustes']];
+  // README (ronda 158): orden pedido: QR y Link · Fotos · Momentos · Libro de visitas · Diseño · Moderar · Ajustes
+  const BOTONES = [['qr', 'QR y Link'], ['fotos', 'Fotos'], ['momentos', 'Momentos'], ['firmas', 'Libro de visitas'], ['diseno', 'Diseño'], ['moderar', 'Moderar'], ['ajustes', 'Ajustes']];
   if (pestana === 'link') pestana = 'qr';
   const ICONO_TAB = { diseno: 'paleta', firmas: 'libro', momentos: 'camara' };
   const botonesTab = BOTONES.map(([id, t]) => el('button', { type: 'button', class: 'aq-tab', 'data-id': id, onclick: () => abrir(id) }, ...conIco(ICONO_TAB[id] || id, t)));
@@ -130,6 +131,33 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
     if (navigator.share) { try { await navigator.share({ title: titulo, text: texto }); } catch { /* cancelado */ } } else copiarTexto(link, 'Link copiado');
   };
   const esPlatinum = () => info?.event?.planId === 'platinum';
+
+  // README (ronda 158): el libro de visitas en PDF y en HTML lo arma Albunear (mismo diseño que en su panel) en una página
+  // oculta de este dominio (/panel/albunear/libro.html). Con los profesionales, sin la marca de Albunear.
+  const idiomaAlbunear = () => { const c = String(window.AI_REGIONAL?.clave?.() || 'es').toLowerCase(); return c === 'es-ar' || c === 'es-py' || c === 'es-uy' ? 'es-ar' : c === 'pt-pt' ? 'pt-pt' : /^es-(mx|cl|co|pe|bz|cr|bo)/.test(c) ? 'es-419' : /^(en|pt|fr|it|de|nl)/.test(c) ? c.slice(0, 2) : 'es'; };
+  let kit = null;
+  const kitLibro = () => kit || (kit = new Promise((ok, mal) => {
+    const f = el('iframe', { src: `/panel/albunear/libro.html?lang=${idiomaAlbunear()}`, title: '', 'aria-hidden': 'true', tabindex: '-1', style: 'position:fixed;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden' });
+    const tope = setTimeout(() => { kit = null; f.remove(); mal(new Error(tr('No se pudo preparar el libro de visitas. Prueba de nuevo.'))); }, 20000);
+    f.onload = () => { clearTimeout(tope); const w = f.contentWindow; if (w?.LIBRO_LISTO) ok(w.FW); else { kit = null; f.remove(); mal(new Error(tr('No se pudo preparar el libro de visitas. Prueba de nuevo.'))); } };
+    document.body.append(f);
+  }));
+  const eventoLibro = () => ({ ...(info?.event || {}), ...(empresa ? { pro: { level: 'studio' } } : {}) });
+  const conEstilo = () => !!(info?.event?.planFeatures?.themes ?? info?.event?.plan?.themes);
+  const guardarBlob = (blob, nombre) => { const a = el('a', { href: URL.createObjectURL(blob), download: nombre }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 30000); };
+  const limpio = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40);
+  // Mensajes de voz: los MP3 con el nombre de quien la dejó y una página «Escuchar» que funciona sin internet (como Albunear)
+  const archivosVoz = (FW, msgs, carpeta) => {
+    const lista = msgs.filter((m) => m.audio).slice().reverse();
+    const files = lista.map((m, i) => { m._file = `${String(i + 1).padStart(3, '0')}-${limpio(m.name) || 'invitado'}.mp3`; return { url: m.audio, name: carpeta + m._file, size: 0 }; });
+    const esc = FW.esc, titulo = FW.title(eventoLibro());
+    const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(FW.t('voice.listen'))} · ${esc(titulo)}</title>` +
+      '<style>body{margin:0;background:#f6f3ee;color:#222;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 18px}h1{font:500 28px Georgia,serif;margin:0 0 4px}article{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}b{display:block}small{color:#777}p{margin:6px 0;font-style:italic}audio{width:100%;margin-top:6px}</style></head><body><main>' +
+      `<h1>${esc(titulo)}</h1><small>${esc(FW.t('voice.listenSub', { n: lista.length }))}</small>` +
+      lista.map((m) => `<article><b>${esc(m.name || FW.t('common.guest'))}</b><small>${esc(FW.dateTime(m.t))}${m.secs ? ` · ${Math.round(m.secs)} s` : ''}</small>${m.body ? `<p>«${esc(m.body)}»</p>` : ''}<audio controls preload="none" src="${esc(m._file)}"></audio></article>`).join('') + '</main></body></html>';
+    files.push({ blob: new Blob([html], { type: 'text/html' }), name: `${carpeta}${FW.t('voice.listenFile')}.html` });
+    return files;
+  };
 
   function abrir(id) {
     pestana = id;
@@ -801,6 +829,21 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
     });
     let msgs = [];
     const vozBtn = el('button', { type: 'button', class: 'btn btn-sec btn-chico', disabled: !conVoz, onclick: () => bajarVoces() }, ...conIco('descargar', 'Mensajes de voz (ZIP)'));
+    // README (ronda 158): el libro en PDF (con el diseño del álbum) y en HTML interactivo (textos y mensajes de voz), como en Albunear
+    const libroBtn = (tipo, ico0, texto) => el('button', { type: 'button', class: tipo === 'pdf' ? 'btn btn-chico' : 'btn btn-sec btn-chico', onclick: async (e) => {
+      const b = e.currentTarget, txt = b.querySelector('span:last-child'), orig = txt.textContent;
+      const visibles = msgs.filter((m) => !m.hidden && (tipo === 'pdf' ? m.body : m.body || m.audio));
+      if (!visibles.length) { ctx.aviso(tr('Todavía no hay dedicatorias.')); return; }
+      b.disabled = true; txt.textContent = tr('Preparando…');
+      try {
+        const FW = await kitLibro();
+        const blob = await (tipo === 'pdf' ? FW.guestbookPdf : FW.guestbookHtml)(eventoLibro(), msgs, { themed: conEstilo() });
+        guardarBlob(blob, `${limpio(FW.title(eventoLibro())) || 'album'}-${limpio(FW.t('zip.guestbook')) || 'libro'}.${tipo}`);
+      } catch (x) { ctx.aviso(x.message, true); }
+      b.disabled = false; txt.textContent = orig;
+    } }, ...conIco(ico0, texto));
+    const pdfBtn = libroBtn('pdf', 'libro', 'Libro de mensajes (PDF)');
+    const htmlBtn = libroBtn('html', 'video', 'Libro interactivo (HTML)');
     async function bajarVoces() {
       const con = msgs.filter((m) => m.audio);
       if (!con.length) { ctx.aviso(tr('Todavía no hay mensajes de voz.')); return; }
@@ -808,9 +851,8 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
         zipMod = zipMod || await import('/panel/albunear/zip.js').then(() => window.FWZip);
         const nombre = `${(info?.event?.slug || 'album').replace(/[^a-z0-9-]/gi, '')}-voz`;
         const destino = zipMod.pick(nombre);
-        const usados = {};
-        const archivos = con.map((m) => { let n = String(m.name || tr('Invitado')).replace(/[\\/:*?"<>|]+/g, '').trim() || 'voz'; usados[n] = (usados[n] || 0) + 1; if (usados[n] > 1) n += ` (${usados[n]})`; return { name: `${n}.mp3`, url: m.audio }; });
-        const est = await zipMod.save(destino, archivos, nombre, () => {});
+        const FW = await kitLibro();
+        const est = await zipMod.save(destino, archivosVoz(FW, msgs, ''), nombre, () => {});
         ctx.aviso(est.failed ? tr('Descarga lista. {n} archivos no se pudieron bajar: prueba de nuevo.', { n: est.failed }) : tr('¡Descarga lista!'), !!est.failed);
       } catch (x) { if (x?.name !== 'AbortError') ctx.aviso(x.message, true); }
     }
@@ -819,7 +861,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
       el('div', { class: 'aq-ajuste' }, el('div', {}, el('strong', {}, tr('Permitir a los invitados enviar mensajes')),
         el('small', {}, tr('Si lo desactivas, el libro de visitas desaparece de la página de tus invitados. Los mensajes que ya dejaron se conservan.'))),
         el('label', { class: 'ad-alb-switch' }, abierto, el('span', { class: 'ad-alb-pista' }))),
-      el('div', { class: 'aq-fila' }, vozBtn),
+      el('div', { class: 'aq-fila' }, pdfBtn, htmlBtn, vozBtn),
       conVoz ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('Los mensajes de voz están incluidos en el álbum Platinum.')),
       el('h4', {}, tr('Mensajes')), lista].filter(Boolean));
     const accion = async (m, que) => {
@@ -885,8 +927,23 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'fotos', empresa = fals
       destino = zipMod.pick(nombre); // dentro del clic: el navegador pide dónde guardarlo (si puede)
       zipBtn.disabled = true; textoBtn.textContent = tr('Preparando…');
       const r = await pedir('zip');
-      if (!r.files?.length) { ctx.aviso(tr('Todavía no hay fotos para descargar.')); return; }
-      const est = await zipMod.save(destino, r.files, nombre, (hechas, total) => { textoBtn.textContent = tr('Descargando {n} de {total}…', { n: hechas, total }); });
+      // README (ronda 158): ZIP maestro como en Albunear: carpetas Fotos y Videos (sin las de Momentos), Libro de visitas
+      // (PDF + HTML) y Mensajes de voz (MP3 + página para escucharlos). Si el libro no se puede armar, igual bajan las fotos.
+      let files = r.files || [];
+      try {
+        const FW = await kitLibro();
+        const dir = (k) => `${FW.t(k)}/`;
+        files = files.map((f) => ({ ...f, name: f.name.replace(/^fotos\//, dir('zip.photos')).replace(/^videos\//, dir('zip.videos')) }));
+        const con = info?.plan?.guestbook !== false ? await pedir('firmas').then((x) => x.messages || []).catch(() => []) : [];
+        const gb = dir('zip.guestbook');
+        // Los archivos que arma la página oculta son de otra ventana: se copian a esta (si no, el ZIP no los reconoce)
+        const aqui = async (b) => new Blob([await b.arrayBuffer()], { type: b.type });
+        if (con.some((m) => !m.hidden && m.body)) files.push({ blob: await aqui(await FW.guestbookPdf(eventoLibro(), con, { themed: conEstilo() })), name: `${gb}${FW.t('zip.guestbook')}.pdf` });
+        if (con.some((m) => !m.hidden && (m.body || m.audio))) files.push({ blob: await aqui(await FW.guestbookHtml(eventoLibro(), con, { themed: conEstilo() })), name: `${gb}${FW.t('zip.guestbook')}.html` });
+        if (con.some((m) => m.audio)) files = files.concat(archivosVoz(FW, con, dir('zip.voice')));
+      } catch (x) { console.warn('libro en el ZIP', x); }
+      if (!files.length) { ctx.aviso(tr('Todavía no hay fotos para descargar.')); return; }
+      const est = await zipMod.save(destino, files, nombre, (hechas, total) => { textoBtn.textContent = tr('Descargando {n} de {total}…', { n: hechas, total }); });
       ctx.aviso(est.failed ? tr('Descarga lista. {n} archivos no se pudieron bajar: prueba de nuevo.', { n: est.failed }) : tr('¡Descarga lista!'), !!est.failed);
     } catch (e) {
       if (e?.name !== 'AbortError') ctx.aviso(e.datos?.codigo === 'err.upgradeZip' ? tr('La descarga en ZIP no está incluida en el plan de este álbum.') : e.message, true);
