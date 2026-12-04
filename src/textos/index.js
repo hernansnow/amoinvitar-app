@@ -40,7 +40,7 @@ const BASE = {
     'lugar.diaHorario': 'DÍA Y HORARIO', 'lugar.lugar': 'LUGAR', 'lugar.dondeCuando': 'Dónde y cuándo', 'std.titulo': 'SAVE THE DATE', 'std.proximamente': 'Próximamente la invitación formal',
     'ceremonia.religiosa': 'Ceremonia', 'ceremonia.civil': 'Ceremonia civil', 'ceremonia.simbolica': 'Ceremonia',
     'celebracion.titulo': 'Celebración', 'unificado.titulo': 'Ceremonia y Celebración', 'celebracion.sola': 'Celebración', 'bienvenida.texto': 'Quiero invitarte a compartir este día especial',
-    'boton.agendar': 'Agendar', 'boton.comoLlegar': '¿CÓMO LLEGAR?', 'boton.cerrar': 'cerrar',
+    'boton.agendar': 'Agendar', 'boton.comoLlegar': '¿CÓMO LLEGAR?', 'boton.cerrar': 'cerrar', 'album.clave': 'Clave del álbum',
     'mapa.titulo': '¿Cómo llegar?', 'mapa.abrir': 'Ver en la app de Google Maps',
 
     'rsvp.titulo': 'Confirmación',
@@ -136,7 +136,7 @@ const BASE = {
     'lugar.diaHorario': 'DATE AND TIME', 'lugar.lugar': 'VENUE', 'lugar.dondeCuando': 'Where and when', 'std.titulo': 'SAVE THE DATE', 'std.proximamente': 'Formal invitation to follow',
     'ceremonia.religiosa': 'Ceremony', 'ceremonia.civil': 'Civil ceremony', 'ceremonia.simbolica': 'Ceremony',
     'celebracion.titulo': 'Reception', 'unificado.titulo': 'Ceremony & Reception', 'celebracion.sola': 'Celebration', 'bienvenida.texto': 'I would love you to share this special day with me',
-    'boton.agendar': 'Add to calendar', 'boton.comoLlegar': 'DIRECTIONS', 'boton.cerrar': 'close',
+    'boton.agendar': 'Add to calendar', 'boton.comoLlegar': 'DIRECTIONS', 'boton.cerrar': 'close', 'album.clave': 'Album password',
     'mapa.titulo': 'Directions', 'mapa.abrir': 'Open in Google Maps',
     'rsvp.titulo': 'RSVP',
     'rsvp.botonHtml': "<i class='icon-send-o' aria-hidden='true'></i> RSVP",

@@ -10,7 +10,7 @@ export default {
     'lugar.diaHorario': 'DATUM UND UHRZEIT', 'lugar.lugar': 'ORT',
     'ceremonia.religiosa': 'Trauung', 'ceremonia.civil': 'Standesamt', 'ceremonia.simbolica': 'Zeremonie',
     'celebracion.titulo': 'Feier', 'unificado.titulo': 'Trauung und Feier', 'celebracion.sola': 'Feier', 'bienvenida.texto': 'Ich möchte dich einladen, diesen besonderen Tag mit mir zu teilen',
-    'boton.agendar': 'In den Kalender', 'boton.comoLlegar': 'ANFAHRT', 'boton.cerrar': 'schließen',
+    'boton.agendar': 'In den Kalender', 'boton.comoLlegar': 'ANFAHRT', 'boton.cerrar': 'schließen', 'album.clave': 'Album-Passwort',
     'mapa.titulo': 'Anfahrt', 'mapa.abrir': 'In Google Maps öffnen',
     'rsvp.titulo': 'Zusage',
     'rsvp.botonHtml': "<i class='icon-send-o' aria-hidden='true'></i> TEILNAHME BESTÄTIGEN",

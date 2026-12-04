@@ -27,3 +27,9 @@ Los dos Workers están en la misma cuenta de Cloudflare y se hablan por **servic
 ## Probar en la compu
 - `npm run local` simula Albunear (`crearAlbum`) y expone `POST /__socios?m=invitacion|estadoInvitacion` para probar la
   puerta de este lado.
+
+## Ronda 154: el álbum como el panel nuevo de Albunear
+- `Socios.album` (Albunear) suma `ajustes { accessCode, guestbookOpen }`, `encuadre { pos, posM }` y `momentos { que: info | encuadre | portada | quitar }`.
+  Amo Invitar! lo usa en Administración → Álbum QR (`public/panel/album-qr.js`) y en `POST /api/panel/:id/albumqr` (`src/index.js`).
+- `info` devuelve en `album` los links `link` (subir), `album` (álbum de los invitados), `momentos` (Platinum) y `clave`.
+- Marca blanca: `/a/<slug>`, `/album/<slug>`, `/momentos/<slug>` y sus APIs pasan por `Socios.fetch` con `x-socio-base: /album-recursos` y las cookies `fw_*`.

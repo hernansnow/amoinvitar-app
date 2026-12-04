@@ -10,7 +10,7 @@ export default {
     'lugar.diaHorario': 'DATUM EN TIJD', 'lugar.lugar': 'LOCATIE',
     'ceremonia.religiosa': 'Ceremonie', 'ceremonia.civil': 'Burgerlijk huwelijk', 'ceremonia.simbolica': 'Ceremonie',
     'celebracion.titulo': 'Feest', 'unificado.titulo': 'Ceremonie en Feest', 'celebracion.sola': 'Feest', 'bienvenida.texto': 'Ik nodig je graag uit om deze bijzondere dag met mij te delen',
-    'boton.agendar': 'Zet in je agenda', 'boton.comoLlegar': 'ROUTE', 'boton.cerrar': 'sluiten',
+    'boton.agendar': 'Zet in je agenda', 'boton.comoLlegar': 'ROUTE', 'boton.cerrar': 'sluiten', 'album.clave': 'Albumwachtwoord',
     'mapa.titulo': 'Route', 'mapa.abrir': 'Openen in Google Maps',
     'rsvp.titulo': 'Aanmelden',
     'rsvp.botonHtml': "<i class='icon-send-o' aria-hidden='true'></i> AANWEZIGHEID BEVESTIGEN",

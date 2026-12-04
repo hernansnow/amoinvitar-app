@@ -1544,7 +1544,7 @@ async function apiPanel(env, request, url, partes) {
     if (!env.ALBUNEAR?.album) return json({ error: 'Albunear no responde en este momento. Prueba en un rato.', sinPuerta: true }, 503);
     const b = await request.json().catch(() => ({}));
     // README (ronda 122): también ajustes de textos, diseño, borrar y pasar a Platinum (solo Deluxe, con 5 % de descuento)
-    const ACCIONES = ['info', 'media', 'lote', 'ajustes', 'zip', 'entrar', 'qr', 'diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'portada', 'firmas', 'firma'];
+    const ACCIONES = ['info', 'media', 'lote', 'ajustes', 'zip', 'entrar', 'qr', 'diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'portada', 'firmas', 'firma', 'momentos'];
     if (!ACCIONES.includes(b.accion)) return json({ error: 'Acción desconocida' }, 400);
     // Los profesionales y sus clientes no salen de Amo Invitar!: ni panel de Albunear ni pago allá
     if (ev.empresaId && ['entrar', 'mejora'].includes(b.accion)) return json({ error: 'No disponible' }, 403);
@@ -1555,23 +1555,34 @@ async function apiPanel(env, request, url, partes) {
       ...(texto(b.coverTitle, 80) !== undefined ? { coverTitle: texto(b.coverTitle, 80) } : {}),
       ...(texto(b.qrSub, 60) !== undefined ? { qrSub: texto(b.qrSub, 60) } : {}),
       ...(texto(b.welcome, 600) !== undefined ? { welcome: texto(b.welcome, 600) } : {}),
+      // README (ronda 154): clave del álbum ('' = sin clave) y libro de visitas abierto o cerrado
+      ...(b.accion === 'ajustes' && (typeof b.accessCode === 'string' || b.accessCode === null) ? { accessCode: String(b.accessCode || '').trim().slice(0, 20) } : {}),
+      ...(b.accion === 'ajustes' && typeof b.guestbookOpen === 'boolean' ? { guestbookOpen: b.guestbookOpen } : {}),
       ...(b.accion === 'mejora' ? { porcentaje: 5 } : {}),
       // README (ronda 125): pestaña Diseño sin iframe (estilo, encuadre y foto de portada en base64, ya optimizada en el navegador)
       ...(b.accion === 'estilo' ? { theme: String(b.theme || '').slice(0, 40) } : {}),
-      ...(b.accion === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20) } : {}),
-      ...(b.accion === 'portada' ? (b.quitar ? { quitar: true } : (() => {
-        try { const bin = atob(String(b.datos || '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, tipo: b.tipo }; } catch { return {}; }
-      })()) : {}),
+      ...(b.accion === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), ...(b.posM ? { posM: String(b.posM).slice(0, 20) } : {}) } : {}),
+      ...(b.accion === 'portada' ? (b.quitar ? { quitar: true } : bytesDe(b)) : {}),
+      // README (ronda 154): portada del álbum Momentos (Platinum): info · encuadre · portada · quitar
+      ...(b.accion === 'momentos' ? { que: ['info', 'encuadre', 'portada', 'quitar'].includes(b.que) ? b.que : 'info',
+        ...(b.que === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), posM: String(b.posM || '').slice(0, 20) } : {}),
+        ...(b.que === 'portada' ? bytesDe(b) : {}) } : {}),
       ...(eventoDuo(ev) ? { plan: 'platinum' } : {}) };
     let r;
     try { r = await env.ALBUNEAR.album(ev.id, pedido); } catch (e) { console.error('albunear album', e); return json({ error: 'Albunear no responde en este momento. Prueba en un rato.' }, 502); }
     if (!r || r.album === null) return json({ error: 'Todavía no hay un álbum creado para esta invitación.', sinAlbum: true }, 404);
     // README (ronda 123): si Albunear todavía no tiene publicada una acción nueva (diseno, borrar, mejora), responde
     // err.badData: se muestra un aviso legible en lugar del código.
-    if (r.error === 'err.badData' && ['diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'firmas', 'firma'].includes(b.accion)) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.', codigo: r.error }, 503);
+    if (r.error === 'err.badData' && ['diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'firmas', 'firma', 'momentos'].includes(b.accion)) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.', codigo: r.error }, 503);
+    // README (ronda 154): si Albunear todavía no tiene publicada la clave del álbum o el libro abierto/cerrado, los ignora sin
+    // error: se avisa en lugar de mostrar «Guardado» sin haberlo guardado
+    if (b.accion === 'ajustes' && r.event && ((pedido.accessCode !== undefined && String(r.event.accessCode ?? '') !== pedido.accessCode)
+      || (pedido.guestbookOpen !== undefined && r.event.guestbookOpen !== pedido.guestbookOpen))) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.' }, 503);
     // Mensajes de Albunear que llegan como código (reglas del plan del álbum)
     const ERR_ALBUM = { 'err.upgradeCover': 'La foto de portada está incluida en el álbum Platinum.', 'err.upgradePremium': 'Ese diseño está incluido en el álbum Platinum.',
-      'err.upgradeThemes': 'Los diseños están incluidos en los álbumes Classic y Platinum.' };
+      'err.upgradeThemes': 'Los diseños están incluidos en los álbumes Classic y Platinum.',
+      'err.upgradeCode': 'La clave del álbum está incluida en los álbumes Classic y Platinum.', 'err.codeFormat': 'De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.',
+      'mo.err.platinum': 'El álbum Momentos está incluido en el álbum Platinum.' };
     if (r.error) return json({ error: ERR_ALBUM[r.error] || r.error, codigo: r.error }, r.status || 400);
     // La marca del slideshow sigue al nivel del profesional (si pasa a Studio, sin logos; si vuelve a Pro, Amo Invitar!)
     if (b.accion === 'info' && r.event && env.ALBUNEAR.album) {
@@ -1579,6 +1590,14 @@ async function apiPanel(env, request, url, partes) {
       // README (ronda 126): marca y, con marca blanca, link propio de los invitados (también el del QR)
       await sincronizarMarcaAlbum(env, ev, r.event);
       if (r.album && r.event.guestUrl) r.album.link = r.event.guestUrl;
+    }
+    // README (ronda 154): la clave del álbum queda en la invitación (se muestra junto al botón del álbum)
+    if (['info', 'ajustes'].includes(b.accion) && r.event) {
+      const clave = r.event.codeRequired ? String(r.event.accessCode || '') : '';
+      if ((ev.datos.album?.clave || '') !== clave) {
+        ev.datos.album = { ...(ev.datos.album || {}), clave: clave || undefined };
+        await almacen.guardarEvento(ev);
+      }
     }
     // Borrado: la invitación vuelve a la sección sin álbum (se puede crear uno nuevo después)
     if (b.accion === 'borrar') {
@@ -1815,19 +1834,31 @@ function proximamente(request, env, url) {
 // README (ronda 125): archivo público de Albunear (diseños del álbum) servido desde Amo Invitar! con caché de un día
 // README (ronda 126): también la página del álbum para los invitados con marca blanca (/a/<slug>) y lo que usa: estilos, scripts,
 // imágenes, traducciones y su API (sin cookies: el invitado se identifica con el encabezado x-guest).
-const RUTA_ALBUM_API = /^(api\/a\/[\w-]+(\/[\w/-]*)?|api\/config|api\/up|i18n\/[a-z0-9-]+\.js)$/;
+// README (ronda 154): foto en base64 que manda el panel (ya optimizada) → bytes para Albunear
+function bytesDe(b) {
+  try { const bin = atob(String(b.datos || '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, tipo: b.tipo }; } catch { return {}; }
+}
+// README (ronda 154): también la API de Momentos (/api/momentos/<slug> y sus «me gusta»)
+const RUTA_ALBUM_API = /^(api\/a\/[\w-]+(\/[\w/-]*)?|api\/momentos\/[\w-]+(\/like\/[\w-]+)?|api\/config|api\/up|i18n\/[a-z0-9-]+\.js)$/;
 async function pasarAAlbunear(env, request, ruta, url) {
   const h = new Headers();
-  for (const k of ['accept', 'accept-language', 'content-type', 'x-guest', 'x-lang', 'cf-ipcountry', 'user-agent', 'range']) { const v = request.headers.get(k); if (v) h.set(k, v); }
+  for (const k of ['accept', 'accept-language', 'content-type', 'content-length', 'x-guest', 'x-lang', 'cf-ipcountry', 'cf-connecting-ip', 'user-agent', 'range']) { const v = request.headers.get(k); if (v) h.set(k, v); }
+  // README (ronda 154): solo las cookies del álbum (fw_…: sesión del invitado, clave del álbum, visitante de Momentos), nunca
+  // las de Amo Invitar!. Así el invitado no tiene que volver a escribir la clave ni entrar de nuevo.
+  const cookies = String(request.headers.get('cookie') || '').split(/;\s*/).filter((c) => /^fw_[\w-]+=/.test(c));
+  if (cookies.length) h.set('cookie', cookies.join('; '));
   h.set('x-socio-base', '/album-recursos');
-  const r = await env.ALBUNEAR.fetch(new Request('https://albunear.interno/' + ruta + url.search, { method: request.method, headers: h, body: ['GET', 'HEAD'].includes(request.method) ? undefined : await request.arrayBuffer() }));
+  // El cuerpo pasa sin copiarlo en memoria (la subida por el Worker cuando la red no llega a R2: hasta ~100 MB)
+  const r = await env.ALBUNEAR.fetch(new Request('https://albunear.interno/' + ruta + url.search, { method: request.method, headers: h, body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body }));
   const out = new Headers();
-  for (const k of ['content-type', 'cache-control', 'content-range', 'accept-ranges', 'vary']) { const v = r.headers.get(k); if (v) out.set(k, v); }
+  for (const k of ['content-type', 'cache-control', 'content-range', 'accept-ranges', 'vary', 'location']) { const v = r.headers.get(k); if (v) out.set(k, v); }
+  const setCookies = typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : r.headers.getAll?.('set-cookie') || [];
+  for (const c of setCookies) if (/^fw_[\w-]+=/.test(c)) out.append('set-cookie', c);
   return new Response(r.body, { status: r.status, headers: out });
 }
 async function paginaAlbum(env, request, url, slug) {
   if (!env.ALBUNEAR?.fetch) return new Response('', { status: 404 });
-  try { return await pasarAAlbunear(env, request, 'a/' + slug, url); } catch (e) { console.error('álbum invitado', e); return new Response('', { status: 502 }); }
+  try { return await pasarAAlbunear(env, request, /^(album|momentos)\//.test(slug) ? slug : 'a/' + slug, url); } catch (e) { console.error('álbum invitado', e); return new Response('', { status: 502 }); }
 }
 async function recursoAlbum(env, ctx, url, ruta, request) {
   if (RUTA_ALBUM_API.test(ruta) && env.ALBUNEAR?.fetch) {
@@ -1865,6 +1896,8 @@ export default {
     if (p0 === 'album-recursos') return await recursoAlbum(env, ctx, url, partes.slice(1).join('/'), request);
     // README (ronda 126): álbum de los invitados con marca blanca (Event Studio Duo), en este dominio o en el del profesional
     if (p0 === 'a' && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 2 && request.method === 'GET') return await paginaAlbum(env, request, url, p1);
+    // README (ronda 154): el álbum de los invitados (todas las fotos) y Momentos, también con marca blanca
+    if ((p0 === 'album' || p0 === 'momentos') && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 2 && request.method === 'GET') return await paginaAlbum(env, request, url, `${p0}/${p1}`);
     // README (ronda 127): su página de privacidad neutra (responsable: el profesional)
     if (p0 === 'a' && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 3 && partes[2] === 'privacidad' && request.method === 'GET') return await paginaAlbum(env, request, url, `${p1}/privacidad`);
     tienda.opcionesTienda.esquemaDe = (ev) => esquemaDe(env, url, ev);

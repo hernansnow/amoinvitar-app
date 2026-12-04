@@ -329,6 +329,7 @@ export function albumQr({ t, v }) {
   <div class="modal-dialog modal-dialog-centered ai-qr-dialogo" role="document">
     <div class="modal-content ai-qr-contenido">
       <button type="button" class="close ai-qr-x" data-dismiss="modal" aria-label="${esc(t('boton.cerrar'))}"><span aria-hidden="true">&times;</span></button>
+      ${v.album.clave ? `<p class="ai-qr-clave">${esc(t('album.clave'))}: <b>${esc(v.album.clave)}</b></p>` : ''}
       <div class="modal-body p-0 ai-qr-cuerpo"><iframe data-src="${esc(src)}" src="about:blank" loading="lazy" title="${esc(t('album.titulo'))}" width="100%" frameborder="0"></iframe></div>
     </div>
   </div>

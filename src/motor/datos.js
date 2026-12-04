@@ -480,7 +480,8 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     itinerario: { items: itinerario },
     testigos: { items: (e.testigos || []).filter((x) => x.nombre || x.foto).map((x) => ({ ...x, foto: fotosOn('testigos') ? x.foto || '' : '', estilo: encuadreZoom(PROP.testigo, x.fotoPos, x.fotoZoom) })) },
     // Álbum de Albunear (el Classic incluido en Deluxe) o un link propio
-    album: { url: demo ? albumDemo(e, modelo, variante) : (e.album?.origen === 'albunear' ? e.album?.albunear : e.album?.url) || '' },
+    // README (ronda 154): la clave del álbum (si el cliente la activó) se muestra junto al álbum
+    album: { url: demo ? albumDemo(e, modelo, variante) : (e.album?.origen === 'albunear' ? e.album?.albunear : e.album?.url) || '', clave: !demo && e.album?.origen === 'albunear' ? String(e.album?.clave || '') : '' },
     // Premium: hashtag de Instagram (por defecto los nombres y el año, como #SofiyAle2027)
     hashtag: (() => {
       const limpio = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '');

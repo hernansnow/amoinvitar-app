@@ -21,7 +21,7 @@
       // Reinicia el acercamiento de la que entra
       var nueva = fotos[i]; nueva.style.animation = 'none'; void nueva.offsetWidth; nueva.style.animation = '';
       nueva.classList.add('activa');
-      // README (ronda 140): terminado el fundido, la que salió queda invisible por detrás. Si no, con 2 fotos la que vuelve
+      // README (ronda 154): terminado el fundido, la que salió queda invisible por detrás. Si no, con 2 fotos la que vuelve
       // a entrar seguía visible (opacidad 1 como «saliendo») y en la segunda vuelta no había transición.
       clearTimeout(timerSalida);
       timerSalida = setTimeout(function () { if (!antes.classList.contains('activa')) antes.classList.remove('saliendo'); }, 2000);

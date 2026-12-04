@@ -1622,3 +1622,44 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .aq-firma-acc button { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: inherit; }
 .aq-firma-acc button:hover { background: #eef5f1; }
 .aq-firma-acc .peligro { color: #c0392b; }
+
+/* README (ronda 154): Álbum QR como el panel de Albunear. Fotos: título + contador, párrafo y Cargar fotos · Ver álbum ·
+   compartir (en el celular, «Cargar fotos» solo con el ícono). QR y Link en una pestaña (dos columnas en la compu).
+   Diseño: estilos de 4 filas en 4 filas y las portadas con encuadre por dispositivo. Avisos con candado chicos. */
+.aq-fcab { display: grid; gap: 8px; }
+.aq-fcab-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.aq-pill { font-size: .76rem; font-weight: 600; color: #2e3a35; background: #d4e9e0; border-radius: 999px; padding: 3px 10px; }
+.aq-fbotones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.aq-fbotones .btn { display: inline-flex; align-items: center; gap: 6px; }
+.aq-ic { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--borde); background: #fff; color: #1f2421; display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
+.aq-ic:hover { background: #f4f4f2; }
+.aq-ic svg { width: 17px; height: 17px; }
+@media (max-width: 560px) { .aq-fsubir span:last-child { display: none; } .aq-fsubir { padding-left: 11px !important; padding-right: 11px !important; } }
+.aq-cols { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.aq-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (max-width: 860px) { .aq-cols { grid-template-columns: 1fr; } }
+.aq-clave { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .9rem; }
+.aq-clave .aq-ico svg { width: 16px; height: 16px; }
+.aq-candado { font-size: .85rem; color: #8a5a00; }
+.aq-bloque { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #cfe3da; max-width: 560px; }
+.aq-bloque .aq-fila .aq-input { flex: 1 1 180px; width: auto; }
+.aq-ayuda { color: var(--suave); font-size: .76rem; }
+.aq-mas-estilos { display: flex; justify-content: center; }
+.aq-mas-estilos[hidden] { display: none; }
+.aq-tema[hidden] { display: none; }
+.aq-portadas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 18px; }
+.aq-portadas .aq-portada { margin-top: 0; padding-top: 16px; }
+.aq-tab:disabled { cursor: not-allowed; opacity: .45; }
+.aq-fr { display: grid; gap: 8px; }
+.aq-fr-canvas { position: relative; justify-self: start; max-width: 100%; border-radius: 12px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; line-height: 0; background: #111; }
+.aq-fr-canvas.moviendo { cursor: grabbing; }
+.aq-fr-canvas img { display: block; max-width: 100%; max-height: 360px; width: auto; height: auto; pointer-events: none; opacity: .55; }
+.aq-fr-crop { position: absolute; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(0,0,0,.35); border-radius: 4px; cursor: move; }
+.aq-fr-crop.m { box-shadow: 0 0 0 2px #f2c14e, 0 0 0 4px rgba(0,0,0,.35); }
+.aq-fr-crop span { position: absolute; left: 6px; top: 6px; font-weight: 600; font-size: 10.5px; line-height: 1.2; letter-spacing: .04em; color: #111; background: #fff; padding: 2px 6px; border-radius: 4px; pointer-events: none; }
+.aq-fr-crop.m span { background: #f2c14e; top: auto; bottom: 6px; }
+.aq-fr-dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(255,255,255,.25); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45); cursor: move; }
+.aq-fr-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.aq-fr-pie small { color: var(--suave); font-size: .78rem; }
+.aq-voz { display: block; width: 100%; max-width: 320px; height: 36px; margin-top: 6px; }
+.aq > .aq-mejora { margin-top: 2px; }

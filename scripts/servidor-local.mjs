@@ -64,7 +64,11 @@ function albumDePrueba(p) {
   const vivas = FOTOS_PRUEBA.filter((m) => !m.borrada);
   const counts = { total: vivas.length, fav: vivas.filter((m) => m.favorite).length, featured: vivas.filter((m) => m.featured).length, hidden: vivas.filter((m) => m.status === 'hidden').length, pending: 0, videos: vivas.filter((m) => m.kind === 'video').length };
   const event = { slug: 'prueba', name1: 'Ana', name2: 'Leo', screenUrl: 'https://albunear.com/pantalla/prueba?k=x', guestUrl: ALBUM_PRUEBA.guestUrl || 'https://albunear.com/a/prueba', planFeatures: { moderation: 'advanced', zip: true }, ...ALBUM_PRUEBA };
-  const album = { link: 'https://albunear.com/a/prueba', panel: 'https://albunear.com/panel/album?id=prueba', plan: 'classic', estado: 'active' };
+  // README (ronda 154): clave del álbum, libro de visitas abierto, álbum de los invitados y Momentos (Platinum)
+  event.codeRequired = !!ALBUM_PRUEBA.accessCode; event.accessCode = ALBUM_PRUEBA.accessCode || ''; event.guestbookOpen = ALBUM_PRUEBA.guestbookOpen !== false;
+  event.planFeatures.voice = event.planId === 'platinum' ? 60 : 0;
+  const base = String(event.guestUrl).replace(/\/a\/[\w-]+$/, '');
+  const album = { link: 'https://albunear.com/a/prueba', album: `${base}/album/prueba`, momentos: event.planId === 'platinum' ? `${base}/momentos/prueba` : null, clave: ALBUM_PRUEBA.accessCode || null, panel: 'https://albunear.com/panel/album?id=prueba', plan: 'classic', estado: 'active' };
   switch (p.accion) {
     case 'info': return { album, event, counts };
     case 'media': { const f = { fav: (m) => m.favorite, featured: (m) => m.featured, hidden: (m) => m.status !== 'visible', video: (m) => m.kind === 'video' }[p.filtro] || (() => true);
@@ -73,14 +77,20 @@ function albumDePrueba(p) {
       for (const m of FOTOS_PRUEBA.filter((x) => p.ids.includes(x.id))) Object.assign(m, { fav: { favorite: true }, unfav: { favorite: false }, feature: { featured: true }, unfeature: { featured: false }, hide: { status: 'hidden' }, show: { status: 'visible' }, delete: { borrada: true } }[p.que]);
       return { ok: true }; }
     case 'ajustes': Object.assign(ALBUM_PRUEBA, p.guestsCanView !== undefined ? { guestsCanView: p.guestsCanView } : {}, p.moderation ? { moderation: p.moderation } : {},
-      ...['coverTitle', 'qrSub', 'welcome'].filter((k) => p[k] !== undefined).map((k) => ({ [k]: p[k] }))); return albumDePrueba({ accion: 'info' });
+      ...['coverTitle', 'qrSub', 'welcome', 'accessCode', 'guestbookOpen'].filter((k) => p[k] !== undefined).map((k) => ({ [k]: p[k] }))); return albumDePrueba({ accion: 'info' });
+    case 'firmas': return { messages: [{ id: 'g1', name: 'Ana', body: '¡Qué lindo día!', t: 1795000000, hidden: false },
+      ...(ALBUM_PRUEBA.planId === 'platinum' ? [{ id: 'g2', name: 'Leo', body: '', t: 1795003600, hidden: false, audio: '/comun/img/albunear.svg', secs: 12 }] : [])] };
+    case 'momentos': if (ALBUM_PRUEBA.planId !== 'platinum') return { error: 'mo.err.platinum', status: 403 };
+      if (p.que === 'portada') ALBUM_PRUEBA.moCover = '/modelos/garden/img/bg33.jpg'; if (p.que === 'quitar') ALBUM_PRUEBA.moCover = null;
+      if (p.que === 'encuadre') { ALBUM_PRUEBA.moPos = p.pos; ALBUM_PRUEBA.moPosM = p.posM; }
+      return { cover: ALBUM_PRUEBA.moCover || null, coverPos: ALBUM_PRUEBA.moPos || '50% 50%', coverPosM: ALBUM_PRUEBA.moPosM || '50% 50%', firstPhoto: '/modelos/garden/img/bg20.jpg', settings: { public: true }, count: 3, ok: true };
     // README (ronda 122): diseño (iframe), borrar, marca del slideshow y pasar a Platinum
     case 'diseno': return { url: '/comun/img/albunear.svg' };
     // README (ronda 125): pestaña Diseño sin iframe
-    case 'estilos': return { event: { ...ALBUM_PRUEBA, name1: 'Ana', name2: 'Leo', type: 'boda', theme: ALBUM_PRUEBA.theme || 'lovestory', chosenTheme: ALBUM_PRUEBA.theme || 'lovestory', cover: ALBUM_PRUEBA.cover || null, coverPos: ALBUM_PRUEBA.coverPos || '50% 22%' },
-      tier: ALBUM_PRUEBA.planId === 'platinum' ? 'all' : 'classic', cover: ALBUM_PRUEBA.planId === 'platinum', classicThemes: ['arena', 'salvia', 'terracota', 'medianoche', 'bosque', 'boho'], premiumThemes: ['aquarella', 'garden', 'lovestory', 'noche', 'romantic', 'travel'] };
+    case 'estilos': return { event: { ...ALBUM_PRUEBA, name1: 'Ana', name2: 'Leo', type: 'boda', theme: ALBUM_PRUEBA.theme || 'lovestory', chosenTheme: ALBUM_PRUEBA.theme || 'lovestory', cover: ALBUM_PRUEBA.cover || null, coverPos: ALBUM_PRUEBA.coverPos || '50% 22%', coverPosM: ALBUM_PRUEBA.coverPosM || null },
+      tier: ALBUM_PRUEBA.planId === 'platinum' ? 'all' : 'classic', cover: ALBUM_PRUEBA.planId === 'platinum', classicThemes: ['arena', 'salvia', 'terracota', 'medianoche', 'marfil', 'rubor', 'oceano', 'lavanda', 'confeti', 'geometrico', 'vino', 'citrico', 'nube', 'bosque', 'boho'], premiumThemes: ['aquarella', 'armonia', 'beach', 'black', 'byn', 'celeste', 'cinema', 'disco', 'elegance', 'euforia', 'floral', 'garden', 'graffiti', 'hojas', 'lila', 'lovestory', 'minimal', 'natural', 'noche', 'oliva', 'passion', 'rockabilly', 'romantic', 'travel'] };
     case 'estilo': ALBUM_PRUEBA.theme = p.theme; return albumDePrueba({ accion: 'estilos' });
-    case 'encuadre': ALBUM_PRUEBA.coverPos = p.pos; return albumDePrueba({ accion: 'estilos' });
+    case 'encuadre': ALBUM_PRUEBA.coverPos = p.pos; ALBUM_PRUEBA.coverPosM = p.posM; env.ULTIMO_ENCUADRE = p; return albumDePrueba({ accion: 'estilos' });
     case 'portada': ALBUM_PRUEBA.cover = p.quitar ? null : (p.bytes?.byteLength ? '/modelos/garden/img/bg21.jpg' : null); ALBUM_PRUEBA.ultimaPortada = p.bytes?.byteLength || 0; return albumDePrueba({ accion: 'estilos' });
     case 'borrar': return { ok: true };
     case 'marca': ALBUM_PRUEBA.brand = p.marca || 'albunear'; ALBUM_PRUEBA.guestUrl = p.url || 'https://albunear.com/a/prueba'; env.ULTIMA_MARCA = p; if (p.responsable) console.log('[prueba] responsable del álbum:', JSON.stringify(p.responsable)); return { ok: true, brand: ALBUM_PRUEBA.brand, guestUrl: ALBUM_PRUEBA.guestUrl, privacidad: !!p.responsable };

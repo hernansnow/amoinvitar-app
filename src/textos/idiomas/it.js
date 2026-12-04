@@ -10,7 +10,7 @@ export default {
     'lugar.diaHorario': 'DATA E ORA', 'lugar.lugar': 'LUOGO',
     'ceremonia.religiosa': 'Cerimonia', 'ceremonia.civil': 'Cerimonia civile', 'ceremonia.simbolica': 'Cerimonia',
     'celebracion.titulo': 'Ricevimento', 'unificado.titulo': 'Cerimonia e Ricevimento', 'celebracion.sola': 'Festa', 'bienvenida.texto': 'Voglio invitarti a condividere questo giorno speciale',
-    'boton.agendar': 'Aggiungi al calendario', 'boton.comoLlegar': 'COME ARRIVARE?', 'boton.cerrar': 'chiudi',
+    'boton.agendar': 'Aggiungi al calendario', 'boton.comoLlegar': 'COME ARRIVARE?', 'boton.cerrar': 'chiudi', 'album.clave': 'Password dell’album',
     'mapa.titulo': 'Come arrivare?', 'mapa.abrir': 'Apri in Google Maps',
     'rsvp.titulo': 'Conferma',
     'rsvp.botonHtml': "<i class='icon-send-o' aria-hidden='true'></i> CONFERMA LA PRESENZA",

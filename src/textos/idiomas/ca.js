@@ -10,7 +10,7 @@ export default {
     'lugar.diaHorario': 'DIA I HORA', 'lugar.lugar': 'LLOC',
     'ceremonia.religiosa': 'Cerimònia', 'ceremonia.civil': 'Cerimònia civil', 'ceremonia.simbolica': 'Cerimònia',
     'celebracion.titulo': 'Celebració', 'unificado.titulo': 'Cerimònia i Celebració', 'celebracion.sola': 'Celebració', 'bienvenida.texto': 'Et vull convidar a compartir aquest dia tan especial',
-    'boton.agendar': 'Afegir al calendari', 'boton.comoLlegar': 'COM ARRIBAR-HI?', 'boton.cerrar': 'tancar',
+    'boton.agendar': 'Afegir al calendari', 'boton.comoLlegar': 'COM ARRIBAR-HI?', 'boton.cerrar': 'tancar', 'album.clave': 'Clau de l’àlbum',
     'mapa.titulo': 'Com arribar-hi?', 'mapa.abrir': 'Obrir a Google Maps',
     'rsvp.titulo': 'Confirmació',
     'rsvp.botonHtml': "<i class='icon-send-o' aria-hidden='true'></i> CONFIRMAR ASSISTÈNCIA",
