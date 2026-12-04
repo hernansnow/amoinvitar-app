@@ -2,6 +2,7 @@
   "sinFotoLugar": true,
   "sinSubtitulo": true,
   "id": "travel",
+  "flotante": "abajo",
   "nombre": "Travel",
   "eventos": [
     "boda",

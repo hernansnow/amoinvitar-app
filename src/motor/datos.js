@@ -371,7 +371,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     rutas,
     idioma: { variante, fechas: LOCALES[variante] || 'es-ES', html: variante.slice(0, 2) },
     paquete: { id: e.paquete, incluye },
-    modelo: { id: modelo.id, sobre: modelo.sobre },
+    modelo: { id: modelo.id, sobre: modelo.sobre, flotante: modelo.flotante }, // README (ronda 157): posición del control flotante
     // Sobre de apertura (Premium y Deluxe, se puede apagar en Portada). Apagado: la ventana de bienvenida del diseño
     // README (ronda 90): los eventos empresariales nunca llevan sobre: la ventana de bienvenida (con música) en su lugar
     sobre: { activo: !!incluye.sobre && e.portada?.sobre !== false && e.tipo !== 'empresarial' },

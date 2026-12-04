@@ -79,7 +79,8 @@ export function acceso({ t, v }) {
 }
 
 // ── Control flotante: música (play/pausa) e idioma con bandera ─────────
-// Uno solo, chico, arriba a la izquierda. La música aparece si la invitación
+// Uno solo, chico, arriba a la izquierda (README ronda 157: abajo a la izquierda si el modelo trae "flotante": "abajo",
+// para los que tienen texto o el marco del diseño en esa esquina). La música aparece si la invitación
 // tiene canción (lo resuelve flotante.js); el idioma, si hay más de uno.
 const NOMBRE_IDIOMA = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', ca: 'Català', de: 'Deutsch', nl: 'Nederlands' };
 function flotante(v, t) {
@@ -95,7 +96,7 @@ function flotante(v, t) {
   </div>`;
   return `
 <link rel="stylesheet" href="${raiz}/css/flotante.css">
-<div class="ai-flotante" id="ai-flotante" data-idiomas="${esc(lista.join(','))}" data-actual="${esc(actual)}" hidden>
+<div class="ai-flotante${v.modelo?.flotante === 'abajo' ? ' abajo' : ''}" id="ai-flotante" data-idiomas="${esc(lista.join(','))}" data-actual="${esc(actual)}" hidden>
   <button type="button" class="ai-f-btn ai-f-musica" aria-pressed="false" aria-label="${esc(t('musica.boton'))}" hidden>
     <svg class="ai-f-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
     <span class="ai-f-eq" aria-hidden="true"><i></i><i></i><i></i></span>

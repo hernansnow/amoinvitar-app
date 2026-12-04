@@ -30,3 +30,7 @@
 .ai-f-menu a:hover, .ai-f-menu a:focus-visible { background: rgba(0, 0, 0, .05); outline: none; }
 .ai-f-menu a[aria-current] { font-weight: 700; }
 .ai-f-menu a[aria-current]::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* README (ronda 157): modelos con texto o el marco del diseño arriba a la izquierda ("flotante": "abajo" en su modelo.json):
+   el control va abajo a la izquierda y el menú de idiomas se abre hacia arriba */
+.ai-flotante.abajo { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
+.ai-flotante.abajo .ai-f-menu { top: auto; bottom: calc(100% + 8px); }

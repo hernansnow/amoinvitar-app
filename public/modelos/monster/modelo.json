@@ -1,5 +1,6 @@
 {
   "id": "monster",
+  "flotante": "abajo",
   "nombre": "Monster",
   "eventos": [
     "infantil"
