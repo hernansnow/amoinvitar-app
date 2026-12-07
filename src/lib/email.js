@@ -168,6 +168,15 @@ export const mailMedidaAprobada = (env, { url, nombres, idioma }) => {
   return { subject: L.asunto, ...plantilla(env, { titulo: L.titulo, lineas: [poner(escapeHtml(L.linea1), { de: nombres ? poner(escapeHtml(L.de), { x: b(nombres) }) : '' }), escapeHtml(L.linea2)], boton: L.boton, url, fijos: fijosDe(idioma) }) };
 };
 
+// README (ronda 162): respuesta a un pedido de cambio (link, nombres o fecha) hecho desde el panel
+export const mailCambioResuelto = (env, { idioma, aplicado, nombres, nota, link, url }) => {
+  const L = T(idioma).cambio, x = nombres || '';
+  const lineas = [escapeHtml(aplicado ? L.lineaOk : L.lineaNo)];
+  if (aplicado && link) lineas.push(poner(escapeHtml(L.link), { l: b(link) }));
+  if (nota) lineas.push(poner(escapeHtml(L.nota), { n: escapeHtml(nota) }));
+  return { subject: poner(aplicado ? L.asuntoOk : L.asuntoNo, { x }), ...plantilla(env, { titulo: aplicado ? L.tituloOk : L.tituloNo, lineas, boton: L.boton, url, fijos: fijosDe(idioma) }) };
+};
+
 // README (ronda 150): consulta del equipo al cliente antes de aprobar su diseño a medida. El asunto y el texto los escribe el
 // equipo (en el idioma del cliente); el botón y el pie salen del idioma elegido.
 export const mailConsultaMedida = (env, { asunto, cuerpo, url, idioma }) => {

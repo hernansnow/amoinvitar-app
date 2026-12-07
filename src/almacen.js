@@ -24,10 +24,20 @@ export function almacenD1(env) {
     async evento(id) { return fila(await db.prepare('SELECT * FROM eventos WHERE id = ?').bind(id).first()); },
     async eventoPorSlug(tipo, slug) { return fila(await db.prepare('SELECT * FROM eventos WHERE tipo = ? AND slug = ?').bind(tipo, slug).first()); },
     async slugOcupado(tipo, slug, excepto) {
-      return !!(await db.prepare('SELECT 1 FROM eventos WHERE tipo = ? AND slug = ? AND id != ?').bind(tipo, slug, excepto || '').first());
+      return !!(await db.prepare('SELECT 1 FROM eventos WHERE tipo = ? AND slug = ? AND id != ?').bind(tipo, slug, excepto || '').first()) || this.linkViejoDeOtro(`/${tipo}/${slug}`, excepto);
     },
     // README (ronda 161): links cortos (amoinvitar.com/<link>): únicos entre todas las invitaciones
-    async slugEnUso(slug, excepto) { return !!(await db.prepare('SELECT 1 FROM eventos WHERE slug = ? AND id != ?').bind(slug, excepto || '').first()); },
+    async slugEnUso(slug, excepto) {
+      if (await db.prepare('SELECT 1 FROM eventos WHERE slug = ? AND id != ?').bind(slug, excepto || '').first()) return true;
+      return this.linkViejoDeOtro(`/${slug}`, excepto);
+    },
+    // README (ronda 162): links que tuvo una invitación publicada antes de cambiarlo (siguen llevando a ella)
+    async linkViejoDeOtro(ruta, excepto) { return !!(await db.prepare('SELECT 1 FROM links_viejos WHERE ruta = ? AND evento_id != ?').bind(ruta, excepto || '').first().catch(() => null)); },
+    async guardarLinkViejo(ruta, eventoId) { await db.prepare('INSERT OR REPLACE INTO links_viejos (ruta, evento_id, creado) VALUES (?, ?, ?)').bind(ruta, eventoId, new Date().toISOString()).run(); },
+    async eventoDeLinkViejo(ruta) {
+      const r = await db.prepare('SELECT evento_id FROM links_viejos WHERE ruta = ?').bind(ruta).first().catch(() => null);
+      return r ? this.evento(r.evento_id) : null;
+    },
     async eventoCorto(slug) { return fila(await db.prepare("SELECT * FROM eventos WHERE slug = ? AND json_extract(datos, '$.linkCorto') = 1").bind(slug).first()); },
     async guardarEvento(e) {
       // README (ronda 161): toda invitación que se guarda sin estar publicada pasa al link corto (amoinvitar.com/<link>);

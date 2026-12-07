@@ -1687,3 +1687,17 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .aq-mo-prog { height: 6px; border-radius: 999px; background: #e4ece8; overflow: hidden; }
 .aq-mo-prog[hidden] { display: none; }
 .aq-mo-prog i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .2s; }
+
+/* README (ronda 162): pedido de cambio de lo que queda fijo al publicar */
+.pedido-cambio { display: grid; gap: 12px; min-width: min(460px, 80vw); }
+.pedido-cambio .campo { margin: 0; display: grid; gap: 4px; }
+.pedido-cambio textarea, .pedido-cambio input[type=text], .pedido-cambio input[type=date] { width: 100%; }
+.pedido-cambio .acciones-modal { display: flex; gap: 8px; justify-content: flex-end; }
+.cambio-aviso { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fff7e6; color: #7a5200; font-size: .9rem; }
+.cambio-pedido { color: #7a5200; }
+.cambio-historial { display: grid; gap: 8px; border-top: 1px solid #eee; padding-top: 12px; font-size: .88rem; }
+.cambio-item { padding: 8px 10px; border-radius: 10px; background: #f6f6f4; display: grid; gap: 2px; }
+.cambio-item.aplicado b { color: #2e7d32; }
+.cambio-item.rechazado b { color: #b3261e; }
+.cambio-item.abierto b { color: #7a5200; }
+.cambio-nota { color: #444; font-style: italic; }

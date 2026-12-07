@@ -38,7 +38,7 @@ async function entrar(request, env) {
   await asegurarTablasPro(env);
   return u;
 }
-async function registrar(env, u, accion, objeto, detalle) {
+export async function registrar(env, u, accion, objeto, detalle) {
   try { await env.DB.prepare('INSERT INTO admin_log (fecha, admin, accion, objeto, detalle) VALUES (?, ?, ?, ?, ?)').bind(new Date().toISOString(), u?.email || 'clave', accion, objeto || null, detalle ? JSON.stringify(detalle) : null).run(); } catch (e) { console.error('[log]', e); }
 }
 // Consulta que devuelve las filas (cada petición arma la suya: no se comparte nada entre peticiones)
@@ -76,6 +76,7 @@ export async function estadisticas(request, env) {
     solicitudes: (await uno("SELECT COUNT(*) AS n FROM solicitudes_pro WHERE estado = 'pendiente'")).n || 0,
     compras: (await uno("SELECT COUNT(*) AS n FROM compras_pro WHERE estado = 'pendiente'")).n || 0,
     consultas: (await uno("SELECT COUNT(*) AS n FROM consultas WHERE estado = 'nueva'")).n || 0,
+    cambiosDatos: (await uno("SELECT COUNT(*) AS n FROM pedidos_cambio WHERE estado = 'abierto'").catch(() => ({ n: 0 }))).n || 0, // README (ronda 162)
   };
   const orden = (o) => Object.entries(o).map(([k, v]) => ({ k, v: r2(v) })).sort((a, b) => b.v - a.v);
   return json({
@@ -386,7 +387,10 @@ export async function accionEvento(request, env, id, accion) {
     if (linkCorto(ev) && (reservado(s) || await alm.slugEnUso(s, ev.id))) throw new HttpError(409, 'Ese link ya está en uso');
     const otro = await alm.eventoPorSlug(ev.tipo, s);
     if (otro && otro.id !== ev.id) throw new HttpError(409, 'Ese link ya está en uso');
-    const antes = ev.slug; ev.slug = s;
+    if (await alm.linkViejoDeOtro(linkCorto(ev) ? `/${s}` : `/${ev.tipo}/${s}`, ev.id)) throw new HttpError(409, 'Ese link lo tuvo otra invitación (sigue llevando a ella)');
+    // README (ronda 162): el link anterior de una publicada sigue llevando a la invitación
+    if (ev.estado === 'publicado' && ev.slug && ev.slug !== s) { await alm.guardarLinkViejo(rutaInv(ev), ev.id); if (linkCorto(ev)) await alm.guardarLinkViejo(`/${ev.tipo}/${ev.slug}`, ev.id); }
+    const antes = ev.slug; ev.slug = s; ev.datos.slug = s;
     await alm.guardarEvento(ev);
     await registrar(env, u, 'evento.slug', objeto, { de: antes, a: s });
     return json({ ok: true, link: rutaInv(ev) });

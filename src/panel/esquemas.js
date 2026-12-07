@@ -928,6 +928,8 @@ function anotar(pasos, { vinculo = false, modelo, gratis = false, disenoEnviado 
       if (admin) return c;
       if (cerrada && !['nota', 'linkStd', 'linkGrupo', 'crearStd', 'stdVinculado', 'medidaStd', 'avisoDiseno', 'avisoPersonalizacion'].includes(c.tipo)) return { ...c, cerrado: motivoCerrada || 'El evento ya pasó: la invitación no se puede modificar. Si necesitas un cambio, escríbenos por WhatsApp.', pedirCambio: true };
       if (vinculo && !publicada && FIJOS_VINCULO.includes(c.id)) return { ...c, cerrado: MOTIVO_VINCULO, pedirCambio: true };
+      // README (ronda 162): el link también queda fijo al publicar; el cambio se pide desde el panel (lo aplica el equipo)
+      if (publicada && c.id === 'slug') return { ...c, cerrado: 'Invitación publicada: solicitar cambio', pedirCambio: true };
       if ((publicada || fijos) && FIJOS_PUBLICADA.includes(c.id)) return { ...c, cerrado: 'Invitación publicada: solicitar cambio', pedirCambio: true /* README (ronda 104): texto corto + botón de WhatsApp */ };
       return c;
     }),
@@ -936,12 +938,12 @@ function anotar(pasos, { vinculo = false, modelo, gratis = false, disenoEnviado 
 
 // ── Después de publicar ───────────────────────────────────────────────
 // Para que una invitación no se "recicle" para otro evento, los nombres y la fecha quedan
-// fijos al publicarla (se cambian pidiéndolo por WhatsApp). Todo lo demás se puede corregir
+// fijos al publicarla (README ronda 162: también el link; se piden con «Solicitar cambio» y los aplica el equipo). Todo lo demás se puede corregir
 // hasta unos días después del evento. El superusuario edita siempre, sin restricciones.
 export const FIJOS_PUBLICADA = ['nombres.a', 'nombres.b', 'ceremonia.fecha', 'celebracion.fecha'];
 // README (ronda 52): la invitación incluida con un álbum Platinum de Albunear trae los nombres y la fecha del álbum: quedan fijos
 export const FIJOS_VINCULO = ['nombres.a', 'nombres.b', 'celebracion.fecha'];
-const MOTIVO_VINCULO = 'Vienen de tu álbum de Albunear (tu invitación incluida es para este evento): no se pueden cambiar. Si hay un error, escríbenos por WhatsApp.';
+const MOTIVO_VINCULO = 'Vienen de tu álbum de Albunear (tu invitación incluida es para este evento). Si hay un error, solicita el cambio.'; // README (ronda 162)
 export const DIAS_EDICION_TRAS_EVENTO = 7;
 export function edicionCerrada(datos, ahora = new Date()) {
   const f = datos.celebracion?.fecha || String(datos.celebracion?.inicio || '').slice(0, 10) || datos.ceremonia?.fecha;

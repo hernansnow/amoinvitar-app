@@ -1807,9 +1807,8 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
   const fijo = c.fijoSi && cumple(c.fijoSi);
   const motivo = desactivado || fijo ? el('p', { class: 'motivo' }, c.motivo, ' ',
     desactivado && c.irA ? el('button', { type: 'button', class: 'btn-link', onclick: () => irA(c.irA) }, 'Ir →') : null) : null;
-  // README (ronda 104/105): «Invitación publicada: solicitar cambio» y el link de WhatsApp de siempre (sin botón)
-  const aviso = c.cerrado ? el('p', { class: 'motivo' }, tr(c.cerrado), ' ',
-    c.pedirCambio && whatsapp() ? el('a', { class: 'btn-link', target: '_blank', rel: 'noopener', href: `${whatsapp()}${encodeURIComponent(` ${tr('Quiero pedir un cambio en: {campo}.', { campo: c.etiqueta ? tr(c.etiqueta) : c.id })}`)}` }, 'Pedir el cambio por WhatsApp') : null) : null;
+  // README (ronda 162): «Invitación publicada: solicitar cambio» abre el pedido dentro del panel (lo aplica el equipo)
+  const aviso = c.cerrado ? el('p', { class: 'motivo' }, tr(c.cerrado), ' ', c.pedirCambio ? botonCambio(c) : null) : null;
   const extra = { ...posicion, desactivado, fijo };
   if (!posicion.pos && (c.tipo === 'foto' && c.encuadre)) { extra.pos = () => leer(datos, `${c.id}Pos`); extra.alPos = (p) => cambio(`${c.id}Pos`, p); }
   // README (ronda 66): zoom en las fotos con encuadre (lugares, historia)
@@ -2273,6 +2272,67 @@ function elegirModelo() {
 function solicitarMedida() {
   const wa = S.ayuda?.whatsapp, txt = tr('Quiero contratar un extra · Empresa: {empresa} · Diseño a medida para la invitación {id}', { empresa: S.empresa?.nombre || '', id: S.evento.id });
   window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(txt)}` : `mailto:hola@amoinvitar.com?subject=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+}
+
+// ── README (ronda 162): pedidos de cambio (link, nombres, fechas) ─────────────────────────────────────────────────
+// Lo que queda fijo al publicar se pide desde acá con el motivo; el equipo lo aplica o lo rechaza y avisa por mail.
+const ESTADO_CAMBIO = { abierto: 'Pendiente de revisión', aplicado: 'Aplicado', rechazado: 'No aplicado' };
+const cambioPendiente = () => (S.cambios || []).find((x) => x.estado === 'abierto');
+const valorFijo = (idc) => String((idc === 'slug' ? S.evento.slug : leer(datos, idc)) ?? '');
+function botonCambio(c) {
+  const p = cambioPendiente();
+  if (p?.cambios?.[c.id]) return el('span', { class: 'cambio-pedido' }, `${tr('Cambio pedido: «{x}»', { x: p.cambios[c.id].a || '—' })} · ${tr(ESTADO_CAMBIO.abierto)} `, el('button', { type: 'button', class: 'btn-link', onclick: () => abrirPedidoCambio(c.id) }, 'Ver'));
+  return el('button', { type: 'button', class: 'btn-link', onclick: () => abrirPedidoCambio(c.id) }, 'Solicitar cambio');
+}
+function abrirPedidoCambio(foco) {
+  // Los campos fijos de todos los pasos (nombres, fechas, link), con lo que tienen ahora
+  const vistos = new Set(), campos = [];
+  for (const p of S.esquema?.pasos || []) for (const c of p.campos || []) if (c.pedirCambio && !vistos.has(c.id) && !(/fecha$/.test(c.id) && !valorFijo(c.id))) { vistos.add(c.id); campos.push(c); }
+  const fecha = (x) => (x ? x.split('-').reverse().join('/') : '—');
+  const ins = {};
+  const filas = campos.map((c) => {
+    const tipoFecha = /fecha$/.test(c.id);
+    const i = el('input', { type: tipoFecha ? 'date' : 'text', value: valorFijo(c.id), maxlength: c.id === 'slug' ? 40 : 60, autocomplete: 'off', spellcheck: 'false' });
+    ins[c.id] = i;
+    return el('label', { class: 'campo cambio-campo' }, el('span', { class: 'etiqueta' }, c.etiqueta),
+      c.id === 'slug' ? el('div', { class: 'slug' }, el('span', {}, `${dominioInv()}/${rutaTipo()}`), i) : i);
+  });
+  const motivo = el('textarea', { rows: 3, maxlength: 1000, placeholder: tr('Por ejemplo: nos equivocamos en la fecha, el salón cambió el día…') });
+  const error = el('p', { class: 'motivo', hidden: true });
+  const chips = el('div', { class: 'chips' });
+  const historial = (S.cambios || []).length ? el('div', { class: 'cambio-historial' }, el('strong', {}, 'Pedidos anteriores'),
+    ...(S.cambios || []).map((x) => el('div', { class: `cambio-item ${x.estado}` },
+      el('div', {}, el('b', {}, tr(ESTADO_CAMBIO[x.estado] || x.estado)), ` · ${fecha(String(x.creado || '').slice(0, 10))}`),
+      el('div', {}, Object.entries(x.cambios || {}).map(([k, v]) => `${tr((campos.find((c) => c.id === k) || {}).etiqueta || k)}: «${v.de || '—'}» → «${v.a || '—'}»`).join(' · ')),
+      x.nota ? el('div', { class: 'cambio-nota' }, `${tr('Respuesta del equipo:')} ${x.nota}`) : null))) : null;
+  const enviar = el('button', { type: 'submit', class: 'btn' }, 'Enviar pedido');
+  const form = el('form', { class: 'pedido-cambio' },
+    el('p', { class: 'ayuda' }, 'Escribe cómo tiene que quedar y por qué. El equipo lo revisa y te avisamos cuando esté listo. Si cambia el link, el anterior sigue funcionando.'),
+    cambioPendiente() ? el('p', { class: 'cambio-aviso' }, 'Ya hay un pedido pendiente: si envías otro, reemplaza al anterior.') : null,
+    ...filas, chips,
+    el('label', { class: 'campo' }, el('span', { class: 'etiqueta requerido' }, 'Motivo del cambio'), motivo), error,
+    el('div', { class: 'acciones-modal' }, el('button', { type: 'button', class: 'btn btn-sec', onclick: cerrarModal }, 'Cancelar'), enviar), historial);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); error.hidden = true; chips.replaceChildren();
+    const pedido = {};
+    for (const c of campos) { const v = ins[c.id].value.trim(); if (v !== valorFijo(c.id)) pedido[c.id] = v; }
+    if (!Object.keys(pedido).length) { error.textContent = tr('Cambia al menos un dato.'); error.hidden = false; return; }
+    if (!motivo.value.trim()) { error.textContent = tr('Cuéntanos el motivo del cambio.'); error.hidden = false; motivo.focus(); return; }
+    enviar.disabled = true;
+    try {
+      const r = await api('/cambio', { method: 'POST', body: JSON.stringify({ campos: pedido, motivo: motivo.value.trim() }) });
+      S.cambios = r.cambios; cerrarModal(); aviso(tr('Pedido enviado. Te avisamos cuando esté listo.')); dibujarPaso();
+    } catch (err) {
+      const d = err.datos || {};
+      if (d.error === 'slug') {
+        error.textContent = tr('Ese link ya está ocupado. Opciones libres:');
+        chips.replaceChildren(...(d.alternativas || []).map((x) => el('button', { type: 'button', onclick: () => { ins.slug.value = x; chips.replaceChildren(); error.hidden = true; } }, x)));
+      } else error.textContent = tr(err.message);
+      error.hidden = false;
+    } finally { enviar.disabled = false; }
+  });
+  abrirModal(tr('Solicitar cambio'), form);
+  setTimeout(() => (ins[foco] || motivo).focus(), 50);
 }
 
 // ── Ventanas (manual, resumen y pago, modelos) ────────────────────────

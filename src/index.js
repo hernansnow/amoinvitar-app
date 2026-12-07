@@ -39,7 +39,7 @@ import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, 
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
 import { MODELOS_GRATIS, A_MEDIDA, PRODUCTOS } from './catalogo.js';
 import { HttpError } from './lib/util.js';
-import { sendEmail, mailNuevoAcceso, mailMedidaAprobada, mailAvisoInterno } from './lib/email.js';
+import { sendEmail, mailNuevoAcceso, mailMedidaAprobada, mailAvisoInterno, mailCambioResuelto } from './lib/email.js';
 import { avisarMedidaLista } from './medida-avisos.js'; // README (ronda 133)
 import { usuarioActual, crearUsuario } from './lib/auth.js';
 import * as cuenta from './rutas/cuenta.js';
@@ -304,11 +304,11 @@ async function dominioPropio(env, request, url, emp) {
   if (pe) { const evp = await almacenDe(env).evento(pe[1]); return evp && evp.empresaId === emp.id ? null : noExiste(); }
   // README (ronda 161): el link corto (dominio.com/juana-y-pedro) también, si la invitación es de esta empresa
   const c = /^\/([a-z0-9-]{3,60})\/?$/.exec(ruta);
-  if (c) { const evc = await almacenDe(env).eventoCorto(c[1]); return evc && evc.empresaId === emp.id ? null : noExiste(); }
+  if (c) { const evc = (await almacenDe(env).eventoCorto(c[1])) || (await almacenDe(env).eventoDeLinkViejo(`/${c[1]}`)); return evc && evc.empresaId === emp.id ? null : noExiste(); }
   const m = /^\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/.exec(ruta);
   if (!m) return ruta === '/' ? html(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escHtml(emp.nombre)}</title></head><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#333;text-align:center"><div>${emp.marca?.logo ? `<img src="${escHtml(emp.marca.logo)}" alt="" style="max-height:90px;max-width:70vw">` : ''}<h1 style="font-weight:500">${escHtml(emp.nombre)}</h1></div></body></html>`, 200, { 'x-robots-tag': 'noindex' }) : noExiste();
   // Una invitación: tiene que ser de esta empresa
-  const ev = await almacenDe(env).eventoPorSlug(m[1], m[2]);
+  const ev = (await almacenDe(env).eventoPorSlug(m[1], m[2])) || (await almacenDe(env).eventoDeLinkViejo(`/${m[1]}/${m[2]}`)); // README (ronda 162)
   if (!ev || ev.empresaId !== emp.id) return noExiste();
   return null;
 }
@@ -401,7 +401,14 @@ async function saveTheDate(env, url, request, id) {
 async function publicada(env, url, request, tipo, slug, ctx = null) {
   const almacen = almacenDe(env);
   const ev = tipo ? await almacen.eventoPorSlug(tipo, slug) : await almacen.eventoCorto(slug);
-  if (!ev || ev.estado !== 'publicado') return null;
+  if (!ev) {
+    // README (ronda 162): un link que se cambió lleva a la invitación con su link de ahora
+    const v = await almacen.eventoDeLinkViejo(tipo ? `/${tipo}/${slug}` : `/${slug}`);
+    const destino = v?.estado === 'publicado' ? rutaInv(v) : null;
+    if (destino && destino !== url.pathname.replace(/\/$/, '')) return new Response(null, { status: 301, headers: { location: destino + url.search, 'cache-control': 'public, max-age=3600' } });
+    return null;
+  }
+  if (ev.estado !== 'publicado') return null;
   // README (ronda 31): pasado su plazo (según el plan, desde la fecha del evento) deja de verse
   if (vencido(ev)) return html(paginaVencida(nombresDe(ev.datos.nombres)), 410, { 'x-robots-tag': 'noindex' });
   const empresa = ev.empresaId ? await almacen.empresa(ev.empresaId) : null;
@@ -986,6 +993,138 @@ const modelosCambio = (tipo, producto = 'invitacion', actual = null) => {
 };
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// ── README (ronda 162): pedidos de cambio de lo que queda fijo (link, nombres, fechas) ──────────────────────────
+// El cliente lo pide desde el panel con el motivo; al equipo le llega un mail y lo aplica o rechaza con un clic desde la
+// consola (/admin, «Pedidos de cambio»). Al cliente le llega la respuesta por mail y la ve en el panel. Un link cambiado
+// sigue llevando a la invitación (links_viejos) y nadie más lo puede usar.
+const CAMPOS_CAMBIO = { slug: 'Link', 'nombres.a': 'Primer nombre', 'nombres.b': 'Segundo nombre', 'ceremonia.fecha': 'Fecha de la ceremonia', 'celebracion.fecha': 'Fecha de la celebración' };
+function camposFijos(ev) {
+  const s = new Set();
+  if (nombresFijos(ev)) FIJOS_PUBLICADA.forEach((c) => s.add(c));
+  if (ev.datos.vinculo?.albunear) FIJOS_VINCULO.forEach((c) => s.add(c));
+  if (ev.estado === 'publicado') s.add('slug');
+  return Object.keys(CAMPOS_CAMBIO).filter((c) => s.has(c));
+}
+const leerRuta = (o, ruta) => ruta.split('.').reduce((x, k) => x?.[k], o);
+const valorActual = (ev, c) => String((c === 'slug' ? ev.slug : leerRuta(ev.datos, c)) ?? '');
+const filaCambio = (r) => { let d = {}; try { d = JSON.parse(r.datos || '{}'); } catch { /* vacío */ } return { id: r.id, cambios: d, motivo: r.motivo, estado: r.estado, nota: r.nota || '', creado: r.creado, resuelto: r.resuelto }; };
+async function pedidosCambioDe(env, id) {
+  try {
+    const { results } = await env.DB.prepare("SELECT * FROM pedidos_cambio WHERE evento_id = ? AND estado != 'reemplazado' ORDER BY creado DESC LIMIT 5").bind(id).all();
+    return (results || []).map(filaCambio);
+  } catch { return []; }
+}
+const correoEquipo = (env) => String(env.ADMINS || '').split(/[,\s]+/).filter(Boolean)[0] || env.SUPPORT_EMAIL;
+async function pedirCambio(env, request, url, ev, almacen, usuario) {
+  const b = await request.json().catch(() => ({}));
+  const motivo = String(b.motivo || '').trim().slice(0, 1000);
+  if (!motivo) return json({ error: 'Cuéntanos el motivo del cambio.' }, 400);
+  const cambios = {};
+  for (const c of camposFijos(ev)) {
+    if (!b.campos || !(c in b.campos)) continue;
+    let a = String(b.campos[c] ?? '').trim();
+    if (c === 'slug') a = aSlug(a);
+    else if (c.endsWith('.fecha')) { if (a && !/^\d{4}-\d{2}-\d{2}$/.test(a)) return json({ error: 'Revisa la fecha.' }, 400); }
+    else a = a.slice(0, 60);
+    const de = valorActual(ev, c);
+    if (a === de) continue;
+    if (c === 'nombres.a' && !a) return json({ error: 'El nombre no puede quedar vacío.' }, 400);
+    if (c === 'celebracion.fecha' && !a) return json({ error: 'Revisa la fecha.' }, 400);
+    if (c === 'slug') {
+      if (a.length < 3) return json({ error: 'El link necesita al menos 3 letras.' }, 400);
+      if (await slugTomado(env, almacen, ev, a, ev.id)) return json({ error: 'slug', ...(await sugerirSlug(env, almacen, ev, a)) }, 409);
+    }
+    cambios[c] = { de, a };
+  }
+  if (!Object.keys(cambios).length) return json({ error: 'No hay nada para cambiar.' }, 400);
+  const desde = new Date(Date.now() - 86400000).toISOString();
+  const hoy = await env.DB.prepare('SELECT COUNT(*) AS n FROM pedidos_cambio WHERE evento_id = ? AND creado > ?').bind(ev.id, desde).first();
+  if ((hoy?.n || 0) >= 3) return json({ error: 'Ya hay varios pedidos de hoy. Te respondemos pronto.' }, 429);
+  // Uno nuevo reemplaza al que estaba pendiente (el equipo ve solo el último)
+  await env.DB.prepare("UPDATE pedidos_cambio SET estado = 'reemplazado', resuelto = ? WHERE evento_id = ? AND estado = 'abierto'").bind(new Date().toISOString(), ev.id).run();
+  const email = usuario?.email || (await contactoDe(env, ev.id).catch(() => null))?.email || null;
+  const pid = `pc_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  await env.DB.prepare('INSERT INTO pedidos_cambio (id, evento_id, email, datos, motivo, creado) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(pid, ev.id, email, JSON.stringify(cambios), motivo, new Date().toISOString()).run();
+  const para = correoEquipo(env);
+  if (para) {
+    const empresa = ev.empresaId ? await almacen.empresa(ev.empresaId).catch(() => null) : null;
+    const lineas = [
+      `Invitación: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.estado}${empresa ? ` · profesional: ${empresa.nombre}` : ''}`,
+      `Pide: ${email || '(sin mail: entró con el link del panel)'}`,
+      ...Object.entries(cambios).map(([c, x]) => `${CAMPOS_CAMBIO[c]}: «${x.de || '—'}» → «${x.a || '—'}»`),
+      `Motivo: ${motivo}`, '',
+      `Aplicar o rechazar (un clic): ${url.origin}/admin#pedidos-cambio`,
+      `Panel: ${url.origin}/panel/${ev.id}?admin=1`,
+    ];
+    try { await sendEmail(env, { to: para, subject: `Pedido de cambio · ${nombresDe(ev.datos.nombres)}`, text: lineas.join('\n'), html: lineas.map((l) => `<p style="margin:0 0 6px">${escHtml(l)}</p>`).join(''), ...(email ? { replyTo: email } : {}) }); }
+    catch (e) { console.error('[pedido de cambio]', e); }
+  }
+  return json({ ok: true, cambios: await pedidosCambioDe(env, ev.id) });
+}
+// Cambia el link de una invitación: si ya estaba publicada, el anterior queda guardado y sigue llevando a ella
+async function cambiarLink(env, almacen, ev, nuevo) {
+  if (ev.estado === 'publicado' && ev.slug && ev.slug !== nuevo) {
+    await almacen.guardarLinkViejo(rutaInv(ev), ev.id);
+    if (linkCorto(ev)) await almacen.guardarLinkViejo(`/${ev.tipo}/${ev.slug}`, ev.id);
+  }
+  ev.slug = nuevo;
+  ev.datos.slug = nuevo;
+}
+// Consola: lista y aplicar / rechazar
+async function adminPedidosCambio(env, request, url, id) {
+  const u = await admin.requiereAdmin(request, env);
+  const almacen = almacenDe(env);
+  if (!id) {
+    const { results } = await env.DB.prepare(`SELECT c.*, e.tipo, e.estado AS estado_ev, e.datos AS datos_ev, e.slug, e.empresa_id FROM pedidos_cambio c LEFT JOIN eventos e ON e.id = c.evento_id
+      WHERE c.estado != 'reemplazado' ORDER BY c.estado = 'abierto' DESC, c.creado DESC LIMIT 100`).all().catch(() => ({ results: [] }));
+    return json({ pedidos: (results || []).map((r) => { let d = {}; try { d = JSON.parse(r.datos_ev || '{}'); } catch { /* vacío */ }
+      return { ...filaCambio(r), evento: r.evento_id, email: r.email, nombres: nombresDe(d.nombres), tipo: r.tipo, estadoEvento: r.estado_ev, profesional: !!r.empresa_id,
+        link: r.slug && r.estado_ev === 'publicado' ? rutaInv({ tipo: r.tipo, slug: r.slug, estado: r.estado_ev, datos: d }) : null, campos: CAMPOS_CAMBIO }; }) });
+  }
+  if (request.method !== 'POST') return json({ error: 'no encontrado' }, 404);
+  const b = await request.json().catch(() => ({}));
+  const r = await env.DB.prepare('SELECT * FROM pedidos_cambio WHERE id = ?').bind(String(id).slice(0, 40)).first();
+  if (!r) return json({ error: 'Ese pedido no existe' }, 404);
+  if (r.estado !== 'abierto') return json({ error: 'Ese pedido ya está resuelto' }, 409);
+  const ev = await almacen.evento(r.evento_id);
+  if (!ev) return json({ error: 'La invitación ya no existe' }, 404);
+  const pedido = filaCambio(r), aplicar = b.accion === 'aplicar', nota = String(b.nota || '').trim().slice(0, 600);
+  const avisos = [];
+  if (aplicar) {
+    const c = pedido.cambios;
+    if (c.slug) {
+      if (await slugTomado(env, almacen, ev, c.slug.a, ev.id)) return json({ error: `El link «${c.slug.a}» ya no está libre: rechazalo con una nota o cambialo a mano` }, 409);
+      await cambiarLink(env, almacen, ev, c.slug.a);
+    }
+    for (const [campo, x] of Object.entries(c)) {
+      if (campo === 'slug') continue;
+      escribirRuta(ev.datos, campo, x.a || undefined);
+      if (campo.endsWith('.fecha')) { const l = ev.datos[campo.split('.')[0]]; if (l) { if (l.fecha) l.inicio = l.hora ? `${l.fecha}T${l.hora}` : l.fecha; else delete l.inicio; } }
+    }
+    await almacen.guardarEvento(ev);
+    // El álbum de Albunear vinculado toma los mismos nombres y fecha
+    if ((c['nombres.a'] || c['nombres.b'] || c['celebracion.fecha'] || c['ceremonia.fecha']) && (ev.datos.album?.albunear || ev.datos.vinculo?.albunear) && env.ALBUNEAR?.album) {
+      try {
+        const x = await env.ALBUNEAR.album(ev.id, { accion: 'datos', fecha: fechaAlbum(ev).slice(0, 10) || undefined, nombre1: ev.datos.nombres?.a || '', nombre2: ev.datos.nombres?.b || '' });
+        avisos.push(x?.ok ? 'Álbum de Albunear actualizado' : x?.album === null ? 'Sin álbum en Albunear' : `Albunear no lo tomó (${x?.error || 'sin respuesta'}): revisalo allá`);
+      } catch (e) { console.error('[cambio álbum]', e); avisos.push('Albunear no respondió: revisá el álbum allá'); }
+    }
+  }
+  await env.DB.prepare('UPDATE pedidos_cambio SET estado = ?, nota = ?, resuelto = ? WHERE id = ?').bind(aplicar ? 'aplicado' : 'rechazado', nota || null, new Date().toISOString(), r.id).run();
+  await sa.registrar(env, u, aplicar ? 'cambio.aplicar' : 'cambio.rechazar', ev.id, { cambios: pedido.cambios, nota });
+  // Marca blanca de un profesional: el mail sería de Amo Invitar!, así que el cliente lo ve solo en el panel
+  const blanca = ev.empresaId ? !!(await marcaEfectiva(env, await almacen.empresa(ev.empresaId).catch(() => null)).catch(() => null))?.blanca : false;
+  if (r.email && b.avisar !== false && !blanca) {
+    try {
+      const idioma = await idiomaPara(env, r.email, { evento: ev.id, variante: ev.datos?.variante });
+      const link = aplicar && pedido.cambios.slug && ev.estado === 'publicado' ? `${ev.empresaId && (await dominioDe(env, ev.empresaId).catch(() => null))?.estado === 'activo' ? `https://${(await dominioDe(env, ev.empresaId)).host}` : url.origin}${rutaInv(ev)}` : null;
+      await sendEmail(env, { to: r.email, ...mailCambioResuelto(env, { idioma, aplicado: aplicar, nombres: nombresDe(ev.datos.nombres), nota, link, url: `${url.origin}/panel/${ev.id}` }) });
+    } catch (e) { console.error('[cambio aviso]', e); }
+  }
+  return json({ ok: true, avisos });
+}
+
 const aSlug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'y').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 // README (ronda 31): un link nuevo no puede ser el de una invitación vieja de un cliente (las carpetas del sistema
@@ -1148,6 +1287,7 @@ async function apiPanel(env, request, url, partes) {
     return json({
       evento: { id: ev.id, producto: ev.producto, tipo: ev.tipo, tipoNombre: nombreTipo(ev.tipo), modelo: ev.modelo, paquete: ev.paquete, estado: ev.estado, slug: ev.slug, plural: esPlural(ev.tipo), linkCorto: linkCorto(ev) },
       esquema, datos: origenAlbum(aplicarTipoAcceso(datosPanel)), textos: dic, faltan: faltantes(esquema, ev.datos),
+      cambios: await pedidosCambioDe(env, ev.id), // README (ronda 162)
       volvio: { dias: admin ? 0 : ausente, contacto: !!contacto?.email }, // README (ronda 83)
       // Textos de cada idioma adicional (para traducir en el panel)
       textosIdiomas: Object.fromEntries(idiomasDe(ev.datos).slice(1).map((l) => [l.slice(0, 2), diccionario(ev.tipo, l)])),
@@ -1185,6 +1325,7 @@ async function apiPanel(env, request, url, partes) {
     // README (ronda 52): invitación incluida con un álbum de Albunear: los nombres y la fecha del álbum no cambian
     if (ev.datos.vinculo?.albunear && !admin && datos) for (const ruta of FIJOS_VINCULO) escribirRuta(datos, ruta, ruta.split('.').reduce((o, k) => o?.[k], ev.datos));
     if (nombresFijos(ev) && !admin && datos) for (const ruta of FIJOS_PUBLICADA) escribirRuta(datos, ruta, ruta.split('.').reduce((o, k) => o?.[k], ev.datos));
+    if (ev.estado === 'publicado' && !admin && datos) datos.slug = ev.slug; // README (ronda 162): el link queda fijo al publicar (se pide el cambio)
     // Los campos de cada idioma (bandera, traducciones) dependen de los idiomas que llegan ahora
     const conIdiomas = datos?.idiomas ? await esquemaDe(env, url, ev, { ...ev.datos, idiomas: datos.idiomas, variante: datos.variante ?? ev.datos.variante }, { admin }) : esquema;
     const limpio = limpiarDatos(conIdiomas, datos || {}, ev.datos);
@@ -1214,7 +1355,7 @@ async function apiPanel(env, request, url, partes) {
     await leerSpotify(limpio);
     if (limpio.slug && limpio.slug !== ev.slug) {
       if (await slugTomado(env, almacen, ev, limpio.slug, ev.id)) return json({ error: 'slug', ...(await sugerirSlug(env, almacen, ev, limpio.slug)) }, 409);
-      ev.slug = limpio.slug;
+      await cambiarLink(env, almacen, ev, limpio.slug); // README (ronda 162): el link anterior sigue llevando a la invitación
     }
     ev.datos = limpio;
     await almacen.guardarEvento(ev);
@@ -1414,6 +1555,7 @@ async function apiPanel(env, request, url, partes) {
     return json({ ok: true, email: u.email });
   }
   if (accion === 'slug') return json(await sugerirSlug(env, almacen, ev, url.searchParams.get('s')));
+  if (accion === 'cambio' && request.method === 'POST') return await pedirCambio(env, request, url, ev, almacen, usuario); // README (ronda 162)
   if (accion === 'archivo' && request.method === 'POST') {
     const f = await request.formData();
     const archivoSubido = f.get('archivo');
@@ -1994,6 +2136,7 @@ export default {
         if (p1 === 'admin' && partes[2] === 'cupones') return await sa.cupones(request, env, partes[3], partes[4]);
         if (p1 === 'admin' && partes[2] === 'plantilla-borrador') return await sa.plantillaBorrador(request, env);
         if (p1 === 'admin' && partes[2] === 'auto-borradores') return await sa.autoBorradores(request, env);
+        if (p1 === 'admin' && partes[2] === 'pedidos-cambio') return await adminPedidosCambio(env, request, url, partes[3]); // README (ronda 162)
         if (p1 === 'admin' && partes[2] === 'eventos' && !partes[3]) return await sa.eventos(request, env);
         if (p1 === 'admin' && partes[2] === 'eventos' && partes[3] && partes[4]) return await sa.accionEvento(request, env, partes[3], partes[4]);
         if (p1 === 'admin' && partes[2] === 'usuarios') return await sa.usuarios(request, env, partes[3]);
