@@ -20,6 +20,11 @@ lo personaliza en el panel y paga al publicar. Ver `README.md` (carpetas y cómo
 - **No pisar lo viejo**: las invitaciones de clientes del sistema anterior (`/boda/`, `/15/`, `/evento/`,
   `/nuevos-*`, `/mi-*`…), sus paneles (`panel.amoinvitar.com`) y los css/js viejos (`/css/snow_*.css`, `/js/*`, `/img/*`)
   siguen online. No crear archivos con esas rutas ni esos nombres.
+- **Links cortos de las invitaciones** (ronda 161, `src/lib/links.js`): `amoinvitar.com/<link>` va antes que la web. Una
+  página nueva de la web, una carpeta nueva en `public/` o una ruta nueva de un solo nombre quedan reservadas solas para
+  las invitaciones que vengan (`reservado()`), pero si una invitación ya publicada usa ese nombre, la tapa: antes de
+  crearla, mirar que no exista (`SELECT id FROM eventos WHERE slug = '<nombre>'`). Ninguna ruta nueva de la app debe ser
+  de un solo nombre sin sumarla a `RUTAS` en `src/lib/links.js`.
 - **Rutas de la app** (`/panel`, `/tienda`, `/api`, `/modelos`, `/comun`, `/mi-cuenta`, `/entrar`, `/demo`, `/std`…)
   van primero; la web nueva no las usa.
 

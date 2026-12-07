@@ -303,7 +303,7 @@ async function dominioPropio(env, request, url, emp) {
   const pe = /^\/(?:api\/panel|panel|vista)\/(ev_[\w-]+)(?:\/|$)/.exec(ruta);
   if (pe) { const evp = await almacenDe(env).evento(pe[1]); return evp && evp.empresaId === emp.id ? null : noExiste(); }
   // README (ronda 161): el link corto (dominio.com/juana-y-pedro) también, si la invitación es de esta empresa
-  const c = /^\/([a-z0-9-]{3,40})\/?$/.exec(ruta);
+  const c = /^\/([a-z0-9-]{3,60})\/?$/.exec(ruta);
   if (c) { const evc = await almacenDe(env).eventoCorto(c[1]); return evc && evc.empresaId === emp.id ? null : noExiste(); }
   const m = /^\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/.exec(ruta);
   if (!m) return ruta === '/' ? html(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escHtml(emp.nombre)}</title></head><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#333;text-align:center"><div>${emp.marca?.logo ? `<img src="${escHtml(emp.marca.logo)}" alt="" style="max-height:90px;max-width:70vw">` : ''}<h1 style="font-weight:500">${escHtml(emp.nombre)}</h1></div></body></html>`, 200, { 'x-robots-tag': 'noindex' }) : noExiste();
@@ -1856,7 +1856,7 @@ function proximamente(request, env, url) {
   if (getCookie(request, 'preview') === clave || SIEMPRE_ABIERTO.test(url.pathname)) return null;
   // Invitaciones publicadas (/<tipo>/<slug>): abiertas
   if (/^\/[a-z0-9-]+\/[a-z0-9-]+\/?$/.test(url.pathname) && !/^\/(tienda|panel|vista|entrar|mi-cuenta|admin|auth)\//.test(url.pathname)) return null;
-  if (/^\/[a-z0-9-]{3,40}\/?$/.test(url.pathname) && !reservado(url.pathname.replace(/\//g, ''))) return null; // README (ronda 161): link corto
+  if (/^\/[a-z0-9-]{3,60}\/?$/.test(url.pathname) && !reservado(url.pathname.replace(/\//g, ''))) return null; // README (ronda 161): link corto
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return json({ error: 'Próximamente' }, 503);
   return html(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Amo Invitar · Muy pronto</title>
 <link rel="stylesheet" href="/comun/fonts/google/great-vibes+jost.css"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#f6f5f3;color:#1f2421;font:17px/1.6 Jost,system-ui,sans-serif;padding:24px}img{width:min(280px,70vw);height:auto}h1{font:400 clamp(40px,8vw,64px)/1.1 'Great Vibes',cursive;color:#4e9c87;margin:24px 0 8px}a{color:#4e9c87}</style></head>
@@ -2053,7 +2053,7 @@ export default {
         if (r) return r;
       }
       // README (ronda 161): link corto de una invitación (amoinvitar.com/juana-y-pedro)
-      if (partes.length === 1 && /^[a-z0-9-]{3,40}$/.test(p0) && !reservado(p0) && (M === 'GET' || M === 'HEAD')) {
+      if (partes.length === 1 && /^[a-z0-9-]{3,60}$/.test(p0) && !reservado(p0) && (M === 'GET' || M === 'HEAD')) {
         const r = await publicada(env, url, request, null, p0, ctx);
         if (r) return r;
       }
@@ -2090,7 +2090,7 @@ export default {
     const nuevo = await sitioNuevo(env, request, url);
     if (nuevo) return nuevo;
     // README (ronda 161): un 404 en /<algo> puede ser un link corto que todavía no se publicó: que no quede en caché
-    const corto = partes.length === 1 && /^[a-z0-9-]{3,40}$/.test(p0) && !reservado(p0);
+    const corto = partes.length === 1 && /^[a-z0-9-]{3,60}$/.test(p0) && !reservado(p0);
     const sin404 = (r) => { if (!corto || r.status !== 404) return r; const h = new Headers(r.headers); h.set('cache-control', 'no-store'); return new Response(r.body, { status: 404, headers: h }); };
     if (env.LEGADO) { try { const v = await servirLegado(request, env, url); if (v) return sin404(v); } catch (e) { console.error('legado', e); } }
     // Lo demás es del sitio de siempre: en otro dominio (app.amoinvitar.com) se manda allá;
