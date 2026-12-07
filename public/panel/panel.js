@@ -886,21 +886,21 @@ function campoSlug(c, valor, alCambiar) {
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(revisar, 500); });
   mostrarSlugOcupado = (r) => { info.textContent = 'Ese link ya está ocupado. Opciones libres:'; info.className = 'estado-slug no'; chips.replaceChildren(...r.alternativas.map((x) => el('button', { type: 'button', onclick: () => { input.value = x; revisar(); } }, x))); };
   if (!valor) {
-    // Primera vez: proponer uno con los nombres
-    const n = datos.nombres || {};
-    const base = [n.a, n.b].filter(Boolean).join(' y ');
-    if (base) { input.value = base; setTimeout(revisar, 0); }
+    // Primera vez: el servidor propone uno libre con los nombres (README ronda 161: juana-y-pedro, martina-15, juan-40…)
+    api('/slug?s=').then((r) => { if (r?.pedido && !input.value) { input.value = r.pedido; revisar(); } }).catch(() => {});
   }
-  return el('div', {}, el('div', { class: 'slug' }, el('span', {}, String(c.prefijo || '').replace('amoinvitar.com', dominioInv())), input), info, chips);
+  return el('div', {}, el('div', { class: 'slug' }, el('span', {}, S.evento.linkCorto ? `${dominioInv()}/` : String(c.prefijo || '').replace('amoinvitar.com', dominioInv())), input), info, chips);
 }
 let mostrarSlugOcupado = () => {};
 // README (ronda 89): el dominio de las invitaciones (el propio del profesional Studio, si está activo)
 const dominioInv = () => S?.empresa?.host || 'amoinvitar.com';
+// README (ronda 161): las invitaciones nuevas van con el link corto (amoinvitar.com/juana-y-pedro); las publicadas antes, con el tipo
+const rutaTipo = () => (S?.evento?.linkCorto ? '' : `${S.evento.tipo}/`);
 
 // Lo que recibe un invitado según la opción elegida (con el primero de la lista, o un ejemplo)
 function ejemploAcceso() {
   const t = datos.acceso?.tipo || 'abierta';
-  const base = `${dominioInv()}/${S.evento.tipo}/${datos.slug || S.evento.slug || 'tu-link'}`;
+  const base = `${dominioInv()}/${rutaTipo()}${datos.slug || S.evento.slug || 'tu-link'}`;
   const i = (S.invitados || [])[0] || { nombre: 'Juan', codigo: 'juan-xk2p', pin: '4821' };
   const quien = String(i.nombre || 'Juan').split(' ')[0];
   const txt = {
@@ -1288,7 +1288,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
     case 'linkGrupo': {
       const clave = datos.previo?.clave;
       if (!clave) return el('p', { class: 'ayuda' }, 'El link del grupo aparece en unos segundos (al guardar).');
-      const link = `${dominioInv()}/${S.evento.tipo}/${datos.slug || S.evento.slug || 'tu-link'}?g=${clave}`;
+      const link = `${dominioInv()}/${rutaTipo()}${datos.slug || S.evento.slug || 'tu-link'}?g=${clave}`;
       return el('div', { class: 'link-std' },
         el('input', { type: 'text', readonly: true, value: link, onclick: (e) => e.target.select(), 'aria-label': tr(c.etiqueta) }),
         el('div', { class: 'link-std-botones' },

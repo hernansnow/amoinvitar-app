@@ -2,6 +2,7 @@
 //
 //   /demo/<modelo>?evento=&paquete=&pais=&sobre=no  demo de un modelo (sobre=no: ventana de bienvenida; limpia=1: sin sobre, ventana ni pie, para miniaturas)
 //   /<tipo>/<slug>[?inv=codigo]                  invitación publicada (con su seguridad)
+//   /<slug>[?inv=codigo]                         la misma, con el link corto (README ronda 161: src/lib/links.js)
 //   POST /acceso/<id>                             PIN de la pantalla de acceso
 //   GET  /acceso/<id>/dueno?k=<clave>             el dueño entra sin PIN ni link personal
 //   /panel/<id>?k=<clave>                         panel del cliente
@@ -23,6 +24,7 @@ import { propioDe, rutaPropia, leerPropio, servirPropio, conExtrasPropios, admin
 import { renderizar } from './motor/render.js';
 import { eventoDemo } from './datos/demos.js';
 import { almacenD1 } from './almacen.js';
+import { linkCorto, rutaInv, propuestas, reservado } from './lib/links.js'; // README (ronda 161)
 import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
@@ -300,6 +302,9 @@ async function dominioPropio(env, request, url, emp) {
   if (/^\/demo\/[a-z0-9-]+$/.test(ruta) && url.searchParams.get('marca') === 'no') return null;
   const pe = /^\/(?:api\/panel|panel|vista)\/(ev_[\w-]+)(?:\/|$)/.exec(ruta);
   if (pe) { const evp = await almacenDe(env).evento(pe[1]); return evp && evp.empresaId === emp.id ? null : noExiste(); }
+  // README (ronda 161): el link corto (dominio.com/juana-y-pedro) también, si la invitación es de esta empresa
+  const c = /^\/([a-z0-9-]{3,40})\/?$/.exec(ruta);
+  if (c) { const evc = await almacenDe(env).eventoCorto(c[1]); return evc && evc.empresaId === emp.id ? null : noExiste(); }
   const m = /^\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/.exec(ruta);
   if (!m) return ruta === '/' ? html(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escHtml(emp.nombre)}</title></head><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#333;text-align:center"><div>${emp.marca?.logo ? `<img src="${escHtml(emp.marca.logo)}" alt="" style="max-height:90px;max-width:70vw">` : ''}<h1 style="font-weight:500">${escHtml(emp.nombre)}</h1></div></body></html>`, 200, { 'x-robots-tag': 'noindex' }) : noExiste();
   // Una invitación: tiene que ser de esta empresa
@@ -392,9 +397,10 @@ async function saveTheDate(env, url, request, id) {
 }
 
 // ── Invitación publicada (con su seguridad) ───────────────────────────
+// README (ronda 161): sin tipo, es el link corto (/<link>)
 async function publicada(env, url, request, tipo, slug, ctx = null) {
   const almacen = almacenDe(env);
-  const ev = await almacen.eventoPorSlug(tipo, slug);
+  const ev = tipo ? await almacen.eventoPorSlug(tipo, slug) : await almacen.eventoCorto(slug);
   if (!ev || ev.estado !== 'publicado') return null;
   // README (ronda 31): pasado su plazo (según el plan, desde la fecha del evento) deja de verse
   if (vencido(ev)) return html(paginaVencida(nombresDe(ev.datos.nombres)), 410, { 'x-robots-tag': 'noindex' });
@@ -464,7 +470,7 @@ async function entrarDueno(env, request, url, id) {
   if (ev.estado !== 'publicado') return new Response(null, { status: 303, headers: { location: `/vista/${ev.id}${url.searchParams.get('k') ? `?k=${encodeURIComponent(url.searchParams.get('k'))}` : ''}` } });
   const inv = url.searchParams.get('inv') || '';
   return new Response(null, { status: 303, headers: {
-    location: `/${ev.tipo}/${ev.slug}${inv ? `?inv=${encodeURIComponent(inv)}` : ''}`,
+    location: `${rutaInv(ev)}${inv ? `?inv=${encodeURIComponent(inv)}` : ''}`,
     'set-cookie': await cookieAcceso(ev, DUENO, secretoDe(env)), 'cache-control': 'no-store' } });
 }
 
@@ -483,7 +489,7 @@ async function entrarConPin(env, request, id) {
   // README (ronda 98): el idioma elegido en la pantalla del PIN sigue (también en la invitación, si lo tiene)
   const lang = String(f.get('lang') || '').replace(/[^a-z-]/gi, '').slice(0, 5);
   const q = [inv ? `inv=${encodeURIComponent(inv)}` : '', lang ? `lang=${lang}` : ''].filter(Boolean).join('&');
-  const destino = `/${ev.tipo}/${ev.slug}${q ? `?${q}` : ''}`;
+  const destino = `${rutaInv(ev)}${q ? `?${q}` : ''}`;
   if (!cookie) return new Response(null, { status: 303, headers: { location: `${destino}${q ? '&' : '?'}error=1` } });
   return new Response(null, { status: 303, headers: { location: destino, 'set-cookie': cookie } });
 }
@@ -772,11 +778,14 @@ async function publicarEvento(env, request, ev) {
   if (faltan.length || !ev.slug) return { faltan };
   if (modoAcceso(ev) === 'pin' && !ev.datos.acceso?.pinPorInvitado && !/^\d{4}$/.test(ev.datos.acceso?.pin || '')) return { error: 'Falta el PIN' };
   // README (ronda 31): el vencimiento lo da el plan (src/vencimiento.js) y se recalcula siempre; aquí ya no se fija
+  // README (ronda 161): se publica con el link corto (amoinvitar.com/<link>) y queda así para siempre. Un borrador viejo
+  // con un link que ya no sirve corto (lo usa otra invitación, una página o el sitio viejo) sigue con /<tipo>/<link>.
+  if (ev.estado !== 'publicado' && linkCorto(ev)) ev.datos.linkCorto = !(await slugTomado(env, almacenDe(env), ev, ev.slug, ev.id));
   ev.estado = ['invitacion', 'std-web', 'compromiso-web'].includes(ev.producto) ? 'publicado' : 'en-diseno';
   await avisarDiseno(env, url, ev);
   await almacenDe(env).guardarEvento(ev);
   if (ev.estado === 'publicado') await albumAutomatico(env, ev, paisVisitante(request) || null); // README (ronda 98)
-  return { ok: true, estado: ev.estado, link: ev.estado === 'publicado' ? `${url.origin}/${ev.tipo}/${ev.slug}` : null };
+  return { ok: true, estado: ev.estado, link: ev.estado === 'publicado' ? `${url.origin}${rutaInv(ev)}` : null };
 }
 
 // README (ronda 98): álbum Classic de Albunear incluido en Deluxe. Solo con el plan Deluxe ya pagado (paquete 'deluxe':
@@ -982,8 +991,8 @@ const aSlug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀
 // README (ronda 31): un link nuevo no puede ser el de una invitación vieja de un cliente (las carpetas del sistema
 // anterior, como /boda/sofi-y-ale/): se mira en el bucket del sitio viejo o, si todavía no está, en el hosting
 const legadoVisto = new Map();
-async function slugDelLegado(env, tipo, slug) {
-  const k = `${tipo}/${slug}`;
+// README (ronda 161): k es '<tipo>/<link>' o, para el link corto, solo '<link>' (carpetas y páginas de la raíz del sitio viejo)
+async function slugDelLegado(env, k) {
   if (legadoVisto.has(k)) return legadoVisto.get(k);
   let ocupado = false;
   try {
@@ -991,30 +1000,43 @@ async function slugDelLegado(env, tipo, slug) {
     else if (env.ORIGEN_ANTIGUO && !env.MODO_LOCAL) {
       const pedir = (p) => fetch(new URL(p, env.ORIGEN_ANTIGUO), { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(2500) }).then((r) => r.status);
       // Si el hosting contesta 200 también a una carpeta inventada (página de error "blanda"), la prueba no sirve
-      if (!legadoVisto.has('_control')) legadoVisto.set('_control', (await pedir(`/${tipo}/no-existe-${Date.now()}/`)) === 200);
+      if (!legadoVisto.has('_control')) legadoVisto.set('_control', (await pedir(`/boda/no-existe-${Date.now()}/`)) === 200);
       ocupado = !legadoVisto.get('_control') && (await pedir(`/${k}/`)) === 200;
     }
   } catch { /* sin respuesta: no se bloquea */ }
   legadoVisto.set(k, ocupado);
   return ocupado;
 }
-const slugTomado = async (env, almacen, tipo, slug, id) => (await almacen.slugOcupado(tipo, slug, id)) || slugDelLegado(env, tipo, slug);
+// README (ronda 161): el link corto tiene que ser único entre todas las invitaciones y no chocar con la web ni con el sitio viejo
+async function slugTomado(env, almacen, ev, slug, id) {
+  if (!linkCorto(ev)) return (await almacen.slugOcupado(ev.tipo, slug, id)) || slugDelLegado(env, `${ev.tipo}/${slug}`);
+  return reservado(slug) || (await almacen.slugEnUso(slug, id)) || (await slugDelLegado(env, slug)) || slugDelLegado(env, `${ev.tipo}/${slug}`);
+}
 async function sugerirSlug(env, almacen, ev, pedido) {
-  const s = aSlug(pedido);
   const n = ev.datos.nombres || {};
-  const fecha = (ev.datos.celebracion?.inicio || ev.datos.std?.fecha || '').slice(0, 10);
-  const [a, m, d] = fecha.split('-');
   const A = aSlug(n.a), B = aSlug(n.b);
-  const ideas = [
-    s, a && `${s}-${a}`, d && `${s}-${+d}-${MESES[+m - 1]}`,
-    A && B && `${A}-y-${B}`, A && B && `${B}-y-${A}`, A && B && `${A}-${B}`, A && B && `${A}${B}`,
-    A && !B && `${A}-${ev.tipo === '15' ? 'mis-15' : ev.tipo}`, `${s}-${ev.tipo}`,
-  ].filter((x) => x && x.length >= 3);
+  let s = aSlug(pedido);
+  let ideas;
+  if (linkCorto(ev)) {
+    // README (ronda 161): juana-y-pedro, martina-15, juan-40… con el idioma de la invitación
+    ideas = [s, ...propuestas(ev), s && `${s}-${String(ev.datos.celebracion?.fecha || '').slice(0, 4)}`, s && `${s}-2`, s && `${s}-3`];
+  } else {
+    const fecha = (ev.datos.celebracion?.inicio || ev.datos.std?.fecha || '').slice(0, 10);
+    const [a, m, d] = fecha.split('-');
+    ideas = [
+      s, a && `${s}-${a}`, d && `${s}-${+d}-${MESES[+m - 1]}`,
+      A && B && `${A}-y-${B}`, A && B && `${B}-y-${A}`, A && B && `${A}-${B}`, A && B && `${A}${B}`,
+      A && !B && `${A}-${ev.tipo === '15' ? 'mis-15' : ev.tipo}`, `${s}-${ev.tipo}`,
+    ];
+  }
+  ideas = [...new Set(ideas.filter((x) => x && x.length >= 3 && !/^-|-$|^\d{4}$/.test(x)))];
   const libres = [];
-  for (const x of [...new Set(ideas)]) {
-    if (!(await slugTomado(env, almacen, ev.tipo, x, ev.id))) libres.push(x);
+  for (const x of ideas) {
+    if (!(await slugTomado(env, almacen, ev, x, ev.id))) libres.push(x);
     if (libres.length >= 5) break;
   }
+  // Sin nada escrito (primera vez): la primera propuesta libre
+  if (!s && libres.length) return { pedido: libres[0], disponible: true, alternativas: libres.slice(1, 4) };
   return { pedido: s, disponible: libres[0] === s, alternativas: libres.filter((x) => x !== s).slice(0, 4) };
 }
 
@@ -1124,7 +1146,7 @@ async function apiPanel(env, request, url, partes) {
     const nivelPanel = [ev.paquete, planPanel?.plan].includes('deluxe') ? 'deluxe' : [ev.paquete, planPanel?.plan].includes('premium') ? 'premium' : ev.paquete;
     const datosPanel = ev.producto === 'invitacion' ? interruptoresPlan(structuredClone(ev.datos), nivelPanel) : structuredClone(ev.datos);
     return json({
-      evento: { id: ev.id, producto: ev.producto, tipo: ev.tipo, tipoNombre: nombreTipo(ev.tipo), modelo: ev.modelo, paquete: ev.paquete, estado: ev.estado, slug: ev.slug, plural: esPlural(ev.tipo) },
+      evento: { id: ev.id, producto: ev.producto, tipo: ev.tipo, tipoNombre: nombreTipo(ev.tipo), modelo: ev.modelo, paquete: ev.paquete, estado: ev.estado, slug: ev.slug, plural: esPlural(ev.tipo), linkCorto: linkCorto(ev) },
       esquema, datos: origenAlbum(aplicarTipoAcceso(datosPanel)), textos: dic, faltan: faltantes(esquema, ev.datos),
       volvio: { dias: admin ? 0 : ausente, contacto: !!contacto?.email }, // README (ronda 83)
       // Textos de cada idioma adicional (para traducir en el panel)
@@ -1175,6 +1197,7 @@ async function apiPanel(env, request, url, partes) {
     if (ev.datos.vinculo) limpio.vinculo = ev.datos.vinculo; // README (ronda 52): de qué álbum de Albunear viene
     if (ev.datos.albunear) limpio.albunear = ev.datos.albunear; // README (ronda 52): el álbum Classic creado desde acá
     if (ev.datos.propio) limpio.propio = ev.datos.propio; // README (ronda 57): el diseño propio lo maneja el administrador
+    if ('linkCorto' in ev.datos) limpio.linkCorto = ev.datos.linkCorto; // README (ronda 161): con qué link se publicó
     for (const clase of ['std', 'agradecimiento']) {
       const prev = ev.datos[clase]?.tarjeta;
       if (prev?.generada && !admin) limpio[clase] = ev.datos[clase];
@@ -1190,7 +1213,7 @@ async function apiPanel(env, request, url, partes) {
     if (plAntes?.link && limpio.playlist && limpio.playlist.link === plAntes.link) for (const k of ['pistas', 'cantidad', 'minutos', 'nombre', 'leidoDe', 'leidoEn']) { if (k in plAntes) limpio.playlist[k] = plAntes[k]; else delete limpio.playlist[k]; }
     await leerSpotify(limpio);
     if (limpio.slug && limpio.slug !== ev.slug) {
-      if (await slugTomado(env, almacen, ev.tipo, limpio.slug, ev.id)) return json({ error: 'slug', ...(await sugerirSlug(env, almacen, ev, limpio.slug)) }, 409);
+      if (await slugTomado(env, almacen, ev, limpio.slug, ev.id)) return json({ error: 'slug', ...(await sugerirSlug(env, almacen, ev, limpio.slug)) }, 409);
       ev.slug = limpio.slug;
     }
     ev.datos = limpio;
@@ -1241,7 +1264,7 @@ async function apiPanel(env, request, url, partes) {
     if (ev.estado === 'publicado' && antes?.simple && !admin) return json({ error: 'La invitación ya está publicada y no se puede cambiar. Escríbenos por WhatsApp.' }, 400);
     // README (ronda 22): entre un modelo simple y uno completo el panel arranca de nuevo; quedan los nombres y la fecha
     if (!!antes?.simple !== !!elegido.simple) {
-      const d = ev.datos, quedan = { nombres: d.nombres, variante: d.variante, bautizo: d.bautizo, sweet16: d.sweet16, zonaHoraria: d.zonaHoraria, idiomas: d.idiomas, extras: d.extras, acceso: d.acceso,
+      const d = ev.datos, quedan = { linkCorto: d.linkCorto, nombres: d.nombres, variante: d.variante, bautizo: d.bautizo, sweet16: d.sweet16, zonaHoraria: d.zonaHoraria, idiomas: d.idiomas, extras: d.extras, acceso: d.acceso,
         celebracion: d.celebracion && { fecha: d.celebracion.fecha, hora: d.celebracion.hora }, ceremonia: d.ceremonia && { fecha: d.ceremonia.fecha, hora: d.ceremonia.hora } };
       ev.datos = JSON.parse(JSON.stringify(quedan));
     }
@@ -1676,7 +1699,7 @@ async function avisarDiseno(env, url, ev) {
   if ((d.enviado && !d.abierta) || (d.paleta?.modo !== 'cambiar' && d.tipografia?.modo !== 'cambiar')) return;
   const lineas = [
     `Evento: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.modelo} ${ev.paquete}`,
-    `Link: ${url.origin}/${ev.tipo}/${ev.slug}`,
+    `Link: ${url.origin}${rutaInv(ev)}`,
     `Panel: ${url.origin}/panel/${ev.id}?k=${ev.clave}`,
     d.paleta?.modo === 'cambiar' ? `Colores: ${(d.paleta.colores || []).map((c, i) => `${i + 1}) ${(typeof c === 'string' ? c : c?.color) || 'quitar'}`).join(' · ') || '(sin elegir)'}${d.paleta.notas ? ` · ${d.paleta.notas}` : ''}` : 'Colores: originales',
     d.tipografia?.modo === 'cambiar' ? `Tipografía: ${[d.tipografia.nombre, d.tipografia.otra && `otra: ${d.tipografia.otra}`].filter(Boolean).join(' · ') || '(sin indicar)'}` : 'Tipografía: original',
@@ -1833,6 +1856,7 @@ function proximamente(request, env, url) {
   if (getCookie(request, 'preview') === clave || SIEMPRE_ABIERTO.test(url.pathname)) return null;
   // Invitaciones publicadas (/<tipo>/<slug>): abiertas
   if (/^\/[a-z0-9-]+\/[a-z0-9-]+\/?$/.test(url.pathname) && !/^\/(tienda|panel|vista|entrar|mi-cuenta|admin|auth)\//.test(url.pathname)) return null;
+  if (/^\/[a-z0-9-]{3,40}\/?$/.test(url.pathname) && !reservado(url.pathname.replace(/\//g, ''))) return null; // README (ronda 161): link corto
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return json({ error: 'Próximamente' }, 503);
   return html(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Amo Invitar · Muy pronto</title>
 <link rel="stylesheet" href="/comun/fonts/google/great-vibes+jost.css"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#f6f5f3;color:#1f2421;font:17px/1.6 Jost,system-ui,sans-serif;padding:24px}img{width:min(280px,70vw);height:auto}h1{font:400 clamp(40px,8vw,64px)/1.1 'Great Vibes',cursive;color:#4e9c87;margin:24px 0 8px}a{color:#4e9c87}</style></head>
@@ -2028,6 +2052,11 @@ export default {
         const r = await publicada(env, url, request, p0, p1, ctx);
         if (r) return r;
       }
+      // README (ronda 161): link corto de una invitación (amoinvitar.com/juana-y-pedro)
+      if (partes.length === 1 && /^[a-z0-9-]{3,40}$/.test(p0) && !reservado(p0) && (M === 'GET' || M === 'HEAD')) {
+        const r = await publicada(env, url, request, null, p0, ctx);
+        if (r) return r;
+      }
     } catch (err) {
       if (err instanceof HttpError) {
         return p0 === 'api' || request.method !== 'GET' ? json({ error: err.message, ...err.extra }, err.status) : html(err.message, err.status);
@@ -2060,7 +2089,10 @@ export default {
     // cuando está su bucket (LEGADO)
     const nuevo = await sitioNuevo(env, request, url);
     if (nuevo) return nuevo;
-    if (env.LEGADO) { try { const v = await servirLegado(request, env, url); if (v) return v; } catch (e) { console.error('legado', e); } }
+    // README (ronda 161): un 404 en /<algo> puede ser un link corto que todavía no se publicó: que no quede en caché
+    const corto = partes.length === 1 && /^[a-z0-9-]{3,40}$/.test(p0) && !reservado(p0);
+    const sin404 = (r) => { if (!corto || r.status !== 404) return r; const h = new Headers(r.headers); h.set('cache-control', 'no-store'); return new Response(r.body, { status: 404, headers: h }); };
+    if (env.LEGADO) { try { const v = await servirLegado(request, env, url); if (v) return sin404(v); } catch (e) { console.error('legado', e); } }
     // Lo demás es del sitio de siempre: en otro dominio (app.amoinvitar.com) se manda allá;
     // en el mismo dominio se pide al hosting actual sin que el visitante lo note
     if (env.ORIGEN_ANTIGUO) {
@@ -2070,9 +2102,9 @@ export default {
         if (url.pathname === '/') return Response.redirect(new URL('/crear-invitacion', url.origin).href, 302);
         return Response.redirect(viejo.href, 302);
       }
-      return fetch(new Request(viejo, request));
+      return sin404(await fetch(new Request(viejo, request)));
     }
-    return html('No encontrado', 404);
+    return sin404(html('No encontrado', 404));
   },
 };
 

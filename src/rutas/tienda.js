@@ -9,6 +9,7 @@
 //
 // Los precios de lista están en euros (src/catalogo.js) y se cobran en la moneda del visitante.
 import { json, readJson, isEmail, str, randomId, now, HttpError, getCookie, cookie, isSecureRequest } from '../lib/util.js';
+import { rutaInv } from '../lib/links.js'; // README (ronda 161)
 import { CURRENCIES, currencyForCountry, getRates, priceIn, isZeroDecimal, promoPara, promosVigentes, categoriaDeTipo, PLANES_PROMO, claveDePromo, aplicaDe, cargarConfig, paisFiscal, convertirSimple } from '../lib/fx.js';
 import { formatMoney } from '../lib/dinero.js';
 import { methodsFor, transferInfo, createMpPreference, findMpApproved, getMpPayment } from '../lib/pagos.js';
@@ -480,7 +481,7 @@ export async function confirmar(request, env) {
     importe: p.importe ? formatMoney(p.importe, p.moneda) : null,
     transferencia: p.medio === 'transferencia' && p.estado !== 'pagado' ? transferInfo(env, p.moneda) : null,
     panel: mismo && ev ? `/panel/${ev.id}?k=${ev.clave}${p.tipo === 'recuerdo' ? '#recuerdo' : ''}` : null,
-    link: p.tipo === 'borrador' && ev?.estado === 'publicado' ? `/${ev.tipo}/${ev.slug}` : null,
+    link: p.tipo === 'borrador' && ev?.estado === 'publicado' ? rutaInv(ev) : null,
     // README (ronda 73): «Ver la invitación» del comprador entra como dueño (con lista de invitados o PIN no lo bloquea)
     linkDueno: mismo && p.tipo === 'borrador' && ev?.estado === 'publicado' ? `/acceso/${ev.id}/dueno?k=${ev.clave}` : null,
     // README (ronda 78): Deluxe con la sección «Álbum QR» (de Albunear) y el álbum sin crear: «Activar álbum QR gratis»

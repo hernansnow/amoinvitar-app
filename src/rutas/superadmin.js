@@ -25,6 +25,7 @@ import { verifactuMode, sendPending } from '../lib/verifactu.js';
 import { cumplirPedido, ordenParaFactura } from './tienda.js';
 import { venceEvento, fechaEvento } from '../vencimiento.js';
 import { idiomaPara, recordarIdioma } from '../lib/idioma-mail.js'; // README (ronda 118)
+import { rutaInv, rutaDeFila, linkCorto, reservado } from '../lib/links.js'; // README (ronda 161)
 
 const POR_PAGINA = 40;
 const sitio = (env, request) => String(env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
@@ -243,7 +244,7 @@ export async function eventos(request, env) {
     const pais = valido(d.paisAlta) || valido(e.pais_pedido) || valido(e.pais_cliente) || valido(paisDeZona(d.zonaHoraria));
     return { id: e.id, producto: e.producto, tipo: e.tipo, modelo: e.modelo, paquete: e.paquete, estado: e.estado, slug: e.slug, nombres: nombresDe(d), fecha: fechaEvento(d) || null,
       vence: venceEvento({ ...e, datos: d }), venceManual: e.vence || null, clientes: e.clientes || '', empresa: e.empresa || null, respuestas: e.respuestas, extras: d.extras || [], albumRegalo: !!d.album?.regalo /* README (ronda 108) */, recuerdo: Object.keys(d.recuerdo || {}).filter((k) => ['pdf', 'web', 'online'].includes(k)), // README (ronda 95)
-      link: e.estado === 'publicado' && e.slug ? `/${e.tipo}/${e.slug}` : null, actualizado: e.actualizado, creado: e.creado,
+      link: e.estado === 'publicado' && e.slug ? rutaDeFila(e) : null, actualizado: e.actualizado, creado: e.creado,
       pais, paisEstimado: !valido(d.paisAlta) && !valido(e.pais_pedido) && !valido(e.pais_cliente), pagado: e.pagado ? new Date(e.pagado * 1000).toISOString() : null,
       idioma: claveMail(e.idioma_cli || d.variante),
       ingreso: e.ingreso || null, mails, contacto,
@@ -329,6 +330,8 @@ export async function accionEvento(request, env, id, accion) {
     const nuevo = b.estado === 'borrador' ? 'borrador' : b.estado === 'publicado' ? 'publicado' : null;
     if (!nuevo) throw new HttpError(400, 'Estado desconocido');
     if (nuevo === 'publicado' && !ev.slug) throw new HttpError(409, 'Falta el link (slug): se carga en el panel de la invitación');
+    // README (ronda 161): si el link ya no sirve corto (otra invitación o una página de la web), sigue con /<tipo>/<link>
+    if (nuevo === 'publicado' && ev.datos.linkCorto === true && ev.estado !== 'publicado' && (reservado(ev.slug) || await alm.slugEnUso(ev.slug, ev.id))) ev.datos.linkCorto = false;
     ev.estado = nuevo;
     await alm.guardarEvento(ev);
     await registrar(env, u, 'evento.estado', objeto, { estado: nuevo });
@@ -379,12 +382,14 @@ export async function accionEvento(request, env, id, accion) {
   if (accion === 'slug') {
     const s = str(b.slug, 60).toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(s)) throw new HttpError(400, 'El link usa letras, números y guiones (3 a 60)');
+    // README (ronda 161): el link corto es único entre todas las invitaciones y no puede ser una página de la web
+    if (linkCorto(ev) && (reservado(s) || await alm.slugEnUso(s, ev.id))) throw new HttpError(409, 'Ese link ya está en uso');
     const otro = await alm.eventoPorSlug(ev.tipo, s);
     if (otro && otro.id !== ev.id) throw new HttpError(409, 'Ese link ya está en uso');
     const antes = ev.slug; ev.slug = s;
     await alm.guardarEvento(ev);
     await registrar(env, u, 'evento.slug', objeto, { de: antes, a: s });
-    return json({ ok: true, link: `/${ev.tipo}/${s}` });
+    return json({ ok: true, link: rutaInv(ev) });
   }
   if (accion === 'cliente') {
     const email = str(b.email, 150).toLowerCase();
@@ -413,7 +418,7 @@ export async function usuarios(request, env, id) {
     const evs = await q('SELECT e.id, e.tipo, e.modelo, e.paquete, e.estado, e.slug, e.datos, a.rol FROM eventos e JOIN accesos_evento a ON a.evento_id = e.id WHERE a.usuario_id = ? ORDER BY e.actualizado DESC LIMIT 100', u.id);
     const peds = await q('SELECT id, numero, medio, moneda, importe, estado, creado, detalle FROM pedidos WHERE usuario_id = ? OR email = ? ORDER BY creado DESC LIMIT 100', u.id, u.email);
     const emp = await q('SELECT e.id, e.nombre, m.rol FROM miembros m JOIN empresas e ON e.id = m.empresa_id WHERE m.usuario_id = ?', u.id);
-    return json({ usuario: u, eventos: evs.map((e) => ({ id: e.id, tipo: e.tipo, modelo: e.modelo, paquete: e.paquete, estado: e.estado, rol: e.rol, nombres: nombresDe(JSON.parse(e.datos || '{}')), link: e.estado === 'publicado' && e.slug ? `/${e.tipo}/${e.slug}` : null })),
+    return json({ usuario: u, eventos: evs.map((e) => ({ id: e.id, tipo: e.tipo, modelo: e.modelo, paquete: e.paquete, estado: e.estado, rol: e.rol, nombres: nombresDe(JSON.parse(e.datos || '{}')), link: e.estado === 'publicado' && e.slug ? rutaDeFila(e) : null })),
       pedidos: peds.map((p) => { let d = {}; try { d = JSON.parse(p.detalle); } catch { /* sin detalle */ } return { id: p.id, numero: p.numero, medio: p.medio, moneda: p.moneda, importe: p.importe, estado: p.estado, creado: p.creado, producto: d.nombre }; }), empresas: emp });
   }
   const t = str(url.searchParams.get('q'), 80), pag = Math.max(0, parseInt(url.searchParams.get('pagina'), 10) || 0);

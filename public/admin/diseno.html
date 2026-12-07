@@ -321,7 +321,7 @@
     var main = $('#main'); main.replaceChildren();
     // README (ronda 92): la Save The Date web a medida se ve en /std/<evento>
     var vista = D.vista || '/vista/' + e.id + '?k=' + encodeURIComponent(e.clave) + '&propio=1';
-    var publica = D.publica !== undefined ? D.publica : e.slug ? '/' + e.tipo + '/' + e.slug : null;
+    var publica = D.publica !== undefined ? D.publica : e.slug ? '/' + e.tipo + '/' + e.slug : null; // README (ronda 161): el servidor ya manda la dirección (corta o con el tipo)
 
     // Estado
     main.append(el('section', { class: 'tarjeta' }, [

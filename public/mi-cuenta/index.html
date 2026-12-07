@@ -125,7 +125,7 @@
           var estado = e.pagoPendiente ? el('span', { class: 'estado pendiente' }, 'Pago pendiente') : yaVencio ? el('span', { class: 'estado vencido' }, 'Finalizada') : el('span', { class: 'estado ' + e.estado }, ESTADOS[e.estado] || e.estado);
           if (e.vence && !yaVencio) detalle += ' · Online hasta el ' + e.vence.slice(0, 10).split('-').reverse().join('/');
           var acciones = el('div', { class: 'acciones-evento' }, [
-            e.estado === 'publicado' && e.slug ? el('a', { class: 'btn btn-sec', href: '/' + e.tipo + '/' + e.slug, target: '_blank', rel: 'noopener', title: 'Ver la invitación publicada' }, 'Ver') : null,
+            e.estado === 'publicado' && e.slug ? el('a', { class: 'btn btn-sec', href: e.ruta || '/' + e.tipo + '/' + e.slug, target: '_blank', rel: 'noopener', title: 'Ver la invitación publicada' }, 'Ver') : null,
             el('a', { class: 'btn', href: '/panel/' + e.id, title: 'Abrir el panel para editar' }, 'Editar'),
             e.puedeEliminar ? (function () { var b = el('button', { type: 'button', class: 'btn btn-borrar', title: 'Eliminar definitivamente esta invitación' }, 'Eliminar'); b.addEventListener('click', function () { pedirEliminar(e, titulo); }); return b; })() : null,
           ]);

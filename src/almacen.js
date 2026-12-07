@@ -26,7 +26,13 @@ export function almacenD1(env) {
     async slugOcupado(tipo, slug, excepto) {
       return !!(await db.prepare('SELECT 1 FROM eventos WHERE tipo = ? AND slug = ? AND id != ?').bind(tipo, slug, excepto || '').first());
     },
+    // README (ronda 161): links cortos (amoinvitar.com/<link>): únicos entre todas las invitaciones
+    async slugEnUso(slug, excepto) { return !!(await db.prepare('SELECT 1 FROM eventos WHERE slug = ? AND id != ?').bind(slug, excepto || '').first()); },
+    async eventoCorto(slug) { return fila(await db.prepare("SELECT * FROM eventos WHERE slug = ? AND json_extract(datos, '$.linkCorto') = 1").bind(slug).first()); },
     async guardarEvento(e) {
+      // README (ronda 161): toda invitación que se guarda sin estar publicada pasa al link corto (amoinvitar.com/<link>);
+      // las publicadas antes de este cambio no tienen la marca y siguen con /<tipo>/<link>
+      if (e.estado !== 'publicado' && e.datos && e.datos.linkCorto === undefined) e.datos.linkCorto = true;
       const ahora = new Date().toISOString();
       await db.prepare(`INSERT INTO eventos (id, producto, tipo, slug, modelo, paquete, a_medida, estado, clave_panel, empresa_id, datos, vence, creado, actualizado)
         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)

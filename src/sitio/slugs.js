@@ -121,3 +121,11 @@ export function paginaDe(slug) {
   if (m && MODELO_PREFIJO.includes(m[1]) && m[1] !== 'invitacion') return `invitacion-${m[2]}`;
   return null;
 }
+
+// README (ronda 161): todos los nombres de páginas de la web (internos y traducidos), para que un link corto de invitación no los use
+export function todosLosSlugsWeb() {
+  paginaDe('x'); // arma la tabla inversa
+  const todos = new Set([...INTERNAS(), ...INVERSA.keys(), 'index', 'sweet16', 'disenos', 'mis15']);
+  for (const x of [...todos]) if (x.includes('/')) { todos.delete(x); todos.add(x.split('/')[0]); }
+  return [...todos];
+}

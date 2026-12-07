@@ -25,6 +25,7 @@ import { transferInfo } from '../lib/pagos.js';
 import { getInvoice, invoiceUrl } from '../lib/facturas.js';
 import { extrasDe, COMPLEMENTOS_PRO, duoVigente } from '../pro/extras.js';
 import { idiomaPara, recordarIdioma } from '../lib/idioma-mail.js'; // README (ronda 118)
+import { rutaDeFila } from '../lib/links.js'; // README (ronda 161)
 
 const sitio = (env, request) => String(env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
 const pais = (request) => request.cf?.country || request.headers.get('cf-ipcountry') || null;
@@ -126,7 +127,7 @@ async function resumen(request, env, c) {
     const d = JSON.parse(f.datos || '{}');
     const m = buscarModelo(f.modelo);
     return { id: f.id, nombres: nombresDe(d), tipo: f.tipo, tipoNombre: TIPOS_EVENTO.find((t) => t.id === f.tipo)?.nombre || f.tipo, modelo: m ? nombreModelo(m, f.tipo) : f.modelo,
-      paquete: f.paquete, estado: f.estado, link: f.estado === 'publicado' && f.slug ? `/${f.tipo}/${f.slug}` : null, vence: f.vence, fecha: d.celebracion?.fecha || d.ceremonia?.fecha || null,
+      paquete: f.paquete, estado: f.estado, link: f.estado === 'publicado' && f.slug ? rutaDeFila(f) : null, vence: f.vence, fecha: d.celebracion?.fecha || d.ceremonia?.fecha || null,
       respuestas: f.respuestas, invitados: f.invitados, creditoUsado: !!d.empresa?.credito, clientePublica: !!d.empresa?.clientePublica,
       duo: !!d.empresa?.duo, duoPedido: !!d.empresa?.duoPedido, // README (ronda 122)
       demo: !!d.empresa?.demo, demoHasta: d.empresa?.demoHasta || null, demoFin: d.empresa?.demoFin || null, // README (ronda 128)

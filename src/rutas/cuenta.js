@@ -14,6 +14,7 @@ import { TIPOS_EVENTO, MODELOS, nombreModelo } from '../modelos.js';
 import { venceEvento } from '../vencimiento.js';
 import { empresasDe } from '../pro/empresa.js';
 import { idiomaPara, recordarIdioma, idiomaDeRequest } from '../lib/idioma-mail.js'; // README (ronda 118)
+import { rutaDeFila } from '../lib/links.js'; // README (ronda 161)
 
 const sitio = (env, request) => String(env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
 const pais = (request) => request.cf?.country || request.headers.get('cf-ipcountry') || null;
@@ -81,7 +82,7 @@ export async function cuenta(request, env) {
     empresas: (await empresasDe(env, u.id).catch(() => [])).map((e) => ({ id: e.id, nombre: e.nombre })),
     eventos: eventos.map((e) => ({
       id: e.id, producto: e.producto, tipo: e.tipo, tipoNombre: TIPOS_EVENTO.find((t) => t.id === e.tipo)?.nombre || null,
-      modeloNombre: (() => { const m = MODELOS.find((x) => x.id === e.modelo); return m ? nombreModelo(m, e.tipo) : null; })(), modelo: e.modelo, paquete: e.paquete, estado: e.estado, slug: e.slug,
+      modeloNombre: (() => { const m = MODELOS.find((x) => x.id === e.modelo); return m ? nombreModelo(m, e.tipo) : null; })(), modelo: e.modelo, paquete: e.paquete, estado: e.estado, slug: e.slug, ruta: rutaDeFila(e),
       nombres: [e.datos.nombres?.a, e.datos.nombres?.b].filter(Boolean).join(' & '),
       fecha: (e.datos.celebracion?.inicio || e.datos.std?.fecha || '').slice(0, 10),
       pagoPendiente: pendientes.some((p) => p.evento_id === e.id),

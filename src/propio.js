@@ -23,6 +23,7 @@ import { requiereAdmin } from './rutas/admin.js';
 import { almacenD1 } from './almacen.js';
 import { MODELOS } from './modelos.js';
 import { HttpError } from './lib/util.js';
+import { rutaInv } from './lib/links.js';
 
 const PREFIJO = (id) => `propio/${id}/`;
 const ID_OK = /^ev_[a-z0-9]+$/i;
@@ -281,7 +282,7 @@ export async function adminPropio(request, env, id, sub) {
         // README (ronda 92): Save The Date web a medida (complemento «std» o suelta): se ve en /std/<evento>
         std: stdWeb, parte: std ? 'std' : 'medida', base: baseDefecto },
       vista: stdWeb ? `/std/${ev.id}?k=${encodeURIComponent(ev.clave)}&propio=1` : `/vista/${ev.id}?k=${encodeURIComponent(ev.clave)}&propio=1`,
-      publica: stdWeb ? `/std/${ev.id}` : ev.slug ? `/${ev.tipo}/${ev.slug}` : null,
+      publica: stdWeb ? `/std/${ev.id}` : ev.slug ? rutaInv(ev) : null, // README (ronda 161)
       propio: p, archivos, modelos: disponibles,
       // Lo que pidió el cliente (complemento «Cambios de diseño») y su idea para el diseño a medida
       // README (ronda 91): en a medida y corporativo, la idea del cliente está en «brief» (colores, tipografía, imágenes…):
