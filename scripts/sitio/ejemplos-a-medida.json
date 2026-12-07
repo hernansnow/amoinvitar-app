@@ -5,16 +5,56 @@
     "texto": "Diseños creados desde cero, con la identidad, la historia y el estilo de cada evento.",
     "ejemplos": [
       {
-        "nombre": "Invitación a medida 1",
-        "img": "/web/img/ejemplos/inv-1.webp"
+        "nombre": "Dana y Euge",
+        "img": "/web/img/ejemplos/inv-dana-y-euge-marco.webp"
       },
       {
-        "nombre": "Invitación a medida 2",
-        "img": "/web/img/ejemplos/inv-2.webp"
+        "nombre": "Sabri 40",
+        "img": "/web/img/ejemplos/inv-sabri-40-marco.webp"
       },
       {
-        "nombre": "Invitación a medida 3",
-        "img": "/web/img/ejemplos/inv-3.webp"
+        "nombre": "Inés",
+        "img": "/web/img/ejemplos/inv-ines-marco.webp"
+      },
+      {
+        "nombre": "Agus y Juli",
+        "img": "/web/img/ejemplos/inv-agus-y-juli-marco.webp"
+      },
+      {
+        "nombre": "Martina",
+        "img": "/web/img/ejemplos/inv-martina-marco.webp"
+      },
+      {
+        "nombre": "Flor y Maxi",
+        "img": "/web/img/ejemplos/inv-flor-y-maxi-marco.webp"
+      },
+      {
+        "nombre": "60 años en la cancha",
+        "img": "/web/img/ejemplos/inv-60-anos-en-la-cancha-marco.webp"
+      },
+      {
+        "nombre": "Alma",
+        "img": "/web/img/ejemplos/inv-alma-marco.webp"
+      },
+      {
+        "nombre": "Mari y Ariel",
+        "img": "/web/img/ejemplos/inv-mari-y-ariel-marco.webp"
+      },
+      {
+        "nombre": "Baltazar",
+        "img": "/web/img/ejemplos/inv-baltazar-marco.webp"
+      },
+      {
+        "nombre": "Vanesa",
+        "img": "/web/img/ejemplos/inv-vanesa-marco.webp"
+      },
+      {
+        "nombre": "Andrea y Juan",
+        "img": "/web/img/ejemplos/inv-andrea-y-juan-marco.webp"
+      },
+      {
+        "nombre": "Faustina",
+        "img": "/web/img/ejemplos/inv-faustina-marco.webp"
       }
     ]
   },
