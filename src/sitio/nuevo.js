@@ -22,6 +22,7 @@
 import { getCookie, cookie, isSecureRequest } from '../lib/util.js';
 import { SEDES, NEUTRA, sedeDePais, sedeDeCarpeta, sedePorIdioma, ogLocale } from './variantes.js';
 import { MODELOS } from '../modelos.js';
+import { slugDe, paginaDe } from './slugs.js';
 
 const SITIO = 'https://amoinvitar.com';
 const RESERVADAS = /^\/(api|panel|tienda|modelos|comun|mi-cuenta|entrar|ayuda|auth|media|demo|std|vista|acceso|mesa|puerta|factura|admin|empresa|sitio)(\/|$)/;
@@ -70,7 +71,8 @@ function demoVieja(pagina) {
 }
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const urlDe = (sede, pagina) => `${SITIO}${sede.carpeta}/${pagina === 'index' ? '' : pagina}`;
+// README (ronda 160): con el nombre de la página en el idioma y el país de la carpeta (src/sitio/slugs.js)
+const urlDe = (sede, pagina) => `${SITIO}${sede.carpeta}/${pagina === 'index' ? '' : slugDe(sede, pagina)}`;
 const idiomaDe = (sede) => sede.clave.split('-')[0];
 // «En toda España: Madrid, Barcelona…» en el idioma de la página
 function zona(sede) {
@@ -116,7 +118,9 @@ function componer(html, sede, pagina, { legal = false, monedaRaiz = '' } = {}) {
     `<link rel="alternate" hreflang="x-default" href="${urlDe(NEUTRA, pagina)}">`].join('\n');
   const pieZona = z ? `${PIE_ZONA[idiomaDe(sede)] || PIE_ZONA.es} · ${z}` : '';
   return html
-    .replace(/<html lang="[^"]*"/, `<html lang="${sede.lang}"`)
+    // README (ronda 160): los links internos con el nombre de cada página en el idioma de la carpeta
+    .replace(/href="\{\{R\}\}\/([a-z0-9][a-z0-9/-]*)/g, (m, p) => `href="{{R}}/${slugDe(sede, p.replace(/\/$/, ''))}`)
+    .replace(/<html lang="[^"]*"/, `<html lang="${sede.lang}"${/^crear-invitacion-para-/.test(pagina) ? ` data-crear-evento="${esc(pagina.slice(22))}"` : ''}`)
     .replace('</title>', `${esc(sufijo)}</title>`)
     .replace(/(<meta property="og:title" content=")([^"]*)"/, (m, a, t) => `${a}${t}${esc(sufijo)}"`)
     .replace(/(<meta name="description" content=")([^"]*)"/, (m, a, t) => `${a}${t}${z ? ' ' + esc(z) : ''}"`)
@@ -160,7 +164,7 @@ export async function sitioNuevo(env, request, url) {
   if (url.pathname === '/sitemap.xml' || url.pathname === '/sitemap_index.xml') return env.ASSETS.fetch(new Request(new URL('/sitio/sitemap.xml', url.origin), request));
   if (url.pathname === '/robots.txt') return principal ? env.ASSETS.fetch(new Request(new URL('/sitio/robots.txt', url.origin), request)) : new Response('User-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain' } });
 
-  const { sede, pagina: pagina0 } = partir(url.pathname);
+  let { sede, pagina: pagina0 } = partir(url.pathname);
   // Archivos de la web (css, js, imágenes): siempre de /web/…
   if (/\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith('.html')) {
     if (sede !== NEUTRA) return null;
@@ -170,20 +174,27 @@ export async function sitioNuevo(env, request, url) {
   // README (ronda 44): Haití y San Vicente ya no tienen carpeta: a la versión internacional
   { const hv = /^\/(ht|vc)(\/.*)?$/.exec(url.pathname); if (hv) return ir(`${hv[2] || '/'}${url.search}`); }
   // README (ronda 43): la tienda vieja de WordPress (/store/…, /ar/store/…) se cerró: a los precios del país
-  if (/^(store|tienda-vieja)(\/|$)/.test(pagina0)) return ir(`${sede.carpeta}/precios`);
+  if (/^(store|tienda-vieja)(\/|$)/.test(pagina0)) return ir(`${sede.carpeta}/${slugDe(sede, 'precios')}`);
   // Nombres viejos y la demo vieja de cada país
   const primera = pagina0.split('/')[0];
-  if (primera in REDIRECCIONES && pagina0 === primera) return ir(`${sede.carpeta}/${REDIRECCIONES[primera]}${url.search}`);
+  if (primera in REDIRECCIONES && pagina0 === primera) return ir(`${sede.carpeta}/${slugDe(sede, REDIRECCIONES[primera])}${url.search}`);
+  // README (ronda 160): el nombre de la página en el idioma de la carpeta. Con cualquier otro nombre conocido (el de siempre en
+  // español o el de otro idioma, como queda al cambiar de país en el selector) se redirige para siempre (301) al de esta carpeta.
+  {
+    const real = paginaDe(pagina0) || pagina0, bien = slugDe(sede, real);
+    if (bien !== pagina0) return ir(`${sede.carpeta}/${bien}${url.search}`);
+    pagina0 = real;
+  }
   if (sede !== NEUTRA) { const d = demoVieja(pagina0); if (d) return ir(d); }
   if (soloEspanol(pagina0) && !sede.clave.startsWith('es')) return ir(`/${pagina0}${url.search}`);
-  if (soloIngles(pagina0) && sede.clave !== 'en') return ir(`${sede.carpeta}/mis15${url.search}`);
-  if (pagina0 === 'crear-invitacion-para-sweet16' && sede.clave !== 'en') return ir(`${sede.carpeta}/crear-invitacion-para-15-anos${url.search}`);
+  if (soloIngles(pagina0) && sede.clave !== 'en') return ir(`${sede.carpeta}/${slugDe(sede, 'mis15')}${url.search}`);
+  if (pagina0 === 'crear-invitacion-para-sweet16' && sede.clave !== 'en') return ir(`${sede.carpeta}/${slugDe(sede, 'crear-invitacion-para-15-anos')}${url.search}`);
   // Las legales son las mismas para todos (en /info/…)
   // README (ronda 46): las legales en español son las mismas para todos (/info/…); en los otros idiomas, en la carpeta del país
   // README (ronda 47): en un país donde la web también está en otro idioma (Estados Unidos: inglés), las legales salen en ese idioma
   if (pagina0.startsWith('info/') && sede !== NEUTRA && sede.clave.startsWith('es')) {
     const otra = sede.pais && SEDES.find((s) => s.pais === sede.pais && !s.clave.startsWith('es'));
-    return ir(`${otra ? otra.carpeta : ''}/${pagina0}${url.search}`);
+    return ir(`${otra ? otra.carpeta : ''}/${slugDe(otra || NEUTRA, pagina0)}${url.search}`);
   }
   // /crear-invitacion-para-<evento> es la misma página que /crear-invitacion (con el evento ya elegido)
   const archivo = /^crear-invitacion-para-[a-z0-9-]+$/.test(pagina0) ? 'crear-invitacion' : pagina0;
@@ -196,7 +207,7 @@ export async function sitioNuevo(env, request, url) {
   }
   if (html == null) return null; // lo que no es de la web nueva sigue al sitio viejo
   // Direcciones con una sola forma: sin «.html» y sin barra al final (salvo la carpeta del país: /ar/)
-  const forma = `${sede.carpeta}/${pagina0 === 'index' ? '' : pagina0}`;
+  const forma = `${sede.carpeta}/${pagina0 === 'index' ? '' : slugDe(sede, pagina0)}`;
   if (url.pathname !== forma) return ir(forma + url.search);
 
   // Idioma automático (solo personas y fuera de las legales): a la carpeta de su país
@@ -206,7 +217,7 @@ export async function sitioNuevo(env, request, url) {
   if (persona && !legal && !url.searchParams.has('sin-redireccion')) {
     const pref = preferida(request);
     if (sede === NEUTRA && pref && pref.carpeta) {
-      const h = new Headers({ location: new URL(`${pref.carpeta}/${pagina0 === 'index' ? '' : pagina0}${url.search}`, url.origin).href, 'cache-control': 'private, no-store', vary: 'Cookie' });
+      const h = new Headers({ location: new URL(`${pref.carpeta}/${pagina0 === 'index' ? '' : slugDe(pref, pagina0)}${url.search}`, url.origin).href, 'cache-control': 'private, no-store', vary: 'Cookie' });
       for (const c of cookiesSede(pref, request)) h.append('set-cookie', c);
       return new Response(null, { status: 302, headers: h });
     }

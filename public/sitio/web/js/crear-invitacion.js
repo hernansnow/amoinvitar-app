@@ -355,7 +355,8 @@
     var fijo = evento(caja.getAttribute('data-evento') || '') || (permitidos.length === 1 ? permitidos[0] : null);
     var conSelector = !fijo;
     var enPagina = permitidos.length > 1;
-    var desdeUrl = (location.pathname.match(/crear-invitacion-para-([a-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('evento');
+    // README (ronda 160): con la dirección en otro idioma (/us/en/create-invitation-wedding) el Worker avisa el evento en data-crear-evento
+    var desdeUrl = document.documentElement.getAttribute('data-crear-evento') || (location.pathname.match(/crear-invitacion-para-([a-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('evento');
     var ev = fijo || (enPagina ? permitidos[0] : evento(desdeUrl)) || null;
     var tabActiva = (location.hash.match(/^#(web|std|adicional)$/) || [])[1] || 'web';
 
