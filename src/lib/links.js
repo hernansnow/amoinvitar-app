@@ -74,7 +74,8 @@ export function propuestas(ev) {
 const RUTAS = ['a', 'acceso', 'admin', 'album', 'album-recursos', 'api', 'auth', 'ayuda', 'baja', 'comun', 'demo', 'empresa', 'empresa-demos', 'entrar',
   'factura', 'lore', 'media', 'medida', 'mesa', 'mi-cuenta', 'momentos', 'muestrario', 'pagar', 'panel', 'propio', 'puerta', 'recuerdo', 'sitio', 'std',
   'tienda', 'vista', 'web', 'info', 'ideas', 'sitemap', 'robots', 'favicon', 'index', 'en',
-  'modelos', 'sitio', 'lore', 'empresa-demos', 'muestrario', 'checkin', 'agendar', 'wp-admin', 'wp-login', 'login', 'admin-ajax', 'well-known',
+  'modelos', 'sitio', 'lore', 'moments', 'slideshow', 'pantalla', // README (ronda 163): rutas de los álbumes de Albunear
+  'empresa-demos', 'muestrario', 'checkin', 'agendar', 'wp-admin', 'wp-login', 'login', 'admin-ajax', 'well-known',
   // sistema viejo (carpetas y páginas de la raíz)
   '15', 'apps-script', 'bautismo', 'boda', 'bodas', 'comunion', 'contacto', 'crear-invitacion', 'css', 'cumple', 'email', 'empresarial', 'error', 'evento',
   'eventos', 'fonts', 'graduacion', 'iconos', 'images', 'img', 'infantiles', 'js', 'mi-bauti', 'mi-comuion', 'mi-cumple', 'mi-graduacion', 'mis15',

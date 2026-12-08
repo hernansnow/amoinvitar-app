@@ -2032,7 +2032,7 @@ async function pasarAAlbunear(env, request, ruta, url) {
 }
 async function paginaAlbum(env, request, url, slug) {
   if (!env.ALBUNEAR?.fetch) return new Response('', { status: 404 });
-  try { return await pasarAAlbunear(env, request, /^(album|momentos)\//.test(slug) ? slug : 'a/' + slug, url); } catch (e) { console.error('álbum invitado', e); return new Response('', { status: 502 }); }
+  try { return await pasarAAlbunear(env, request, /^(album|momentos|moments)\//.test(slug) ? slug : 'a/' + slug, url); } catch (e) { console.error('álbum invitado', e); return new Response('', { status: 502 }); }
 }
 async function recursoAlbum(env, ctx, url, ruta, request) {
   if (RUTA_ALBUM_API.test(ruta) && env.ALBUNEAR?.fetch) {
@@ -2077,7 +2077,8 @@ export default {
     // README (ronda 126): álbum de los invitados con marca blanca (Event Studio Duo), en este dominio o en el del profesional
     if (p0 === 'a' && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 2 && request.method === 'GET') return await paginaAlbum(env, request, url, p1);
     // README (ronda 154): el álbum de los invitados (todas las fotos) y Momentos, también con marca blanca
-    if ((p0 === 'album' || p0 === 'momentos') && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 2 && request.method === 'GET') return await paginaAlbum(env, request, url, `${p0}/${p1}`);
+    // README (ronda 163): Albunear usa /moments/ en los álbumes que no son en español ni portugués
+    if ((p0 === 'album' || p0 === 'momentos' || p0 === 'moments') && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 2 && request.method === 'GET') return await paginaAlbum(env, request, url, `${p0}/${p1}`);
     // README (ronda 127): su página de privacidad neutra (responsable: el profesional)
     if (p0 === 'a' && /^[\w-]{2,80}$/.test(p1 || '') && partes.length === 3 && partes[2] === 'privacidad' && request.method === 'GET') return await paginaAlbum(env, request, url, `${p1}/privacidad`);
     tienda.opcionesTienda.esquemaDe = (ev) => esquemaDe(env, url, ev);

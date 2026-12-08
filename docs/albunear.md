@@ -33,3 +33,8 @@ Los dos Workers están en la misma cuenta de Cloudflare y se hablan por **servic
   Amo Invitar! lo usa en Administración → Álbum QR (`public/panel/album-qr.js`) y en `POST /api/panel/:id/albumqr` (`src/index.js`).
 - `info` devuelve en `album` los links `link` (subir), `album` (álbum de los invitados), `momentos` (Platinum) y `clave`.
 - Marca blanca: `/a/<slug>`, `/album/<slug>`, `/momentos/<slug>` y sus APIs pasan por `Socios.fetch` con `x-socio-base: /album-recursos` y las cookies `fw_*`.
+
+## Ronda 163: direcciones de Albunear
+- Albunear sirve Momentos en `/momentos/<slug>` (álbumes en español, portugués o catalán) y en `/moments/<slug>` (los demás idiomas); `datos.momentos` ya trae la que corresponde. Acá se sirven las dos en el dominio de Amo y en el de los profesionales.
+- El slideshow es `/slideshow/<slug>?k=` (`screenUrl`); `/pantalla/` sigue andando.
+- Las páginas públicas de albunear.com tienen el nombre traducido por carpeta (`/us/pricing`…). Los links de acá a `albunear.com/demo`, `/empezar` y `/#precios` no cambian.
