@@ -34,7 +34,7 @@ import { idiomaPara, recordarIdioma, idiomaDeRequest } from '../lib/idioma-mail.
 
 const ORDEN = ['gratis', 'basic', 'premium', 'deluxe'];
 // index.js pasa cómo armar el esquema del panel (necesita los modelos de public/)
-export const opcionesTienda = { esquemaDe: null, publicar: null };
+export const opcionesTienda = { esquemaDe: null, publicar: null, avisarDiseno: null };
 const sitio = (env, request) => String(env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
 const paisIp = (request) => request.cf?.country || request.headers.get('cf-ipcountry') || 'XX';
 const paisReal = paisIp;
@@ -411,6 +411,8 @@ export async function cumplirPedido(env, request, id) {
     await almacen.guardarEvento(ev);
     // README (ronda 98): mejora a Deluxe de una invitación ya publicada: el álbum de Albunear se crea y se vincula solo
     if (ev.estado === 'publicado' && opcionesTienda.album) await opcionesTienda.album(ev);
+    // README (ronda 164): «Cambios de diseño» pagado después de publicar: recién ahora le llega el pedido al equipo
+    if (ev.estado === 'publicado' && opcionesTienda.avisarDiseno) { try { await opcionesTienda.avisarDiseno(ev); await almacen.guardarEvento(ev); } catch (e) { console.error('[diseño]', e); } }
   } else {
     ev = await crearEventoDePedido(env, p);
   }

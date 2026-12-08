@@ -1640,6 +1640,10 @@ function avisoMedidaStd() {
   const cerrada = md.enviado && !md.abierta;
   const fila = md.listo && web ? [el('strong', {}, '¡Tu Save The Date web está lista!'), ' Este es su link para compartir: ', el('a', { href: linkWeb, target: '_blank', rel: 'noopener' }, linkWeb)]
     : md.listo ? [el('strong', {}, '¡Tu tarjeta Save The Date está lista!'), ' Descárgala o compártela todas las veces que quieras.']
+      // README (ronda 164): aprobado pero sin pagar el complemento: primero el pago (antes decía «ya estamos creando»)
+      : md.aprobado && !S.empresa && !(datos.extras || []).includes(web ? 'std-web-medida' : 'std-tarjeta-medida') ? [el('strong', {}, '✓ Tu proyecto fue aprobado por el equipo de diseño.'), ' Completa el pago para que comencemos a crear tu Save The Date. ',
+        el('button', { type: 'button', class: 'btn btn-chico', onclick: () => mostrarResumen(true) }, 'Completar el pago'),
+        S.usuario?.admin ? el('span', { class: 'meta' }, ' (administración: todavía no está pagado)') : null]
       : md.aprobado ? [el('strong', {}, '✓ Proyecto aprobado.'), ' Ya estamos creando tu Save The Date: te avisaremos cuando esté lista.',
         S.usuario?.admin && web ? el('a', { class: 'btn btn-chico', href: `/admin/diseno.html?id=${S.evento.id}std`, target: '_blank', rel: 'noopener' }, 'Diseño propio de la web (administración)') : null,
         S.usuario?.admin && web ? el('button', { type: 'button', class: 'btn btn-chico btn-sec', onclick: (e) => listo(e.currentTarget) }, 'Marcar lista (administración)') : null]

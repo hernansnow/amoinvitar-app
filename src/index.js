@@ -25,6 +25,7 @@ import { renderizar } from './motor/render.js';
 import { eventoDemo } from './datos/demos.js';
 import { almacenD1 } from './almacen.js';
 import { linkCorto, rutaInv, propuestas, reservado } from './lib/links.js'; // README (ronda 161)
+import { complementos as complementosElegidos } from './panel/esquemas.js'; // README (ronda 164)
 import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
@@ -287,6 +288,10 @@ async function bajaMails(env, url) {
 const HOST_PROPIO = /^(www\.)?amoinvitar\.com$|^(app|panel)\.amoinvitar\.com$|^localhost$|^127\.|\.workers\.dev$/i;
 const PERMITIDO_EN_DOMINIO = /^\/(acceso|comun|modelos|media|mesa|puerta|std|propio)\//;
 const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta)(\/|$)/;
+// README (ronda 164): dirección para links de mails y respuestas. Si el pedido llega por app.amoinvitar.com, www, panel o
+// workers.dev (webhooks de pago, pruebas), los links salen con el dominio principal. El dominio de un profesional y la
+// compu (localhost) se respetan.
+const origenPublico = (env, url) => (/^(app|www|panel)\.amoinvitar\.com$|\.workers\.dev$/i.test(url.hostname) ? String(env.SITE_URL || url.origin).replace(/\/$/, '') : url.origin);
 const noExiste = () => html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No encontrado</title><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#444"><p>Esta página no existe.</p>', 404, { 'x-robots-tag': 'noindex' });
 // Devuelve una respuesta si hay que cortar acá; null para seguir con el resto
 async function dominioPropio(env, request, url, emp) {
@@ -781,7 +786,7 @@ async function publicarEvento(env, request, ev) {
   const esquema = await esquemaDe(env, url, ev);
   const faltan = faltantes(esquema, ev.datos);
   // La Save The Date web no lleva link propio: queda en /std/<id>
-  if (esquema.std && !faltan.length) { ev.estado = 'publicado'; await almacenDe(env).guardarEvento(ev); return { ok: true, estado: ev.estado, link: `${url.origin}/std/${ev.id}` }; }
+  if (esquema.std && !faltan.length) { ev.estado = 'publicado'; await almacenDe(env).guardarEvento(ev); return { ok: true, estado: ev.estado, link: `${origenPublico(env, url)}/std/${ev.id}` }; }
   if (faltan.length || !ev.slug) return { faltan };
   if (modoAcceso(ev) === 'pin' && !ev.datos.acceso?.pinPorInvitado && !/^\d{4}$/.test(ev.datos.acceso?.pin || '')) return { error: 'Falta el PIN' };
   // README (ronda 31): el vencimiento lo da el plan (src/vencimiento.js) y se recalcula siempre; aquí ya no se fija
@@ -792,7 +797,7 @@ async function publicarEvento(env, request, ev) {
   await avisarDiseno(env, url, ev);
   await almacenDe(env).guardarEvento(ev);
   if (ev.estado === 'publicado') await albumAutomatico(env, ev, paisVisitante(request) || null); // README (ronda 98)
-  return { ok: true, estado: ev.estado, link: ev.estado === 'publicado' ? `${url.origin}${rutaInv(ev)}` : null };
+  return { ok: true, estado: ev.estado, link: ev.estado === 'publicado' ? `${origenPublico(env, url)}${rutaInv(ev)}` : null };
 }
 
 // README (ronda 98): álbum Classic de Albunear incluido en Deluxe. Solo con el plan Deluxe ya pagado (paquete 'deluxe':
@@ -1054,8 +1059,8 @@ async function pedirCambio(env, request, url, ev, almacen, usuario) {
       `Pide: ${email || '(sin mail: entró con el link del panel)'}`,
       ...Object.entries(cambios).map(([c, x]) => `${CAMPOS_CAMBIO[c]}: «${x.de || '—'}» → «${x.a || '—'}»`),
       `Motivo: ${motivo}`, '',
-      `Aplicar o rechazar (un clic): ${url.origin}/admin#pedidos-cambio`,
-      `Panel: ${url.origin}/panel/${ev.id}?admin=1`,
+      `Aplicar o rechazar (un clic): ${origenPublico(env, url)}/admin#pedidos-cambio`,
+      `Panel: ${origenPublico(env, url)}/panel/${ev.id}?admin=1`,
     ];
     try { await sendEmail(env, { to: para, subject: `Pedido de cambio · ${nombresDe(ev.datos.nombres)}`, text: lineas.join('\n'), html: lineas.map((l) => `<p style="margin:0 0 6px">${escHtml(l)}</p>`).join(''), ...(email ? { replyTo: email } : {}) }); }
     catch (e) { console.error('[pedido de cambio]', e); }
@@ -1118,8 +1123,8 @@ async function adminPedidosCambio(env, request, url, id) {
   if (r.email && b.avisar !== false && !blanca) {
     try {
       const idioma = await idiomaPara(env, r.email, { evento: ev.id, variante: ev.datos?.variante });
-      const link = aplicar && pedido.cambios.slug && ev.estado === 'publicado' ? `${ev.empresaId && (await dominioDe(env, ev.empresaId).catch(() => null))?.estado === 'activo' ? `https://${(await dominioDe(env, ev.empresaId)).host}` : url.origin}${rutaInv(ev)}` : null;
-      await sendEmail(env, { to: r.email, ...mailCambioResuelto(env, { idioma, aplicado: aplicar, nombres: nombresDe(ev.datos.nombres), nota, link, url: `${url.origin}/panel/${ev.id}` }) });
+      const link = aplicar && pedido.cambios.slug && ev.estado === 'publicado' ? `${ev.empresaId && (await dominioDe(env, ev.empresaId).catch(() => null))?.estado === 'activo' ? `https://${(await dominioDe(env, ev.empresaId)).host}` : origenPublico(env, url)}${rutaInv(ev)}` : null;
+      await sendEmail(env, { to: r.email, ...mailCambioResuelto(env, { idioma, aplicado: aplicar, nombres: nombresDe(ev.datos.nombres), nota, link, url: `${origenPublico(env, url)}/panel/${ev.id}` }) });
     } catch (e) { console.error('[cambio aviso]', e); }
   }
   return json({ ok: true, avisos });
@@ -1443,7 +1448,7 @@ async function apiPanel(env, request, url, partes) {
     else ev.datos.medida = { ...(ev.datos.medida || {}), enviado: new Date().toISOString() };
     await almacen.guardarEvento(ev);
     if (env.SUPPORT_EMAIL) await sendEmail(env, { to: env.SUPPORT_EMAIL, ...mailAvisoInterno(env, { asunto: `Diseño a medida para revisar · ${nombresDe(ev.datos.nombres)}`,
-      lineas: [`${ev.producto} · ${ev.tipo} · ${nombresDe(ev.datos.nombres)}`, `Panel: ${url.origin}/panel/${ev.id}?k=${ev.clave}`] }) }).catch(() => {});
+      lineas: [`${ev.producto} · ${ev.tipo} · ${nombresDe(ev.datos.nombres)}`, `Panel: ${origenPublico(env, url)}/panel/${ev.id}?k=${ev.clave}`] }) }).catch(() => {});
     return json({ ok: true });
   }
   if (accion === 'aprobarMedida' && request.method === 'POST') {
@@ -1453,7 +1458,7 @@ async function apiPanel(env, request, url, partes) {
     else ev.datos.medida = { ...(ev.datos.medida || {}), aprobado: new Date().toISOString() };
     await almacen.guardarEvento(ev);
     const clientes = (await almacen.accesos(ev.id)).filter((x) => x.rol === 'cliente');
-    for (const c of clientes) await sendEmail(env, { to: c.email, ...mailMedidaAprobada(env, { idioma: await idiomaPara(env, c.email, { evento: ev.id, variante: ev.datos?.variante }), url: `${url.origin}/medida/${ev.id}?k=${ev.clave}`, nombres: nombresDe(ev.datos.nombres) }) }).catch(() => {});
+    for (const c of clientes) await sendEmail(env, { to: c.email, ...mailMedidaAprobada(env, { idioma: await idiomaPara(env, c.email, { evento: ev.id, variante: ev.datos?.variante }), url: `${origenPublico(env, url)}/medida/${ev.id}?k=${ev.clave}`, nombres: nombresDe(ev.datos.nombres) }) }).catch(() => {});
     return json({ ok: true, avisados: clientes.length });
   }
   // README (ronda 29): el equipo marca el diseño a medida como listo: el cliente vuelve a poder editar el contenido
@@ -1466,7 +1471,7 @@ async function apiPanel(env, request, url, partes) {
     if (parte === 'std') ev.datos.std = { ...ev.datos.std, medida: { ...(ev.datos.std?.medida || {}), listo: new Date().toISOString() } };
     else ev.datos.medida = { ...(ev.datos.medida || {}), listo: new Date().toISOString() };
     await almacen.guardarEvento(ev);
-    if (parte !== 'std') await avisarMedidaLista(env, ev, url.origin); // README (ronda 133)
+    if (parte !== 'std') await avisarMedidaLista(env, ev, origenPublico(env, url)); // README (ronda 133)
     return json({ ok: true });
   }
   // README (ronda 92): el equipo entrega la tarjeta Save The Date a medida (las imágenes terminadas, subidas desde el
@@ -1641,7 +1646,7 @@ async function apiPanel(env, request, url, partes) {
     for (const c of codigos) await almacen.marcarEnvio(ev.id, c, b.tipo);
     return json({ ok: true, fecha: new Date().toISOString() });
   }
-  if (accion === 'puerta') return json({ link: `${url.origin}/puerta/${ev.id}?t=${await tokenPuerta(ev, secretoDe(env))}`, invitados: await listaPuerta(env, ev) });
+  if (accion === 'puerta') return json({ link: `${origenPublico(env, url)}/puerta/${ev.id}?t=${await tokenPuerta(ev, secretoDe(env))}`, invitados: await listaPuerta(env, ev) });
   if (accion === 'respuestas' && request.method === 'DELETE') {
     // Solo se borran las respuestas de prueba (las que mandó el dueño desde "Ver la invitación")
     const rid = Number(url.searchParams.get('r'));
@@ -1839,10 +1844,14 @@ async function avisarDiseno(env, url, ev) {
   const d = ev.datos.diseno || {};
   // README (ronda 93): reabierto desde la consola, al volver a publicar se manda de nuevo y se vuelve a cerrar
   if ((d.enviado && !d.abierta) || (d.paleta?.modo !== 'cambiar' && d.tipografia?.modo !== 'cambiar')) return;
+  // README (ronda 164): solo con el complemento «Cambios de diseño» pagado (en datos.extras, como en la consola) y prendido.
+  // Si lo activó y no pagó, o lo apagó, no llega nada; si lo paga después de publicar, llega con el pago (tienda: «mejora»).
+  if (!(ev.datos.extras || []).some((x) => ['diseno', 'paleta', 'tipografia'].includes(x))) return;
+  if (!complementosElegidos(await esquemaDe(env, url, ev), ev.datos).includes('diseno')) return;
   const lineas = [
     `Evento: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.modelo} ${ev.paquete}`,
-    `Link: ${url.origin}${rutaInv(ev)}`,
-    `Panel: ${url.origin}/panel/${ev.id}?k=${ev.clave}`,
+    `Link: ${origenPublico(env, url)}${rutaInv(ev)}`,
+    `Panel: ${origenPublico(env, url)}/panel/${ev.id}?k=${ev.clave}`,
     d.paleta?.modo === 'cambiar' ? `Colores: ${(d.paleta.colores || []).map((c, i) => `${i + 1}) ${(typeof c === 'string' ? c : c?.color) || 'quitar'}`).join(' · ') || '(sin elegir)'}${d.paleta.notas ? ` · ${d.paleta.notas}` : ''}` : 'Colores: originales',
     d.tipografia?.modo === 'cambiar' ? `Tipografía: ${[d.tipografia.nombre, d.tipografia.otra && `otra: ${d.tipografia.otra}`].filter(Boolean).join(' · ') || '(sin indicar)'}` : 'Tipografía: original',
   ];
@@ -1872,7 +1881,7 @@ async function crearEvento(env, request, url) {
     datos: { variante: b.variante || varianteDePais(b.pais), zonaHoraria: b.zonaHoraria, acceso: { modo: 'abierta' }, ...(b.datos || {}) },
   };
   await almacenDe(env).guardarEvento(ev);
-  return json({ id, panel: `${url.origin}/panel/${id}?k=${clave}` }, 201);
+  return json({ id, panel: `${origenPublico(env, url)}/panel/${id}?k=${clave}` }, 201);
 }
 
 async function vistaPrevia(env, url, request, id) {
@@ -2084,6 +2093,7 @@ export default {
     tienda.opcionesTienda.esquemaDe = (ev) => esquemaDe(env, url, ev);
     tienda.opcionesTienda.publicar = publicarEvento;
     tienda.opcionesTienda.album = (ev) => albumAutomatico(env, ev, null); // README (ronda 98)
+    tienda.opcionesTienda.avisarDiseno = (ev) => avisarDiseno(env, url, ev); // README (ronda 164): cambios de diseño pagados después de publicar
     // README (ronda 47): precios base y precios fijos por país editados en /admin (caché corta), antes de calcular cualquier precio
     if (p0 === 'api' || p0 === 'panel' || p0 === 'tienda') await cargarConfig(env);
     // README (ronda 38): dominio propio de una empresa Studio (invitaciones.tusalon.com). Ahí solo se sirven las invitaciones

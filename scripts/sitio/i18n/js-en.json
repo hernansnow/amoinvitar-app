@@ -2441,5 +2441,7 @@
  "2444": "The link needs at least 3 characters.",
  "2445": "The name can’t be empty.",
  "2446": "There’s nothing to change.",
- "2447": "There are already several requests today. We’ll reply soon."
+ "2447": "There are already several requests today. We’ll reply soon.",
+ "2448": "Complete the payment so we can start creating your Save The Date.",
+ "2449": "(admin: not paid yet)"
 }

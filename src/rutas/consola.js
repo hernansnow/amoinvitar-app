@@ -45,7 +45,7 @@ export async function resumen(request, env) {
       (SELECT COUNT(*) FROM eventos v WHERE v.empresa_id = e.id) AS eventos
     FROM empresas e JOIN empresas_pro p ON p.empresa_id = e.id ORDER BY e.creado DESC`, hoy, hoy);
   // Diseños a medida enviados: por aprobar → aprobados (esperando pago/diseño) → listos
-  const filasMedida = await q(`SELECT id, producto, tipo, estado, datos FROM eventos
+  const filasMedida = await q(`SELECT id, producto, tipo, estado, paquete, empresa_id, datos FROM eventos
     WHERE json_extract(datos, '$.medida.enviado') IS NOT NULL OR json_extract(datos, '$.std.medida.enviado') IS NOT NULL ORDER BY actualizado DESC LIMIT 100`);
   const medidas = [];
   for (const f of filasMedida) {
@@ -55,7 +55,10 @@ export async function resumen(request, env) {
       // README (ronda 92): qué se entrega: la invitación o la STD web (con «Diseño propio») o la tarjeta STD (imágenes en el panel)
       const t = parte === 'std' ? d.std?.tipo : f.producto;
       const entrega = t === 'tarjeta-medida' || t === 'std-tarjeta-medida' ? 'tarjeta' : t === 'web-medida' || t === 'std-web-medida' ? 'web' : 'invitacion';
-      medidas.push({ id: f.id, parte, producto: f.producto, tipo: f.tipo, nombres: [d.nombres?.a, d.nombres?.b].filter(Boolean).join(' & '), enviado: m.enviado, aprobado: m.aprobado || null, listo: m.listo || null,
+      // README (ronda 164): pagado = la invitación (o la Save The Date suelta) dejó de ser borrador; la Save The Date a medida
+      // dentro de una invitación, con su complemento en datos.extras. Aprobado sin pagar: «Aprobado · esperando pago».
+      const pagado = !!f.empresa_id || (parte === 'std' ? (d.extras || []).includes(d.std?.tipo === 'web-medida' ? 'std-web-medida' : 'std-tarjeta-medida') : f.paquete !== 'borrador');
+      medidas.push({ id: f.id, parte, producto: f.producto, tipo: f.tipo, nombres: [d.nombres?.a, d.nombres?.b].filter(Boolean).join(' & '), enviado: m.enviado, aprobado: m.aprobado || null, listo: m.listo || null, pagado,
         entrega, entregadas: (m.entrega || []).length, abierta: !!m.abierta, consultada: (m.consultas || []).slice(-1)[0]?.fecha || null, disenoId: parte === 'std' ? `${f.id}std` : f.id });
     }
   }
