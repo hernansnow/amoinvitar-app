@@ -364,7 +364,15 @@ async function demo(env, url, request, idModelo) {
     const eur = usd * (cot.EUR || 0.92), n = convertirSimple(eur, moneda, cot);
     return formatMoney(moneda === 'EUR' ? (eur < 100 ? Math.round(eur) : Math.round(eur / 5) * 5) : n, moneda);
   };
-  const ev = eventoDemo({ tipo, variante: v, paquete, modelo, rutas, pais, precio }); // README (ronda 40): lugares, horas y fechas como en ese país
+  let ev = eventoDemo({ tipo, variante: v, paquete, modelo, rutas, pais, precio }); // README (ronda 40): lugares, horas y fechas como en ese país
+  // README (ronda 167): la demo Basic o Premium muestra solo lo que incluye ese plan: lo de un plan más alto se apaga igual que
+  // en una invitación publicada sin pagarlo (recortarSinPagar). Los complementos se cuentan como pagados (se compran aparte).
+  {
+    normalizarRegalos(ev);
+    const esq = esquemaPanel({ producto: 'invitacion', tipo, paquete, modelo: await modeloJSON(env, idModelo, url.origin, tipo), datos: ev });
+    const rec = recortarSinPagar(esq, ev, { pagado: paquete, extras: complementosElegidos(esq, ev) });
+    ev = { ...ev, ...rec.datos };
+  }
   if (tipo === 'bautismo' && v.startsWith('es')) ev.bautizo = q.get('pais') ? undefined : bautizoVisitante(request);
   if (tipo === '15' && v === 'en' && (q.get('sweet16') === '1' || (!q.get('pais') && sweet16Visitante(request)))) ev.sweet16 = true; // README (ronda 44)
   if (q.get('sobre') === 'no') ev.portada = { ...(ev.portada || {}), sobre: false }; // &sobre=no: la ventana de bienvenida

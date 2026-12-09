@@ -5,6 +5,7 @@
 import { LUGARES_PAIS } from './lugares-pais.js';
 import { formatoPais, horaTexto } from '../textos/regional.js';
 import { regalosDemo } from './regalos-demo.js';
+import { REGLAS_ACTUALES } from '../panel/esquemas.js';
 import { nombresDemo, PERSONAS, ITINERARIO_IDIOMAS, IDIOMAS_DEMO } from './demos-idiomas.js';
 
 const EN = (variante) => variante === 'en';
@@ -84,7 +85,7 @@ export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais, preci
 
   return {
     id: `demo-${modelo.id}-${tipo}`,
-    tipo, modelo: modelo.id, paquete, variante,
+    tipo, modelo: modelo.id, paquete, variante, reglas: REGLAS_ACTUALES, // README (ronda 167): las reglas de hoy (qué es de cada plan)
     zonaHoraria: P?.tz || 'America/Argentina/Buenos_Aires', pais: String(pais || '').toUpperCase() || undefined,
     nombres: nombresDemo(archivos.nombres || cfg.nombres, idi),
     ceremonia: cfg.ceremonia
