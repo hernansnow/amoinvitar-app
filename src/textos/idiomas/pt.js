@@ -50,6 +50,8 @@ export default {
     'canciones.msgConexion': 'Erro de conexão, tente novamente.',
     'regalos.titulo': 'Presentes', 'regalos.botonCuenta': 'DADOS BANCÁRIOS', 'regalos.botonLista': 'LISTA DE PRESENTES',
     'regalos.modalCuenta': 'Dados bancários', 'regalos.modalLista': 'Lista de presentes', 'regalos.irLista': 'Ir para a lista',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Escolha o presente que quiser: você verá o valor e os dados para fazer a transferência.', 'regalos.regalar': 'PRESENTEAR', 'regalos.valor': 'Valor do presente', 'regalos.copiar': 'Copiar', 'regalos.copiado': 'Copiado!', 'regalos.transferencia': 'Dados para a transferência', 'regalos.concepto': 'Você pode indicar o presente na descrição da transferência.', 'regalos.volverLista': 'Voltar à lista', 'regalos.volverInvitacion': 'VOLTAR AO CONVITE', 'regalos.gracias': 'Muito obrigado pelo seu presente!',
     'perdiste.titulo': 'Perdeu algo?', 'perdiste.rsvp': 'Confirmar presença', 'perdiste.agendar': 'Salvar na agenda',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Sugerir música', 'perdiste.inicio': 'Início', 'perdiste.regalos': 'Presentes', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Álbum de fotos', 'perdiste.itinerario': 'Programação', 'perdiste.hospedaje': 'Hospedagem', 'perdiste.bus': 'Transporte',
     'sobre.tocar': 'Toque para abrir o convite', 'sobre.aria': 'Convite fechado', 'sobre.ariaLacre': 'Abrir o convite',

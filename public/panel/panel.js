@@ -542,7 +542,7 @@ function encuadrePortada({ url, pos, posPc, zoom, zoomPc, alCambiar }) {
 // README (ronda 64): cada foto se achica a la medida del lugar donde se ve (lado mayor, en px); solo se guarda esa versión
 const LADO_FOTO = { 'fotos.portada': 1600, 'fotos.principal': 1600, 'fotos.extra': 1600, 'fotos.galeria': 1000, 'fotos.historia': 800, 'fotos.rsvp': 800,
   'fotos.instagram': 800, 'dresscode.fotos': 800, 'ceremonia.foto': 800, 'celebracion.foto': 800, foto: 500 };
-const ladoDe = (c) => (c?.tipo === 'fotoCompartir' ? 1200 : LADO_FOTO[c?.id] || 1600);
+const ladoDe = (c) => (c?.lado || (c?.tipo === 'fotoCompartir' ? 1200 : LADO_FOTO[c?.id] || 1600)); // README (ronda 165): c.lado (fotos chicas de los regalos)
 async function subirVarias(input, cuantas, lado, alfa = false) {
   const urls = [];
   for (const a of [...input.files].slice(0, cuantas)) {
@@ -564,7 +564,7 @@ function botonSubir({ texto, multiple, alSubir, cuantas, proporcion, clase = '',
 // Una sola foto. Con encuadre, la posición se guarda aparte (ruta + "Pos"); con zoom, (ruta + "Zoom").
 // El recuadro para subir y el marco de encuadre tienen el mismo tamaño.
 function campoFoto(c, valor, alCambiar, { pos, alPos, zoom, alZoom } = {}) {
-  const caja = el('div', { class: `foto-una${c.redonda ? ' chica' : ''}${c.sinRecorte ? ' sin-recorte' : ''}` });
+  const caja = el('div', { class: `foto-una${c.redonda ? ' chica' : ''}${c.circulo ? ' chica circulo' : ''}${c.sinRecorte ? ' sin-recorte' : ''}` }); // README (ronda 165): circulo = redonda y centrada, sin encuadre
   const dibujar = (url) => {
     caja.replaceChildren();
     if (url) {

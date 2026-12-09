@@ -50,6 +50,8 @@ export default {
     'canciones.msgConexion': 'Verbindingsfout, probeer het opnieuw.',
     'regalos.titulo': 'Cadeaus', 'regalos.botonCuenta': 'BANKGEGEVENS', 'regalos.botonLista': 'CADEAULIJST',
     'regalos.modalCuenta': 'Bankgegevens', 'regalos.modalLista': 'Cadeaulijst', 'regalos.irLista': 'Naar de cadeaulijst',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Kies het cadeau dat je wilt: je ziet de waarde en de gegevens voor de overschrijving.', 'regalos.regalar': 'GEVEN', 'regalos.valor': 'Waarde van het cadeau', 'regalos.copiar': 'Kopiëren', 'regalos.copiado': 'Gekopieerd!', 'regalos.transferencia': 'Gegevens voor de overschrijving', 'regalos.concepto': 'Je kunt het cadeau vermelden in de omschrijving van de overschrijving.', 'regalos.volverLista': 'Terug naar de lijst', 'regalos.volverInvitacion': 'TERUG NAAR DE UITNODIGING', 'regalos.gracias': 'Heel erg bedankt voor je cadeau!',
     'perdiste.titulo': 'Iets gemist?', 'perdiste.rsvp': 'Aanwezigheid bevestigen', 'perdiste.agendar': 'Zet in je agenda',
     'perdiste.dress': 'Dresscode', 'perdiste.canciones': 'Nummer voorstellen', 'perdiste.inicio': 'Begin', 'perdiste.regalos': 'Cadeaus', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Fotoalbum', 'perdiste.itinerario': 'Programma', 'perdiste.hospedaje': 'Overnachting', 'perdiste.bus': 'Vervoer',
     'sobre.tocar': 'Tik om de uitnodiging te openen', 'sobre.aria': 'Gesloten uitnodiging', 'sobre.ariaLacre': 'Uitnodiging openen',

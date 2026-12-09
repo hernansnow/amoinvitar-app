@@ -1701,3 +1701,8 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .cambio-item.rechazado b { color: #b3261e; }
 .cambio-item.abierto b { color: #7a5200; }
 .cambio-nota { color: #444; font-style: italic; }
+
+/* README (ronda 165): foto redonda y centrada, sin encuadre (regalos de la lista simbólica) */
+.foto-una.circulo .foto-tal-cual img, .foto-una.circulo .agregar { aspect-ratio: 1; width: 120px; max-width: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 50%; display: block; }
+.foto-una.circulo .agregar { display: grid; place-items: center; }
+.foto-una.circulo .foto-tal-cual { width: 120px; max-width: 120px; border-radius: 50%; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); }

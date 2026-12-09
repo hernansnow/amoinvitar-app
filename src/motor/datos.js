@@ -359,7 +359,14 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   // Listas de regalos (varias tiendas); las viejas tenían una sola en regalos.lista
   const listas = (regalos.listas || (regalos.lista ? [regalos.lista] : []))
     .filter((l) => l && (l.dato || l.link)).map((l) => ({ etiqueta: l.etiqueta || '', dato: l.dato || '', link: l.link || '' }));
-  const lista = listas.length ? { texto: esc(propio(regalos.lista?.texto, 'regalos.listaTexto')) } : null;
+  // README (ronda 165): lista de regalos simbólica (Deluxe). Reemplaza a la de la tienda: el botón «Lista de regalos» del diseño
+  // abre la lista dentro de la invitación (src/motor/render.js, listaSimbolica)
+  const productos = regalos.simbolica === true ? (regalos.productos || []).filter((x) => x && (x.nombre || x.foto))
+    .map((x) => ({ nombre: String(x.nombre || ''), precio: String(x.precio || ''), foto: x.foto || '' })) : [];
+  const simbolica = productos.length ? { texto: propio(regalos.simbolicaTexto, 'regalos.simbolicaTexto'), productos } : null;
+  // Prendida la simbólica, la de la tienda no se muestra (aunque haya quedado cargada)
+  const conTienda = regalos.simbolica !== true && listas.length > 0;
+  const lista = simbolica ? { texto: '', simbolica: true } : conTienda ? { texto: esc(propio(regalos.lista?.texto, 'regalos.listaTexto')) } : null;
 
   // Cada red con su interruptor (sin la marca, se muestra si tiene link, como antes)
   const redes = Object.fromEntries(Object.entries(e.redes || {}).filter(([k, v]) => k !== 'titulo' && v && e.redesOn?.[k] !== false));
@@ -491,7 +498,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     canciones: { spotify: e.canciones?.spotify || '' },
     regalos: {
       texto: esc(propio(regalos.texto, 'regalos.texto')),
-      cuentas, lista, listas,
+      cuentas, lista, listas: conTienda ? listas : [], simbolica,
       hayBotones: cuentas.length > 0 || !!lista,
     },
     redes: { ...redes, hay: !!(redes.instagram || redes.facebook || redes.tiktok) },

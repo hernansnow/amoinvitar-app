@@ -50,6 +50,8 @@ export default {
     'canciones.msgConexion': 'Erreur de connexion, veuillez réessayer.',
     'regalos.titulo': 'Cadeaux', 'regalos.botonCuenta': 'COORDONNÉES BANCAIRES', 'regalos.botonLista': 'LISTE DE CADEAUX',
     'regalos.modalCuenta': 'Coordonnées bancaires', 'regalos.modalLista': 'Liste de cadeaux', 'regalos.irLista': 'Voir la liste',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Choisissez le cadeau qui vous plaît : vous verrez sa valeur et les coordonnées pour faire le virement.', 'regalos.regalar': 'OFFRIR', 'regalos.valor': 'Valeur du cadeau', 'regalos.copiar': 'Copier', 'regalos.copiado': 'Copié !', 'regalos.transferencia': 'Coordonnées pour le virement', 'regalos.concepto': 'Vous pouvez indiquer le cadeau dans le libellé du virement.', 'regalos.volverLista': 'Retour à la liste', 'regalos.volverInvitacion': 'RETOUR À L\'INVITATION', 'regalos.gracias': 'Merci beaucoup pour votre cadeau !',
     'perdiste.titulo': 'Vous avez manqué quelque chose ?', 'perdiste.rsvp': 'Confirmer ma présence', 'perdiste.agendar': 'Ajouter au calendrier',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Proposer une chanson', 'perdiste.inicio': 'Accueil', 'perdiste.regalos': 'Cadeaux', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Album photo', 'perdiste.itinerario': 'Programme', 'perdiste.hospedaje': 'Hébergement', 'perdiste.bus': 'Navette',
     'sobre.tocar': "Touchez pour ouvrir l'invitation", 'sobre.aria': 'Invitation fermée', 'sobre.ariaLacre': "Ouvrir l'invitation",

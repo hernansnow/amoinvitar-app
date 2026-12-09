@@ -2443,5 +2443,12 @@
  "2446": "There’s nothing to change.",
  "2447": "There are already several requests today. We’ll reply soon.",
  "2448": "Complete the payment so we can start creating your Save The Date.",
- "2449": "(admin: not paid yet)"
+ "2449": "(admin: not paid yet)",
+ "2450": "Symbolic gift list",
+ "2451": "Gifts with a photo, name and price. When guests tap «Give», they see the value and the bank details above to copy them. Replaces the store gift registry.",
+ "2452": "List text (optional)",
+ "2453": "Add gift",
+ "2454": "Gift",
+ "2455": "Spa weekend",
+ "2456": "Price (with currency)"
 }

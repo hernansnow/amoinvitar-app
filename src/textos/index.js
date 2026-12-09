@@ -86,6 +86,8 @@ const BASE = {
     'canciones.msgConexion': 'Error de conexión, intenta de nuevo.',
     'regalos.titulo': 'Regalos', 'regalos.botonCuenta': 'CUENTA BANCARIA', 'regalos.botonLista': 'LISTA DE REGALOS',
     'regalos.modalCuenta': 'Datos Bancarios', 'regalos.modalLista': 'Lista de regalos', 'regalos.irLista': 'Ir a la lista',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Elige el regalo que quieras: verás su valor y los datos para hacer la transferencia.', 'regalos.regalar': 'REGALAR', 'regalos.valor': 'Valor del regalo', 'regalos.copiar': 'Copiar', 'regalos.copiado': '¡Copiado!', 'regalos.transferencia': 'Datos para la transferencia', 'regalos.concepto': 'Puedes indicar el regalo en el concepto de la transferencia.', 'regalos.volverLista': 'Volver a la lista', 'regalos.volverInvitacion': 'VOLVER A LA INVITACIÓN', 'regalos.gracias': '¡Muchas gracias por tu obsequio!',
     'perdiste.titulo': '¿Te perdiste algo?', 'perdiste.rsvp': 'Confirmar asistencia', 'perdiste.agendar': 'Agendar evento',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Sugerir canción', 'perdiste.inicio': 'Inicio', 'perdiste.regalos': 'Regalos', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Álbum de fotos', 'perdiste.itinerario': 'Itinerario', 'perdiste.hospedaje': 'Hospedaje', 'perdiste.bus': 'Traslado',
 
@@ -103,6 +105,8 @@ const BASE = {
 
   // Voseo rioplatense (Argentina, Uruguay, Paraguay)
   'es-ar': {
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Elegí el regalo que quieras: vas a ver su valor y los datos para hacer la transferencia.', 'regalos.concepto': 'Podés indicar el regalo en el concepto de la transferencia.',
     'rsvp.form.mensajePlaceholder': 'Escribí acá tu mensaje…', 'rsvp.form.acompNombres': 'Nombres de tus acompañantes (podés completar solo algunos)',
     'rsvp.form.acompanantesSelect': '¿Vas a ir con acompañantes?', 'rsvp.form.alcohol': '¿Vas a beber alcohol?',
     'rsvp.form.ninos': '¿Vas a ir con niños?', 'rsvp.form.traslado': '¿Necesitás traslado?',
@@ -176,6 +180,8 @@ const BASE = {
     'canciones.msgConexion': 'Connection error, please try again.',
     'regalos.titulo': 'Gifts', 'regalos.botonCuenta': 'BANK DETAILS', 'regalos.botonLista': 'GIFT REGISTRY',
     'regalos.modalCuenta': 'Bank details', 'regalos.modalLista': 'Gift registry', 'regalos.irLista': 'Go to the registry',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Choose any gift you like: you will see its value and the details to make the transfer.', 'regalos.regalar': 'GIVE', 'regalos.valor': 'Gift value', 'regalos.copiar': 'Copy', 'regalos.copiado': 'Copied!', 'regalos.transferencia': 'Transfer details', 'regalos.concepto': 'You can mention the gift in the transfer reference.', 'regalos.volverLista': 'Back to the list', 'regalos.volverInvitacion': 'BACK TO THE INVITATION', 'regalos.gracias': 'Thank you so much for your gift!',
     'perdiste.titulo': 'Did you miss anything?', 'perdiste.rsvp': 'RSVP', 'perdiste.agendar': 'Save the date',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Suggest a song', 'perdiste.inicio': 'Home', 'perdiste.regalos': 'Gifts', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Photo album', 'perdiste.itinerario': 'Schedule', 'perdiste.hospedaje': 'Accommodation', 'perdiste.bus': 'Transportation',
     'sobre.tocar': 'Tap to open the invitation', 'sobre.aria': 'Closed invitation', 'sobre.ariaLacre': 'Open the invitation',

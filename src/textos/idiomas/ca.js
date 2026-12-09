@@ -50,6 +50,8 @@ export default {
     'canciones.msgConexion': 'Error de connexió, torna-ho a provar.',
     'regalos.titulo': 'Regals', 'regalos.botonCuenta': 'DADES BANCÀRIES', 'regalos.botonLista': 'LLISTA DE REGALS',
     'regalos.modalCuenta': 'Dades bancàries', 'regalos.modalLista': 'Llista de regals', 'regalos.irLista': 'Anar a la llista',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Tria el regal que vulguis: en veuràs el valor i les dades per fer la transferència.', 'regalos.regalar': 'REGALAR', 'regalos.valor': 'Valor del regal', 'regalos.copiar': 'Copiar', 'regalos.copiado': 'Copiat!', 'regalos.transferencia': 'Dades per a la transferència', 'regalos.concepto': 'Pots indicar el regal al concepte de la transferència.', 'regalos.volverLista': 'Tornar a la llista', 'regalos.volverInvitacion': 'TORNAR A LA INVITACIÓ', 'regalos.gracias': 'Moltes gràcies pel teu obsequi!',
     'perdiste.titulo': "T'has perdut alguna cosa?", 'perdiste.rsvp': 'Confirmar assistència', 'perdiste.agendar': 'Afegir al calendari',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Suggerir una cançó', 'perdiste.inicio': 'Inici', 'perdiste.regalos': 'Regals', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Àlbum de fotos', 'perdiste.itinerario': 'Programa', 'perdiste.hospedaje': 'Allotjament', 'perdiste.bus': 'Trasllat',
     'sobre.tocar': "Toca per obrir la invitació", 'sobre.aria': 'Invitació tancada', 'sobre.ariaLacre': 'Obrir la invitació',

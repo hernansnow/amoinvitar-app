@@ -50,6 +50,8 @@ export default {
     'canciones.msgConexion': 'Errore di connessione, riprova.',
     'regalos.titulo': 'Regali', 'regalos.botonCuenta': 'DATI BANCARI', 'regalos.botonLista': 'LISTA REGALI',
     'regalos.modalCuenta': 'Dati bancari', 'regalos.modalLista': 'Lista regali', 'regalos.irLista': 'Vai alla lista',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Scegli il regalo che preferisci: vedrai il suo valore e i dati per fare il bonifico.', 'regalos.regalar': 'REGALA', 'regalos.valor': 'Valore del regalo', 'regalos.copiar': 'Copia', 'regalos.copiado': 'Copiato!', 'regalos.transferencia': 'Dati per il bonifico', 'regalos.concepto': 'Puoi indicare il regalo nella causale del bonifico.', 'regalos.volverLista': 'Torna alla lista', 'regalos.volverInvitacion': 'TORNA ALL\'INVITO', 'regalos.gracias': 'Grazie mille per il tuo regalo!',
     'perdiste.titulo': 'Ti sei perso qualcosa?', 'perdiste.rsvp': 'Conferma la presenza', 'perdiste.agendar': 'Aggiungi al calendario',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Suggerisci una canzone', 'perdiste.inicio': 'Inizio', 'perdiste.regalos': 'Regali', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Album fotografico', 'perdiste.itinerario': 'Programma', 'perdiste.hospedaje': 'Alloggio', 'perdiste.bus': 'Navetta',
     'sobre.tocar': "Tocca per aprire l'invito", 'sobre.aria': 'Invito chiuso', 'sobre.ariaLacre': "Apri l'invito",

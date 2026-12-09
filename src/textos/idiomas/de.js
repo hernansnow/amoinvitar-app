@@ -50,6 +50,8 @@ export default {
     'canciones.msgConexion': 'Verbindungsfehler, bitte versuche es noch einmal.',
     'regalos.titulo': 'Geschenke', 'regalos.botonCuenta': 'BANKVERBINDUNG', 'regalos.botonLista': 'WUNSCHLISTE',
     'regalos.modalCuenta': 'Bankverbindung', 'regalos.modalLista': 'Wunschliste', 'regalos.irLista': 'Zur Wunschliste',
+    // README (ronda 165): lista de regalos simbólica
+    'regalos.simbolicaTexto': 'Wähle ein Geschenk aus: Du siehst seinen Wert und die Daten für die Überweisung.', 'regalos.regalar': 'SCHENKEN', 'regalos.valor': 'Wert des Geschenks', 'regalos.copiar': 'Kopieren', 'regalos.copiado': 'Kopiert!', 'regalos.transferencia': 'Daten für die Überweisung', 'regalos.concepto': 'Du kannst das Geschenk im Verwendungszweck angeben.', 'regalos.volverLista': 'Zurück zur Liste', 'regalos.volverInvitacion': 'ZURÜCK ZUR EINLADUNG', 'regalos.gracias': 'Vielen Dank für dein Geschenk!',
     'perdiste.titulo': 'Etwas verpasst?', 'perdiste.rsvp': 'Teilnahme bestätigen', 'perdiste.agendar': 'In den Kalender',
     'perdiste.dress': 'Dresscode', 'perdiste.canciones': 'Song vorschlagen', 'perdiste.inicio': 'Start', 'perdiste.regalos': 'Geschenke', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Fotoalbum', 'perdiste.itinerario': 'Ablauf', 'perdiste.hospedaje': 'Unterkunft', 'perdiste.bus': 'Shuttle',
     'sobre.tocar': 'Tippen, um die Einladung zu öffnen', 'sobre.aria': 'Geschlossene Einladung', 'sobre.ariaLacre': 'Einladung öffnen',

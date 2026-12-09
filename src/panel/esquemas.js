@@ -426,7 +426,17 @@ function pasosInvitacion({ tipo, modelo }) {
         { id: 'etiqueta', tipo: 'texto', etiqueta: 'Dato', max: 30, placeholder: 'Cuenta bancaria / IBAN / Alias / Titular…' }, { id: 'dato', tipo: 'texto', etiqueta: 'Valor', max: 60 },
       ] },
       { id: 'separador.listas', tipo: 'nota', estilo: 'linea' },
-      { id: 'regalos.listas', tipo: 'lista', etiqueta: 'Lista de regalos', max: 4, agregar: 'Agregar', campos: [
+      // README (ronda 165): lista de regalos simbólica (Deluxe): productos con foto redonda, nombre y precio; el botón «Regalar»
+      // muestra el valor (para copiar) y los datos bancarios de arriba. Es una u otra: con la simbólica, no va la de la tienda.
+      { id: 'regalos.simbolica', tipo: 'switch', etiqueta: 'Lista de regalos simbólica', paquete: 'deluxe', rearmar: true,
+        ayuda: 'Regalos con foto, nombre y precio. Al tocar «Regalar», el invitado ve el valor y los datos bancarios de arriba para copiarlos. Reemplaza a la lista de una tienda.' },
+      { id: 'regalos.simbolicaTexto', tipo: 'area', etiqueta: 'Texto de la lista (opcional)', max: 200, base: 'regalos.simbolicaTexto', si: { campo: 'regalos.simbolica', es: true } },
+      { id: 'regalos.productos', tipo: 'lista', etiqueta: 'Regalos', max: 40, agregar: 'Agregar regalo', si: { campo: 'regalos.simbolica', es: true }, campos: [
+        { id: 'foto', tipo: 'foto', etiqueta: 'Foto', proporcion: '1:1', circulo: true, lado: 640 },
+        { id: 'nombre', tipo: 'texto', etiqueta: 'Regalo', max: 50, placeholder: 'Fin de semana de spa' },
+        { id: 'precio', tipo: 'texto', etiqueta: 'Precio (con la moneda)', max: 20, placeholder: '$300 · 50 € · US$ 80' },
+      ] },
+      { id: 'regalos.listas', tipo: 'lista', etiqueta: 'Lista de regalos', max: 4, agregar: 'Agregar', si: { campo: 'regalos.simbolica', no: true }, campos: [
         { id: 'etiqueta', tipo: 'texto', etiqueta: 'Tienda', max: 40, placeholder: 'Falabella, Amazon…' },
         { id: 'dato', tipo: 'texto', etiqueta: 'Número o código (opcional)', max: 40 },
         { id: 'link', tipo: 'url', etiqueta: 'Link de la lista (opcional)' },
