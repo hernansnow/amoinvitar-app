@@ -1026,6 +1026,10 @@ function campoInvitados() {
 
 function campoLista(c, valor, alCambiar) {
   const lista = [].concat(valor || []).map((x) => ({ ...x }));
+  // README (ronda 166): con «inicial», la primera fila ya aparece para completar (no se guarda hasta escribir algo)
+  // Listas con un id fijo por fila (los regalos de la lista simbólica): se crea al agregarla
+  const nueva = () => (c.campos.some((sc) => sc.id === 'id') ? { id: `r${Math.random().toString(36).slice(2, 10)}` } : {});
+  if (c.inicial && !lista.length && !c.bloqueado && !c.cerrado) for (let k = 0; k < c.inicial; k++) lista.push(nueva());
   const caja = el('div');
   const emitir = () => alCambiar(lista.map((x) => ({ ...x })));
   const dibujar = () => {
@@ -1035,7 +1039,7 @@ function campoLista(c, valor, alCambiar) {
         el('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Quitar', onclick: () => { lista.splice(i, 1); dibujar(); emitir(); } }, '✕'))),
       el('div', { class: 'sub' }, c.campos.map((sc) => campo(sc, item[sc.id] ?? sc.defecto, (v) => { item[sc.id] = v; emitir(); }, `${c.id}-${i}`,
         { pos: () => item[`${sc.id}Pos`], alPos: (p) => { item[`${sc.id}Pos`] = p; emitir(); }, zoom: () => item[`${sc.id}Zoom`], alZoom: (z) => { item[`${sc.id}Zoom`] = z; emitir(); } }))))));
-    if (lista.length < (c.max || 10) && !c.bloqueado && !c.cerrado && !c.sinExtra) caja.append(el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => { lista.push({}); dibujar(); emitir(); } }, `＋ ${(!lista.length && c.agregarPrimero) || c.agregar || 'Agregar'}`));
+    if (lista.length < (c.max || 10) && !c.bloqueado && !c.cerrado && !c.sinExtra) caja.append(el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => { lista.push(nueva()); dibujar(); emitir(); } }, `＋ ${(!lista.length && c.agregarPrimero) || c.agregar || 'Agregar'}`));
   };
   dibujar();
   return caja;
@@ -1148,7 +1152,8 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       const marcar = () => { ladoA?.classList.toggle('activo', !i.checked); ladoB?.classList.toggle('activo', i.checked); };
       i.addEventListener('change', () => { marcar(); alCambiar(i.checked, c.rearmar ? { rearmar: true } : undefined); });
       marcar();
-      return el('label', { class: 'interruptor' }, ladoA, i, ladoB || (a ? null : el('span', {}, c.etiqueta)));
+      // README (ronda 166): la insignia del plan va al lado del nombre, no debajo
+      return el('label', { class: 'interruptor' }, ladoA, i, ladoB || (a ? null : el('span', {}, c.etiqueta, extra.insignia || null)));
     }
     case 'opciones': {
       const actual = valor ?? c.defecto;
@@ -1161,6 +1166,12 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         }));
       }
       if (c.iconos) return selectorIconos(c, actual, alCambiar, idHtml);
+      // README (ronda 166): casillas que se excluyen (una u otra, o ninguna), con su explicación debajo
+      if (c.casillas) return el('div', { class: 'casillas' }, c.valores.map((o) => {
+        const i = el('input', { type: 'checkbox', checked: o.v === actual, disabled: dis });
+        i.addEventListener('change', () => alCambiar(i.checked ? o.v : '', { rearmar: true }));
+        return el('label', { class: `casilla${o.v === actual ? ' elegida' : ''}` }, i, el('span', {}, el('strong', {}, o.etiqueta), o.ayuda ? el('small', {}, o.ayuda) : null));
+      }));
       if (c.tarjetas) return tarjetas(c, actual, alCambiar, dis);
       if (c.distintoDe) {
         // Idiomas adicionales: sin repetir el principal
@@ -1813,7 +1824,8 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
     desactivado && c.irA ? el('button', { type: 'button', class: 'btn-link', onclick: () => irA(c.irA) }, 'Ir →') : null) : null;
   // README (ronda 162): «Invitación publicada: solicitar cambio» abre el pedido dentro del panel (lo aplica el equipo)
   const aviso = c.cerrado ? el('p', { class: 'motivo' }, tr(c.cerrado), ' ', c.pedirCambio ? botonCambio(c) : null) : null;
-  const extra = { ...posicion, desactivado, fijo };
+  const enLinea = c.tipo === 'switch' && !c.opciones && c.estilo !== 'check' && !!insignia;
+  const extra = { ...posicion, desactivado, fijo, insignia: enLinea ? insignia : null };
   if (!posicion.pos && (c.tipo === 'foto' && c.encuadre)) { extra.pos = () => leer(datos, `${c.id}Pos`); extra.alPos = (p) => cambio(`${c.id}Pos`, p); }
   // README (ronda 66): zoom en las fotos con encuadre (lugares, historia)
   if (c.tipo === 'foto' && c.zoom && !extra.alZoom) { extra.zoom = () => leer(datos, `${c.id}Zoom`); extra.alZoom = (z) => cambio(`${c.id}Zoom`, z); }
@@ -1824,7 +1836,7 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
       : el('div', { class: `etiqueta${c.requerido ? ' requerido' : ''}` }, c.etiqueta, insignia);
   const clases = ['campo', c.ancho === 'mitad' ? (c.id.startsWith('nombres.') ? 'mitad nombre-par' : 'mitad') : '', c.tipo === 'nota' && c.estilo ? `nota-${c.estilo}` : '', c.cerrado || desactivado ? 'bloqueado' : ''].filter(Boolean).join(' ');
   const nodo = el('div', { class: clases, 'data-si': c.si ? JSON.stringify(c.si) : null },
-    etiqueta, c.subtitulo ? el('p', { class: 'subtitulo-campo' }, c.subtitulo) : null, control(c, valor, alCambiar, idHtml, extra), sinEtiqueta && insignia, motivo, aviso, c.ayuda ? el('p', { class: 'ayuda' }, c.ayuda) : null);
+    etiqueta, c.subtitulo ? el('p', { class: 'subtitulo-campo' }, c.subtitulo) : null, control(c, valor, alCambiar, idHtml, extra), sinEtiqueta && !enLinea && insignia, motivo, aviso, c.ayuda ? el('p', { class: 'ayuda' }, c.ayuda) : null);
   if (c.si) nodo.hidden = !visible(c);
   return nodo;
 }
@@ -2750,7 +2762,8 @@ function recordarBorrador() {
   const hash = location.hash.slice(1);
   if (hash === 'recuerdo' && S.recuerdo) window.__seccionAdmin = 'recuerdo'; // desde el mail de aviso de vencimiento
   if (hash === 'album') window.__seccionAdmin = 'album'; // README (ronda 78): desde «Activar álbum QR gratis» de la página de gracias
-  if (hash === 'admin' || hash === 'recuerdo' || hash === 'album' || (!hash && S.evento.estado === 'publicado')) { irA(''); ponerModo('admin'); }
+  if (hash === 'regalos-recibidos') window.__seccionAdmin = 'regalos'; // README (ronda 166): desde el mail «Un regalo de…»
+  if (hash === 'admin' || hash === 'recuerdo' || hash === 'album' || hash === 'regalos-recibidos' || (!hash && S.evento.estado === 'publicado')) { irA(''); ponerModo('admin'); }
   else irA(hash);
   refrescarPrevia();
 })();

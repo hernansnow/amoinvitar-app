@@ -168,6 +168,22 @@ export const mailMedidaAprobada = (env, { url, nombres, idioma }) => {
   return { subject: L.asunto, ...plantilla(env, { titulo: L.titulo, lineas: [poner(escapeHtml(L.linea1), { de: nombres ? poner(escapeHtml(L.de), { x: b(nombres) }) : '' }), escapeHtml(L.linea2)], boton: L.boton, url, fijos: fijosDe(idioma) }) };
 };
 
+// README (ronda 166): «Ya hice mi regalo» (lista simbólica): aviso a los anfitriones y la respuesta al invitado
+export const mailRegaloAviso = (env, { idioma, quien, regalo, mensaje, nombres, url }) => {
+  const L = T(idioma).regalo;
+  const r = regalo ? ` «${regalo}»` : L.aporte;
+  const lineas = [poner(escapeHtml(L.avisoLinea), { q: b(quien), r: escapeHtml(r) })];
+  if (mensaje) lineas.push(poner(escapeHtml(L.mensaje), { m: escapeHtml(mensaje) }));
+  lineas.push(escapeHtml(L.avisoLinea2));
+  return { subject: poner(L.avisoAsunto, { q: quien, x: nombres || '' }), ...plantilla(env, { titulo: poner(L.avisoTitulo, { q: quien }), lineas, boton: L.boton, url, fijos: fijosDe(idioma) }) };
+};
+export const mailRegaloRespuesta = (env, { idioma, nombres, quien, regalo, texto }) => {
+  const L = T(idioma).regalo;
+  const r = regalo ? ` «${regalo}»` : L.aporte;
+  const lineas = [poner(escapeHtml(L.respLinea), { q: escapeHtml(quien), x: b(nombres || ''), r: escapeHtml(r) }), `<i>${escapeHtml(texto).replace(/\n/g, '<br>')}</i>`];
+  return { subject: poner(L.respAsunto, { x: nombres || '' }), ...plantilla(env, { titulo: L.respTitulo, lineas, pie: escapeHtml(L.respPie), fijos: fijosDe(idioma) }) };
+};
+
 // README (ronda 162): respuesta a un pedido de cambio (link, nombres o fecha) hecho desde el panel
 export const mailCambioResuelto = (env, { idioma, aplicado, nombres, nota, link, url }) => {
   const L = T(idioma).cambio, x = nombres || '';

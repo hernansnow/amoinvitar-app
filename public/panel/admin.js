@@ -5,6 +5,7 @@
 
 let ctx = null;           // { S, datos, api, el, aviso, guardarInvitados }
 let respuestas = null;    // las del servidor (más nuevas primero)
+let regalosRecibidos = null; // README (ronda 166): avisos de «Ya hice mi regalo»
 let seccion = 'resumen';
 let reloj = null;
 
@@ -15,7 +16,7 @@ const tr = (t, v = {}) => String(window.AI_REGIONAL?.traduce ? window.AI_REGIONA
 const idiomaPanel = () => { const c = window.AI_REGIONAL?.clave?.() || 'es'; return /^es/.test(c) ? 'es' : c.replace(/-(\w+)$/, (m, x) => `-${x.toUpperCase()}`); };
 
 const SECCIONES = [
-  ['resumen', 'Resumen'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['mensajes', 'Mensajes'],
+  ['resumen', 'Resumen'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['mensajes', 'Mensajes'], ['regalos', 'Regalos recibidos'],
   ['canciones', 'Canciones'], ['mesas', 'Mesas'], ['llegadas', 'Recepción'], ['album', 'Álbum QR'], ['accesos', 'Accesos'], ['recuerdo', 'Recuerdo'],
 ];
 
@@ -635,6 +636,50 @@ function vistaCanciones() {
       ctx.el('span', { class: 'ad-acciones' }, ctx.el('small', {}, fechaHora(c.fecha)), spotify(c))))))];
 }
 
+// README (ronda 166): «Ya hice mi regalo»: quién regaló qué, su mensaje y la respuesta de los anfitriones
+function vistaRegalos() {
+  if (regalosRecibidos === null) {
+    regalosRecibidos = 'cargando';
+    ctx.api('/regalos').then((r) => { regalosRecibidos = r.regalos || []; ctx.redibujar(); }).catch((e) => { regalosRecibidos = []; ctx.aviso(e.message, true); ctx.redibujar(); });
+  }
+  if (regalosRecibidos === 'cargando') return [tarjeta('', ctx.el('p', { class: 'ayuda' }, 'Cargando…'))];
+  const lista = regalosRecibidos;
+  const ayuda = ctx.el('p', { class: 'ayuda' }, 'Cuando un invitado toca «Ya hice mi regalo» en la lista simbólica, aparece acá con su mensaje. Si dejó su email, la respuesta le llega por mail; si no, la ve en la invitación, en ese regalo.');
+  if (!lista.length) return [tarjeta('', ayuda, ctx.el('p', { class: 'ayuda' }, 'Todavía no hay avisos de regalos.'))];
+  const nombreDe = (r) => r.regaloNombre || tr('Aporte libre');
+  const fila = (r) => {
+    const caja = ctx.el('li', { class: 'ad-regalo' });
+    const dibujar = () => {
+      const area = ctx.el('textarea', { rows: 2, maxlength: 600, placeholder: tr('Escribe tu respuesta…') });
+      area.value = r.respuesta || '';
+      const enviar = boton(r.respuesta ? 'Actualizar respuesta' : 'Responder', async () => {
+        if (!area.value.trim()) { ctx.aviso('Escribe la respuesta.', true); return; }
+        enviar.disabled = true;
+        try { const x = await ctx.api('/regaloResponder', { method: 'POST', body: JSON.stringify({ id: r.id, texto: area.value }) }); r.respuesta = area.value.trim(); r.respondido = new Date().toISOString(); ctx.aviso(x.mail ? 'Respuesta enviada por mail' : 'Respuesta guardada: la verá en la invitación'); dibujar(); }
+        catch (e) { ctx.aviso(e.message, true); enviar.disabled = false; }
+      }, 'btn btn-chico');
+      const borrar = boton('Quitar', async () => {
+        if (!confirm(tr('¿Quitar este aviso? Si el regalo era de un solo uso, vuelve a estar disponible.'))) return;
+        try { await ctx.api('/regaloBorrar', { method: 'POST', body: JSON.stringify({ id: r.id }) }); regalosRecibidos = regalosRecibidos.filter((x) => x.id !== r.id); ctx.redibujar(); } catch (e) { ctx.aviso(e.message, true); }
+      }, 'btn btn-chico btn-sec');
+      caja.replaceChildren(
+        ctx.el('div', { class: 'ad-regalo-cab' }, ctx.el('strong', {}, `🎁 ${nombreDe(r)}`), ctx.el('small', {}, fechaHora(r.creado))),
+        ctx.el('p', {}, ctx.el('b', {}, r.nombre), r.conEmail ? ctx.el('small', {}, ` · ${r.email}`) : null),
+        r.mensaje ? ctx.el('p', { class: 'ad-regalo-msj' }, `«${r.mensaje}»`) : null,
+        r.respuesta ? ctx.el('p', { class: 'ad-regalo-resp' }, ctx.el('small', {}, tr('Tu respuesta:') + ' '), r.respuesta) : null,
+        area, ctx.el('div', { class: 'ad-botones' }, enviar, borrar));
+    };
+    dibujar();
+    return caja;
+  };
+  const porRegalo = {};
+  for (const r of lista) porRegalo[nombreDe(r)] = (porRegalo[nombreDe(r)] || 0) + 1;
+  return [tarjeta(`${tr('Regalos recibidos')} (${lista.length})`, ayuda,
+    ctx.el('div', { class: 'ad-botones' }, boton('Descargar (Excel)', () => descargarCSV('regalos.csv', ['Regalo', 'Invitado', 'Mensaje', 'Respuesta', 'Fecha'], lista.map((r) => [nombreDe(r), r.nombre, r.mensaje || '', r.respuesta || '', fechaHora(r.creado)])), 'btn btn-sec btn-chico')),
+    ctx.el('p', { class: 'ayuda' }, Object.entries(porRegalo).map(([k, n]) => `${k}: ${n}`).join(' · ')),
+    ctx.el('ul', { class: 'ad-regalos' }, lista.map(fila)))];
+}
+
 // Mesas: los invitados de la lista con su número de mesa; croquis con un asiento por persona
 function vistaMesas() {
   const st = estadisticas();
@@ -951,7 +996,7 @@ function comprarRecuerdo(o) {
     ctx.el('div', { class: 'campo-modal' }, 'Medio de pago', medios), cupon, error, boton1);
   cotizar();
 }
-const VISTAS = { recuerdo: vistaRecuerdo, accesos: vistaAccesos, llegadas: vistaLlegadas, resumen: vistaResumen, enviar: vistaEnviar, respuestas: vistaRespuestas, mensajes: vistaMensajes, canciones: vistaCanciones, mesas: vistaMesas, album: vistaAlbum };
+const VISTAS = { regalos: vistaRegalos, recuerdo: vistaRecuerdo, accesos: vistaAccesos, llegadas: vistaLlegadas, resumen: vistaResumen, enviar: vistaEnviar, respuestas: vistaRespuestas, mensajes: vistaMensajes, canciones: vistaCanciones, mesas: vistaMesas, album: vistaAlbum };
 
 // ── Montaje ──
 export async function montarAdmin(caja, c) {
@@ -1060,7 +1105,9 @@ const FUNCIONES = {
     puntos: ['Cada invitado tiene su pase de entrada con QR en la invitación.', 'En la recepción se escanea con el celular o se busca por nombre.', 'Ideal para listas cerradas, eventos con control de acceso o salones con aforo.'] },
 };
 // Qué pestañas existen: la invitación simple, solo envío y respuestas
-const visible = (id) => id === 'recuerdo' ? !!ctx.S.recuerdo : (!esSimple() || ['resumen', 'enviar', 'respuestas', 'accesos'].includes(id));
+// README (ronda 166): «Regalos recibidos» solo con la lista simbólica prendida
+const conListaSimbolica = () => ctx.datos.regalos?.listaOn === true && ctx.datos.regalos?.listaTipo === 'simbolica';
+const visible = (id) => id === 'recuerdo' ? !!ctx.S.recuerdo : id === 'regalos' ? !esSimple() && conListaSimbolica() : (!esSimple() || ['resumen', 'enviar', 'respuestas', 'accesos'].includes(id));
 const disponible = (id) => {
   if (id === 'mensajes') return !esSimple() && ctx.datos.rsvp?.preguntas?.mensaje !== false;
   if (id === 'canciones') return !esSimple() && alcanza('premium') && ctx.datos.secciones?.canciones !== false;

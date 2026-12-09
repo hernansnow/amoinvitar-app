@@ -1706,3 +1706,20 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .foto-una.circulo .foto-tal-cual img, .foto-una.circulo .agregar { aspect-ratio: 1; width: 120px; max-width: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 50%; display: block; }
 .foto-una.circulo .agregar { display: grid; place-items: center; }
 .foto-una.circulo .foto-tal-cual { width: 120px; max-width: 120px; border-radius: 50%; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+/* README (ronda 166): casillas excluyentes con explicación (Regalos → Lista de regalos) */
+.casillas { display: grid; gap: 8px; }
+.casilla { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 12px; cursor: pointer; background: #fff; }
+.casilla.elegida { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, #fff); }
+.casilla input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--acento); flex: none; }
+.casilla span { display: grid; gap: 2px; }
+.casilla small { color: var(--texto-suave, #666); font-size: .85rem; line-height: 1.35; }
+
+/* README (ronda 166): Administración → Regalos recibidos */
+.ad-regalos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.ad-regalo { border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; background: #fff; }
+.ad-regalo p { margin: 0; }
+.ad-regalo-cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ad-regalo-msj { font-style: italic; color: #444; }
+.ad-regalo-resp { background: #eef7f1; border-radius: 8px; padding: 6px 10px; }
+.ad-regalo textarea { width: 100%; }

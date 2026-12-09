@@ -4,6 +4,7 @@
 // del diccionario del tipo de evento, así la demo siempre habla como el país.
 import { LUGARES_PAIS } from './lugares-pais.js';
 import { formatoPais, horaTexto } from '../textos/regional.js';
+import { regalosDemo } from './regalos-demo.js';
 import { nombresDemo, PERSONAS, ITINERARIO_IDIOMAS, IDIOMAS_DEMO } from './demos-idiomas.js';
 
 const EN = (variante) => variante === 'en';
@@ -59,7 +60,7 @@ export function musicaDemo(tipo, modelo) {
   return 'demo-boda';
 }
 
-export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais }) {
+export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais, precio = (usd) => `$${usd}` }) {
   // README (ronda 40): lugares, hoteles y cuenta de regalos del país del visitante (sin país en la lista: Argentina)
   const P = LUGARES_PAIS[String(pais || '').toUpperCase()] || null;
   const lugar = (clave, k) => (P ? { nombre: P[k][0], direccion: P[k][1], foto: LUGARES[clave].foto } : LUGARES[clave]);
@@ -135,6 +136,12 @@ export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais }) {
         { etiqueta: P_('titularEtiqueta', 'Titular'), dato: P_('titular', 'Juan Fulano'), copiable: false },
       ],
       lista: { etiqueta: P_('lista', 'Lista'), dato: '000000-00', link: 'https://amoinvitar.com/' },
+      // README (ronda 166): en la demo Deluxe se ve la lista simbólica (con billetera digital y aporte libre); en Basic y Premium, la tienda
+      ...(paquete === 'deluxe' ? {
+        cuentasOn: true, listaOn: true, listaTipo: 'simbolica', uso: 'multiple', conteo: false, aporteLibre: true,
+        billeteras: [String(pais || '').toUpperCase() === 'AR' ? { nombre: 'Mercado Pago', link: 'https://www.mercadopago.com.ar/' } : { nombre: 'PayPal', link: 'https://www.paypal.com/' }],
+        productos: regalosDemo(tipo, idi, { precio, foto: (n) => comun(`img/demo-regalo${n}.jpg`) }),
+      } : {}),
     },
     redes: { instagram: 'https://www.instagram.com/amoinvitar/', facebook: 'https://www.facebook.com/amoinvitar' },
     acceso: {},

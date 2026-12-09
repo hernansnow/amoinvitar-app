@@ -364,53 +364,85 @@ function sinComentarios(doc) {
   c.forEach((x) => x.remove());
 }
 
-// ── README (ronda 165): lista de regalos simbólica (Deluxe) ──────────
-// El botón «Lista de regalos» del diseño abre la lista dentro de la invitación (sin salir de ella): una ventana a pantalla
-// completa con los regalos (foto redonda, nombre, precio y «Regalar»). «Regalar» muestra el valor y los datos bancarios
-// para copiarlos (public/comun/js/regalos.js). Toma la tipografía del título y el estilo de los botones del diseño.
+// ── README (ronda 165/166): Regalos: billeteras digitales, botones que faltan y lista simbólica ──
+// · Billeteras digitales (nombre + link): van dentro de la ventana «Cuenta bancaria» del diseño, con un botón «Enviar dinero».
+// · Diseños sin los botones de Regalos (Navidad): se agregan, blancos sin relleno, y abren la ventana común (regalos.js).
+// · Lista simbólica: el botón «Lista de regalos» del diseño abre la lista dentro de la invitación (una ventana a pantalla
+//   completa). Toma la tipografía del título y el estilo de los botones del diseño. «Regalar» muestra el valor, los datos
+//   para la transferencia y las billeteras; «Ya hice mi regalo» le avisa a los anfitriones (src/rutas/regalos.js).
 const escR = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICONO_REGALO = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>';
-function listaSimbolica(doc, v, t) {
-  const ls = v.regalos?.simbolica;
-  if (!ls) return;
-  // La marca de la sección ya no está a esta altura (secciones() la saca): se ubica por sus textos. Sección apagada = sin ellos.
+const CLASE_CLARO = 'btn text-uppercase rounded-pill ai-btn-claro mt-3';
+function regalosExtra(doc, v, t) {
+  const R = v.regalos || {};
   const texto = doc.querySelector('[data-campo-html="regalos.texto"]'), tituloSec = doc.querySelector('[data-t="regalos.titulo"]');
+  // La marca de la sección ya no está a esta altura (secciones() la saca): se ubica por sus textos. Sección apagada = sin ellos.
   if (!texto && !tituloSec) return;
-  const sec = doc;
-  let boton = sec.querySelector('[data-t="regalos.botonLista"]');
-  if (boton) {
-    // La ventana de la lista de la tienda (la del diseño) no hace falta
-    const destino = boton.getAttribute('data-src') || boton.getAttribute('data-target') || '';
-    if (/^#[\w-]+$/.test(destino)) doc.querySelector(destino)?.remove();
-    for (const a of ['data-fancybox', 'data-src', 'data-animation-duration', 'data-toggle', 'data-target', 'onclick']) boton.removeAttribute(a);
-  } else {
-    // Diseños sin ese botón: uno igual al de los datos bancarios (o uno simple), después del texto de la sección
-    const ref = sec.querySelector('[data-t="regalos.botonCuenta"]');
-    // Sin el de los datos bancarios: el estilo de otro botón principal del diseño (dress code, hospedaje, bus, confirmación…)
-    const modelo = ref || [...sec.querySelectorAll('button[data-t$=".boton"], a[data-t$=".boton"], button[class*="button-"], a[class*="button-"]')].find((x) => /button-/.test(x.getAttribute('class') || '') && !/btn-block|btn-small|outline-dark/.test(x.getAttribute('class') || ''));
-    boton = doc.createElement('button');
-    boton.setAttribute('data-t', 'regalos.botonLista');
-    boton.setAttribute('class', (modelo?.getAttribute('class') || 'btn btn-outline-light text-uppercase rounded-pill') + (ref ? '' : ' mt-3'));
-    boton.textContent = 'LISTA DE REGALOS';
-    const despues = ref || texto || tituloSec;
-    despues.after(boton);
+  const conJs = [];
+  let botonCuenta = doc.querySelector('[data-t="regalos.botonCuenta"]');
+  // Diseños sin el botón de los datos bancarios (Navidad): uno blanco sin relleno que abre la ventana común
+  if (!botonCuenta && R.cuentasOn) {
+    botonCuenta = doc.createElement('button');
+    botonCuenta.setAttribute('data-t', 'regalos.botonCuenta'); botonCuenta.setAttribute('class', CLASE_CLARO); botonCuenta.setAttribute('type', 'button');
+    botonCuenta.setAttribute('data-ai-cuentas', ''); botonCuenta.textContent = 'CUENTA BANCARIA';
+    (texto || tituloSec).after(botonCuenta);
+    conJs.push('cuentas');
+  } else if (botonCuenta && R.billeteras?.length) {
+    // Billeteras dentro de la ventana del diseño (antes del botón «cerrar»)
+    const destino = botonCuenta.getAttribute('data-src') || '';
+    const modal = /^#[\w-]+$/.test(destino) ? doc.querySelector(destino) : null;
+    if (modal) {
+      const clase = (botonCuenta.getAttribute('class') || '').replace(/\b(mb|mt|my|ml|mr|mx|m)-\d\b/g, '').trim();
+      const html = `<div class="ai-billeteras">${R.billeteras.map((b) => `<div class="ai-billetera"><p class="ai-billetera-nombre">${escR(b.nombre)}</p>
+        <a class="${escR(clase)}" href="${escR(b.link)}" target="_blank" rel="noopener">${escR(t('regalos.enviarDinero'))}</a></div>`).join('')}</div>`;
+      const cerrar = modal.querySelector('[data-fancybox-close]');
+      if (cerrar) cerrar.insertAdjacentHTML('beforebegin', html); else modal.insertAdjacentHTML('beforeend', html);
+      doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css">`);
+    }
   }
-  if (boton.tagName === 'A') boton.setAttribute('href', '#ai-regalos'); else boton.setAttribute('type', 'button');
-  boton.setAttribute('data-ai-regalos', '');
+  const ls = R.simbolica;
+  if (ls) {
+    let boton = doc.querySelector('[data-t="regalos.botonLista"]');
+    if (boton) {
+      // La ventana de la lista de la tienda (la del diseño) no hace falta
+      const destino = boton.getAttribute('data-src') || boton.getAttribute('data-target') || '';
+      if (/^#[\w-]+$/.test(destino)) doc.querySelector(destino)?.remove();
+      for (const a of ['data-fancybox', 'data-src', 'data-animation-duration', 'data-toggle', 'data-target', 'onclick']) boton.removeAttribute(a);
+    } else {
+      // Diseños sin ese botón: igual al de los datos bancarios del diseño (o blanco sin relleno, como el agregado)
+      const ref = doc.querySelector('[data-t="regalos.botonCuenta"]');
+      boton = doc.createElement('button');
+      boton.setAttribute('data-t', 'regalos.botonLista');
+      boton.setAttribute('class', ref?.getAttribute('class') || CLASE_CLARO);
+      boton.textContent = 'LISTA DE REGALOS';
+      (ref || texto || tituloSec).after(boton);
+    }
+    if (boton.tagName === 'A') boton.setAttribute('href', '#ai-regalos'); else boton.setAttribute('type', 'button');
+    boton.setAttribute('data-ai-regalos', '');
+    conJs.push('lista');
+  }
+  if (!conJs.length) return;
   const claseTitulo = tituloSec?.getAttribute('class') || '';
-  const claseBoton = (boton.getAttribute('class') || '').replace(/\b(mb|mt|my|ml|mr|mx|m)-\d\b/g, '').trim();
-  const items = ls.productos.map((x, i) => `<li class="ai-rg-item">
-      ${x.foto ? `<img class="ai-rg-foto" src="${escR(x.foto)}" alt="" loading="lazy">` : `<span class="ai-rg-foto ai-rg-sinfoto">${ICONO_REGALO}</span>`}
-      <h3 class="ai-rg-nombre">${escR(x.nombre)}</h3>${x.precio ? `<p class="ai-rg-precio">${escR(x.precio)}</p>` : ''}
-      <button type="button" class="ai-rg-regalar ${escR(claseBoton)}" data-ai-rg="${i}">${escR(t('regalos.regalar'))}</button></li>`).join('');
+  const botonRef = doc.querySelector('[data-ai-regalos]') || doc.querySelector('[data-t="regalos.botonCuenta"]');
+  const claseBoton = (botonRef?.getAttribute('class') || '').replace(/\b(mb|mt|my|ml|mr|mx|m)-\d\b/g, '').replace(/\bai-btn-claro\b/, '').trim();
+  const TEXTOS = ['regalar', 'valor', 'copiar', 'copiado', 'transferencia', 'concepto', 'volverLista', 'enviarDinero', 'aporteLibre', 'aporteTexto', 'yaRegale',
+    'regalado', 'vecesUno', 'veces', 'tuNombre', 'tuMensaje', 'tuEmail', 'enviar', 'avisado', 'error', 'respuesta', 'modalCuenta'];
   const datos = {
-    productos: ls.productos, cuentas: (v.regalos.cuentas || []).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato || '' })),
-    t: Object.fromEntries(['valor', 'copiar', 'copiado', 'transferencia', 'concepto', 'volverLista'].map((k) => [k, t(`regalos.${k}`)])),
-    claseTitulo, claseBoton,
+    evento: v.id || null, api: v.rutas.api || '/api', inv: v.acceso?.inv || '', demo: !!v.demo, nombreInvitado: v.invitado?.nombre || '',
+    productos: ls?.productos || [], cuentas: ls ? ls.cuentas : (R.cuentas || []).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato || '' })),
+    billeteras: ls ? ls.billeteras : (R.billeteras || []), uso: ls?.uso || 'multiple', conteo: !!ls?.conteo, aporteLibre: !!ls?.aporteLibre,
+    t: Object.fromEntries(TEXTOS.map((k) => [k, t(`regalos.${k}`)])), cerrar: t('boton.cerrar'), claseTitulo, claseBoton,
   };
+  const items = (ls?.productos || []).map((x, i) => `<li class="ai-rg-item" data-ai-rg-id="${escR(x.id)}">
+      ${x.foto ? `<img class="ai-rg-foto" src="${escR(x.foto)}" alt="" loading="lazy">` : `<span class="ai-rg-foto ai-rg-sinfoto">${ICONO_REGALO}</span>`}
+      <h3 class="ai-rg-nombre">${escR(x.nombre)}</h3>${x.precio ? `<p class="ai-rg-precio">${escR(x.precio)}</p>` : ''}<p class="ai-rg-estado" hidden></p>
+      <button type="button" class="ai-rg-regalar ${escR(claseBoton)}" data-ai-rg="${i}">${escR(t('regalos.regalar'))}</button></li>`).join('')
+    + (ls?.aporteLibre ? `<li class="ai-rg-item ai-rg-aporte"><span class="ai-rg-foto ai-rg-sinfoto">${ICONO_REGALO}</span>
+      <h3 class="ai-rg-nombre">${escR(t('regalos.aporteLibre'))}</h3><p class="ai-rg-precio">${escR(t('regalos.aporteTexto'))}</p>
+      <button type="button" class="ai-rg-regalar ${escR(claseBoton)}" data-ai-rg="aporte">${escR(t('regalos.regalar'))}</button></li>` : '');
   doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css">`);
   doc.body.insertAdjacentHTML('beforeend', `<div id="ai-regalos" class="ai-regalos" hidden role="dialog" aria-modal="true" aria-labelledby="ai-rg-titulo">
-  <div class="ai-rg-hoja">
+  ${ls ? `<div class="ai-rg-hoja">
     <button type="button" class="ai-rg-x" data-ai-rg-cerrar aria-label="${escR(t('boton.cerrar'))}">&times;</button>
     <header class="ai-rg-cab"><div class="ai-rg-icono">${ICONO_REGALO}</div>
       <h2 id="ai-rg-titulo" class="ai-rg-titulo ${escR(claseTitulo)}">${escR(t('regalos.modalLista'))}</h2>
@@ -418,7 +450,7 @@ function listaSimbolica(doc, v, t) {
     <ul class="ai-rg-grilla">${items}</ul>
     <footer class="ai-rg-pie"><p class="ai-rg-gracias">${escR(t('regalos.gracias'))}</p>
       <button type="button" class="ai-rg-boton ${escR(claseBoton)}" data-ai-rg-cerrar>${escR(t('regalos.volverInvitacion'))}</button></footer>
-  </div>
+  </div>` : ''}
   <div class="ai-rg-detalle" hidden></div>
 </div>
 <script type="application/json" id="ai-regalos-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>
@@ -432,7 +464,7 @@ export function renderizar(html, v, t, { origen = 'https://amoinvitar.com' } = {
   lugarPrevio(doc, v); // README (ronda 141)
   repetir(doc, v);
   condiciones(doc, v);
-  listaSimbolica(doc, v, t); // README (ronda 165): antes de textos (el botón toma su texto con data-t)
+  regalosExtra(doc, v, t); // README (ronda 165/166): antes de textos (los botones toman su texto con data-t)
   separadores(doc);
   textos(doc, v, t);
   rutas(doc, v.rutas.modelo);

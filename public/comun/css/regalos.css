@@ -48,3 +48,31 @@ html.ai-rg-abierta, html.ai-rg-abierta body { overflow: hidden !important; }
 .ai-rg-x:focus { outline: none; } .ai-rg-x:focus-visible { outline: 2px solid #888; outline-offset: 2px; }
 /* Diseños oscuros: botones con borde blanco o texto blanco sin fondo → rellenos con el color del diseño */
 .ai-rg-botones-solidos .ai-rg-regalar, .ai-rg-botones-solidos .ai-rg-boton { background: var(--ai-rg-acento, #3a3a3a) !important; border-color: var(--ai-rg-acento, #3a3a3a) !important; color: #fff !important; }
+/* README (ronda 166): botones agregados en diseños oscuros (Navidad): blancos sin relleno */
+.ai-btn-claro { background: transparent !important; color: #fff !important; border: 2px solid #fff !important; padding: .5rem 1.4rem; letter-spacing: .04em; }
+.ai-btn-claro:hover { background: rgba(255,255,255,.15) !important; }
+/* Billeteras digitales dentro de la ventana «Cuenta bancaria» del diseño */
+.ai-billeteras { display: grid; gap: 14px; margin: 6px 0 14px; text-align: center; }
+.ai-billetera-nombre { margin: 0 0 6px; font-weight: 600; }
+.ai-billetera a { display: inline-block; }
+/* Solo la tarjeta de los datos bancarios (sin la lista detrás) */
+.ai-regalos.ai-rg-solo { background: transparent; overflow: hidden; }
+.ai-regalos.ai-rg-solo .ai-rg-detalle { background: rgba(15,15,15,.55); }
+/* Estado de cada regalo: «Regalado» o cuántas veces */
+.ai-rg-estado { margin: -6px 0 10px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ai-rg-acento, #555); }
+.ai-rg-tomado .ai-rg-foto { filter: grayscale(.7); opacity: .6; }
+.ai-rg-tomado .ai-rg-regalar { opacity: .45; pointer-events: none; }
+.ai-rg-aporte .ai-rg-precio { font-style: italic; }
+.ai-rg-billetera { text-align: center; }
+.ai-rg-billetera a { display: inline-block; margin-top: 4px; text-decoration: none; }
+/* «Ya hice mi regalo» */
+.ai-rg-avisar { margin-top: 16px; text-align: center; }
+.ai-rg-link { background: none !important; border: 0 !important; color: var(--ai-rg-acento, #333) !important; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px; }
+.ai-rg-form { display: grid; gap: 8px; text-align: left; margin-top: 8px; }
+.ai-rg-form input, .ai-rg-form textarea { width: 100%; border: 1px solid rgba(0,0,0,.18); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: .95rem; background: #fff; color: #222; }
+.ai-rg-form button { justify-self: center; margin-top: 4px; }
+.ai-rg-ok { margin: 10px 0 0; font-weight: 600; color: #2e7d32; }
+.ai-rg-ok.mal { color: #b3261e; }
+.ai-rg-respuesta { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #eef7f1; text-align: left; font-size: .92rem; }
+.ai-rg-hoja[hidden] { display: none !important; }
+.ai-rg-resp-mini { margin: 0 0 10px; font-size: .85rem; background: #eef7f1; border-radius: 10px; padding: 6px 10px; }

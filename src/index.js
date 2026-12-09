@@ -14,7 +14,8 @@
 //
 // Lo que no reconoce se pide al hosting actual (las invitaciones viejas siguen igual).
 
-import { cargarConfig } from './lib/fx.js';
+import { cargarConfig, getRates, currencyForCountry, convertirSimple } from './lib/fx.js';
+import { formatMoney } from './lib/dinero.js';
 import { diccionario, varianteDePais, VARIANTES, esPlural } from './textos/index.js';
 import { formatoPais, paisDeZona } from './textos/regional.js';
 import { paisVisitante, claveVisitante, varianteVisitante, bautizoVisitante, sweet16Visitante } from './sitio/visitante.js';
@@ -25,7 +26,7 @@ import { renderizar } from './motor/render.js';
 import { eventoDemo } from './datos/demos.js';
 import { almacenD1 } from './almacen.js';
 import { linkCorto, rutaInv, propuestas, reservado } from './lib/links.js'; // README (ronda 161)
-import { complementos as complementosElegidos } from './panel/esquemas.js'; // README (ronda 164)
+import { complementos as complementosElegidos, normalizarRegalos } from './panel/esquemas.js'; // README (ronda 164 y 166)
 import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
@@ -67,6 +68,7 @@ const paginaVencida = (nombres) => `<!doctype html><meta charset="utf-8"><meta n
 import { sitioNuevo } from './sitio/nuevo.js';
 import { contacto } from './rutas/contacto.js';
 import * as tienda from './rutas/tienda.js';
+import * as regalosApi from './rutas/regalos.js'; // README (ronda 166)
 import * as recuerdo from './recuerdo.js';
 import { empresaDeHost, dominioDe } from './pro/dominios.js';
 import * as admin from './rutas/admin.js';
@@ -287,7 +289,7 @@ async function bajaMails(env, url) {
 // ── Dominio propio (README ronda 38) ─────────────────────────────────
 const HOST_PROPIO = /^(www\.)?amoinvitar\.com$|^(app|panel)\.amoinvitar\.com$|^localhost$|^127\.|\.workers\.dev$/i;
 const PERMITIDO_EN_DOMINIO = /^\/(acceso|comun|modelos|media|mesa|puerta|std|propio)\//;
-const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta)(\/|$)/;
+const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta|regalos)(\/|$)/; // README (ronda 166): regalos
 // README (ronda 164): dirección para links de mails y respuestas. Si el pedido llega por app.amoinvitar.com, www, panel o
 // workers.dev (webhooks de pago, pruebas), los links salen con el dominio principal. El dominio de un profesional y la
 // compu (localhost) se respetan.
@@ -354,7 +356,15 @@ async function demo(env, url, request, idModelo) {
   const pais = q.get('pais') || paisVisitante(request);
   const v = VARIANTES.includes(q.get('idioma')) ? q.get('idioma') : q.get('pais') ? varianteDePais(pais) : varianteVisitante(request);
   const rutas = { comun: '/comun', modelo: `/modelos/${idModelo}` };
-  const ev = eventoDemo({ tipo, variante: v, paquete, modelo, rutas, pais }); // README (ronda 40): lugares, horas y fechas como en ese país
+  // README (ronda 166): los precios de la lista de regalos de la demo, en la moneda del país del visitante
+  const moneda = currencyForCountry(String(pais || '').toUpperCase());
+  const cot = paquete === 'deluxe' && moneda !== 'USD' ? await getRates(env).catch(() => null) : null;
+  const precio = (usd) => {
+    if (!cot) return formatMoney(usd, 'USD');
+    const eur = usd * (cot.EUR || 0.92), n = convertirSimple(eur, moneda, cot);
+    return formatMoney(moneda === 'EUR' ? (eur < 100 ? Math.round(eur) : Math.round(eur / 5) * 5) : n, moneda);
+  };
+  const ev = eventoDemo({ tipo, variante: v, paquete, modelo, rutas, pais, precio }); // README (ronda 40): lugares, horas y fechas como en ese país
   if (tipo === 'bautismo' && v.startsWith('es')) ev.bautizo = q.get('pais') ? undefined : bautizoVisitante(request);
   if (tipo === '15' && v === 'en' && (q.get('sweet16') === '1' || (!q.get('pais') && sweet16Visitante(request)))) ev.sweet16 = true; // README (ronda 44)
   if (q.get('sobre') === 'no') ev.portada = { ...(ev.portada || {}), sobre: false }; // &sobre=no: la ventana de bienvenida
@@ -1288,7 +1298,7 @@ async function apiPanel(env, request, url, partes) {
     const planPanel = await tienda.estadoPlan(env, request, ev, esquema);
     // README (ronda 146): sobre de apertura y fotos de los lugares (Premium) sin tocar: como el plan (pagado o necesario)
     const nivelPanel = [ev.paquete, planPanel?.plan].includes('deluxe') ? 'deluxe' : [ev.paquete, planPanel?.plan].includes('premium') ? 'premium' : ev.paquete;
-    const datosPanel = ev.producto === 'invitacion' ? interruptoresPlan(structuredClone(ev.datos), nivelPanel) : structuredClone(ev.datos);
+    const datosPanel = normalizarRegalos(ev.producto === 'invitacion' ? interruptoresPlan(structuredClone(ev.datos), nivelPanel) : structuredClone(ev.datos)); // README (ronda 166)
     return json({
       evento: { id: ev.id, producto: ev.producto, tipo: ev.tipo, tipoNombre: nombreTipo(ev.tipo), modelo: ev.modelo, paquete: ev.paquete, estado: ev.estado, slug: ev.slug, plural: esPlural(ev.tipo), linkCorto: linkCorto(ev) },
       esquema, datos: origenAlbum(aplicarTipoAcceso(datosPanel)), textos: dic, faltan: faltantes(esquema, ev.datos),
@@ -1344,6 +1354,8 @@ async function apiPanel(env, request, url, partes) {
     if (ev.datos.albunear) limpio.albunear = ev.datos.albunear; // README (ronda 52): el álbum Classic creado desde acá
     if (ev.datos.propio) limpio.propio = ev.datos.propio; // README (ronda 57): el diseño propio lo maneja el administrador
     if ('linkCorto' in ev.datos) limpio.linkCorto = ev.datos.linkCorto; // README (ronda 161): con qué link se publicó
+    // README (ronda 166): cada regalo de la lista simbólica con un id fijo (para «Regalado» y los avisos, aunque se reordenen)
+    for (const x of limpio.regalos?.productos || []) if (x && !x.id) x.id = `r${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
     for (const clase of ['std', 'agradecimiento']) {
       const prev = ev.datos[clase]?.tarjeta;
       if (prev?.generada && !admin) limpio[clase] = ev.datos[clase];
@@ -1561,6 +1573,8 @@ async function apiPanel(env, request, url, partes) {
   }
   if (accion === 'slug') return json(await sugerirSlug(env, almacen, ev, url.searchParams.get('s')));
   if (accion === 'cambio' && request.method === 'POST') return await pedirCambio(env, request, url, ev, almacen, usuario); // README (ronda 162)
+  // README (ronda 166): «Ya hice mi regalo»: la lista para los anfitriones, responder y borrar
+  if (accion === 'regalos' || ((accion === 'regaloResponder' || accion === 'regaloBorrar') && request.method === 'POST')) return await regalosApi.panelRegalos(env, request, ev, accion, { origen: origenPublico(env, url) });
   if (accion === 'archivo' && request.method === 'POST') {
     const f = await request.formData();
     const archivoSubido = f.get('archivo');
@@ -2162,6 +2176,7 @@ export default {
         if (p1 === 'admin' && partes[2] === 'facturas') return await admin.facturasJson(request, env);
         if (p1 === 'admin' && partes[2] === 'verifactu' && M === 'POST') return await admin.verifactuEnviar(request, env);
         if (p1 === 'rsvp' && request.method === 'POST') return await rsvp(env, request);
+        if (p1 === 'regalos' && partes[2] && partes.length === 3) return await regalosApi.apiRegalos(env, request, url, partes[2], { secreto: secretoDe(env), origen: origenPublico(env, url) }); // README (ronda 166)
         if (p1 === 'invitados.csv') return await invitadosCSV(env, request, url);
         if (p1 === 'agendar.ics') return agendarICS(url); // README (ronda 74)
         if (p1 === 'mesa') return await buscarMesa(env, request, url);

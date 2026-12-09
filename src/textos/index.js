@@ -88,7 +88,9 @@ const BASE = {
     'regalos.modalCuenta': 'Datos Bancarios', 'regalos.modalLista': 'Lista de regalos', 'regalos.irLista': 'Ir a la lista',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Elige el regalo que quieras: verás su valor y los datos para hacer la transferencia.', 'regalos.regalar': 'REGALAR', 'regalos.valor': 'Valor del regalo', 'regalos.copiar': 'Copiar', 'regalos.copiado': '¡Copiado!', 'regalos.transferencia': 'Datos para la transferencia', 'regalos.concepto': 'Puedes indicar el regalo en el concepto de la transferencia.', 'regalos.volverLista': 'Volver a la lista', 'regalos.volverInvitacion': 'VOLVER A LA INVITACIÓN', 'regalos.gracias': '¡Muchas gracias por tu obsequio!',
-    'perdiste.titulo': '¿Te perdiste algo?', 'perdiste.rsvp': 'Confirmar asistencia', 'perdiste.agendar': 'Agendar evento',
+    // README (ronda 166): billeteras, aporte libre y «Ya hice mi regalo»
+    'regalos.enviarDinero': 'ENVIAR DINERO', 'regalos.aporteLibre': 'Aporte libre', 'regalos.aporteTexto': 'El monto que quieras', 'regalos.yaRegale': 'Ya hice mi regalo', 'regalos.regalado': 'Regalado', 'regalos.vecesUno': 'Regalado 1 vez', 'regalos.veces': 'Regalado {n} veces', 'regalos.tuNombre': 'Tu nombre', 'regalos.tuMensaje': 'Un mensaje (opcional)', 'regalos.tuEmail': 'Tu email (opcional, para recibir la respuesta)', 'regalos.enviar': 'AVISAR', 'regalos.avisado': '¡Gracias! Ya les avisamos.', 'regalos.error': 'No se pudo enviar. Prueba de nuevo.', 'regalos.respuesta': 'Te respondieron:',
+    'perdiste.titulo': '¿Te perdiste algo?', 'perdiste.acceso': 'Acceso rápido', 'perdiste.rsvp': 'Confirmar asistencia', 'perdiste.agendar': 'Agendar evento',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Sugerir canción', 'perdiste.inicio': 'Inicio', 'perdiste.regalos': 'Regalos', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Álbum de fotos', 'perdiste.itinerario': 'Itinerario', 'perdiste.hospedaje': 'Hospedaje', 'perdiste.bus': 'Traslado',
 
     'sobre.tocar': 'Tocar para abrir la invitación', 'sobre.aria': 'Invitación cerrada', 'sobre.ariaLacre': 'Abrir la invitación',
@@ -107,6 +109,8 @@ const BASE = {
   'es-ar': {
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Elegí el regalo que quieras: vas a ver su valor y los datos para hacer la transferencia.', 'regalos.concepto': 'Podés indicar el regalo en el concepto de la transferencia.',
+    // README (ronda 166): billeteras, aporte libre y «Ya hice mi regalo»
+    'regalos.error': 'No se pudo enviar. Probá de nuevo.',
     'rsvp.form.mensajePlaceholder': 'Escribí acá tu mensaje…', 'rsvp.form.acompNombres': 'Nombres de tus acompañantes (podés completar solo algunos)',
     'rsvp.form.acompanantesSelect': '¿Vas a ir con acompañantes?', 'rsvp.form.alcohol': '¿Vas a beber alcohol?',
     'rsvp.form.ninos': '¿Vas a ir con niños?', 'rsvp.form.traslado': '¿Necesitás traslado?',
@@ -182,7 +186,9 @@ const BASE = {
     'regalos.modalCuenta': 'Bank details', 'regalos.modalLista': 'Gift registry', 'regalos.irLista': 'Go to the registry',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Choose any gift you like: you will see its value and the details to make the transfer.', 'regalos.regalar': 'GIVE', 'regalos.valor': 'Gift value', 'regalos.copiar': 'Copy', 'regalos.copiado': 'Copied!', 'regalos.transferencia': 'Transfer details', 'regalos.concepto': 'You can mention the gift in the transfer reference.', 'regalos.volverLista': 'Back to the list', 'regalos.volverInvitacion': 'BACK TO THE INVITATION', 'regalos.gracias': 'Thank you so much for your gift!',
-    'perdiste.titulo': 'Did you miss anything?', 'perdiste.rsvp': 'RSVP', 'perdiste.agendar': 'Save the date',
+    // README (ronda 166): billeteras, aporte libre y «Ya hice mi regalo»
+    'regalos.enviarDinero': 'SEND MONEY', 'regalos.aporteLibre': 'Any amount', 'regalos.aporteTexto': 'The amount you wish', 'regalos.yaRegale': 'I already sent my gift', 'regalos.regalado': 'Gifted', 'regalos.vecesUno': 'Gifted once', 'regalos.veces': 'Gifted {n} times', 'regalos.tuNombre': 'Your name', 'regalos.tuMensaje': 'A message (optional)', 'regalos.tuEmail': 'Your email (optional, to receive a reply)', 'regalos.enviar': 'LET THEM KNOW', 'regalos.avisado': 'Thank you! We let them know.', 'regalos.error': 'It could not be sent. Please try again.', 'regalos.respuesta': 'They replied:',
+    'perdiste.titulo': 'Did you miss anything?', 'perdiste.acceso': 'Quick access', 'perdiste.rsvp': 'RSVP', 'perdiste.agendar': 'Save the date',
     'perdiste.dress': 'Dress code', 'perdiste.canciones': 'Suggest a song', 'perdiste.inicio': 'Home', 'perdiste.regalos': 'Gifts', 'perdiste.instagram': 'Instagram Wall', 'perdiste.album': 'Photo album', 'perdiste.itinerario': 'Schedule', 'perdiste.hospedaje': 'Accommodation', 'perdiste.bus': 'Transportation',
     'sobre.tocar': 'Tap to open the invitation', 'sobre.aria': 'Closed invitation', 'sobre.ariaLacre': 'Open the invitation',
     'bv.titulo': 'Welcome to my invitation!', 'bv.texto': 'I chose the music to go with you along the way. How would you like to come in?',

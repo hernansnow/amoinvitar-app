@@ -126,6 +126,17 @@ const EJEMPLO_ROL = { boda: 'Hermano del novio', 15: 'Padrino', bautismo: 'Madri
 export const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad', 'infantil', 'babyshower', 'revelacion']);
 
 // Proporciones fijas de las fotos (las mismas de las fotos de muestra del modelo)
+// README (ronda 166): campos de Regalos que se repiten (datos bancarios y billeteras: en el botón y en la lista simbólica)
+const SI_CUENTAS = { campo: 'regalos.cuentasOn', es: true };
+const SI_SIMBOLICA = [{ campo: 'regalos.listaOn', es: true }, { campo: 'regalos.listaTipo', es: 'simbolica' }];
+const SI_TIENDA = [{ campo: 'regalos.listaOn', es: true }, { campo: 'regalos.listaTipo', es: 'tienda' }];
+const CAMPO_CUENTAS = { id: 'regalos.cuentas', tipo: 'lista', etiqueta: 'Datos bancarios', max: 6, agregar: 'Agregar dato bancario', inicial: 1, requerido: true,
+  etiquetaFalta: 'Botón datos bancarios: al menos un dato', ayuda: 'Cada dato se puede copiar con un toque en la invitación.', campos: [
+    { id: 'etiqueta', tipo: 'texto', etiqueta: 'Dato', max: 30, placeholder: 'Cuenta bancaria / IBAN / Alias / Titular…' }, { id: 'dato', tipo: 'texto', etiqueta: 'Valor', max: 60 },
+  ] };
+const CAMPO_BILLETERAS = { id: 'regalos.billeteras', tipo: 'lista', etiqueta: 'Billeteras digitales', max: 4, agregar: 'Agregar billetera digital', campos: [
+  { id: 'nombre', tipo: 'texto', etiqueta: 'Billetera', max: 30, placeholder: 'Mercado Pago, PayPal…' }, { id: 'link', tipo: 'url', etiqueta: 'Link para enviar dinero' },
+] };
 export const PROPORCION = { galeria: '1:1', lugar: '9:4', dress: '4:9', testigo: '1:1', miniatura: '1.91:1' };
 // La galería: el cliente elige la proporción de todas las fotos
 export const PROPORCION_GALERIA = { cuadrada: '1:1', horizontal: '3:2', vertical: '2:3' };
@@ -419,24 +430,42 @@ function pasosInvitacion({ tipo, modelo }) {
       { id: 'playlist.link', tipo: 'url', etiqueta: 'Link de la playlist de Spotify', placeholder: 'https://open.spotify.com/playlist/…',
         ayuda: 'En Spotify: abrir la playlist, tocar "…" → "Compartir" → "Copiar enlace". Se ve en la invitación con un disco que gira al reproducirla.' },
     ] },
+    // README (ronda 166): Regalos rearmado. 1) «Botón datos bancarios» (independiente): datos para copiar y billeteras
+    // digitales (nombre + link: «Enviar dinero»). 2) «Lista de regalos» (Deluxe en las activaciones nuevas): una de dos,
+    // simbólica (regalos con foto, nombre y precio + datos para la transferencia) o la de una tienda. El contenido de cada
+    // una aparece recién al elegirla, con su primera fila lista para completar (y obligatoria).
     { id: 'regalos', seccion: 'regalos', titulo: 'Regalos', campos: [
       titulo('regalos.titulo'),
       { id: 'regalos.texto', tipo: 'area', etiqueta: 'Texto', max: 250, base: 'regalos.texto' },
-      { id: 'regalos.cuentas', tipo: 'lista', etiqueta: 'Datos bancarios', max: 6, agregar: 'Agregar', ayuda: 'Cada dato se puede copiar con un toque en la invitación.', campos: [
-        { id: 'etiqueta', tipo: 'texto', etiqueta: 'Dato', max: 30, placeholder: 'Cuenta bancaria / IBAN / Alias / Titular…' }, { id: 'dato', tipo: 'texto', etiqueta: 'Valor', max: 60 },
-      ] },
+      { id: 'separador.cuentas', tipo: 'nota', estilo: 'linea' },
+      { id: 'regalos.cuentasOn', tipo: 'switch', etiqueta: 'Botón datos bancarios', rearmar: true,
+        ayuda: 'El botón «Cuenta bancaria» de la invitación, con los datos para copiar y las billeteras digitales.' },
+      { ...CAMPO_CUENTAS, si: SI_CUENTAS },
+      { ...CAMPO_BILLETERAS, si: SI_CUENTAS },
       { id: 'separador.listas', tipo: 'nota', estilo: 'linea' },
-      // README (ronda 165): lista de regalos simbólica (Deluxe): productos con foto redonda, nombre y precio; el botón «Regalar»
-      // muestra el valor (para copiar) y los datos bancarios de arriba. Es una u otra: con la simbólica, no va la de la tienda.
-      { id: 'regalos.simbolica', tipo: 'switch', etiqueta: 'Lista de regalos simbólica', paquete: 'deluxe', rearmar: true,
-        ayuda: 'Regalos con foto, nombre y precio. Al tocar «Regalar», el invitado ve el valor y los datos bancarios de arriba para copiarlos. Reemplaza a la lista de una tienda.' },
-      { id: 'regalos.simbolicaTexto', tipo: 'area', etiqueta: 'Texto de la lista (opcional)', max: 200, base: 'regalos.simbolicaTexto', si: { campo: 'regalos.simbolica', es: true } },
-      { id: 'regalos.productos', tipo: 'lista', etiqueta: 'Regalos', max: 40, agregar: 'Agregar regalo', si: { campo: 'regalos.simbolica', es: true }, campos: [
+      { id: 'regalos.listaOn', tipo: 'switch', etiqueta: 'Lista de regalos', rearmar: true },
+      { id: 'regalos.listaTipo', tipo: 'opciones', casillas: true, rearmar: true, si: { campo: 'regalos.listaOn', es: true }, sinEtiqueta: true, etiqueta: 'Tipo de lista', valores: [
+        { v: 'simbolica', etiqueta: 'Lista de regalos simbólica', ayuda: 'Regalos con foto, nombre y precio. El invitado ve el valor y los datos bancarios.' },
+        { v: 'tienda', etiqueta: 'Lista de regalos de una tienda', ayuda: 'Incluye el link y los datos de la tienda de regalos.' },
+      ] },
+      // Simbólica
+      { id: 'regalos.simbolicaTexto', tipo: 'area', etiqueta: 'Texto de la lista (opcional)', max: 200, base: 'regalos.simbolicaTexto', si: SI_SIMBOLICA },
+      { id: 'regalos.productos', tipo: 'lista', etiqueta: 'Regalos', max: 40, agregar: 'Agregar regalo', inicial: 1, requerido: true, etiquetaFalta: 'Lista de regalos: al menos un regalo', si: SI_SIMBOLICA, campos: [
         { id: 'foto', tipo: 'foto', etiqueta: 'Foto', proporcion: '1:1', circulo: true, lado: 640 },
         { id: 'nombre', tipo: 'texto', etiqueta: 'Regalo', max: 50, placeholder: 'Fin de semana de spa' },
         { id: 'precio', tipo: 'texto', etiqueta: 'Precio (con la moneda)', max: 20, placeholder: '$300 · 50 € · US$ 80' },
+        { id: 'id', tipo: 'texto', oculto: true, max: 20 }, // README (ronda 166): id fijo del regalo
       ] },
-      { id: 'regalos.listas', tipo: 'lista', etiqueta: 'Lista de regalos', max: 4, agregar: 'Agregar', si: { campo: 'regalos.simbolica', no: true }, campos: [
+      // Sin el botón de datos bancarios, la lista simbólica igual los necesita (se muestran al tocar «Regalar»)
+      { ...CAMPO_CUENTAS, etiqueta: 'Datos para la transferencia', etiquetaFalta: 'Lista de regalos: al menos un dato bancario', ayuda: 'Se muestran al tocar «Regalar». Son los mismos del botón «Cuenta bancaria».', si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
+      { ...CAMPO_BILLETERAS, si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
+      { id: 'regalos.uso', tipo: 'opciones', etiqueta: '¿Cuántas veces se puede regalar cada uno?', defecto: 'multiple', si: SI_SIMBOLICA, valores: [
+        { v: 'multiple', etiqueta: 'Varias veces' }, { v: 'unico', etiqueta: 'Una sola vez (después dice «Regalado»)' },
+      ] },
+      { id: 'regalos.conteo', tipo: 'switch', etiqueta: 'Mostrar cuántas veces se regaló cada uno', si: [...SI_SIMBOLICA, { campo: 'regalos.uso', no: 'unico' }] },
+      { id: 'regalos.aporteLibre', tipo: 'switch', etiqueta: 'Aporte libre', defecto: true, si: SI_SIMBOLICA, ayuda: 'Una tarjeta más, sin precio, para regalar el monto que quieran.' },
+      // De una tienda
+      { id: 'regalos.listas', tipo: 'lista', etiqueta: 'Tiendas', max: 4, agregar: 'Agregar tienda', inicial: 1, requerido: true, etiquetaFalta: 'Lista de regalos: al menos una tienda', si: SI_TIENDA, campos: [
         { id: 'etiqueta', tipo: 'texto', etiqueta: 'Tienda', max: 40, placeholder: 'Falabella, Amazon…' },
         { id: 'dato', tipo: 'texto', etiqueta: 'Número o código (opcional)', max: 40 },
         { id: 'link', tipo: 'url', etiqueta: 'Link de la lista (opcional)' },
@@ -814,17 +843,40 @@ export function planNecesario(esquema, datos, { gratisPosible = false } = {}) {
 // README (ronda 146): reglas nuevas de los planes Gratis y Basic. Solo para las invitaciones creadas desde esta ronda
 // (datos.reglas >= 146) y los borradores sin activar (ronda 147: sellarReglas); las ya activadas siguen con lo que tenían: hasta 35 invitados en Gratis, todas las preguntas de la
 // confirmación desde Gratis y el mensaje para los anfitriones en Basic.
-export const REGLAS_ACTUALES = 146;
+export const REGLAS_ACTUALES = 166; // README (ronda 166): la lista de regalos (también la de una tienda) es Deluxe
+export const reglas166 = (datos) => Number(datos?.reglas || 0) >= 166;
 export const reglasNuevas = (datos) => Number(datos?.reglas || 0) >= 146;
 export const limiteGratis = (datos) => (reglasNuevas(datos) ? 20 : 35);
 // README (ronda 147): las condiciones anteriores solo se respetan en las invitaciones ya activadas (pagadas o activadas
 // gratis). Un borrador sin activar (también los de antes de la ronda 146) pasa a las reglas nuevas. Devuelve si cambió.
 export function sellarReglas(ev) {
-  if (!ev?.datos || ev.producto !== 'invitacion' || ev.empresaId || reglasNuevas(ev.datos) || ev.paquete !== 'borrador') return false;
+  if (!ev?.datos || ev.producto !== 'invitacion' || ev.empresaId || Number(ev.datos.reglas || 0) >= REGLAS_ACTUALES || ev.paquete !== 'borrador') return false;
   ev.datos.reglas = REGLAS_ACTUALES;
   return true;
 }
 const PREGUNTAS_BASIC = ['rsvp.preguntas.comida', 'rsvp.preguntas.alcohol', 'rsvp.preguntas.ninos', 'rsvp.preguntas.traslado'];
+// README (ronda 166): la lista de regalos es Deluxe. En las invitaciones ya activadas antes (reglas < 166) la de una tienda sigue
+// sin costo (la tenían en Premium); la simbólica es Deluxe siempre.
+// README (ronda 166): invitaciones de antes del rearmado de Regalos: los datos bancarios cargados quedan con su botón
+// prendido y la lista de la tienda (o la simbólica de la ronda 165) con «Lista de regalos» prendida y su tipo elegido.
+// No cambia nada de lo que se ve; solo completa las marcas nuevas. Devuelve los mismos datos.
+export function normalizarRegalos(d) {
+  const r = d?.regalos;
+  if (!r || typeof r !== 'object') return d;
+  const algo = (x) => x && typeof x === 'object' && Object.values(x).some((v) => v != null && v !== '');
+  if (r.cuentasOn === undefined && (r.cuentas || []).some((c) => c?.dato)) r.cuentasOn = true;
+  // Una sola tienda guardada como regalos.lista (datos viejos): pasa a la lista de tiendas
+  if (!(r.listas || []).length && algo(r.lista)) r.listas = [{ etiqueta: r.lista.etiqueta || '', dato: r.lista.dato || '', link: r.lista.link || '' }];
+  if (r.listaOn === undefined) {
+    if (r.simbolica === true && (r.productos || []).some(algo)) { r.listaOn = true; r.listaTipo = 'simbolica'; }
+    else if ((r.listas || []).some(algo) || algo(r.lista)) { r.listaOn = true; r.listaTipo = 'tienda'; }
+  }
+  return d;
+}
+function conReglasRegalos(pasos, datos) {
+  const tiendaLibre = !reglas166(datos) && leer(datos, 'regalos.listaTipo') !== 'simbolica';
+  return pasos.map((p) => (p.id !== 'regalos' ? p : { ...p, campos: p.campos.map((c) => (c.id === 'regalos.listaOn' && !tiendaLibre ? { ...c, paquete: 'deluxe' } : c)) }));
+}
 function conReglas146(pasos, datos, { gratis, empresa }) {
   if (!reglasNuevas(datos) || empresa) return pasos;
   return pasos.map((p) => (p.id !== 'rsvp' ? p : { ...p, campos: p.campos.map((c) => {
@@ -1103,7 +1155,7 @@ export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete =
     return { producto, tipo, paquete, publicada, simple: !!m.simple, std: !!m.std, sinAdmin: !!m.std, sinNiveles: true, cerrada,
       pasos: anotar(pasos, { vinculo: !!datos?.vinculo?.albunear, modelo: m, gratis, disenoEnviado, publicada, cerrada, admin, fijos }) };
   }
-  const base = conReglas146(pasosInvitacion({ tipo, modelo: m }), datos, { gratis, empresa });
+  const base = conReglasRegalos(conReglas146(pasosInvitacion({ tipo, modelo: m }), datos, { gratis, empresa }), datos);
   // README (ronda 144): Save The Date web y a medida con su propio panel (no en las de empresas ni en las que ya la tenían)
   const stdLegado = (datos?.extras || []).some((x) => ['std-web', 'std-web-medida', 'std-tarjeta-medida'].includes(x)) || !!datos?.std?.medida?.enviado;
   const stdOpc = { aparte: !empresa && !stdLegado, vinculada: !!datos?.std?.vinculado?.id };
@@ -1302,7 +1354,7 @@ function limpiarValor(c, v) {
         if (sc.zoom && zoom > 1 && zoom <= 3) limpio[`${sc.id}Zoom`] = Math.round(zoom * 100) / 100;
       }
       return limpio;
-    }).filter((x) => Object.keys(x).length);
+    }).filter((x) => Object.keys(x).some((k) => k !== 'id')); // README (ronda 166): una fila con solo su id está vacía
     default: return undefined;
   }
 }
@@ -1354,7 +1406,8 @@ export function limpiarDatos(esquema, datos, previos = {}) {
 
 export function faltantes(esquema, datos) {
   const visibles = (c) => !c.si || cumple(c.si, datos);
-  const vacio = (id) => { const v = leer(datos, id); return v == null || v === '' || (Array.isArray(v) && !v.filter(Boolean).length); };
+  // README (ronda 166): en las listas, una fila sin nada escrito no cuenta
+  const vacio = (id) => { const v = leer(datos, id); return v == null || v === '' || (Array.isArray(v) && !v.filter((x) => x && (typeof x !== 'object' || Object.entries(x).some(([k, y]) => k !== 'id' && y != null && y !== ''))).length); };
   return esquema.pasos.flatMap((p) => (!seccionActiva(p, datos) ? [] : p.campos.filter((c) => c.requerido && visibles(c) && !c.cerrado && vacio(c.id) && !(c.requeridoO && !vacio(c.requeridoO)))
     .map((c) => ({ paso: p.id, campo: c.id, etiqueta: c.etiquetaFalta || c.etiqueta }))));
 }

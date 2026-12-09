@@ -7,7 +7,7 @@
 
 import { embedMapa } from '../lib/mapas.js';
 import { formatoPais, paisDeZona, horaTexto, horaDeTexto } from '../textos/regional.js';
-import { ICONOS_COMUNES } from '../panel/esquemas.js';
+import { ICONOS_COMUNES, normalizarRegalos } from '../panel/esquemas.js';
 import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
 
 const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
@@ -353,19 +353,29 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       : ICONOS_COMUNES.includes(i.icono) ? `${rutas.comun}/img/itinerario/timeline-icon-${i.icono}.png` : '',
   }));
 
-  const regalos = e.regalos || {};
+  // README (ronda 166): Regalos rearmado (ver src/panel/esquemas.js). Las invitaciones de antes se leen con normalizarRegalos:
+  // sus datos bancarios y su lista de la tienda siguen igual.
+  const regalos = normalizarRegalos({ regalos: structuredClone(e.regalos || {}) }).regalos;
+  const URL_BILLETERA = /^https?:\/\/\S+$/i;
   // Todos los datos se pueden copiar con un toque
-  const cuentas = (regalos.cuentas || []).filter((c) => c.dato).map((c) => ({ ...c, copiable: true }));
-  // Listas de regalos (varias tiendas); las viejas tenían una sola en regalos.lista
-  const listas = (regalos.listas || (regalos.lista ? [regalos.lista] : []))
+  const cuentasTodas = (regalos.cuentas || []).filter((c) => c && c.dato).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato, copiable: true }));
+  const billeteras = (regalos.billeteras || []).filter((b) => b && b.nombre && URL_BILLETERA.test(b.link || '')).map((b) => ({ nombre: String(b.nombre), link: b.link }));
+  // El botón «Cuenta bancaria» es independiente (se puede apagar aunque la lista simbólica use los mismos datos)
+  const cuentasOn = regalos.cuentasOn === true && (cuentasTodas.length > 0 || billeteras.length > 0);
+  const cuentas = cuentasOn ? cuentasTodas : [];
+  const listaOn = regalos.listaOn === true;
+  // Lista de una tienda (varias tiendas); las viejas tenían una sola en regalos.lista
+  const listasTodas = (regalos.listas || (regalos.lista ? [regalos.lista] : []))
     .filter((l) => l && (l.dato || l.link)).map((l) => ({ etiqueta: l.etiqueta || '', dato: l.dato || '', link: l.link || '' }));
-  // README (ronda 165): lista de regalos simbólica (Deluxe). Reemplaza a la de la tienda: el botón «Lista de regalos» del diseño
-  // abre la lista dentro de la invitación (src/motor/render.js, listaSimbolica)
-  const productos = regalos.simbolica === true ? (regalos.productos || []).filter((x) => x && (x.nombre || x.foto))
-    .map((x) => ({ nombre: String(x.nombre || ''), precio: String(x.precio || ''), foto: x.foto || '' })) : [];
-  const simbolica = productos.length ? { texto: propio(regalos.simbolicaTexto, 'regalos.simbolicaTexto'), productos } : null;
-  // Prendida la simbólica, la de la tienda no se muestra (aunque haya quedado cargada)
-  const conTienda = regalos.simbolica !== true && listas.length > 0;
+  const conTienda = listaOn && regalos.listaTipo === 'tienda' && listasTodas.length > 0;
+  const listas = conTienda ? listasTodas : [];
+  // README (ronda 165): lista simbólica: el botón «Lista de regalos» del diseño la abre dentro de la invitación (render.js, listaSimbolica)
+  const productos = listaOn && regalos.listaTipo === 'simbolica' ? (regalos.productos || []).filter((x) => x && (x.nombre || x.foto))
+    .map((x, i) => ({ id: String(x.id || `r${i + 1}`), nombre: String(x.nombre || ''), precio: String(x.precio || ''), foto: x.foto || '' })) : [];
+  const simbolica = productos.length ? {
+    texto: propio(regalos.simbolicaTexto, 'regalos.simbolicaTexto'), productos, cuentas: cuentasTodas, billeteras,
+    uso: regalos.uso === 'unico' ? 'unico' : 'multiple', conteo: regalos.uso !== 'unico' && regalos.conteo === true, aporteLibre: regalos.aporteLibre !== false,
+  } : null;
   const lista = simbolica ? { texto: '', simbolica: true } : conTienda ? { texto: esc(propio(regalos.lista?.texto, 'regalos.listaTexto')) } : null;
 
   // Cada red con su interruptor (sin la marca, se muestra si tiene link, como antes)
@@ -498,8 +508,8 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     canciones: { spotify: e.canciones?.spotify || '' },
     regalos: {
       texto: esc(propio(regalos.texto, 'regalos.texto')),
-      cuentas, lista, listas: conTienda ? listas : [], simbolica,
-      hayBotones: cuentas.length > 0 || !!lista,
+      cuentas, lista, listas, simbolica, billeteras: cuentasOn ? billeteras : [], // README (ronda 166)
+      hayBotones: cuentasOn || !!lista, cuentasOn,
     },
     redes: { ...redes, hay: !!(redes.instagram || redes.facebook || redes.tiktok) },
     pie: { texto: esc(propio(e.pie?.texto, 'pie.texto')), mostrar: e.pie?.mostrarTexto !== false },

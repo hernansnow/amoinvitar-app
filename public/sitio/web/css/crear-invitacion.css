@@ -34,6 +34,10 @@
 
 /* Ventanas */
 .ci-dialogo { border: 0; border-radius: 14px; padding: 0; max-width: calc(100vw - 24px); box-shadow: 0 10px 40px rgba(0, 0, 0, .3); color: #333; }
+/* README (ronda 166): centrado explícito. Antes dependía de los estilos propios del navegador para <dialog> y en algunos
+   (Edge con ciertas versiones o extensiones) la ventana quedaba arriba a la izquierda */
+dialog.ci-dialogo[open] { position: fixed; inset: 0; margin: auto; max-height: calc(100dvh - 24px); overflow: auto; }
+dialog.ci-dialogo.ci-completa[open] { margin: 0; max-height: none; }
 .ci-dialogo::backdrop { background: rgba(70, 70, 70, .55); backdrop-filter: blur(4px); }
 .ci-vista { background: #f6f5f1; }
 .ci-vista-caja { padding: 14px 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
