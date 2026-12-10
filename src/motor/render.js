@@ -373,6 +373,34 @@ function sinComentarios(doc) {
 const escR = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICONO_REGALO = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>';
 const CLASE_CLARO = 'btn text-uppercase rounded-pill ai-btn-claro mt-3';
+// README (ronda 169): «Sugerir canciones» sin ventana: buscador (con el nombre si la invitación no tiene lista de invitados),
+// el botón del diseño pasa a «Enviar canción» y debajo «Las más pedidas» (public/comun/js/canciones.js). En prueba (v.canciones.nuevas).
+const LUPA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function cancionesExtra(doc, v, t) {
+  const C = v.canciones || {};
+  if (!C.nuevas) return;
+  const boton = doc.querySelector('[data-t="canciones.boton"]');
+  const enRsvp = !!v.rsvp?.preguntas?.cancion; // la confirmación usa el mismo buscador (aunque la sección esté apagada)
+  if (!boton && !enRsvp) return;
+  const TX = ['buscar', 'tuNombre', 'elegir', 'quitar', 'sinResultados', 'elegirPrimero', 'nombreFalta', 'masPedidas', 'lePidio', 'voto1', 'votos', 'total', 'total1', 'cierran', 'verTodas', 'todas', 'cerrado', 'meGusta', 'yaEsta', 'msgOk', 'msgError', 'msgConexion', 'msgEnviando', 'enviarCancion'];
+  const conNombre = !v.acceso?.lista && !v.acceso?.invitado;
+  const datos = { evento: v.id || null, api: v.rutas.api || '/api', demo: !!v.demo, conNombre, nombreInvitado: v.acceso?.invitado?.nombre || '', mostrar: !!C.mostrar, votos: !!C.votos, cerrado: !!C.cerrado, cierre: C.cierre || '',
+    demoLista: C.demo || null, t: Object.fromEntries(TX.map((k) => [k, t(`canciones.${k}`)])), cerrar: t('boton.cerrar') };
+  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/canciones.css">`);
+  doc.body.insertAdjacentHTML('beforeend', `<script type="application/json" id="ai-canciones-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script><script src="${v.rutas.comun}/js/canciones.js"></script>`);
+  if (!boton) return;
+  for (const a of ['data-fancybox', 'data-src', 'data-animation-duration', 'data-toggle', 'data-target', 'onclick', 'href']) boton.removeAttribute(a);
+  if (boton.tagName === 'A') boton.setAttribute('href', '#'); else boton.setAttribute('type', 'button');
+  boton.setAttribute('data-t', 'canciones.enviarCancion'); boton.setAttribute('data-ai-cn-enviar', '');
+  const caja = doc.createElement('div');
+  caja.setAttribute('class', 'ai-cn'); caja.setAttribute('data-ai-canciones', '');
+  caja.innerHTML = `<div class="ai-cn-buscar">${LUPA}<input type="search" class="ai-cn-q" autocomplete="off" enterkeyhint="search" maxlength="60" aria-label="${escR(t('canciones.buscar'))}" placeholder="${escR(t('canciones.buscar'))}"><ul class="ai-cn-res" role="listbox" hidden></ul></div>
+<div class="ai-cn-fila${conNombre ? ' con-nombre' : ''}">${conNombre ? `<input type="text" class="ai-cn-nombre" maxlength="80" autocomplete="name" aria-label="${escR(t('canciones.tuNombre'))}" placeholder="${escR(t('canciones.tuNombre'))}">` : ''}</div>
+<p class="ai-cn-msg" role="status" hidden></p><div class="ai-cn-top" hidden></div>`;
+  boton.before(caja);
+  caja.querySelector('.ai-cn-fila').appendChild(boton);
+}
+
 function regalosExtra(doc, v, t) {
   const R = v.regalos || {};
   const texto = doc.querySelector('[data-campo-html="regalos.texto"]'), tituloSec = doc.querySelector('[data-t="regalos.titulo"]');
@@ -386,6 +414,13 @@ function regalosExtra(doc, v, t) {
     botonCuenta.setAttribute('data-t', 'regalos.botonCuenta'); botonCuenta.setAttribute('class', CLASE_CLARO); botonCuenta.setAttribute('type', 'button');
     botonCuenta.setAttribute('data-ai-cuentas', ''); botonCuenta.textContent = 'CUENTA BANCARIA';
     (texto || tituloSec).after(botonCuenta);
+    conJs.push('cuentas');
+  } else if (botonCuenta && R.cuentasOn && Number(v.reglas || 0) >= 169) {
+    // README (ronda 169): en las invitaciones nuevas, el botón del diseño abre la misma tarjeta de la lista simbólica
+    // (marcos, «Copiar» y billeteras con «Enviar dinero»). Las ya activadas siguen con la ventana de su diseño.
+    for (const a of ['data-fancybox', 'data-src', 'data-animation-duration', 'data-toggle', 'data-target', 'onclick']) botonCuenta.removeAttribute(a);
+    if (botonCuenta.tagName === 'A') botonCuenta.setAttribute('href', '#'); else botonCuenta.setAttribute('type', 'button');
+    botonCuenta.setAttribute('data-ai-cuentas', '');
     conJs.push('cuentas');
   } else if (botonCuenta && R.billeteras?.length) {
     // Billeteras dentro de la ventana del diseño (antes del botón «cerrar»)
@@ -428,7 +463,7 @@ function regalosExtra(doc, v, t) {
   const TEXTOS = ['regalar', 'valor', 'copiar', 'copiado', 'transferencia', 'concepto', 'volverLista', 'enviarDinero', 'aporteLibre', 'aporteTexto', 'yaRegale',
     'regalado', 'vecesUno', 'veces', 'tuNombre', 'tuMensaje', 'tuEmail', 'enviar', 'avisado', 'error', 'respuesta', 'modalCuenta'];
   const datos = {
-    evento: v.id || null, api: v.rutas.api || '/api', inv: v.acceso?.inv || '', demo: !!v.demo, nombreInvitado: v.invitado?.nombre || '',
+    evento: v.id || null, api: v.rutas.api || '/api', inv: v.acceso?.inv || '', demo: !!v.demo, nombreInvitado: v.acceso?.invitado?.nombre || '',
     productos: ls?.productos || [], cuentas: ls ? ls.cuentas : (R.cuentas || []).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato || '' })),
     billeteras: ls ? ls.billeteras : (R.billeteras || []), uso: ls?.uso || 'multiple', conteo: !!ls?.conteo, aporteLibre: !!ls?.aporteLibre,
     t: Object.fromEntries(TEXTOS.map((k) => [k, t(`regalos.${k}`)])), cerrar: t('boton.cerrar'), claseTitulo, claseBoton,
@@ -465,6 +500,7 @@ export function renderizar(html, v, t, { origen = 'https://amoinvitar.com' } = {
   repetir(doc, v);
   condiciones(doc, v);
   regalosExtra(doc, v, t); // README (ronda 165/166): antes de textos (los botones toman su texto con data-t)
+  cancionesExtra(doc, v, t); // README (ronda 169)
   separadores(doc);
   textos(doc, v, t);
   rutas(doc, v.rutas.modelo);

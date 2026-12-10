@@ -105,6 +105,11 @@ function cambio(ruta, valor, { rearmar = false } = {}) {
   if (ruta === 'std.tipo' || ruta === 'std.diseno') escribir(datos, 'std.tarjeta.textos', {});
   if (ruta === 'agradecimiento.tipo' || ruta === 'agradecimiento.diseno') escribir(datos, 'agradecimiento.tarjeta.textos', {});
   if (ruta.startsWith('nombres.')) $('#titulo-evento').textContent = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ') || 'Mi invitación';
+  // README (ronda 169): solo para adultos apaga la pregunta por los niños; la canción del RSVP prende la sección «Sugerir canciones»
+  if (ruta === 'rsvp.adultos' && valor && leer(datos, 'rsvp.preguntas.ninos')) escribir(datos, 'rsvp.preguntas.ninos', false);
+  if (ruta === 'rsvp.preguntas.cancion' && valor && leer(datos, 'secciones.canciones') !== true && S.esquema.pasos.some((x) => x.seccion === 'canciones')) {
+    escribir(datos, 'secciones.canciones', true); aviso('Se prendió también «Sugerir canciones»: las canciones se guardan juntas.'); rearmar = true;
+  }
   if (rearmar) { dibujarPaso(); dibujarPasos(); }
   else actualizarCondiciones();
   estado('Sin guardar…');
@@ -1200,7 +1205,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         }));
       }
       c = { ...c, valores: c.valores.filter((o) => !o.oculta) };
-      if (c.valores.length <= 4) {
+      if (c.valores.length <= 4 && !c.desplegable) { // README (ronda 169): desplegable: true = siempre un selector
         const nombre = `r-${idHtml}`;
         return el('div', { class: 'opciones', role: 'radiogroup' }, c.valores.map((o) => {
           // Opción que necesita otra cosa activada antes (p. ej. link personal → lista de invitados)
@@ -1353,6 +1358,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       }
       if (c.estilo === 'linea') return el('hr', { class: 'separador' });
       if (c.estilo === 'etiqueta') return el('div', { class: 'etiqueta' }, c.texto);
+      if (c.estilo === 'subtitulo') return el('h3', { class: 'subtitulo-bloque' }, c.texto); // README (ronda 169)
       if (c.estilo === 'ayuda') return el('p', { class: 'ayuda' }, c.texto);
       // README (ronda 78): «Activar álbum QR gratis» (Deluxe ya pagada, álbum de Albunear todavía sin crear) → Administración → Álbum
       if (c.estilo === 'albunear') {
@@ -1833,7 +1839,7 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
   if (c.tipo === 'foto' && c.zoom && !extra.alZoom) { extra.zoom = () => leer(datos, `${c.id}Zoom`); extra.alZoom = (z) => cambio(`${c.id}Zoom`, z); }
   const sinEtiqueta = (c.tipo === 'switch' && !c.opciones) || ['nota', 'botonTextos', 'agregarIdioma', 'revelar'].includes(c.tipo) || c.titulo || c.sinEtiqueta;
   const etiqueta = sinEtiqueta ? null
-    : ['texto', 'url', 'area', 'numero', 'fecha', 'fechaHora', 'hora', 'color', 'zona', 'idioma'].includes(c.tipo) || (c.tipo === 'opciones' && !c.multiple && !c.tarjetas && (c.iconos || c.valores.length > 4))
+    : ['texto', 'url', 'area', 'numero', 'fecha', 'fechaHora', 'hora', 'color', 'zona', 'idioma'].includes(c.tipo) || (c.tipo === 'opciones' && !c.multiple && !c.tarjetas && (c.iconos || c.valores.length > 4 || c.desplegable))
       ? el('label', { for: idHtml, class: c.requerido ? 'requerido' : '' }, c.etiqueta, insignia)
       : el('div', { class: `etiqueta${c.requerido ? ' requerido' : ''}` }, c.etiqueta, insignia);
   const clases = ['campo', c.ancho === 'mitad' ? (c.id.startsWith('nombres.') ? 'mitad nombre-par' : 'mitad') : '', c.tipo === 'nota' && c.estilo ? `nota-${c.estilo}` : '', c.cerrado || desactivado ? 'bloqueado' : ''].filter(Boolean).join(' ');
@@ -1926,6 +1932,8 @@ function prenderPaso(p, on) {
     const otro = S.esquema.pasos.find((x) => x.id === p.excluye);
     if (otro?.seccion && pasoActivo(otro)) { escribir(datos, `secciones.${otro.seccion}`, false); aviso(tr('Se apagó "{seccion}": va uno u otro.', { seccion: tr(otro.titulo) })); }
   }
+  // README (ronda 169): la sección de canciones prende la pregunta de la canción en la confirmación (si la tiene)
+  if (on && p.seccion === 'canciones' && S.esquema.pasos.some((x) => x.campos.some((c) => c.id === 'rsvp.preguntas.cancion'))) escribir(datos, 'rsvp.preguntas.cancion', true);
   // Sin dress code no van las sugerencias de estilos
   if (!on && p.seccion === 'dresscode') escribir(datos, 'secciones.estilos', false);
   // Y las sugerencias de estilos van siempre con el dress code: prenderlas prende también el dress code

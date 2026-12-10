@@ -14,6 +14,7 @@
 //
 // Lo que no reconoce se pide al hosting actual (las invitaciones viejas siguen igual).
 
+import { enPrueba } from './lib/pruebas.js'; // README (ronda 169)
 import { cargarConfig, getRates, currencyForCountry, convertirSimple } from './lib/fx.js';
 import { formatMoney } from './lib/dinero.js';
 import { diccionario, varianteDePais, VARIANTES, esPlural } from './textos/index.js';
@@ -69,6 +70,7 @@ import { sitioNuevo } from './sitio/nuevo.js';
 import { contacto } from './rutas/contacto.js';
 import * as tienda from './rutas/tienda.js';
 import * as regalosApi from './rutas/regalos.js'; // README (ronda 166)
+import * as cancionesApi from './rutas/canciones.js'; // README (ronda 169)
 import * as recuerdo from './recuerdo.js';
 import { empresaDeHost, dominioDe } from './pro/dominios.js';
 import * as admin from './rutas/admin.js';
@@ -289,7 +291,7 @@ async function bajaMails(env, url) {
 // ── Dominio propio (README ronda 38) ─────────────────────────────────
 const HOST_PROPIO = /^(www\.)?amoinvitar\.com$|^(app|panel)\.amoinvitar\.com$|^localhost$|^127\.|\.workers\.dev$/i;
 const PERMITIDO_EN_DOMINIO = /^\/(acceso|comun|modelos|media|mesa|puerta|std|propio)\//;
-const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta|regalos)(\/|$)/; // README (ronda 166): regalos
+const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta|regalos|canciones)(\/|$)/; // README (ronda 166): regalos · (ronda 169): canciones
 // README (ronda 164): dirección para links de mails y respuestas. Si el pedido llega por app.amoinvitar.com, www, panel o
 // workers.dev (webhooks de pago, pruebas), los links salen con el dominio principal. El dominio de un profesional y la
 // compu (localhost) se respetan.
@@ -365,11 +367,14 @@ async function demo(env, url, request, idModelo) {
     return formatMoney(moneda === 'EUR' ? (eur < 100 ? Math.round(eur) : Math.round(eur / 5) * 5) : n, moneda);
   };
   let ev = eventoDemo({ tipo, variante: v, paquete, modelo, rutas, pais, precio }); // README (ronda 40): lugares, horas y fechas como en ese país
+  // README (ronda 169): canciones con buscador (en prueba): la demo lo muestra con ?prueba-canciones=1
+  const pruebaCanciones = q.get('prueba-canciones') === '1' || enPrueba('demo', 'canciones');
+  if (pruebaCanciones) ev.pruebaCanciones = true;
   // README (ronda 167): la demo Basic o Premium muestra solo lo que incluye ese plan: lo de un plan más alto se apaga igual que
   // en una invitación publicada sin pagarlo (recortarSinPagar). Los complementos se cuentan como pagados (se compran aparte).
   {
     normalizarRegalos(ev);
-    const esq = esquemaPanel({ producto: 'invitacion', tipo, paquete, modelo: await modeloJSON(env, idModelo, url.origin, tipo), datos: ev });
+    const esq = esquemaPanel({ producto: 'invitacion', tipo, paquete, modelo: await modeloJSON(env, idModelo, url.origin, tipo), datos: ev, pruebaCanciones });
     const rec = recortarSinPagar(esq, ev, { pagado: paquete, extras: complementosElegidos(esq, ev) });
     ev = { ...ev, ...rec.datos };
   }
@@ -566,7 +571,11 @@ async function rsvp(env, request) {
   const ev = await almacen.evento(eventoId);
   if (!ev) return json({ result: 'error' }, 404);
   // Sin publicar (vista previa): se acepta para que se pueda probar, pero no se guarda
-  if (ev.estado !== 'publicado') return json({ result: 'ok', prueba: true });
+  if (ev.estado !== 'publicado') {
+    // README (ronda 169): en la invitación de prueba de canciones, la canción de la confirmación se guarda igual (para probar la lista)
+    if (enPrueba(ev.id, 'canciones') && f.get('cancion_titulo')) await cancionesApi.guardarCancion(env, ev, { titulo: f.get('cancion_titulo'), artista: f.get('cancion_artista'), tapa: f.get('cancion_tapa'), nombre: f.get('nombre'), votante: `rsvp-${String(f.get('inv') || '').slice(0, 30)}`, prueba: true }).catch(() => {});
+    return json({ result: 'ok', prueba: true });
+  }
   const ver = await puedeVer({ ev, request, secreto: secretoDe(env) });
   if (!ver.ok) return json({ result: 'error', acceso: true }, 403);
   const datos = {};
@@ -579,7 +588,13 @@ async function rsvp(env, request) {
     const tope = topeConfirmaciones(ev);
     if (tope && personasConfirmadas([{ tipo: 'rsvp', datos, creado: new Date().toISOString() }, ...await almacen.respuestas(ev.id)]) > tope) return json({ result: 'error', lleno: true }, 409);
   }
+  // README (ronda 169): la canción elegida en la confirmación queda con las de «Sugerir canciones» (y suma su voto)
+  const cTit = String(f.get('cancion_titulo') || '').slice(0, 120);
+  if (accion === 'rsvp') { for (const k of ['cancion_titulo', 'cancion_artista', 'cancion_tapa']) delete datos[k]; }
   await almacen.guardarRespuesta(eventoId, accion, datos);
+  if (accion === 'rsvp' && cTit && enPrueba(ev.id, 'canciones')) {
+    await cancionesApi.guardarCancion(env, ev, { titulo: cTit, artista: f.get('cancion_artista'), tapa: f.get('cancion_tapa'), nombre: datos.nombre, inv: ver.codigo, votante: ver.codigo || `rsvp-${String(datos.inv || '').slice(0, 30)}`, prueba: !!datos.prueba }).catch((e) => console.error('[cancion rsvp]', e));
+  }
   if (accion === 'rsvp' && !datos.prueba && ev.datos.admin?.avisoRespuestas === 'cada') await avisoRespuesta(env, ev, datos).catch((e) => console.error('[aviso rsvp]', e));
   return json({ result: 'ok' });
 }
@@ -761,7 +776,7 @@ async function esquemaDe(env, url, ev, datos = ev.datos, { admin = false } = {})
   const modelo = ev.producto === 'invitacion' || (ev.modelo && ['compromiso-web', 'std-web', 'std-tarjeta'].includes(ev.producto)) ? await modeloJSON(env, ev.modelo, url.origin, ev.tipo) : null;
   return esquemaPanel({ producto: ev.producto, tipo: ev.tipo, paquete: ev.paquete, modelo, aMedida: ev.aMedida, datos,
     gratis: (ev.paquete === 'gratis' || datos.planElegido === 'gratis') && !!MODELOS.find((m) => m.id === ev.modelo && (m.gratis || MODELOS_GRATIS.includes(m.id))), disenoEnviado: disenoBloqueado(datos), // README (ronda 93): reabierto desde la consola = se puede volver a editar
-    publicada: ev.estado === 'publicado', admin, empresa: !!ev.empresaId, fijos: nombresFijos(ev), albumIncluido: await albumIncluidoEmpresa(env, ev) }); // README (ronda 87)
+    publicada: ev.estado === 'publicado', admin, empresa: !!ev.empresaId, fijos: nombresFijos(ev), albumIncluido: await albumIncluidoEmpresa(env, ev), pruebaCanciones: enPrueba(ev.id, 'canciones') }); // README (ronda 87)
 }
 // README (ronda 133): invitación a medida o corporativa (de un cliente, no de una empresa) con el diseño todavía sin terminar:
 // el panel lleva a la página paso a paso (/medida/<id>). El administrador sigue entrando al panel.
@@ -1582,6 +1597,7 @@ async function apiPanel(env, request, url, partes) {
   if (accion === 'slug') return json(await sugerirSlug(env, almacen, ev, url.searchParams.get('s')));
   if (accion === 'cambio' && request.method === 'POST') return await pedirCambio(env, request, url, ev, almacen, usuario); // README (ronda 162)
   // README (ronda 166): «Ya hice mi regalo»: la lista para los anfitriones, responder y borrar
+  if (accion === 'canciones' && request.method === 'GET') return json({ lista: await cancionesApi.listaCanciones(env, ev.id) }); // README (ronda 169): agrupadas y con votos
   if (accion === 'regalos' || ((accion === 'regaloResponder' || accion === 'regaloBorrar') && request.method === 'POST')) return await regalosApi.panelRegalos(env, request, ev, accion, { origen: origenPublico(env, url) });
   if (accion === 'archivo' && request.method === 'POST') {
     const f = await request.formData();
@@ -2184,6 +2200,8 @@ export default {
         if (p1 === 'admin' && partes[2] === 'facturas') return await admin.facturasJson(request, env);
         if (p1 === 'admin' && partes[2] === 'verifactu' && M === 'POST') return await admin.verifactuEnviar(request, env);
         if (p1 === 'rsvp' && request.method === 'POST') return await rsvp(env, request);
+        if (p1 === 'canciones' && partes[2] === 'buscar') return await cancionesApi.buscar(env, request, url, ctx); // README (ronda 169)
+        if (p1 === 'canciones' && partes[2] && partes.length === 3) return await cancionesApi.apiCanciones(env, request, url, partes[2], { secreto: secretoDe(env) });
         if (p1 === 'regalos' && partes[2] && partes.length === 3) return await regalosApi.apiRegalos(env, request, url, partes[2], { secreto: secretoDe(env), origen: origenPublico(env, url) }); // README (ronda 166)
         if (p1 === 'invitados.csv') return await invitadosCSV(env, request, url);
         if (p1 === 'agendar.ics') return agendarICS(url); // README (ronda 74)

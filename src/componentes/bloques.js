@@ -163,8 +163,8 @@ export function rsvpForm({ t, v, el }) {
     'data-text-acompanante': t('rsvp.form.acompananteN'),
     'data-text-btn-submit': t('rsvp.form.enviar'),
     'data-text-enviando': t('rsvp.form.enviando'),
-    'data-msg-no-asiste': t('rsvp.form.msgNoAsiste'),
-    'data-msg-ok': t('rsvp.form.msgOk'),
+    'data-msg-no-asiste': r.msgNo || t('rsvp.form.msgNoAsiste'), // README (ronda 169): el saludo final, editable en el panel
+    'data-msg-ok': r.msgOk || t('rsvp.form.msgOk'),
     'data-msg-error': t('rsvp.form.msgError'),
     'data-msg-lleno': t('rsvp.form.msgLleno'),
     'data-msg-acceso': t('rsvp.form.msgAcceso'),
@@ -209,6 +209,17 @@ export function rsvpForm({ t, v, el }) {
     'data-text-siguiente': t('rsvp.form.siguiente'),
     'data-text-si': t('general.si'),
     'data-text-no': t('general.no'),
+    // README (ronda 169): pasos de «solo para adultos» y del pago de la entrada (después de «¿Asistirás?», con «Entendido»)
+    'data-adultos': r.adultos ? 'true' : '',
+    'data-adultos-texto': r.adultos?.texto || '',
+    'data-adultos-titulo': r.adultos ? t('rsvp.adultosTitulo') : '',
+    'data-entrada': r.entrada ? JSON.stringify(r.entrada) : '',
+    'data-text-entendido': t('rsvp.form.entendido'),
+    'data-preguntas-cancion': !!preguntas.cancion, // README (ronda 169): con el buscador (canciones.js)
+    'data-label-cancion': t('rsvp.form.cancion'),
+    'data-sublabel-cancion': t('rsvp.form.cancionAyuda'),
+    'data-text-copiar': t('regalos.copiar'),
+    'data-text-copiado': t('regalos.copiado'),
   };
   // Preguntas propias del cliente: el formulario las lee como extra, extra2… extra5
   (r.extras || []).forEach((x, i) => {
@@ -294,6 +305,7 @@ export function playlist({ t, v, el }) {
 
 // ── Sugerir canciones (modal) ─────────────────────────────────────────
 export function canciones({ t, v }) {
+  if (v.canciones?.nuevas) return ''; // README (ronda 169): con el buscador no hay ventana
   return `
 <div id="canciones-config" style="display:none;"
      data-msg-vacio="${esc(t('canciones.msgVacio'))}"

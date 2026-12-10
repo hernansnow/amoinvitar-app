@@ -182,7 +182,7 @@ export const MAX_GALERIA = 20;
 
 const REDES = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']];
 
-function pasosInvitacion({ tipo, modelo }) {
+function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
   const plural = PLURAL.has(tipo);
   // Lo máximo que trae el modelo (Deluxe): el plan se arma con lo que elige el cliente
   const incluye = modelo.paquetes.deluxe?.incluye || modelo.paquetes.premium?.incluye || {};
@@ -320,15 +320,28 @@ function pasosInvitacion({ tipo, modelo }) {
       campos: [
         titulo('rsvp.titulo'),
         { id: 'rsvp.texto', tipo: 'area', etiqueta: 'Texto de la sección', max: 250, base: 'rsvp.texto' },
-        { id: 'rsvp.cierre', tipo: 'fecha', etiqueta: 'Recibir confirmaciones hasta el', ancho: 'mitad', ayuda: 'Vacío: se puede confirmar hasta el día del evento.' },
-        { id: 'rsvp.aforo', tipo: 'numero', etiqueta: 'Aforo máximo', min: 1, max: 5000, ancho: 'mitad', placeholder: 'Sin límite', ayuda: 'Al llegar al límite se cierra (cuenta invitados, acompañantes y niños).' },
+        // README (ronda 169): fecha límite y aforo, uno debajo del otro también en la computadora (en dos columnas quedaban desalineados)
+        { id: 'rsvp.cierre', tipo: 'fecha', etiqueta: 'Recibir confirmaciones hasta el', ayuda: 'Vacío: se puede confirmar hasta el día del evento.' },
+        { id: 'rsvp.aforo', tipo: 'numero', etiqueta: 'Aforo máximo', min: 1, max: 5000, placeholder: 'Sin límite', ayuda: 'Al llegar al límite se cierra (cuenta invitados, acompañantes y niños).' },
         { id: 'rsvp.acompanantes', tipo: 'contador', etiqueta: 'Cantidad de acompañantes que puede sumar cada invitado', min: 0, max: 10, defecto: 0,
           ayuda: 'Con la lista de invitados, los acompañantes salen de los pases de cada uno.',
           si: { campo: 'acceso.lista', no: true } },
+        // Los modelos con la galería dentro de la confirmación no llevan foto aquí
+        ...(g.enRsvp || modelo.sinFotoRsvp ? [] : [
+          { ...conFotos('rsvp'), defecto: false, paquete: 'premium' /* README (ronda 146) */ },
+          { id: 'fotos.rsvp', tipo: 'foto', etiqueta: 'Foto', sinRecorte: true, paquete: 'premium', si: { campo: 'fotosOn.rsvp' } },
+        ]),
+        // README (ronda 169): Formulario · Ajustes · Saludo al completar el formulario
+        { id: 'subtitulo.rsvpForm', tipo: 'nota', estilo: 'subtitulo', texto: 'Formulario' },
         { id: 'rsvp.preguntas.comida', tipo: 'switch', etiqueta: 'Preguntar restricciones alimentarias', ayuda: 'Si va con acompañantes, puede aclarar si alguno tiene otra restricción.' },
-        { id: 'rsvp.preguntas.alcohol', tipo: 'switch', etiqueta: 'Preguntar si toma alcohol' },
-        { id: 'rsvp.preguntas.ninos', tipo: 'switch', etiqueta: 'Preguntar si va con niños y cuántos serán' },
-        { id: 'rsvp.preguntas.traslado', tipo: 'switch', etiqueta: 'Preguntar si necesita traslado' },
+        // Con «Evento solo para adultos» no se pregunta por los niños (uno u otro)
+        { id: 'rsvp.preguntas.ninos', tipo: 'switch', etiqueta: 'Preguntar si va con niños y cuántos serán', desactivarSi: { campo: 'rsvp.adultos' }, motivo: 'No se pregunta: el evento es solo para adultos.' },
+        // Traslado: solo con la sección «Traslado/Bus» prendida (las que ya la tenían prendida la siguen viendo para poder apagarla)
+        { id: 'rsvp.preguntas.traslado', tipo: 'switch', etiqueta: 'Preguntar si necesita traslado', si: { o: [{ campo: 'secciones.bus' }, { campo: 'rsvp.preguntas.traslado' }] } },
+        // «Preguntar si toma alcohol» ya no se ofrece: solo la ven (para apagarla) las que la tenían prendida
+        { id: 'rsvp.preguntas.alcohol', tipo: 'switch', etiqueta: 'Preguntar si toma alcohol', si: { campo: 'rsvp.preguntas.alcohol' } },
+        ...(pruebaCanciones ? [{ id: 'rsvp.preguntas.cancion', tipo: 'switch', etiqueta: 'Preguntar qué canción no puede faltar', paquete: 'premium',
+          ayuda: 'Se guarda junto con las de la sección «Sugerir canciones» (al prenderla, se prende también la sección).' }] : []),
         // Un mensaje para los anfitriones: se ve en la administración (Mensajes)
         { id: 'rsvp.preguntas.mensaje', tipo: 'switch', defecto: true, etiqueta: `Pedir un mensaje para ${({ boda: 'los novios', 15: 'la quinceañera', bautismo: 'la familia', comunion: 'la familia', cumple: 'quien cumple años', infantil: 'quien cumple años', graduacion: 'quien se gradúa', babyshower: 'la familia', revelacion: 'los papás', navidad: 'los anfitriones' })[tipo] || 'los anfitriones'}`,
           ayuda: 'Al final de la confirmación, cada invitado puede dejar un mensaje (es opcional).' },
@@ -336,11 +349,22 @@ function pasosInvitacion({ tipo, modelo }) {
           { id: 'pregunta', tipo: 'texto', etiqueta: 'Pregunta', max: 80, placeholder: '¿Cuál es tu trago favorito?' },
           { id: 'opciones', tipo: 'texto', etiqueta: 'Opciones (separadas con coma)', max: 160, placeholder: 'Vacío = respuesta libre · Ej.: Fernet, Gin tonic' },
         ] },
-        // Los modelos con la galería dentro de la confirmación no llevan foto aquí
-        ...(g.enRsvp || modelo.sinFotoRsvp ? [] : [
-          { ...conFotos('rsvp'), defecto: false, paquete: 'premium' /* README (ronda 146) */ },
-          { id: 'fotos.rsvp', tipo: 'foto', etiqueta: 'Foto', sinRecorte: true, paquete: 'premium', si: { campo: 'fotosOn.rsvp' } },
-        ]),
+        { id: 'subtitulo.rsvpAjustes', tipo: 'nota', estilo: 'subtitulo', texto: 'Ajustes' },
+        { id: 'rsvp.adultos', tipo: 'switch', etiqueta: 'Evento solo para adultos', ayuda: 'Se le avisa al invitado que no debe ir con niños.', rearmar: true },
+        { id: 'rsvp.adultosTexto', tipo: 'area', etiqueta: 'Aviso para el invitado', max: 180, base: 'rsvp.adultosTexto', si: { campo: 'rsvp.adultos' } },
+        { id: 'rsvp.entrada', tipo: 'switch', etiqueta: 'El invitado debe pagar entrada a la celebración', paquete: 'premium', rearmar: true },
+        { id: 'nota.rsvpEntrada', tipo: 'nota', estilo: 'ayuda', texto: 'Si tu evento requiere que los invitados paguen la tarjeta para la entrada a la fiesta, puedes ajustarlo aquí.', si: { campo: 'rsvp.entrada' } },
+        { id: 'rsvp.entradaTitulo', tipo: 'texto', etiqueta: 'Texto del título', max: 40, base: 'rsvp.entradaTitulo', si: { campo: 'rsvp.entrada' } },
+        { id: 'rsvp.entradaValor', tipo: 'texto', etiqueta: 'Valor por persona', max: 30, placeholder: '$ 25.000', requerido: true, etiquetaFalta: 'Confirmación: valor de la entrada', si: { campo: 'rsvp.entrada' } },
+        { id: 'rsvp.entradaTexto', tipo: 'area', etiqueta: 'Detalle', max: 220, base: 'rsvp.entradaTexto', si: { campo: 'rsvp.entrada' } },
+        { id: 'rsvp.entradaCuentas', tipo: 'lista', etiqueta: 'Datos bancarios', max: 6, agregar: 'Agregar dato bancario', inicial: 1, requerido: true, etiquetaFalta: 'Confirmación: datos bancarios de la entrada',
+          si: { campo: 'rsvp.entrada' }, campos: [
+            { id: 'etiqueta', tipo: 'texto', etiqueta: 'Dato', max: 30, placeholder: 'Cuenta bancaria' },
+            { id: 'dato', tipo: 'texto', etiqueta: 'Valor', max: 60 },
+          ] },
+        { id: 'subtitulo.rsvpSaludo', tipo: 'nota', estilo: 'subtitulo', texto: 'Saludo al completar el formulario' },
+        { id: 'rsvp.msgSi', tipo: 'area', etiqueta: 'Mensaje si asiste', max: 160, base: 'rsvp.form.msgOk' },
+        { id: 'rsvp.msgNo', tipo: 'area', etiqueta: 'Mensaje si no puede asistir', max: 160, base: 'rsvp.form.msgNoAsiste' },
       ],
     },
     { id: 'dresscode', seccion: 'dresscode', titulo: 'Dress code', campos: [
@@ -420,9 +444,17 @@ function pasosInvitacion({ tipo, modelo }) {
       { id: 'fotos.instagram', tipo: 'foto', etiqueta: 'Foto de la sección', sinRecorte: true, si: siFotos('album') }, // README (ronda 129): sin «Es la misma foto de Instagram Wall.»
     ] },
     { id: 'canciones', seccion: 'canciones', titulo: 'Sugerir canciones', campos: [
-      { id: 'nota.canciones', tipo: 'nota', texto: 'Un formulario para que los invitados sugieran canciones. Las sugerencias se ven en la administración de la invitación.' },
+      { id: 'nota.canciones', tipo: 'nota', texto: pruebaCanciones ? 'Los invitados buscan la canción, la eligen y la envían. Las sugerencias se ven en la administración de la invitación, ordenadas por votos.' : 'Un formulario para que los invitados sugieran canciones. Las sugerencias se ven en la administración de la invitación.' },
       titulo('canciones.titulo'),
       { id: 'textos.canciones.texto', tipo: 'area', etiqueta: 'Texto', max: 200, base: 'canciones.texto' },
+      // README (ronda 169): buscador de canciones, «Las más pedidas» con votos y hasta cuándo se reciben (en prueba)
+      ...(pruebaCanciones ? [
+        { id: 'canciones.mostrar', tipo: 'switch', etiqueta: 'Mostrar las más pedidas', defecto: true, rearmar: true, ayuda: 'Activado, se ven las canciones pedidas por todos.' },
+        { id: 'canciones.votos', tipo: 'switch', etiqueta: 'Votos', defecto: true, ayuda: 'Un corazón en cada canción para dar «me gusta».', si: { campo: 'canciones.mostrar', no: false } },
+        { id: 'canciones.hasta', tipo: 'opciones', etiqueta: 'Hasta cuándo se reciben canciones', defecto: 'evento', desplegable: true, valores: [
+          { v: 'evento', etiqueta: 'Hasta el día del evento' }, { v: '1', etiqueta: 'Hasta 1 día antes' }, { v: '3', etiqueta: 'Hasta 3 días antes' }, { v: '7', etiqueta: 'Hasta 1 semana antes' },
+        ] },
+      ] : []),
     ] },
     { id: 'playlist', seccion: 'playlist', titulo: 'Playlist Spotify', campos: [
       titulo('playlist.titulo'),
@@ -843,8 +875,9 @@ export function planNecesario(esquema, datos, { gratisPosible = false } = {}) {
 // README (ronda 146): reglas nuevas de los planes Gratis y Basic. Solo para las invitaciones creadas desde esta ronda
 // (datos.reglas >= 146) y los borradores sin activar (ronda 147: sellarReglas); las ya activadas siguen con lo que tenían: hasta 35 invitados en Gratis, todas las preguntas de la
 // confirmación desde Gratis y el mensaje para los anfitriones en Basic.
-export const REGLAS_ACTUALES = 166; // README (ronda 166): la lista de regalos (también la de una tienda) es Deluxe
+export const REGLAS_ACTUALES = 169; // README (ronda 166): la lista de regalos es Deluxe · (ronda 169): datos bancarios con la tarjeta nueva, preguntas del RSVP
 export const reglas166 = (datos) => Number(datos?.reglas || 0) >= 166;
+export const reglas169 = (datos) => Number(datos?.reglas || 0) >= 169;
 export const reglasNuevas = (datos) => Number(datos?.reglas || 0) >= 146;
 export const limiteGratis = (datos) => (reglasNuevas(datos) ? 20 : 35);
 // README (ronda 147): las condiciones anteriores solo se respetan en las invitaciones ya activadas (pagadas o activadas
@@ -1114,7 +1147,7 @@ function pasosStdWeb({ tipo, modelo, datos }) {
 
 // ── Entrada principal ─────────────────────────────────────────────────
 // producto: 'invitacion' | 'a-medida' | 'std-web' | 'std-tarjeta' | …
-export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete = 'basic', modelo, aMedida = null, gratis = false, disenoEnviado = false, datos = {}, publicada = false, admin = false, empresa = false, fijos = false, albumIncluido = false }) {
+export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete = 'basic', modelo, aMedida = null, gratis = false, disenoEnviado = false, datos = {}, publicada = false, admin = false, empresa = false, fijos = false, albumIncluido = false, pruebaCanciones = false }) {
   // README (ronda 28): Save The Date (tarjeta o foto) y agradecimiento comprados sueltos: el mismo editor que en la
   // invitación, con el diseño elegido; se paga al generar la tarjeta
   if (['std-tarjeta', 'std-foto', 'agradecimiento'].includes(producto)) {
@@ -1155,7 +1188,7 @@ export function esquemaPanel({ producto = 'invitacion', tipo = 'boda', paquete =
     return { producto, tipo, paquete, publicada, simple: !!m.simple, std: !!m.std, sinAdmin: !!m.std, sinNiveles: true, cerrada,
       pasos: anotar(pasos, { vinculo: !!datos?.vinculo?.albunear, modelo: m, gratis, disenoEnviado, publicada, cerrada, admin, fijos }) };
   }
-  const base = conReglasRegalos(conReglas146(pasosInvitacion({ tipo, modelo: m }), datos, { gratis, empresa }), datos);
+  const base = conReglasRegalos(conReglas146(pasosInvitacion({ tipo, modelo: m, pruebaCanciones }), datos, { gratis, empresa }), datos);
   // README (ronda 144): Save The Date web y a medida con su propio panel (no en las de empresas ni en las que ya la tenían)
   const stdLegado = (datos?.extras || []).some((x) => ['std-web', 'std-web-medida', 'std-tarjeta-medida'].includes(x)) || !!datos?.std?.medida?.enviado;
   const stdOpc = { aparte: !empresa && !stdLegado, vinculada: !!datos?.std?.vinculado?.id };

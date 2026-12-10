@@ -90,27 +90,30 @@ export const PASOS = [
 // g: invitados · experiencia · dia · panel   (plan: el mínimo que la incluye; sin plan = todos)
 export const FUNCIONES = [
   // plan: nivel desde el que está (Gratis, Basic, Premium, Deluxe); PLUS = complemento que se paga aparte; puede ser una lista
+  // README (ronda 169): orden por prioridad que pidió el dueño
   { g: 'invitados', i: 'user-check', t: 'Confirmación de asistencia (RSVP)', p: 'Tus invitados confirman con un clic y tú ves las respuestas al instante, en el panel y en tu email.', plan: 'Basic' },
-  { g: 'invitados', i: 'link', t: 'Un link por invitado', p: 'Cada persona recibe su invitación con su nombre, sus pases y su grupo familiar.', plan: 'Premium' },
-  { g: 'invitados', i: 'utensils', t: 'Menú y restricciones', p: 'Eligen su menú o avisan alergias y preferencias alimentarias antes del evento.', plan: 'Basic' },
-  { g: 'invitados', i: 'music', t: 'Sugerencias de canciones', p: 'Tus invitados proponen los temas que no pueden faltar en la fiesta.', plan: 'Premium' },
-  { g: 'invitados', i: 'mensaje', t: 'Libro de mensajes', p: 'Dejan sus saludos y dedicatorias, y tú los guardas para siempre.', plan: 'Premium' /* README (ronda 146) */ },
+  { g: 'invitados', i: 'link', t: 'Link personal por invitado + pases', p: 'Cada persona recibe su invitación con su nombre, sus pases y su grupo familiar.', plan: 'Premium' },
+  { g: 'dia', i: 'mesa', t: 'Organizador y buscador de mesas', p: 'Organiza las mesas desde el panel y cada invitado busca la suya en su invitación.', plan: 'Deluxe' },
   { g: 'invitados', i: 'qr', t: 'Álbum colaborativo QR', p: 'Todos suben sus fotos y videos del evento a un álbum privado, sin descargar apps.', plan: 'Deluxe' },
-  { g: 'invitados', i: 'instagram', t: 'Instagram Wall', p: 'Con tu hashtag, las fotos que suban a Instagram se ven juntas en un solo lugar.', plan: 'Premium' },
-  { g: 'invitados', i: 'gift', t: 'Regalos', p: 'Comparte tu cuenta bancaria o billetera virtual y suma una lista de regalos.', plan: 'Premium' },
-  { g: 'experiencia', i: 'sparkles', t: 'Apertura animada', p: 'Un sobre que se abre, música de fondo y una entrada que emociona desde el primer segundo.', plan: 'Premium' },
+  { g: 'dia', i: 'ticket', t: 'Control de llegadas con QR', p: 'Cada invitado tiene su pase de entrada con QR y registras quién llegó el día del evento.', plan: 'Deluxe' },
+  { g: 'invitados', i: 'utensils', t: 'Menú y restricciones', p: 'Eligen su menú o avisan alergias y preferencias alimentarias antes del evento.', plan: 'Basic' },
+  { g: 'dia', i: 'pin', t: 'Ubicación con mapa', p: 'Nadie se pierde: mapa integrado y cómo llegar con un toque.', plan: 'Basic' },
+  { g: 'invitados', i: 'gift', t: 'Regalos', p: 'Comparte tus datos bancarios o billeteras digitales y, en Deluxe, una lista de regalos simbólica o de una tienda.', plan: ['Premium', 'Deluxe'] },
+  { g: 'invitados', i: 'mensaje', t: 'Libro de mensajes', p: 'Dejan sus saludos y dedicatorias, y tú los guardas para siempre.', plan: 'Premium' /* README (ronda 146) */ },
+  { g: 'panel', i: 'send', t: 'Envío por WhatsApp + mensaje en un clic', p: 'Envía la invitación por WhatsApp con el mensaje ya escrito, a cada invitado con su link personal.', plan: 'Basic' }, // README (ronda 169)
+  { g: 'experiencia', i: 'music', t: 'Playlist de Spotify', p: 'La música de la fiesta en tu invitación: tus invitados la escuchan y la guardan en un toque.', plan: 'Deluxe' }, // README (ronda 169)
   { g: 'experiencia', i: 'clock', t: 'Cuenta regresiva', p: 'Días, horas y minutos que faltan: más expectativa y más ganas de llegar.', plan: 'Basic' },
-  { g: 'experiencia', i: 'book', t: 'Historia', p: 'Cuenta tu historia, el porqué de esta celebración, con tus propias palabras.', plan: 'Premium' },
+  { g: 'dia', i: 'calendar', t: 'Agendar la fecha', p: 'Cada momento se agrega a la agenda del celular con horario y lugar, en un clic.', plan: 'Basic' },
+  { g: 'dia', i: 'bus', t: 'Traslado y hospedaje', p: 'Quienes viajan ven el transporte y los alojamientos recomendados cerca.', plan: 'Deluxe' },
+  { g: 'dia', i: 'timeline', t: 'Itinerario', p: 'La línea de tiempo del evento, paso a paso, para que todos sepan qué viene.', plan: 'Deluxe' },
+  { g: 'experiencia', i: 'shirt', t: 'Dress code', p: 'Indica la vestimenta elegida y, en Deluxe, suma sugerencias con imágenes.', plan: ['Basic', 'Deluxe'] },
   { g: 'experiencia', i: 'image', t: 'Galería de fotos', p: 'Comparte las fotos de tu sesión para personalizar aún más tu invitación.', plan: 'Basic' },
+  { g: 'invitados', i: 'music', t: 'Sugerencias de canciones', p: 'Tus invitados proponen los temas que no pueden faltar en la fiesta.', plan: 'Premium' },
+  { g: 'experiencia', i: 'sparkles', t: 'Apertura animada', p: 'Un sobre que se abre, música de fondo y una entrada que emociona desde el primer segundo.', plan: 'Premium' },
+  { g: 'experiencia', i: 'book', t: 'Historia', p: 'Cuenta tu historia, el porqué de esta celebración, con tus propias palabras.', plan: 'Premium' },
+  { g: 'invitados', i: 'instagram', t: 'Instagram Wall', p: 'Con tu hashtag, las fotos que suban a Instagram se ven juntas en un solo lugar.', plan: 'Premium' },
   { g: 'experiencia', i: 'video', t: 'Video de portada', p: 'Abre tu invitación con tu propio video. Se agrega a cualquier modelo.', plan: 'PLUS' },
   { g: 'experiencia', i: 'globe', t: 'Varios idiomas', p: 'Si tus invitados hablan distintos idiomas, tu invitación puede estar en dos o más.', plan: 'PLUS' },
-  { g: 'experiencia', i: 'shirt', t: 'Dress code', p: 'Indica la vestimenta elegida y, en Deluxe, suma sugerencias con imágenes.', plan: ['Basic', 'Deluxe'] },
-  { g: 'dia', i: 'pin', t: 'Ubicación con mapa', p: 'Nadie se pierde: mapa integrado y cómo llegar con un toque.', plan: 'Basic' },
-  { g: 'dia', i: 'calendar', t: 'Agendar la fecha', p: 'Cada momento se agrega a la agenda del celular con horario y lugar, en un clic.', plan: 'Basic' },
-  { g: 'dia', i: 'timeline', t: 'Itinerario', p: 'La línea de tiempo del evento, paso a paso, para que todos sepan qué viene.', plan: 'Deluxe' },
-  { g: 'dia', i: 'bus', t: 'Traslado y hospedaje', p: 'Quienes viajan ven el transporte y los alojamientos recomendados cerca.', plan: 'Deluxe' },
-  { g: 'dia', i: 'mesa', t: 'Mesas y «Busca tu mesa»', p: 'Organiza las mesas desde el panel y cada invitado ve la suya en su invitación.', plan: 'Deluxe' },
-  { g: 'dia', i: 'ticket', t: 'Entradas y control de llegada', p: 'Pase de entrada con QR y registro de llegadas el día del evento.', plan: 'Deluxe' },
   { g: 'panel', i: 'lock', t: 'Panel privado', p: 'Administra invitados, respuestas y cambios desde tu celular o computadora.', plan: 'Basic' },
   { g: 'panel', i: 'users', t: 'Co-administración', p: 'En una boda, los dos tienen acceso al panel, y también pueden invitar a organizadores o wedding planners.', plan: 'Basic' },
   { g: 'panel', i: 'excel', t: 'Lista para descargar', p: 'Exporta quién viene, con cuántos pases y qué menú, en Excel o PDF.', plan: 'Basic' },
@@ -126,8 +129,8 @@ export const GRUPOS = [['todas', 'Todas'], ['invitados', 'Invitados'], ['experie
 export const PLANES = [
   { id: 'gratis', nombre: 'Gratis', sub: 'Pruébalo sin pagar', boton: 'Elegir Gratis', items: ['Modelos seleccionados (*)', 'Hasta 20 invitados', 'Portada, agenda, mapa y dress code', 'Confirmación de asistencia', 'Panel privado y cambios ilimitados', 'Online desde hoy y hasta 15 días posteriores al evento'] }, // README (ronda 146)
   { id: 'basic', nombre: 'Basic', sub: 'Lo esencial, bien hecho', boton: 'Elegir Basic', items: ['Todo lo de Gratis', 'Invitados ilimitados', 'Cuenta regresiva', 'Galería de fotos', 'Preguntas en la confirmación (menú, niños, traslado)', 'Online desde hoy y hasta 3 meses posteriores al evento'] },
-  { id: 'premium', nombre: 'Premium', sub: 'El más elegido', boton: 'Elegir Premium', destacado: true, items: ['Todo lo de Basic', 'Apertura animada y música de fondo', 'Historia, regalos e Instagram Wall', 'Link personal por invitado, pases y familia', 'Libro de mensajes', 'Tarjeta Save The Date (*)', 'Soporte prioritario', 'Online desde hoy y hasta 6 meses posteriores al evento'] },
-  { id: 'deluxe', nombre: 'Deluxe', sub: 'Tu planner digital', boton: 'Elegir Deluxe', items: ['Todo lo de Premium', 'Itinerario, testigos, traslado y hospedaje', 'Organizador de mesas y «Busca tu mesa»', 'Entradas con pase y control de llegadas', 'Álbum colaborativo QR', 'Online desde hoy y hasta 12 meses posteriores al evento'] },
+  { id: 'premium', nombre: 'Premium', sub: 'El más elegido', boton: 'Elegir Premium', destacado: true, items: ['Todo lo de Basic', 'Apertura animada y música de fondo', 'Historia, regalos e Instagram Wall', 'Link personal por invitado, pases y familia', 'Libro de mensajes', 'Sugerencias de canciones', 'Tarjeta Save The Date (*)', 'Soporte prioritario', 'Online desde hoy y hasta 6 meses posteriores al evento'] },
+  { id: 'deluxe', nombre: 'Deluxe', sub: 'Tu planner digital', boton: 'Elegir Deluxe', items: ['Todo lo de Premium', 'Itinerario, testigos, traslado y hospedaje', 'Organizador de mesas y «Busca tu mesa»', 'Entradas con pase y control de llegadas', 'Álbum colaborativo QR', 'Playlist de Spotify', 'Lista de regalos simbólica y tienda', 'Online desde hoy y hasta 12 meses posteriores al evento'] },
 ];
 // Tabla comparativa: [fila, gratis, basic, premium, deluxe]  (true = incluido, false = no, texto = valor)
 const T = true, F = false;
@@ -151,13 +154,14 @@ export const TABLA = [
   ['Música de fondo a elección', F, F, T, T],
   ['Historia', F, F, T, T],
   ['Regalos + datos bancarios', F, F, T, T],
-  ['Lista de regalos', F, F, T, T],
   ['Instagram Wall y hashtag', F, F, T, T],
+  ['Sugerencias de canciones', F, F, T, T], // README (ronda 169)
   ['Lista de invitados con nombre y link personalizado', F, F, T, T],
   ['Pases adicionales y grupo familiar', F, F, T, T],
   ['Tarjeta Save The Date (*)', F, F, T, T],
   ['Soporte prioritario', F, F, T, T],
   ['Álbum colaborativo QR', F, F, F, T], // README (ronda 87): después de «Soporte prioritario»
+  ['Lista de regalos simbólica y tienda', F, F, F, T], // README (ronda 169): Deluxe desde la ronda 166
   ['Sugerencia de estilos de vestimenta', F, F, F, T],
   ['Itinerario del evento', F, F, F, T],
   ['Testigos / Padrinos', F, F, F, T],

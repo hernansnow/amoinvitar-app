@@ -599,7 +599,15 @@ function vistaMensajes() {
     ctx.el('h3', { class: 'ad-subtitulo' }, 'Últimos mensajes'), rueda)];
 }
 
+// README (ronda 169): con el buscador nuevo (en prueba), la lista agrupada por canción: tapa, quién la pidió primero y votos
+let cancionesVotadas = null;
+const conVotos = () => !!ctx.S.esquema?.pasos?.some((p) => p.campos?.some((c) => c.id === 'canciones.votos'));
 function vistaCanciones() {
+  if (conVotos() && cancionesVotadas === null) {
+    cancionesVotadas = 'cargando';
+    ctx.api('/canciones').then((r) => { cancionesVotadas = r.lista || []; ctx.redibujar(); }).catch(() => { cancionesVotadas = []; ctx.redibujar(); });
+  }
+  const agrupadas = conVotos() && Array.isArray(cancionesVotadas) ? cancionesVotadas : null;
   const lista = (respuestas || []).filter((r) => r.tipo === 'cancion').map((x) => ({ cancion: x.datos.cancion || '', nombre: x.datos.nombre || '', fecha: x.creado }));
   if (!lista.length) return [tarjeta('Canciones', ctx.el('p', { class: 'ayuda' }, 'Todavía no hay canciones sugeridas.'))];
   // README (ronda 81): pasar las canciones a Spotify va con Deluxe (el plan que trae la playlist de Spotify en la invitación).
@@ -632,7 +640,12 @@ function vistaCanciones() {
         boton('Copiar y abrir Spotlistr', async () => { await copiar(texto(), 'Lista copiada'); window.open('https://www.spotlistr.com/search/textbox', '_blank', 'noopener'); }, 'btn btn-chico'),
         boton('Otra opción: TuneMyMusic', async () => { await copiar(texto(), 'Lista copiada'); window.open('https://www.tunemymusic.com/es/transfer', '_blank', 'noopener'); }, 'btn btn-chico btn-sec')))
       : ctx.el('div', { class: 'ad-botones' }, bloqueado('Pasar todas a una playlist de Spotify')),
-    ctx.el('ul', { class: 'ad-canciones' }, lista.map((c) => ctx.el('li', {}, ctx.el('span', {}, `🎵 ${c.cancion}`, c.nombre ? ctx.el('small', {}, ` · ${c.nombre}`) : null),
+    agrupadas ? ctx.el('ul', { class: 'ad-canciones ad-canciones-votos' }, agrupadas.map((c) => ctx.el('li', {},
+      c.tapa ? ctx.el('img', { src: c.tapa, alt: '', width: 48, height: 48, loading: 'lazy' }) : ctx.el('span', { class: 'ad-cn-sintapa', 'aria-hidden': 'true' }, '♫'),
+      ctx.el('span', { class: 'ad-cn-txt' }, ctx.el('strong', {}, c.titulo), c.artista ? ctx.el('span', {}, ` · ${c.artista}`) : null,
+        ctx.el('small', {}, [c.pidio ? tr('Lo pidió {n}', { n: c.pidio }) : '', c.votos === 1 ? tr('1 voto') : tr('{n} votos', { n: c.votos })].filter(Boolean).join(' · '))),
+      ctx.el('span', { class: 'ad-acciones' }, ctx.el('span', { class: 'ad-cn-votos', title: tr('Votos') }, `♥ ${c.votos}`), spotify({ cancion: c.artista ? `${c.titulo} ${c.artista}` : c.titulo })))))
+    : ctx.el('ul', { class: 'ad-canciones' }, lista.map((c) => ctx.el('li', {}, ctx.el('span', {}, `🎵 ${c.cancion}`, c.nombre ? ctx.el('small', {}, ` · ${c.nombre}`) : null),
       ctx.el('span', { class: 'ad-acciones' }, ctx.el('small', {}, fechaHora(c.fecha)), spotify(c))))))];
 }
 

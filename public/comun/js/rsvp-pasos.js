@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var r, paso, caja;
   function vacio() {
     return { nombre: invitado && invitado.nombre ? invitado.nombre : '', asiste: '', conAcomp: '', acomp: [], comida: '', comidaOtra: '', comidaAcomp: '',
-      alcohol: '', ninos: '', ninosCant: '', traslado: '', extras: {}, mensaje: '', van: {} };
+      alcohol: '', ninos: '', ninosCant: '', traslado: '', extras: {}, mensaje: '', van: {}, cancion: null };
   }
   // Si ya respondió (link personal), primero ve lo que respondió y puede cambiarlo
   function reiniciar() {
@@ -129,6 +129,26 @@ document.addEventListener('DOMContentLoaded', function () {
     if (invitado && invitado.nombre) return pases;
     return parseInt(cfg.maxAcompanantesLibre, 10) || 0;
   }
+  var entradaCfg;
+  function entrada() {
+    if (entradaCfg === undefined) { try { entradaCfg = cfg.entrada ? JSON.parse(cfg.entrada) : null; } catch (e) { entradaCfg = null; } }
+    return entradaCfg;
+  }
+  // Pasos que piden «Entendido» antes de seguir
+  var CON_OK = { adultos: 'okAdultos', entrada: 'okEntrada' };
+  function casillaOk(id) {
+    var k = CON_OK[id];
+    var i = h('input', { type: 'checkbox', checked: r[k] ? true : null, onchange: function (e) {
+      r[k] = e.target.checked;
+      var b = form.querySelector('.rp-siguiente, .rp-enviar'); if (b) b.disabled = !r[k];
+    } });
+    return h('label', { class: 'rp-entendido' }, [i, h('span', {}, t('textEntendido', 'Entendido'))]);
+  }
+  function copiar(txt, boton) {
+    var hecho = function () { boton.textContent = t('textCopiado', '¡Copiado!'); setTimeout(function () { boton.textContent = t('textCopiar', 'Copiar'); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(hecho, function () { /* sin permiso */ });
+    else { var a = h('textarea', {}, txt); document.body.appendChild(a); a.select(); try { document.execCommand('copy'); hecho(); } catch (e) { /* nada */ } a.remove(); }
+  }
   function extras() {
     var lista = [];
     for (var i = 1; i <= 6; i++) { // README (ronda 141): 5 propias + la del lugar libre
@@ -143,12 +163,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var p = ['asiste'];
     if (r.asiste === 'No') { if (si('preguntasMensaje')) p.push('mensaje'); return p; }
     if (r.asiste !== 'Si') return p;
+    // README (ronda 169): aviso de «solo para adultos» y pago de la entrada, justo después de confirmar
+    if (si('adultos')) p.push('adultos');
+    if (entrada()) p.push('entrada');
     if (maxAcomp() > 0) p.push('acomp');
     if (si('preguntasComida')) p.push('comida');
     if (si('preguntasAlcohol')) p.push('alcohol');
     if (si('preguntasNinos')) p.push('ninos');
     if (si('preguntasTraslado')) p.push('traslado');
     extras().forEach(function (x) { p.push('extra:' + x.campo); });
+    // README (ronda 169): la canción que no puede faltar, con el buscador de canciones.js (sin votos ni lista)
+    if (si('preguntasCancion') && window.AiCanciones) p.push('cancion');
     if (si('preguntasMensaje')) p.push('mensaje');
     return p;
   }
@@ -210,6 +235,16 @@ document.addEventListener('DOMContentLoaded', function () {
           r.asiste = v; avanzar();
         })];
     }
+    if (id === 'adultos') return [h('p', { class: 'rp-pregunta' }, t('adultosTitulo')), h('p', { class: 'rp-aviso' }, t('adultosTexto')), casillaOk(id)];
+    if (id === 'entrada') {
+      var E = entrada();
+      return [h('p', { class: 'rp-pregunta' }, E.titulo), h('p', { class: 'rp-valor' }, E.valor), E.texto ? h('p', { class: 'rp-aviso' }, E.texto) : null,
+        E.cuentas && E.cuentas.length ? h('div', { class: 'rp-cuentas' }, E.cuentas.map(function (c) {
+          var b = h('button', { type: 'button', class: 'rp-copiar' }, t('textCopiar', 'Copiar'));
+          b.addEventListener('click', function () { copiar(c.dato, b); });
+          return h('div', { class: 'rp-cuenta' }, [h('span', {}, [c.etiqueta ? h('strong', {}, c.etiqueta + ': ') : null, c.dato]), b]);
+        })) : null, casillaOk(id)];
+    }
     if (id === 'acomp') {
       var max = maxAcomp();
       var lista = h('div', { class: 'rp-acomp', hidden: r.conAcomp !== 'Si' });
@@ -246,6 +281,20 @@ document.addEventListener('DOMContentLoaded', function () {
       if (x.opciones.length) return [h('p', { class: 'rp-pregunta' }, x.label), opciones(x.opciones.map(function (o) { return { v: o, etiqueta: o }; }), r.extras[x.campo], function (v) { r.extras[x.campo] = v; avanzar(); })];
       return [h('p', { class: 'rp-pregunta' }, x.label), h('textarea', { class: 'rp-input', rows: 2, maxlength: 400, oninput: function (e) { r.extras[x.campo] = e.target.value; } }, r.extras[x.campo] || '')];
     }
+    if (id === 'cancion') {
+      var TC = window.AiCanciones.textos || {};
+      if (r.cancion) {
+        var c = r.cancion;
+        return [h('p', { class: 'rp-pregunta' }, t('labelCancion')), h('div', { class: 'rp-cancion-elegida' }, [
+          c.tapa ? h('img', { src: c.tapa, alt: '', width: 40, height: 40 }) : h('span', { class: 'ai-cn-sintapa', 'aria-hidden': 'true' }, '♫'),
+          h('span', { class: 'ai-cn-txt' }, [h('b', {}, c.titulo), h('small', {}, c.artista)]),
+          h('button', { type: 'button', onclick: function () { r.cancion = null; dibujar(); var x = caja.querySelector('.rp-buscar input'); x && x.focus(); } }, TC.quitar || '×')])];
+      }
+      var input = h('input', { type: 'search', class: 'rp-input', maxlength: 60, autocomplete: 'off', placeholder: TC.buscar || '' });
+      var ul = h('ul', { class: 'ai-cn-res', role: 'listbox', hidden: true });
+      window.AiCanciones.buscador(input, ul, function (x) { if (x) { r.cancion = x; dibujar(); } });
+      return [h('p', { class: 'rp-pregunta' }, t('labelCancion')), t('sublabelCancion') ? h('p', { class: 'rp-ayuda' }, t('sublabelCancion')) : null, h('div', { class: 'rp-buscar' }, [input, ul])];
+    }
     if (id === 'mensaje') return [h('p', { class: 'rp-pregunta' }, t('labelMensaje')),
       h('textarea', { class: 'rp-input rp-mensaje', rows: 4, maxlength: 600, placeholder: t('placeholderMensaje'), oninput: function (e) { r.mensaje = e.target.value; } }, r.mensaje)];
     return [];
@@ -266,10 +315,13 @@ document.addEventListener('DOMContentLoaded', function () {
         : (id === 'asiste' && !integrantes() ? null : h('button', { type: 'button', class: 'rp-siguiente', onclick: siguiente }, t('textSiguiente', 'Siguiente') + ' →')),
     ]);
     form.replaceChildren(caja, nav, puntos);
+    // README (ronda 169): sin tildar «Entendido», no se puede seguir
+    if (CON_OK[id] && !r[CON_OK[id]]) { var b = nav.querySelector('.rp-siguiente, .rp-enviar'); if (b) b.disabled = true; }
   }
   function siguiente() {
     var lista = pasos();
     if (lista[paso] === 'asiste' && !r.asiste) { error(integrantes() ? t('labelQuienes') : t('msgCamposVacios')); return; }
+    if (CON_OK[lista[paso]] && !r[CON_OK[lista[paso]]]) return;
     if (paso < lista.length - 1) { paso++; dibujar(); } else dibujar();
     var foco = form.querySelector('.rp-input, .rp-opcion'); if (foco && foco.focus) foco.focus({ preventScroll: true });
   }
@@ -299,6 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
       poner('ninos', r.ninos === 'Si' && r.ninosCant ? r.ninosCant : r.ninos, t('labelNinos', 'Niños'));
       poner('traslado', r.traslado, t('labelTraslado', 'Traslado'));
       extras().forEach(function (x) { poner(x.campo, r.extras[x.campo], x.label); });
+      if (r.cancion) poner('cancion', r.cancion.titulo + ' — ' + r.cancion.artista, t('labelCancion', 'Canción'));
     }
     poner('mensaje', r.mensaje, t('labelMensaje', 'Mensaje'));
     var fd = new FormData();
@@ -306,6 +359,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fd.set('inv', inv);
     for (var k in datos) fd.set(k, datos[k]);
     fd.set('labels', JSON.stringify(labels));
+    if (r.asiste === 'Si' && r.cancion) { fd.set('cancion_titulo', r.cancion.titulo); fd.set('cancion_artista', r.cancion.artista); fd.set('cancion_tapa', r.cancion.tapa || ''); }
     btn.disabled = true; var original = btn.textContent; btn.textContent = t('textEnviando', 'Enviando…');
     var listo = function (prueba) {
       if (invitado && invitado.codigo && !prueba) { invitado.respuesta = Object.assign({ creado: new Date().toISOString() }, datos); tarjeta(); }

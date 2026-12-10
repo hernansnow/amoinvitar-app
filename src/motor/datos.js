@@ -7,7 +7,9 @@
 
 import { embedMapa } from '../lib/mapas.js';
 import { formatoPais, paisDeZona, horaTexto, horaDeTexto } from '../textos/regional.js';
-import { ICONOS_COMUNES, normalizarRegalos } from '../panel/esquemas.js';
+import { ICONOS_COMUNES, normalizarRegalos, reglas169 } from '../panel/esquemas.js';
+import { enPrueba } from '../lib/pruebas.js';
+import { cierreCanciones, cancionesCerradas } from '../lib/canciones.js';
 import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
 
 const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
@@ -227,6 +229,13 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
 
   // Textos que el cliente puede reescribir: lo suyo, o el del idioma
   const propio = (ruta, clave) => (lleno(ruta) ? ruta : t(clave));
+  // README (ronda 169): preguntas de la confirmación. Solo para adultos: sin la de los niños. En las nuevas, el traslado solo
+  // con la sección «Traslado/Bus» y sin la del alcohol. La canción, solo con el buscador nuevo (en prueba).
+  const cancionesNuevas = enPrueba(e.id, 'canciones') || !!e.pruebaCanciones;
+  const preguntasRsvp = { ...(e.rsvp?.preguntas || {}) };
+  if (e.rsvp?.adultos) preguntasRsvp.ninos = false;
+  if (reglas169(e)) { preguntasRsvp.alcohol = false; if (!secciones.bus) preguntasRsvp.traslado = false; }
+  if (!cancionesNuevas) preguntasRsvp.cancion = false;
 
   // Ceremonia y celebración
   const cel = e.celebracion || {};
@@ -384,6 +393,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
 
   return {
     id: e.id,
+    reglas: Number(e.reglas || 0), // README (ronda 169): qué versión de las reglas usa (render.js: datos bancarios con la tarjeta nueva)
     demo,
     rutas,
     idioma: { variante, fechas: LOCALES[variante] || 'es-ES', html: variante.slice(0, 2) },
@@ -465,7 +475,15 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       lleno: !!e.rsvp?.lleno,
       formato: 'corto',
       acompanantes: e.rsvp?.acompanantes ?? 0,
-      preguntas: e.rsvp?.preguntas || {},
+      preguntas: preguntasRsvp,
+      // README (ronda 169): solo para adultos y pago de la entrada: un paso más después de «¿Asistirás?» (con «Entendido»)
+      adultos: e.rsvp?.adultos ? { texto: propio(e.rsvp.adultosTexto, 'rsvp.adultosTexto') } : null,
+      entrada: e.rsvp?.entrada && lleno(e.rsvp.entradaValor) ? {
+        titulo: propio(e.rsvp.entradaTitulo, 'rsvp.entradaTitulo'), valor: String(e.rsvp.entradaValor), texto: propio(e.rsvp.entradaTexto, 'rsvp.entradaTexto'),
+        cuentas: (e.rsvp.entradaCuentas || []).filter((c) => c && c.dato).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato })),
+      } : null,
+      msgOk: propio(e.rsvp?.msgSi, 'rsvp.form.msgOk'), msgNo: propio(e.rsvp?.msgNo, 'rsvp.form.msgNoAsiste'),
+      cancionesNuevas,
       // Preguntas propias (hasta 5): con opciones es un desplegable, sin opciones respuesta libre
       extras: (e.rsvp?.extras || []).filter((x) => x.pregunta).slice(0, 5)
         .map((x) => ({ pregunta: x.pregunta, opciones: String(x.opciones || '').split(',').map((o) => o.trim()).filter(Boolean) }))
@@ -505,7 +523,10 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       const tag = limpio(e.album?.hashtag) || `${limpio(nA)}${nB ? `y${limpio(nB)}` : ''}${principal?.a || ''}`;
       return { texto: tag ? `#${tag}` : '', link: tag ? `https://www.instagram.com/explore/tags/${tag}/` : '' };
     })(),
-    canciones: { spotify: e.canciones?.spotify || '' },
+    // README (ronda 169): buscador, «Las más pedidas» y votos (en prueba: enPrueba o la demo con ?prueba-canciones=1)
+    canciones: { spotify: e.canciones?.spotify || '', nuevas: cancionesNuevas, mostrar: e.canciones?.mostrar !== false, votos: e.canciones?.mostrar !== false && e.canciones?.votos !== false,
+      cerrado: cancionesCerradas(e), cierre: (() => { const c = cierreCanciones(e); if (!c) return ''; try { return new Intl.DateTimeFormat(LOCALES[variante] || 'es-MX', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${c}T12:00:00Z`)); } catch { return c; } })(),
+      demo: e.cancionesDemo || null },
     regalos: {
       texto: esc(propio(regalos.texto, 'regalos.texto')),
       cuentas, lista, listas, simbolica, billeteras: cuentasOn ? billeteras : [], // README (ronda 166)

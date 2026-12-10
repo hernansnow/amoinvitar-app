@@ -89,3 +89,13 @@
 /* Cabecera blanca con la ✕: no pisa el selector de idioma ni la ayuda del álbum */
 .ai-modal-album .ai-modal-cerrar { top: 4px; right: 8px; width: 36px; height: 36px; background: rgba(0, 0, 0, .06); box-shadow: none; }
 .ai-modal-album .ai-qr-cuerpo iframe { border-radius: 0 0 20px 20px; }
+
+/* README (ronda 169): pasos «Solo para adultos» y «Valor de la tarjeta» (con «Entendido» para seguir) */
+.rp-aviso { text-align: center; font-size: .84rem; line-height: 1.45; color: #555; margin: 0; }
+.rp-valor { text-align: center; font-size: 1.35rem; font-weight: 700; margin: 0; color: #222; }
+.rp-cuentas { display: grid; gap: 0; background: #f6f4f1; border-radius: 14px; padding: 6px 14px; }
+.rp-cuenta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: .9rem; color: #222; word-break: break-word; text-align: left; }
+.rp-cuenta + .rp-cuenta { border-top: 1px solid rgba(0, 0, 0, .08); }
+.rp-copiar { flex: none; border: 1px solid rgba(0, 0, 0, .2); background: #fff; color: #222; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
+.rp-entendido { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 0; font-weight: 600; cursor: pointer; color: #222; }
+.rp-entendido input { width: 20px; height: 20px; accent-color: #222; cursor: pointer; }

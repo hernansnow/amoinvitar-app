@@ -9,6 +9,9 @@ import { REGLAS_ACTUALES } from '../panel/esquemas.js';
 import { nombresDemo, PERSONAS, ITINERARIO_IDIOMAS, IDIOMAS_DEMO } from './demos-idiomas.js';
 
 const EN = (variante) => variante === 'en';
+const CANCIONES_DEMO = [['Dancing Queen', 'ABBA', 'Sofi', 14], ["Don't Stop Me Now", 'Queen', 'Martín', 11], ['Uptown Funk', 'Mark Ronson, Bruno Mars', 'Lu', 9],
+  ['September', 'Earth, Wind & Fire', 'Marta', 7], ['Bailando', 'Enrique Iglesias', 'Juan', 6], ['I Gotta Feeling', 'Black Eyed Peas', 'Caro', 5],
+  ['Shut Up and Dance', 'WALK THE MOON', 'Pedro', 4], ['Vivir Mi Vida', 'Marc Anthony', 'Rosa', 3], ['Happy', 'Pharrell Williams', 'Nico', 2]];
 
 const LUGARES = {
   iglesia: { nombre: 'Parroquia Natividad del Señor', direccion: 'Av. Eugenia Tapia de Cruz 524, Escobar, Bs. As.', foto: 'img/demo-iglesia.jpg' },
@@ -100,7 +103,9 @@ export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais, preci
       album: `${fotosDe}/${archivos.album || 'instagram.jpg'}`,
     },
     musica: { archivo: comun(`audio/${musicaDemo(tipo, modelo.id)}.mp3`) },
-    rsvp: { cierre: '2027-08-10', acompanantes: 2, preguntas: { comida: true, alcohol: true, ninos: tipo === 'boda', traslado: true } },
+    rsvp: { cierre: '2027-08-10', acompanantes: 2, preguntas: { comida: true, ninos: tipo === 'boda', traslado: true, cancion: true } }, // README (ronda 169): sin la del alcohol; con la canción (si el plan la tiene)
+    // README (ronda 169): «Las más pedidas» de muestra (canciones conocidas en todos lados)
+    cancionesDemo: CANCIONES_DEMO.map(([titulo, artista, pidio, votos]) => ({ clave: `${artista}|${titulo}`.toLowerCase(), titulo, artista, pidio, votos, mio: false })),
     // README (ronda 44): en las demos se ven también los colores de referencia (blanco, azul y crema); en el panel empiezan vacíos
     dresscode: { evitar: ['#ffffff', '#2f5d9b', '#efe4cc'], fotos: [1, 2, 3, 4, 5, 6].map((n) => comun(`img/demo-dress${n}.jpg`)) },
     hospedaje: {
