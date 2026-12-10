@@ -98,6 +98,8 @@ export async function guardarCancion(env, ev, { titulo, artista, tapa, nombre, i
 
 // Se puede guardar: publicada, o la invitación de prueba del dueño (enPrueba) también en borrador
 async function permiso(env, request, ev, secreto) {
+  // La vista previa del borrador (panel) no lleva la cookie de acceso: en la invitación de prueba se acepta igual
+  if (ev.estado !== 'publicado' && enPrueba(ev.id, 'canciones')) return { ver: { ok: true, codigo: null, dueno: true } };
   const ver = await puedeVer({ ev, request, secreto });
   if (!ver.ok) return { error: json({ error: 'acceso' }, 403) };
   if (ev.estado !== 'publicado' && !enPrueba(ev.id, 'canciones')) return { prueba: true, ver };
