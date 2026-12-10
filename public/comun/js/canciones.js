@@ -91,9 +91,9 @@
     if (nombre && !quien) { aviso(T.nombreFalta, true); nombre.focus(); return; }
     if (nombre) guardar('ai-nombre-' + D.evento, quien);
     var x = elegida;
-    var listo = function (ya) {
+    var listo = function (ya, prueba) {
       q.value = ''; elegida = null; aviso(ya ? T.yaEsta : T.msgOk);
-      if (D.demo) {
+      if (D.demo || prueba) {
         var k = (x.clave || x.titulo + '|' + x.artista), c = canciones.filter(function (y) { return y.clave === k; })[0];
         if (c) { if (!c.mio) { c.mio = true; c.votos++; } } else canciones.push({ clave: k, titulo: x.titulo, artista: x.artista, pidio: quien, votos: 1, mio: true });
         pintarTop();
@@ -104,7 +104,7 @@
     fetch(API + '/' + encodeURIComponent(D.evento), { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ accion: 'sugerir', cancion: { titulo: x.titulo, artista: x.artista, tapa: x.tapa }, nombre: quien, votante: votante }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (r) { boton.removeAttribute('aria-busy'); if (r.d.error === 'cerrado') aviso(T.cerrado, true); else if (!r.ok) aviso(T.msgError, true); else listo(!!r.d.ya); })
+      .then(function (r) { boton.removeAttribute('aria-busy'); if (r.d.error === 'cerrado') aviso(T.cerrado, true); else if (!r.ok) aviso(T.msgError, true); else listo(!!r.d.ya, !!r.d.prueba); })
       .catch(function () { boton.removeAttribute('aria-busy'); aviso(T.msgConexion, true); });
   });
 

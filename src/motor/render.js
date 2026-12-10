@@ -387,7 +387,7 @@ function cancionesExtra(doc, v, t) {
   const datos = { evento: v.id || null, api: v.rutas.api || '/api', demo: !!v.demo, conNombre, nombreInvitado: v.acceso?.invitado?.nombre || '', mostrar: !!C.mostrar, votos: !!C.votos, cerrado: !!C.cerrado, cierre: C.cierre || '',
     demoLista: C.demo || null, t: Object.fromEntries(TX.map((k) => [k, t(`canciones.${k}`)])), cerrar: t('boton.cerrar') };
   doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/canciones.css?v=169">`);
-  doc.body.insertAdjacentHTML('beforeend', `<script type="application/json" id="ai-canciones-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script><script src="${v.rutas.comun}/js/canciones.js?v=169"></script>`);
+  doc.body.insertAdjacentHTML('beforeend', `<script type="application/json" id="ai-canciones-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script><script src="${v.rutas.comun}/js/canciones.js?v=169-2"></script>`);
   if (!boton) return;
   for (const a of ['data-fancybox', 'data-src', 'data-animation-duration', 'data-toggle', 'data-target', 'onclick', 'href']) boton.removeAttribute(a);
   if (boton.tagName === 'A') boton.setAttribute('href', '#'); else boton.setAttribute('type', 'button');

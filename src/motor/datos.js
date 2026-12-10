@@ -8,8 +8,7 @@
 import { embedMapa } from '../lib/mapas.js';
 import { formatoPais, paisDeZona, horaTexto, horaDeTexto } from '../textos/regional.js';
 import { ICONOS_COMUNES, normalizarRegalos, reglas169 } from '../panel/esquemas.js';
-import { enPrueba } from '../lib/pruebas.js';
-import { cierreCanciones, cancionesCerradas } from '../lib/canciones.js';
+import { cierreCanciones, cancionesCerradas, conBuscador } from '../lib/canciones.js';
 import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
 
 const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
@@ -231,7 +230,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   const propio = (ruta, clave) => (lleno(ruta) ? ruta : t(clave));
   // README (ronda 169): preguntas de la confirmación. Solo para adultos: sin la de los niños. En las nuevas, el traslado solo
   // con la sección «Traslado/Bus» y sin la del alcohol. La canción, solo con el buscador nuevo (en prueba).
-  const cancionesNuevas = enPrueba(e.id, 'canciones') || !!e.pruebaCanciones;
+  const cancionesNuevas = conBuscador(e.id, e) || !!e.pruebaCanciones;
   const preguntasRsvp = { ...(e.rsvp?.preguntas || {}) };
   if (e.rsvp?.adultos) preguntasRsvp.ninos = false;
   if (reglas169(e)) { preguntasRsvp.alcohol = false; if (!secciones.bus) preguntasRsvp.traslado = false; }
@@ -524,7 +523,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       const tag = limpio(e.album?.hashtag) || `${limpio(nA)}${nB ? `y${limpio(nB)}` : ''}${principal?.a || ''}`;
       return { texto: tag ? `#${tag}` : '', link: tag ? `https://www.instagram.com/explore/tags/${tag}/` : '' };
     })(),
-    // README (ronda 169): buscador, «Las más pedidas» y votos (en prueba: enPrueba o la demo con ?prueba-canciones=1)
+    // README (ronda 169): buscador, «Las más pedidas» y votos (invitaciones con reglas ≥ 169 y las demos; ver conBuscador)
     canciones: { spotify: e.canciones?.spotify || '', nuevas: cancionesNuevas, mostrar: e.canciones?.mostrar !== false, votos: e.canciones?.mostrar !== false && e.canciones?.votos !== false,
       cerrado: cancionesCerradas(e), cierre: (() => { const c = cierreCanciones(e); if (!c) return ''; try { return new Intl.DateTimeFormat(LOCALES[variante] || 'es-MX', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${c}T12:00:00Z`)); } catch { return c; } })(),
       demo: e.cancionesDemo || null },

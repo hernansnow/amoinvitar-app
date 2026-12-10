@@ -1,4 +1,8 @@
 // README (ronda 169): canciones sugeridas. Clave de cada canción y plazo para pedirlas (lo usan el motor y la API).
+import { enPrueba } from './pruebas.js';
+// Buscador, votos y «Las más pedidas»: las invitaciones con las reglas de la ronda 169 (nuevas y borradores sin activar) y las
+// que estén en prueba. Las activadas antes siguen con la ventana «Sugerir canción» de siempre.
+export const conBuscador = (id, datos) => enPrueba(id, 'canciones') || Number(datos?.reglas || 0) >= 169;
 const sinMarcas = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // «Bohemian Rhapsody - Remastered 2011» y «Bohemian Rhapsody» son la misma: sin lo que va entre paréntesis o después de « - »
 export const normTitulo = (s) => sinMarcas(s).replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();

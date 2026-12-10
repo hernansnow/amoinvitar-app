@@ -15,6 +15,7 @@
 // Lo que no reconoce se pide al hosting actual (las invitaciones viejas siguen igual).
 
 import { enPrueba } from './lib/pruebas.js'; // README (ronda 169)
+import { conBuscador } from './lib/canciones.js';
 import { cargarConfig, getRates, currencyForCountry, convertirSimple } from './lib/fx.js';
 import { formatMoney } from './lib/dinero.js';
 import { diccionario, varianteDePais, VARIANTES, esPlural } from './textos/index.js';
@@ -368,7 +369,7 @@ async function demo(env, url, request, idModelo) {
   };
   let ev = eventoDemo({ tipo, variante: v, paquete, modelo, rutas, pais, precio }); // README (ronda 40): lugares, horas y fechas como en ese país
   // README (ronda 169): canciones con buscador (en prueba): la demo lo muestra con ?prueba-canciones=1
-  const pruebaCanciones = q.get('prueba-canciones') === '1' || enPrueba('demo', 'canciones');
+  const pruebaCanciones = true; // README (ronda 169): las demos ya muestran el buscador de canciones
   if (pruebaCanciones) ev.pruebaCanciones = true;
   // README (ronda 167): la demo Basic o Premium muestra solo lo que incluye ese plan: lo de un plan más alto se apaga igual que
   // en una invitación publicada sin pagarlo (recortarSinPagar). Los complementos se cuentan como pagados (se compran aparte).
@@ -592,7 +593,7 @@ async function rsvp(env, request) {
   const cTit = String(f.get('cancion_titulo') || '').slice(0, 120);
   if (accion === 'rsvp') { for (const k of ['cancion_titulo', 'cancion_artista', 'cancion_tapa']) delete datos[k]; }
   await almacen.guardarRespuesta(eventoId, accion, datos);
-  if (accion === 'rsvp' && cTit && enPrueba(ev.id, 'canciones')) {
+  if (accion === 'rsvp' && cTit && conBuscador(ev.id, ev.datos)) {
     await cancionesApi.guardarCancion(env, ev, { titulo: cTit, artista: f.get('cancion_artista'), tapa: f.get('cancion_tapa'), nombre: datos.nombre, inv: ver.codigo, votante: ver.codigo || `rsvp-${String(datos.inv || '').slice(0, 30)}`, prueba: !!datos.prueba }).catch((e) => console.error('[cancion rsvp]', e));
   }
   if (accion === 'rsvp' && !datos.prueba && ev.datos.admin?.avisoRespuestas === 'cada') await avisoRespuesta(env, ev, datos).catch((e) => console.error('[aviso rsvp]', e));
@@ -776,7 +777,7 @@ async function esquemaDe(env, url, ev, datos = ev.datos, { admin = false } = {})
   const modelo = ev.producto === 'invitacion' || (ev.modelo && ['compromiso-web', 'std-web', 'std-tarjeta'].includes(ev.producto)) ? await modeloJSON(env, ev.modelo, url.origin, ev.tipo) : null;
   return esquemaPanel({ producto: ev.producto, tipo: ev.tipo, paquete: ev.paquete, modelo, aMedida: ev.aMedida, datos,
     gratis: (ev.paquete === 'gratis' || datos.planElegido === 'gratis') && !!MODELOS.find((m) => m.id === ev.modelo && (m.gratis || MODELOS_GRATIS.includes(m.id))), disenoEnviado: disenoBloqueado(datos), // README (ronda 93): reabierto desde la consola = se puede volver a editar
-    publicada: ev.estado === 'publicado', admin, empresa: !!ev.empresaId, fijos: nombresFijos(ev), albumIncluido: await albumIncluidoEmpresa(env, ev), pruebaCanciones: enPrueba(ev.id, 'canciones') }); // README (ronda 87)
+    publicada: ev.estado === 'publicado', admin, empresa: !!ev.empresaId, fijos: nombresFijos(ev), albumIncluido: await albumIncluidoEmpresa(env, ev), pruebaCanciones: conBuscador(ev.id, ev.datos) }); // README (ronda 87)
 }
 // README (ronda 133): invitación a medida o corporativa (de un cliente, no de una empresa) con el diseño todavía sin terminar:
 // el panel lleva a la página paso a paso (/medida/<id>). El administrador sigue entrando al panel.
