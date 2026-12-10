@@ -478,8 +478,9 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       preguntas: preguntasRsvp,
       // README (ronda 169): solo para adultos y pago de la entrada: un paso más después de «¿Asistirás?» (con «Entendido»)
       adultos: e.rsvp?.adultos ? { texto: propio(e.rsvp.adultosTexto, 'rsvp.adultosTexto') } : null,
-      entrada: e.rsvp?.entrada && lleno(e.rsvp.entradaValor) ? {
-        titulo: propio(e.rsvp.entradaTitulo, 'rsvp.entradaTitulo'), valor: String(e.rsvp.entradaValor), texto: propio(e.rsvp.entradaTexto, 'rsvp.entradaTexto'),
+      // Se muestra aunque falte algún dato (el panel avisa que falta el valor)
+      entrada: e.rsvp?.entrada ? {
+        titulo: propio(e.rsvp.entradaTitulo, 'rsvp.entradaTitulo'), valor: String(e.rsvp.entradaValor || ''), texto: propio(e.rsvp.entradaTexto, 'rsvp.entradaTexto'),
         cuentas: (e.rsvp.entradaCuentas || []).filter((c) => c && c.dato).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato })),
       } : null,
       msgOk: propio(e.rsvp?.msgSi, 'rsvp.form.msgOk'), msgNo: propio(e.rsvp?.msgNo, 'rsvp.form.msgNoAsiste'),

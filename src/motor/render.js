@@ -386,8 +386,8 @@ function cancionesExtra(doc, v, t) {
   const conNombre = !v.acceso?.lista && !v.acceso?.invitado;
   const datos = { evento: v.id || null, api: v.rutas.api || '/api', demo: !!v.demo, conNombre, nombreInvitado: v.acceso?.invitado?.nombre || '', mostrar: !!C.mostrar, votos: !!C.votos, cerrado: !!C.cerrado, cierre: C.cierre || '',
     demoLista: C.demo || null, t: Object.fromEntries(TX.map((k) => [k, t(`canciones.${k}`)])), cerrar: t('boton.cerrar') };
-  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/canciones.css">`);
-  doc.body.insertAdjacentHTML('beforeend', `<script type="application/json" id="ai-canciones-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script><script src="${v.rutas.comun}/js/canciones.js"></script>`);
+  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/canciones.css?v=169">`);
+  doc.body.insertAdjacentHTML('beforeend', `<script type="application/json" id="ai-canciones-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script><script src="${v.rutas.comun}/js/canciones.js?v=169"></script>`);
   if (!boton) return;
   for (const a of ['data-fancybox', 'data-src', 'data-animation-duration', 'data-toggle', 'data-target', 'onclick', 'href']) boton.removeAttribute(a);
   if (boton.tagName === 'A') boton.setAttribute('href', '#'); else boton.setAttribute('type', 'button');
@@ -432,7 +432,7 @@ function regalosExtra(doc, v, t) {
         <a class="${escR(clase)}" href="${escR(b.link)}" target="_blank" rel="noopener">${escR(t('regalos.enviarDinero'))}</a></div>`).join('')}</div>`;
       const cerrar = modal.querySelector('[data-fancybox-close]');
       if (cerrar) cerrar.insertAdjacentHTML('beforebegin', html); else modal.insertAdjacentHTML('beforeend', html);
-      doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css">`);
+      doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css?v=169">`);
     }
   }
   const ls = R.simbolica;
@@ -475,7 +475,7 @@ function regalosExtra(doc, v, t) {
     + (ls?.aporteLibre ? `<li class="ai-rg-item ai-rg-aporte"><span class="ai-rg-foto ai-rg-sinfoto">${ICONO_REGALO}</span>
       <h3 class="ai-rg-nombre">${escR(t('regalos.aporteLibre'))}</h3><p class="ai-rg-precio">${escR(t('regalos.aporteTexto'))}</p>
       <button type="button" class="ai-rg-regalar ${escR(claseBoton)}" data-ai-rg="aporte">${escR(t('regalos.regalar'))}</button></li>` : '');
-  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css">`);
+  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css?v=169">`);
   doc.body.insertAdjacentHTML('beforeend', `<div id="ai-regalos" class="ai-regalos" hidden role="dialog" aria-modal="true" aria-labelledby="ai-rg-titulo">
   ${ls ? `<div class="ai-rg-hoja">
     <button type="button" class="ai-rg-x" data-ai-rg-cerrar aria-label="${escR(t('boton.cerrar'))}">&times;</button>
@@ -489,7 +489,7 @@ function regalosExtra(doc, v, t) {
   <div class="ai-rg-detalle" hidden></div>
 </div>
 <script type="application/json" id="ai-regalos-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>
-<script src="${v.rutas.comun}/js/regalos.js" defer></script>`);
+<script src="${v.rutas.comun}/js/regalos.js?v=169" defer></script>`);
 }
 
 export function renderizar(html, v, t, { origen = 'https://amoinvitar.com' } = {}) {

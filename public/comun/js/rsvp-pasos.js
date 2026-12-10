@@ -238,7 +238,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (id === 'adultos') return [h('p', { class: 'rp-pregunta' }, t('adultosTitulo')), h('p', { class: 'rp-aviso' }, t('adultosTexto')), casillaOk(id)];
     if (id === 'entrada') {
       var E = entrada();
-      return [h('p', { class: 'rp-pregunta' }, E.titulo), h('p', { class: 'rp-valor' }, E.valor), E.texto ? h('p', { class: 'rp-aviso' }, E.texto) : null,
+      return [h('p', { class: 'rp-pregunta' }, E.titulo), E.valor ? h('p', { class: 'rp-valor' }, E.valor) : null, E.texto ? h('p', { class: 'rp-aviso' }, E.texto) : null,
         E.cuentas && E.cuentas.length ? h('div', { class: 'rp-cuentas' }, E.cuentas.map(function (c) {
           var b = h('button', { type: 'button', class: 'rp-copiar' }, t('textCopiar', 'Copiar'));
           b.addEventListener('click', function () { copiar(c.dato, b); });

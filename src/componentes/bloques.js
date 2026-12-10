@@ -73,9 +73,9 @@ export function acceso({ t, v }) {
   return `
 <script>window.INVITACION_CONFIG = ${json(cfg)};</script>
 <script src="${raiz}/js/lista-de-invitados-universal_v2.0.js"></script>
-<link rel="stylesheet" href="${raiz}/css/modal.css">
+<link rel="stylesheet" href="${raiz}/css/modal.css?v=169">
 <script src="${raiz}/js/modal.js"></script>
-<script src="${raiz}/js/rsvp-pasos.js"></script>${flotante(v, t)}`;
+<script src="${raiz}/js/rsvp-pasos.js?v=169"></script>${flotante(v, t)}`;
 }
 
 // ── Control flotante: música (play/pausa) e idioma con bandera ─────────
