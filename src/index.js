@@ -391,8 +391,12 @@ async function demo(env, url, request, idModelo) {
   // sin pie y sin botones flotantes. Sin el parámetro, la demo es la completa (con su sobre de apertura).
   const limpia = q.get('limpia') === '1' || q.get('directo') === '1';
   // README (ronda 40): &invitado=familia muestra la confirmación con lista de invitados (como el link personal de un invitado), para el video de la portada
-  const invitado = q.get('invitado') === 'familia' ? { codigo: 'demo', nombre: 'Familia Ríos', pases: 4, integrantes: 'Carla Ríos,Diego Ríos,Lucas Ríos,Sofía Ríos' } : null;
-  if (invitado) ev.acceso = { ...(ev.acceso || {}), modo: 'codigo' };
+  // README (ronda 170): las demos Premium y Deluxe se ven como el link personal de un invitado (lista de invitados): su nombre,
+  // 2 pases y, en Deluxe (organizador de mesas), la mesa 6. El formulario ya no pide el nombre. Las miniaturas (limpia) no.
+  const NOMBRE_DEMO = { es: 'Lucía Martínez', en: 'Emma Johnson', pt: 'Ana Silva', fr: 'Camille Martin', it: 'Giulia Rossi', de: 'Anna Müller', nl: 'Emma de Vries', ca: 'Laia Puig' };
+  const invitado = q.get('invitado') === 'familia' ? { codigo: 'demo', nombre: 'Familia Ríos', pases: 4, integrantes: 'Carla Ríos,Diego Ríos,Lucas Ríos,Sofía Ríos' }
+    : !limpia && ['premium', 'deluxe'].includes(paquete) && q.get('invitado') !== 'no' ? { codigo: 'demo', nombre: NOMBRE_DEMO[String(v).slice(0, 2)] || NOMBRE_DEMO.es, pases: 2, mesa: paquete === 'deluxe' ? '6' : '' } : null;
+  if (invitado) ev.acceso = { ...(ev.acceso || {}), modo: 'codigo', lista: true };
   // README (ronda 88): &marca=no (muestrario de los profesionales): sin pie ni marca de Amo Invitar
   const sinMarca = q.get('marca') === 'no';
   const r = await pagina(env, url, ev, { demo: true, sinSobre: limpia, invitado, ...(sinMarca ? { marca: { blanca: true, sinPie: true, sinPieAmo: true } } : {}) });
