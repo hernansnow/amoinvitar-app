@@ -10,7 +10,8 @@ export const claveTexto = (txt) => `txt|${sinMarcas(txt).replace(/[^a-z0-9]+/g, 
 export const PLAZOS = ['evento', '1', '3', '7'];
 // Último día para pedir canciones (AAAA-MM-DD, en la zona del evento) o '' si no hay fecha
 export function cierreCanciones(datos) {
-  const dia = String(datos?.celebracion?.inicio || datos?.ceremonia?.inicio || '').slice(0, 10);
+  // La fecha más tardía entre ceremonia y celebración (si una quedó mal cargada, no cierra antes de tiempo)
+  const dia = [datos?.celebracion?.inicio, datos?.ceremonia?.inicio].map((x) => String(x || '').slice(0, 10)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop() || '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return '';
   const n = Number(PLAZOS.includes(String(datos?.canciones?.hasta)) && datos.canciones.hasta !== 'evento' ? datos.canciones.hasta : 0);
   const d = new Date(`${dia}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n);
