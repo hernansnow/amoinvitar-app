@@ -540,7 +540,9 @@ function encuadrePortada({ url, pos, posPc, zoom, zoomPc, alCambiar }) {
 }
 
 // README (ronda 64): cada foto se achica a la medida del lugar donde se ve (lado mayor, en px); solo se guarda esa versión
-const LADO_FOTO = { 'fotos.portada': 1600, 'fotos.principal': 1600, 'fotos.extra': 1600, 'fotos.galeria': 1000, 'fotos.historia': 800, 'fotos.rsvp': 800,
+// README (ronda 168): portada 2000 y galería 1600. Una foto horizontal recortada en vertical en el celular (portada, galería
+// vertical o cuadrada) usa solo una parte del ancho, y con 1000 px se veía pixelada en pantallas de alta densidad.
+const LADO_FOTO = { 'fotos.portada': 2000, 'fotos.principal': 2000, 'fotos.extra': 2000, 'fotos.galeria': 1600, 'fotos.historia': 800, 'fotos.rsvp': 800,
   'fotos.instagram': 800, 'dresscode.fotos': 800, 'ceremonia.foto': 800, 'celebracion.foto': 800, foto: 500 };
 const ladoDe = (c) => (c?.lado || (c?.tipo === 'fotoCompartir' ? 1200 : LADO_FOTO[c?.id] || 1600)); // README (ronda 165): c.lado (fotos chicas de los regalos)
 async function subirVarias(input, cuantas, lado, alfa = false) {

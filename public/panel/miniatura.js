@@ -85,9 +85,17 @@ export async function achicarFoto(archivo, lado = 1800, alfa = false) {
   // README (ronda 64): una foto ya chica y liviana se sube tal cual; si no, se achica y se recomprime
   if (escala === 1 && archivo.size < 300 * 1024 && archivo.type !== 'image/png') return archivo;
   if (alfa && escala === 1 && archivo.type !== 'image/jpeg' && archivo.size < 1.5 * 1024 * 1024) return archivo;
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  // README (ronda 168): achicar de a mitades y con suavizado alto. De un salto (de 4000 a 1000 px) el navegador saltea
+  // píxeles y la foto queda dentada y con ruido; Chrome además suaviza en «low» si no se le pide otra cosa.
+  const W = Math.round(bmp.width * escala), H = Math.round(bmp.height * escala);
+  let fuente = bmp, w = bmp.width, h = bmp.height;
+  while (w / 2 >= W * 1.5) {
+    const m = document.createElement('canvas'); m.width = Math.round(w / 2); m.height = Math.round(h / 2);
+    const mx = m.getContext('2d'); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high'; mx.drawImage(fuente, 0, 0, m.width, m.height);
+    fuente = m; w = m.width; h = m.height;
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(fuente, 0, 0, W, H);
   const tipo = archivo.type !== 'image/jpeg' && (alfa || (archivo.type === 'image/png' && /logo/i.test(archivo.name))) ? 'image/png' : 'image/jpeg';
-  return new Promise((ok) => c.toBlob((b) => ok(new File([b], archivo.name.replace(/\.\w+$/, tipo === 'image/png' ? '.png' : '.jpg'), { type: tipo })), tipo, 0.8));
+  return new Promise((ok) => c.toBlob((b) => ok(new File([b], archivo.name.replace(/\.\w+$/, tipo === 'image/png' ? '.png' : '.jpg'), { type: tipo })), tipo, 0.85));
 }
