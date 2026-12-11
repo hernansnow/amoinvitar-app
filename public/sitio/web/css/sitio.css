@@ -543,6 +543,8 @@ body.cajon-abierto { overflow: hidden; }
 .pro-mini b { overflow-wrap: anywhere; }
 @media (max-width: 899px) { .pros { padding: 22px 18px; } .pros .checks li { font-size: 15px; } .pro-mini b { font-size: 28px; } }
 .medida > .med-slider { padding: 0; align-self: stretch; min-height: 260px; }
+/* README (ronda 171): los ejemplos a medida son cuadrados: en el celular el slider también, para que no se recorten */
+.medida > .med-slider { aspect-ratio: 1 / 1; min-height: 0; }
 
 /* README (ronda 36): «Mejor juntos» como en el álbum viejo: subtítulo verde, cartel chico y blanco, pantallas bien escaladas */
 /* README (ronda 41): «Invitación + álbum colaborativo QR» con el estilo de los títulos pequeños (Así de simple…) */

@@ -116,7 +116,9 @@
   function itemsDe(ev, c) {
     var t = ev.tipo, tabs = [];
     var invit = [], std = [], adic = [];
-    var medida = { id: 'a-medida', nombre: 'Diseño a medida', medida: true, imgs: [IMG + 'p_a-medida.jpg'],
+    // README (ronda 171): la miniatura del diseño a medida, una por evento (las demás, la genérica)
+    var MEDIDA_EV = { boda: 'boda', 15: '15', bautismo: 'bautismo', comunion: 'comunion', cumple: 'cumple', graduacion: 'graduacion', babyshower: 'babyshower', revelacion: 'babyshower' };
+    var medida = { id: 'a-medida', nombre: 'Diseño a medida', medida: true, imgs: [IMG + (MEDIDA_EV[t] ? 'p_a-medida-' + MEDIDA_EV[t] : 'p_a-medida') + '.jpg'],
       ejemplos: RAIZ + 'ejemplos-a-medida#invitacion',
       link: { producto: 'a-medida', evento: t }, precio: c.aMedida && c.aMedida.texto };
     invit.push(medida);
@@ -151,7 +153,7 @@
       });
       // README (ronda 42): «Ver ejemplos» abre la galería acá mismo (sin ir a otra página)
       var EJ = IMG.replace(/ci\/$/, 'ejemplos/');
-      std.push({ id: 'std-web-medida', nombre: 'Web a medida', etiqueta: 'Save The Date', medida: true, imgs: [IMG + 'p_std-web-a-medida.png', IMG + 'p_a-medida.jpg'], link: { producto: 'std-web-medida', evento: t }, precio: precioProducto(c, 'std-web-medida'), galeria: ['point', 'rama', 'pau-mike', 'maca-mauri', 'mariana-josh'].map(function (n) { return EJ + 'stdw-' + n + '-marco.webp'; }) });
+      std.push({ id: 'std-web-medida', nombre: 'Web a medida', etiqueta: 'Save The Date', medida: true, imgs: [IMG + 'p_std-web-a-medida.webp', IMG + 'p_a-medida.jpg'], link: { producto: 'std-web-medida', evento: t }, precio: precioProducto(c, 'std-web-medida'), galeria: ['point', 'rama', 'pau-mike', 'maca-mauri', 'mariana-josh'].map(function (n) { return EJ + 'stdw-' + n + '-marco.webp'; }) });
       // Tarjeta del modelo: arranca con el primer diseño del evento que tiene tarjeta (en el panel se cambia)
       var conTarjeta = CON_STD.indexOf(t) < 0 ? [] : c.modelos.filter(function (m) { return m.eventos.indexOf(t) >= 0 && (c.tarjetaStd || []).indexOf(m.id) >= 0; });
       if (conTarjeta.length) {
