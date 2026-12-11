@@ -1080,7 +1080,8 @@
       "texto": "Cinzel Decorative",
       "css": [
         "/comun/fonts/catalogo/catalogo.css"
-      ]
+      ],
+      "moonbeam": "Moonbeam"
     },
     "std": {
       "tarjeta": {
@@ -1115,12 +1116,12 @@
             "x": 1081,
             "y": 882,
             "tam": 70.3,
-            "fuente": "texto",
+            "fuente": "moonbeam",
             "color": "#0d0d0d",
             "mayus": true,
-            "peso": 700,
             "ancho": 738,
-            "ajustar": true
+            "ajustar": true,
+            "grosor": 3.5
           },
           {
             "id": "nombreA",
@@ -1159,10 +1160,10 @@
             "x": 697,
             "y": 2147,
             "tam": 70,
-            "fuente": "texto",
+            "fuente": "moonbeam",
             "color": "#0d0d0d",
             "mayus": true,
-            "peso": 700
+            "grosor": 3.5
           },
           {
             "id": "dia",
@@ -1179,10 +1180,10 @@
             "x": 1487,
             "y": 2143,
             "tam": 71.1,
-            "fuente": "texto",
+            "fuente": "moonbeam",
             "color": "#0d0d0d",
             "mayus": true,
-            "peso": 700
+            "grosor": 3.6
           },
           {
             "id": "anio",
@@ -1190,9 +1191,9 @@
             "x": 1083,
             "y": 2301,
             "tam": 84.9,
-            "fuente": "texto",
+            "fuente": "moonbeam",
             "color": "#0f0f0f",
-            "peso": 700
+            "grosor": 4.2
           },
           {
             "id": "pie",
@@ -1200,10 +1201,10 @@
             "x": 1082,
             "y": 2684,
             "tam": 45,
-            "fuente": "texto",
+            "fuente": "moonbeam",
             "color": "#1a1a1a",
-            "peso": 700,
-            "opcional": "proximamente"
+            "opcional": "proximamente",
+            "grosor": 2.2
           }
         ]
       }

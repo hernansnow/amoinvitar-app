@@ -13,7 +13,7 @@
 //   (tamaño cuando va un solo nombre), mayus, altoLinea, lineas: { largo, separacion, grosor }
 //   (rayitas a los costados), amp: { fondo, color, tam, fuente } ("&" en un círculo) o { tipo: "texto", color }
 //   ("&" de otro color), extra (texto adicional), opcional: "clave" (se prende y apaga, p. ej. "proximamente"),
-//   alinear "der" (x es el borde derecho), opacidad (0 a 1), sombra (true: sombra suave para texto sobre foto) }
+//   alinear "der" (x es el borde derecho), grosor (trazo del mismo color, engrosa la letra), opacidad (0 a 1), sombra (true: sombra suave para texto sobre foto) }
 // · foto.filtro: filtro CSS para la foto (p. ej. "grayscale(1) sepia(.2)"), igual en el editor y en el JPG
 // · formas: rayas, rectángulos o círculos fijos del diseño ({ x, y, w, h, color, tipos, opacidad, circulo, borde: grosor del contorno, radio: esquinas redondeadas, soloArriba })
 // · En los textos, también: rotar (grados), sesgo (grados: inclina la línea con las letras derechas), brillo: { color, blur } (neón), marcas: { chars: "|", color } (esos
@@ -228,6 +228,7 @@ export function editorTarjeta({ def, diseno: d0, base, valor, vars, varsDe, tipo
         t.opacidad != null ? `opacity:${t.opacidad}` : '', t.sombra ? 'text-shadow:0 2px 14px rgba(0,0,0,.45)' : '',
         t.brillo ? `text-shadow:0 0 ${t.brillo.blur}px ${t.brillo.color},0 0 ${t.brillo.blur * 2}px ${t.brillo.color}` : '',
         t.relieve ? relieveCss(t.relieve) : '',
+        t.grosor && !t.relieve ? `-webkit-text-stroke:${(t.grosor * t.tamFinal) / (t.tam || t.tamFinal)}px ${t.color || '#333'};paint-order:stroke fill` : '',
         `font-size:${t.tamFinal}px`, `font-weight:${t.peso || 400}`, `color:${t.color || '#333'}`, `--esp:${t.espaciado || 0}px`,
         t.lineas ? `gap:${t.lineas.separacion * t.escala}px` : '', t.ancho && !t.ajustar ? `width:${t.ancho}px` : 'white-space:pre', `line-height:${t.altoLinea || ALTO_LINEA}`].join(';') },
     t.lineas ? raya() : null, valor, t.lineas ? raya() : null);
@@ -517,6 +518,8 @@ export async function dibujarTarjeta({ def, diseno: d0, base, valor, vars, tipo 
       const n = Math.max(1, Math.round(Math.max(Math.abs(rl.dx || 0), Math.abs(rl.dy || 0)) / 2));
       for (let k = n; k >= 1; k--) lineas.forEach((l, i) => escribirLinea(g, def, t, l, x0 + ((rl.dx || 0) * k) / n, y0 + i * alto + ((rl.dy || 0) * k) / n, tam, rl.color));
     }
+    // README (ronda 172): grosor (px de trazo del mismo color) engrosa una fuente que viene en un solo peso (Moonbeam en Romantic)
+    else if (t.grosor) { g.lineJoin = 'round'; g.strokeStyle = t.color || '#333'; g.lineWidth = (t.grosor * tam) / (t.tam || tam); g.conTrazo = true; }
     lineas.forEach((l, i) => {
       // Con brillo (neón) se escribe dos veces: el resplandor más ancho y encima uno más cerrado
       if (t.brillo) { g.save(); g.shadowBlur = t.brillo.blur; escribirLinea(g, def, t, l, x0, y0 + i * alto, tam, relleno); g.restore(); }
