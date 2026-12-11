@@ -863,6 +863,8 @@ async function linkAlbumBlanco(env, ev, slug) {
 }
 // Avisa a Albunear la marca (y el link propio con marca blanca) y deja el link del álbum de la invitación al día
 async function sincronizarMarcaAlbum(env, ev, event) {
+  // README (ronda 172): álbum que el cliente ya tenía en Albunear y se vinculó a mano (Azahara & Edgar): queda con su marca
+  if (ev.datos.albumPropioCliente) return event;
   const marca = await marcaAlbumDe(env, ev);
   const slug = event?.slug || String(ev.datos.album?.albunear || '').split('/a/')[1];
   if (!slug) return event;
@@ -931,7 +933,7 @@ async function crearAlbumIncluido(env, ev, { email, pais }) {
 // que vinieron de acá). Sin álbum conectado o en los eventos de profesionales (Duo) no hace nada. Nunca corta el flujo.
 async function sincronizarAdminsAlbum(env, ev) {
   try {
-    if (!env.ALBUNEAR?.album || ev.empresaId || !ev.datos?.album?.albunear || !albumConectado(ev)) return null;
+    if (!env.ALBUNEAR?.album || ev.empresaId || !ev.datos?.album?.albunear || !albumConectado(ev) || ev.datos.albumPropioCliente) return null; // README (ronda 172): sus administradores, los de Albunear
     const almacen = almacenDe(env), info = ev.datos.accesosInfo || {};
     const lista = (await almacen.accesos(ev.id)).filter((a) => a.rol !== 'cliente')
       .map((a) => ({ email: a.email, nombre: info[a.id]?.nombre || a.nombre || '', cargo: info[a.id]?.cargo || '' }));
@@ -1380,6 +1382,7 @@ async function apiPanel(env, request, url, partes) {
     if (ev.datos.recuerdo) limpio.recuerdo = ev.datos.recuerdo; // lo comprado en «Recuerdo» y los avisos enviados
     if (ev.datos.vinculo) limpio.vinculo = ev.datos.vinculo; // README (ronda 52): de qué álbum de Albunear viene
     if (ev.datos.albunear) limpio.albunear = ev.datos.albunear; // README (ronda 52): el álbum Classic creado desde acá
+    if (ev.datos.albumPropioCliente) limpio.albumPropioCliente = ev.datos.albumPropioCliente; // README (ronda 172)
     if (ev.datos.propio) limpio.propio = ev.datos.propio; // README (ronda 57): el diseño propio lo maneja el administrador
     if ('linkCorto' in ev.datos) limpio.linkCorto = ev.datos.linkCorto; // README (ronda 161): con qué link se publicó
     // README (ronda 166): cada regalo de la lista simbólica con un id fijo (para «Regalado» y los avisos, aunque se reordenen)
