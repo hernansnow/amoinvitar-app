@@ -49,7 +49,7 @@ export default {
     'canciones.msgVacio': 'Prima scrivi una canzone', 'canciones.msgEnviando': 'Invio in corso...',
     'canciones.msgOk': 'Canzone inviata! 🎉 Puoi inviarne altre.', 'canciones.msgError': "C'è stato un problema, riprova.",
     'canciones.msgConexion': 'Errore di connessione, riprova.',
-    'regalos.titulo': 'Regali', 'regalos.botonCuenta': 'DATI BANCARI', 'regalos.botonLista': 'LISTA REGALI',
+    'regalos.titulo': 'Regali', 'regalos.botonCuenta': 'VEDI I DATI', 'regalos.botonLista': 'LISTA REGALI',
     'regalos.modalCuenta': 'Dati bancari', 'regalos.modalLista': 'Lista regali', 'regalos.irLista': 'Vai alla lista',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Scegli il regalo che preferisci: vedrai il suo valore e i dati per fare il bonifico.', 'regalos.regalar': 'REGALA', 'regalos.valor': 'Valore del regalo', 'regalos.copiar': 'Copia', 'regalos.copiado': 'Copiato!', 'regalos.transferencia': 'Dati per il bonifico', 'regalos.concepto': 'Puoi indicare il regalo nella causale del bonifico.', 'regalos.volverLista': 'Torna alla lista', 'regalos.volverInvitacion': 'TORNA ALL\'INVITO', 'regalos.gracias': 'Grazie mille per il tuo regalo!',

@@ -49,7 +49,7 @@ export default {
     'canciones.msgVacio': "Indiquez d'abord une chanson", 'canciones.msgEnviando': 'Envoi...',
     'canciones.msgOk': "Chanson envoyée ! 🎉 Vous pouvez en proposer d'autres.", 'canciones.msgError': 'Un problème est survenu, veuillez réessayer.',
     'canciones.msgConexion': 'Erreur de connexion, veuillez réessayer.',
-    'regalos.titulo': 'Cadeaux', 'regalos.botonCuenta': 'COORDONNÉES BANCAIRES', 'regalos.botonLista': 'LISTE DE CADEAUX',
+    'regalos.titulo': 'Cadeaux', 'regalos.botonCuenta': 'VOIR LES COORDONNÉES', 'regalos.botonLista': 'LISTE DE CADEAUX',
     'regalos.modalCuenta': 'Coordonnées bancaires', 'regalos.modalLista': 'Liste de cadeaux', 'regalos.irLista': 'Voir la liste',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Choisissez le cadeau qui vous plaît : vous verrez sa valeur et les coordonnées pour faire le virement.', 'regalos.regalar': 'OFFRIR', 'regalos.valor': 'Valeur du cadeau', 'regalos.copiar': 'Copier', 'regalos.copiado': 'Copié !', 'regalos.transferencia': 'Coordonnées pour le virement', 'regalos.concepto': 'Vous pouvez indiquer le cadeau dans le libellé du virement.', 'regalos.volverLista': 'Retour à la liste', 'regalos.volverInvitacion': 'RETOUR À L\'INVITATION', 'regalos.gracias': 'Merci beaucoup pour votre cadeau !',

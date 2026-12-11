@@ -16,7 +16,7 @@ export function puertaHTML({ t, pantalla, nombres, evento = '', accion, inv, err
     ? `<form method="post" action="${esc(accion)}">
         <input type="hidden" name="inv" value="${esc(inv)}">${langPedido ? `<input type="hidden" name="lang" value="${esc(langPedido)}">` : ''}
         <label for="pin">${esc(t('acceso.pin'))}</label>
-        <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required autofocus placeholder="PIN">
+        <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{3,6}" maxlength="6" autocomplete="one-time-code" required autofocus placeholder="PIN">
         <button type="submit"><i class="icon-send-o" aria-hidden="true"></i> ${esc(t('acceso.confirmar'))}</button>
         ${error ? `<p class="error" role="alert">${esc(t('acceso.pinError'))}</p>` : ''}
       </form>`

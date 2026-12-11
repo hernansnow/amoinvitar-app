@@ -133,8 +133,10 @@
     }
     (D.billeteras || []).forEach(function (w) {
       var b3 = el('div', 'ai-rg-bloque ai-rg-billetera'); b3.appendChild(el('h4', null, w.nombre));
-      var a = el('a', 'ai-rg-boton ' + (D.claseBoton || ''), T.enviarDinero); a.href = w.link; a.target = '_blank'; a.rel = 'noopener';
-      b3.appendChild(a); t.appendChild(b3);
+      // README (ronda 172): un link abre «Enviar dinero»; un número o alias se copia
+      if (w.esLink === false) b3.appendChild(fila('', w.link));
+      else { var a = el('a', 'ai-rg-boton ' + (D.claseBoton || ''), T.enviarDinero); a.href = w.link; a.target = '_blank'; a.rel = 'noopener'; b3.appendChild(a); }
+      t.appendChild(b3);
     });
     if (!solo && cuentas.length && T.concepto) t.appendChild(el('p', 'ai-rg-nota', T.concepto));
     if (!solo) t.appendChild(formulario(id || 'aporte', p));

@@ -76,3 +76,4 @@ html.ai-rg-abierta, html.ai-rg-abierta body { overflow: hidden !important; }
 .ai-rg-respuesta { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #eef7f1; text-align: left; font-size: .92rem; }
 .ai-rg-hoja[hidden] { display: none !important; }
 .ai-rg-resp-mini { margin: 0 0 10px; font-size: .85rem; background: #eef7f1; border-radius: 10px; padding: 6px 10px; }
+.ai-billetera-dato { margin: 0; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; word-break: break-word; } /* README (ronda 172) */

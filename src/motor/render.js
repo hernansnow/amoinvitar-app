@@ -257,7 +257,15 @@ function textos(doc, v, t) {
     if (/^(ceremonia|celebracion|previo)\.(titulo|codigo|anteriorTitulo|anteriorCodigo)$/.test(ruta)) el.setAttribute('translate', 'no');
   }
   for (const el of todos(doc, '[data-campo-html]')) { el.innerHTML = String(valor(v, el.getAttribute('data-campo-html')) ?? '').replace(/\r?\n/g, '<br>'); el.removeAttribute('data-campo-html'); }
-  for (const el of todos(doc, '[data-t]')) { conSaltos(el, t(el.getAttribute('data-t'))); el.removeAttribute('data-t'); }
+  // README (ronda 172): un botón con su ícono adentro (<i class="icon-…">) conserva el ícono delante del texto
+  for (const el of todos(doc, '[data-t]')) {
+    let icono = [...el.children].find((c) => c.tagName === 'I' && /\bicon-/.test(c.getAttribute('class') || ''));
+    // «Ver en la app de Google Maps» siempre con el ícono del mapa (como en los modelos originales)
+    if (!icono && el.getAttribute('data-t') === 'mapa.abrir' && /^(A|BUTTON)$/.test(el.tagName)) { icono = doc.createElement('i'); icono.setAttribute('class', 'icon-map-marker'); icono.setAttribute('aria-hidden', 'true'); }
+    conSaltos(el, t(el.getAttribute('data-t')));
+    if (icono) el.prepend(icono, ' ');
+    el.removeAttribute('data-t');
+  }
   // data-caso: el texto como lo escribe el diseño ("titulo": ¡Nos Casamos! · "oracion": ¡Nos casamos!)
   for (const el of todos(doc, '[data-caso]')) {
     const caso = el.getAttribute('data-caso'), x = el.textContent.toLocaleLowerCase();
@@ -412,7 +420,7 @@ function regalosExtra(doc, v, t) {
   if (!botonCuenta && R.cuentasOn) {
     botonCuenta = doc.createElement('button');
     botonCuenta.setAttribute('data-t', 'regalos.botonCuenta'); botonCuenta.setAttribute('class', CLASE_CLARO); botonCuenta.setAttribute('type', 'button');
-    botonCuenta.setAttribute('data-ai-cuentas', ''); botonCuenta.textContent = 'CUENTA BANCARIA';
+    botonCuenta.setAttribute('data-ai-cuentas', ''); botonCuenta.textContent = 'VER DATOS';
     (texto || tituloSec).after(botonCuenta);
     conJs.push('cuentas');
   } else if (botonCuenta && R.cuentasOn && Number(v.reglas || 0) >= 169) {
@@ -429,10 +437,10 @@ function regalosExtra(doc, v, t) {
     if (modal) {
       const clase = (botonCuenta.getAttribute('class') || '').replace(/\b(mb|mt|my|ml|mr|mx|m)-\d\b/g, '').trim();
       const html = `<div class="ai-billeteras">${R.billeteras.map((b) => `<div class="ai-billetera"><p class="ai-billetera-nombre">${escR(b.nombre)}</p>
-        <a class="${escR(clase)}" href="${escR(b.link)}" target="_blank" rel="noopener">${escR(t('regalos.enviarDinero'))}</a></div>`).join('')}</div>`;
+        ${b.esLink ? `<a class="${escR(clase)}" href="${escR(b.link)}" target="_blank" rel="noopener">${escR(t('regalos.enviarDinero'))}</a>` : `<p class="ai-billetera-dato">${escR(b.link)} <button type="button" class="ai-rg-copiar" onclick="var b=this;navigator.clipboard&&navigator.clipboard.writeText(${escR(JSON.stringify(b.link))}).then(function(){b.textContent=${escR(JSON.stringify(t('regalos.copiado')))}})">${escR(t('regalos.copiar'))}</button></p>`}</div>`).join('')}</div>`;
       const cerrar = modal.querySelector('[data-fancybox-close]');
       if (cerrar) cerrar.insertAdjacentHTML('beforebegin', html); else modal.insertAdjacentHTML('beforeend', html);
-      doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css?v=169">`);
+      doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css?v=172">`);
     }
   }
   const ls = R.simbolica;
@@ -475,7 +483,7 @@ function regalosExtra(doc, v, t) {
     + (ls?.aporteLibre ? `<li class="ai-rg-item ai-rg-aporte"><span class="ai-rg-foto ai-rg-sinfoto">${ICONO_REGALO}</span>
       <h3 class="ai-rg-nombre">${escR(t('regalos.aporteLibre'))}</h3><p class="ai-rg-precio">${escR(t('regalos.aporteTexto'))}</p>
       <button type="button" class="ai-rg-regalar ${escR(claseBoton)}" data-ai-rg="aporte">${escR(t('regalos.regalar'))}</button></li>` : '');
-  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css?v=169">`);
+  doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/css/regalos.css?v=172">`);
   doc.body.insertAdjacentHTML('beforeend', `<div id="ai-regalos" class="ai-regalos" hidden role="dialog" aria-modal="true" aria-labelledby="ai-rg-titulo">
   ${ls ? `<div class="ai-rg-hoja">
     <button type="button" class="ai-rg-x" data-ai-rg-cerrar aria-label="${escR(t('boton.cerrar'))}">&times;</button>
@@ -489,7 +497,7 @@ function regalosExtra(doc, v, t) {
   <div class="ai-rg-detalle" hidden></div>
 </div>
 <script type="application/json" id="ai-regalos-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>
-<script src="${v.rutas.comun}/js/regalos.js?v=169" defer></script>`);
+<script src="${v.rutas.comun}/js/regalos.js?v=172" defer></script>`);
 }
 
 export function renderizar(html, v, t, { origen = 'https://amoinvitar.com' } = {}) {

@@ -75,14 +75,16 @@ export async function revisarAcceso({ ev, request, url, almacen, secreto }) {
 // POST con el PIN: si está bien, cookie y de vuelta a la invitación
 export async function validarPin({ ev, pin, inv, almacen, secreto }) {
   const a = ev.datos.acceso || {};
-  if (modoAcceso(ev) !== 'pin' || !/^\d{4}$/.test(pin || '')) return null;
+  // README (ronda 172): de 3 a 6 dígitos (las invitaciones traídas del sistema viejo tienen PIN de 3); «0123» y «123» son el mismo
+  if (modoAcceso(ev) !== 'pin' || !/^\d{3,6}$/.test(pin || '')) return null;
+  const igual = (x) => !!x && /^\d+$/.test(String(x)) && Number(x) === Number(pin);
   if (usaLista(ev.datos)) {
     const invitado = inv && await almacen.invitado(ev.id, inv);
     if (!invitado) return null;
     const esperado = a.pinPorInvitado ? invitado.pin : a.pin;
-    return esperado && esperado === pin ? cookieAcceso(ev, invitado.codigo, secreto) : null;
+    return igual(esperado) ? cookieAcceso(ev, invitado.codigo, secreto) : null;
   }
-  return a.pin && a.pin === pin ? cookieAcceso(ev, '*', secreto) : null;
+  return igual(a.pin) ? cookieAcceso(ev, '*', secreto) : null;
 }
 
 // Para el RSVP y la lista: ¿este pedido viene de alguien que pasó la puerta?

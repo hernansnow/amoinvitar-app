@@ -367,7 +367,8 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   const URL_BILLETERA = /^https?:\/\/\S+$/i;
   // Todos los datos se pueden copiar con un toque
   const cuentasTodas = (regalos.cuentas || []).filter((c) => c && c.dato).map((c) => ({ etiqueta: c.etiqueta || '', dato: c.dato, copiable: true }));
-  const billeteras = (regalos.billeteras || []).filter((b) => b && b.nombre && URL_BILLETERA.test(b.link || '')).map((b) => ({ nombre: String(b.nombre), link: b.link }));
+  // README (ronda 172): la billetera puede ser un link («Enviar dinero») o un número / alias (con «Copiar»)
+  const billeteras = (regalos.billeteras || []).filter((b) => b && b.nombre && String(b.link || '').trim()).map((b) => ({ nombre: String(b.nombre), link: String(b.link).trim(), esLink: URL_BILLETERA.test(String(b.link).trim()) }));
   // El botón «Cuenta bancaria» es independiente (se puede apagar aunque la lista simbólica use los mismos datos)
   const cuentasOn = regalos.cuentasOn === true && (cuentasTodas.length > 0 || billeteras.length > 0);
   const cuentas = cuentasOn ? cuentasTodas : [];

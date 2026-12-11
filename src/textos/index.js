@@ -85,7 +85,7 @@ const BASE = {
     'canciones.msgVacio': 'Primero completar la canción', 'canciones.msgEnviando': 'Enviando...',
     'canciones.msgOk': '¡Canción enviada! 🎉 Se pueden enviar más.', 'canciones.msgError': 'Hubo un problema, intenta de nuevo.',
     'canciones.msgConexion': 'Error de conexión, intenta de nuevo.',
-    'regalos.titulo': 'Regalos', 'regalos.botonCuenta': 'CUENTA BANCARIA', 'regalos.botonLista': 'LISTA DE REGALOS',
+    'regalos.titulo': 'Regalos', 'regalos.botonCuenta': 'VER DATOS', 'regalos.botonLista': 'LISTA DE REGALOS',
     'regalos.modalCuenta': 'Datos Bancarios', 'regalos.modalLista': 'Lista de regalos', 'regalos.irLista': 'Ir a la lista',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Elige el regalo que quieras: verás su valor y los datos para hacer la transferencia.', 'regalos.regalar': 'REGALAR', 'regalos.valor': 'Valor del regalo', 'regalos.copiar': 'Copiar', 'regalos.copiado': '¡Copiado!', 'regalos.transferencia': 'Datos para la transferencia', 'regalos.concepto': 'Puedes indicar el regalo en el concepto de la transferencia.', 'regalos.volverLista': 'Volver a la lista', 'regalos.volverInvitacion': 'VOLVER A LA INVITACIÓN', 'regalos.gracias': '¡Muchas gracias por tu obsequio!',
@@ -185,7 +185,7 @@ const BASE = {
     'canciones.msgVacio': 'Please enter a song first', 'canciones.msgEnviando': 'Sending...',
     'canciones.msgOk': 'Song sent! 🎉 You can send more.', 'canciones.msgError': 'Something went wrong, please try again.',
     'canciones.msgConexion': 'Connection error, please try again.',
-    'regalos.titulo': 'Gifts', 'regalos.botonCuenta': 'BANK DETAILS', 'regalos.botonLista': 'GIFT REGISTRY',
+    'regalos.titulo': 'Gifts', 'regalos.botonCuenta': 'VIEW DETAILS', 'regalos.botonLista': 'GIFT REGISTRY',
     'regalos.modalCuenta': 'Bank details', 'regalos.modalLista': 'Gift registry', 'regalos.irLista': 'Go to the registry',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Choose any gift you like: you will see its value and the details to make the transfer.', 'regalos.regalar': 'GIVE', 'regalos.valor': 'Gift value', 'regalos.copiar': 'Copy', 'regalos.copiado': 'Copied!', 'regalos.transferencia': 'Transfer details', 'regalos.concepto': 'You can mention the gift in the transfer reference.', 'regalos.volverLista': 'Back to the list', 'regalos.volverInvitacion': 'BACK TO THE INVITATION', 'regalos.gracias': 'Thank you so much for your gift!',

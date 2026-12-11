@@ -49,7 +49,7 @@ export default {
     'canciones.msgVacio': 'Bitte zuerst einen Song eingeben', 'canciones.msgEnviando': 'Wird gesendet...',
     'canciones.msgOk': 'Song gesendet! 🎉 Du kannst noch mehr vorschlagen.', 'canciones.msgError': 'Es gab ein Problem, bitte versuche es noch einmal.',
     'canciones.msgConexion': 'Verbindungsfehler, bitte versuche es noch einmal.',
-    'regalos.titulo': 'Geschenke', 'regalos.botonCuenta': 'BANKVERBINDUNG', 'regalos.botonLista': 'WUNSCHLISTE',
+    'regalos.titulo': 'Geschenke', 'regalos.botonCuenta': 'DATEN ANSEHEN', 'regalos.botonLista': 'WUNSCHLISTE',
     'regalos.modalCuenta': 'Bankverbindung', 'regalos.modalLista': 'Wunschliste', 'regalos.irLista': 'Zur Wunschliste',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Wähle ein Geschenk aus: Du siehst seinen Wert und die Daten für die Überweisung.', 'regalos.regalar': 'SCHENKEN', 'regalos.valor': 'Wert des Geschenks', 'regalos.copiar': 'Kopieren', 'regalos.copiado': 'Kopiert!', 'regalos.transferencia': 'Daten für die Überweisung', 'regalos.concepto': 'Du kannst das Geschenk im Verwendungszweck angeben.', 'regalos.volverLista': 'Zurück zur Liste', 'regalos.volverInvitacion': 'ZURÜCK ZUR EINLADUNG', 'regalos.gracias': 'Vielen Dank für dein Geschenk!',

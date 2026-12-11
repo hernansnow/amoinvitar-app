@@ -49,7 +49,7 @@ export default {
     'canciones.msgVacio': 'Primer escriu una cançó', 'canciones.msgEnviando': 'Enviant...',
     'canciones.msgOk': 'Cançó enviada! 🎉 Pots enviar-ne més.', 'canciones.msgError': 'Hi ha hagut un problema, torna-ho a provar.',
     'canciones.msgConexion': 'Error de connexió, torna-ho a provar.',
-    'regalos.titulo': 'Regals', 'regalos.botonCuenta': 'DADES BANCÀRIES', 'regalos.botonLista': 'LLISTA DE REGALS',
+    'regalos.titulo': 'Regals', 'regalos.botonCuenta': 'VEURE DADES', 'regalos.botonLista': 'LLISTA DE REGALS',
     'regalos.modalCuenta': 'Dades bancàries', 'regalos.modalLista': 'Llista de regals', 'regalos.irLista': 'Anar a la llista',
     // README (ronda 165): lista de regalos simbólica
     'regalos.simbolicaTexto': 'Tria el regal que vulguis: en veuràs el valor i les dades per fer la transferència.', 'regalos.regalar': 'REGALAR', 'regalos.valor': 'Valor del regal', 'regalos.copiar': 'Copiar', 'regalos.copiado': 'Copiat!', 'regalos.transferencia': 'Dades per a la transferència', 'regalos.concepto': 'Pots indicar el regal al concepte de la transferència.', 'regalos.volverLista': 'Tornar a la llista', 'regalos.volverInvitacion': 'TORNAR A LA INVITACIÓ', 'regalos.gracias': 'Moltes gràcies pel teu obsequi!',

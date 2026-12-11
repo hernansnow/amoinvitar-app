@@ -2519,5 +2519,8 @@
  "2522": "Hasta el día del evento",
  "2523": "Hasta 1 día antes",
  "2524": "Hasta 3 días antes",
- "2525": "Hasta 1 semana antes"
+ "2525": "Hasta 1 semana antes",
+ "2526": "Link, número o alias",
+ "2527": "El botón «Ver datos» de la invitación, con los datos para copiar y las billeteras digitales.",
+ "2528": "Se muestran al tocar «Regalar». Son los mismos del botón «Ver datos»."
 }

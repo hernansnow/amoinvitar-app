@@ -135,7 +135,7 @@ const CAMPO_CUENTAS = { id: 'regalos.cuentas', tipo: 'lista', etiqueta: 'Datos b
     { id: 'etiqueta', tipo: 'texto', etiqueta: 'Dato', max: 30, placeholder: 'Cuenta bancaria / IBAN / Alias / Titular…' }, { id: 'dato', tipo: 'texto', etiqueta: 'Valor', max: 60 },
   ] };
 const CAMPO_BILLETERAS = { id: 'regalos.billeteras', tipo: 'lista', etiqueta: 'Billeteras digitales', max: 4, agregar: 'Agregar billetera digital', campos: [
-  { id: 'nombre', tipo: 'texto', etiqueta: 'Billetera', max: 30, placeholder: 'Mercado Pago, PayPal…' }, { id: 'link', tipo: 'url', etiqueta: 'Link para enviar dinero' },
+  { id: 'nombre', tipo: 'texto', etiqueta: 'Billetera', max: 30, placeholder: 'Mercado Pago, PayPal…' }, { id: 'link', tipo: 'texto', etiqueta: 'Link, número o alias', max: 200, placeholder: 'https://… o el número / alias' }, // README (ronda 172): también un número o texto (se copia)
 ] };
 export const PROPORCION = { galeria: '1:1', lugar: '9:4', dress: '4:9', testigo: '1:1', miniatura: '1.91:1' };
 // La galería: el cliente elige la proporción de todas las fotos
@@ -471,7 +471,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
       { id: 'regalos.texto', tipo: 'area', etiqueta: 'Texto', max: 250, base: 'regalos.texto' },
       { id: 'separador.cuentas', tipo: 'nota', estilo: 'linea' },
       { id: 'regalos.cuentasOn', tipo: 'switch', etiqueta: 'Botón datos bancarios', rearmar: true,
-        ayuda: 'El botón «Cuenta bancaria» de la invitación, con los datos para copiar y las billeteras digitales.' },
+        ayuda: 'El botón «Ver datos» de la invitación, con los datos para copiar y las billeteras digitales.' }, // README (ronda 172): antes «Cuenta bancaria»
       { ...CAMPO_CUENTAS, si: SI_CUENTAS },
       { ...CAMPO_BILLETERAS, si: SI_CUENTAS },
       { id: 'separador.listas', tipo: 'nota', estilo: 'linea' },
@@ -489,7 +489,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
         { id: 'id', tipo: 'texto', oculto: true, max: 20 }, // README (ronda 166): id fijo del regalo
       ] },
       // Sin el botón de datos bancarios, la lista simbólica igual los necesita (se muestran al tocar «Regalar»)
-      { ...CAMPO_CUENTAS, etiqueta: 'Datos para la transferencia', etiquetaFalta: 'Lista de regalos: al menos un dato bancario', ayuda: 'Se muestran al tocar «Regalar». Son los mismos del botón «Cuenta bancaria».', si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
+      { ...CAMPO_CUENTAS, etiqueta: 'Datos para la transferencia', etiquetaFalta: 'Lista de regalos: al menos un dato bancario', ayuda: 'Se muestran al tocar «Regalar». Son los mismos del botón «Ver datos».', si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
       { ...CAMPO_BILLETERAS, si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
       { id: 'regalos.uso', tipo: 'opciones', etiqueta: '¿Cuántas veces se puede regalar cada uno?', defecto: 'multiple', si: SI_SIMBOLICA, valores: [
         { v: 'multiple', etiqueta: 'Varias veces' }, { v: 'unico', etiqueta: 'Una sola vez (después dice «Regalado»)' },

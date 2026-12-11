@@ -2519,5 +2519,8 @@
  "2522": "Until the day of the event",
  "2523": "Until 1 day before",
  "2524": "Until 3 days before",
- "2525": "Until 1 week before"
+ "2525": "Until 1 week before",
+ "2526": "Link, number or alias",
+ "2527": "The invitation’s «View details» button, with the details to copy and the digital wallets.",
+ "2528": "Shown when tapping «Give». They are the same as the «View details» button."
 }

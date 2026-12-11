@@ -1104,10 +1104,9 @@
             "x": 1077,
             "y": 312,
             "tam": 49.4,
-            "fuente": "texto",
+            "fuente": "titulos",
             "color": "#0d0d0d",
             "espaciado": 36.8,
-            "mayus": true,
             "peso": 700
           },
           {
@@ -1131,9 +1130,17 @@
             "tam": 245.6,
             "fuente": "titulos",
             "color": "#010101",
-            "mayus": true,
             "ancho": 1400,
             "ajustar": true
+          },
+          {
+            "id": "amp",
+            "texto": "&",
+            "x": 1080,
+            "y": 1422,
+            "tam": 112,
+            "fuente": "titulos",
+            "color": "#0d0d0d"
           },
           {
             "id": "nombreB",
@@ -1143,7 +1150,6 @@
             "tam": 258.5,
             "fuente": "titulos",
             "color": "#010101",
-            "mayus": true,
             "ancho": 1400,
             "ajustar": true
           },
@@ -1164,7 +1170,7 @@
             "x": 1079,
             "y": 2157,
             "tam": 172.2,
-            "fuente": "texto",
+            "fuente": "titulos",
             "color": "#030303"
           },
           {
