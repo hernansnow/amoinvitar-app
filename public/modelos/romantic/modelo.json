@@ -1121,7 +1121,8 @@
             "mayus": true,
             "ancho": 738,
             "ajustar": true,
-            "grosor": 3.5
+            "grosor": 2.8,
+            "espaciado": 9.8
           },
           {
             "id": "nombreA",
@@ -1163,7 +1164,10 @@
             "fuente": "moonbeam",
             "color": "#0d0d0d",
             "mayus": true,
-            "grosor": 3.5
+            "grosor": 2.8,
+            "espaciado": 9.8,
+            "ancho": 560,
+            "ajustar": true
           },
           {
             "id": "dia",
@@ -1183,7 +1187,10 @@
             "fuente": "moonbeam",
             "color": "#0d0d0d",
             "mayus": true,
-            "grosor": 3.6
+            "grosor": 2.8,
+            "espaciado": 10.0,
+            "ancho": 560,
+            "ajustar": true
           },
           {
             "id": "anio",
@@ -1193,7 +1200,8 @@
             "tam": 84.9,
             "fuente": "moonbeam",
             "color": "#0f0f0f",
-            "grosor": 4.2
+            "grosor": 3.4,
+            "espaciado": 11.9
           },
           {
             "id": "pie",
@@ -1204,7 +1212,8 @@
             "fuente": "moonbeam",
             "color": "#1a1a1a",
             "opcional": "proximamente",
-            "grosor": 2.2
+            "grosor": 1.8,
+            "espaciado": 6.3
           }
         ]
       }
