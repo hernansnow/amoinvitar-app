@@ -231,6 +231,13 @@ function lugarPrevio(doc, v) {
 function condiciones(doc, v) {
   // README (ronda 107): historia sin título (el cliente borró el título): se quita el encabezado entero, en todos los diseños
   if (v.historia?.activa && !v.historia.conTitulo) for (const el of todos(doc, '[data-t="historia.titulo"]')) (el.closest('h1,h2,h3,h4,h5,h6') || el).remove();
+  // README (ronda 172): con solo billeteras (sin cuentas) el botón «Ver datos» del diseño se queda (antes se borraba y
+  // aparecía el blanco genérico, sin el estilo del modelo)
+  if (v.regalos?.cuentasOn) for (const el of todos(doc, '[data-t="regalos.botonCuenta"][data-si="regalos.cuentas"]')) {
+    el.setAttribute('data-si', 'regalos.cuentasOn');
+    const destino = el.getAttribute('data-src') || '';
+    if (/^#[\w-]+$/.test(destino)) { const m = doc.querySelector(destino); if (m?.getAttribute('data-si') === 'regalos.cuentas') m.setAttribute('data-si', 'regalos.cuentasOn'); }
+  }
   for (const el of todos(doc, '[data-si],[data-no]')) {
     if (!el.isConnected) continue;
     const si = el.getAttribute('data-si'), no = el.getAttribute('data-no');
