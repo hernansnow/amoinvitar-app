@@ -446,7 +446,7 @@ function vistaRespuestasBase() {
   const preguntas = new Map();   // campo → etiqueta, según lo que respondieron
   for (const x of st.filas) {
     let lab = {}; try { lab = JSON.parse(x.datos.labels || '{}'); } catch { /* viejas */ }
-    for (const k of Object.keys(x.datos)) if (!['inv', 'nombre', 'asiste', 'acompanantes', 'labels', 'mensaje', 'prueba', 'asisten', 'no_asisten', 'personas'].includes(k)) preguntas.set(k, lab[k] || k);
+    for (const k of Object.keys(x.datos)) if (!['inv', 'nombre', 'asiste', 'acompanantes', 'labels', 'mensaje', 'prueba', 'asisten', 'no_asisten', 'personas', 'importado'].includes(k)) preguntas.set(k, lab[k] || k);
   }
   const filas = [
     ...st.filas.map((x) => ({ id: x.id, nombre: x.datos.nombre || '—', estado: x.datos.asiste === 'Si' ? 'si' : 'no', acomp: x.datos.asisten ? genteDe(x.datos) : acompDe(x.datos), personas: cuantos(x.datos), familia: !!x.datos.asisten, ninos: ninosDe(x.datos), fecha: x.creado, datos: x.datos })),
@@ -468,7 +468,8 @@ function vistaRespuestasBase() {
     return ctx.el('article', { class: `ad-resp ad-resp-${f.estado}` },
       ctx.el('header', {}, ctx.el('strong', {}, f.nombre), ctx.el('span', { class: `ad-estado ${f.estado}` }, ESTADO[f.estado])),
       ctx.el('div', { class: 'ad-datos' }, ...[
-        f.estado === 'si' ? dato('Pases', f.personas) : null,
+        // README (ronda 172): «Personas» (invitado incluido), no «Pases» (en la lista, los pases son los extra)
+        f.estado === 'si' ? dato('Personas', f.personas) : null,
         f.acomp.length ? dato(f.familia ? 'Asisten' : 'Acompañantes', f.acomp.join(', ')) : (f.estado !== 'pend' && f.datos.acompanantes ? dato('Acompañantes', f.datos.acompanantes) : null),
         f.ninos && !cols.some(([k]) => k === 'ninos') ? dato('Niños', f.ninos) : null,
         ...cols.map(([k, l]) => dato(l, f.datos[k])),
@@ -487,7 +488,7 @@ function vistaRespuestasBase() {
   const pintar = () => {
     const cols = [...preguntas.entries()];
     tabla.replaceChildren(ctx.el('table', { class: 'ad-tabla ad-respuestas' },
-      ctx.el('thead', {}, ctx.el('tr', {}, ctx.el('th', {}, 'Invitado'), ctx.el('th', {}, 'Estado'), ctx.el('th', {}, 'Pases'), ctx.el('th', {}, 'Mesa'), cols.map(([, l]) => ctx.el('th', {}, l)), ctx.el('th', {}, 'Respondió'))),
+      ctx.el('thead', {}, ctx.el('tr', {}, ctx.el('th', {}, 'Invitado'), ctx.el('th', {}, 'Estado'), ctx.el('th', {}, 'Personas'), ctx.el('th', {}, 'Mesa'), cols.map(([, l]) => ctx.el('th', {}, l)), ctx.el('th', {}, 'Respondió'))),
       ctx.el('tbody', {}, visibles().map((f) => ctx.el('tr', { class: `fila-${f.estado}` },
         ctx.el('td', {}, ctx.el('strong', {}, f.nombre), f.acomp.length ? ctx.el('small', {}, tr(f.familia ? 'Van: {x}' : 'Con: {x}', { x: f.acomp.join(', ') })) : null,
           f.datos.prueba ? ctx.el('span', { class: 'ad-prueba' }, 'Prueba ', ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => borrar(f.id) }, 'Borrar')) : null),
@@ -511,13 +512,13 @@ function vistaRespuestasBase() {
     const cols = [...preguntas.entries()];
     const lista = filas.filter((f) => !soloVan || f.estado === 'si');
     if (formato === 'csv') {
-      descargarCSV(soloVan ? 'confirmados.csv' : 'respuestas.csv', ['Invitado', 'Estado', 'Acompañantes', 'Pases', 'Mesa', 'Niños', ...cols.map(([, l]) => l), 'Fecha'],
+      descargarCSV(soloVan ? 'confirmados.csv' : 'respuestas.csv', ['Invitado', 'Estado', 'Acompañantes', 'Personas', 'Mesa', 'Niños', ...cols.map(([, l]) => l), 'Fecha'],
         lista.map((f) => [f.nombre, tr(ESTADO[f.estado]), f.acomp.join(', '), f.estado === 'si' ? f.personas : 0, f.invitado?.mesa || mesaDe.get(f.datos.inv) || '', f.ninos || '', ...cols.map(([k]) => f.datos[k] || ''), f.fecha ? fechaHora(f.fecha) : '']));
       return;
     }
     // README (ronda 98): el PDF en el idioma del panel
     imprimir(soloVan ? 'Invitados confirmados' : 'Respuestas', `<p>${[tr('{n} personas confirmadas', { n: st.personas }), st.ninos ? tr('{n} niños', { n: st.ninos }) : '', tr('{n} no van', { n: st.noVan.length }), conLista() ? tr('{n} sin confirmar', { n: st.sinResponder.length }) : ''].filter(Boolean).join(' · ')}</p>
-      <table><tr><th>${tr('Invitado')}</th><th>${tr('Estado')}</th><th>${tr('Pases')}</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>${tr('Fecha')}</th></tr>${lista.map((f) => `<tr><td><b>${esc(f.nombre)}</b>${f.acomp.length ? `<br><small>${esc(tr(f.familia ? 'Van: {x}' : 'Con: {x}', { x: f.acomp.join(', ') }))}</small>` : ''}</td><td class="${f.estado}">${tr(ESTADO[f.estado])}</td><td>${f.estado === 'si' ? f.personas : '—'}${f.ninos ? ` + ${tr('{n} niños', { n: f.ninos })}` : ''}</td>${cols.map(([k]) => `<td>${esc(f.datos[k] || '')}</td>`).join('')}<td>${f.fecha ? fechaHora(f.fecha) : ''}</td></tr>`).join('')}</table>`);
+      <table><tr><th>${tr('Invitado')}</th><th>${tr('Estado')}</th><th>${tr('Personas')}</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>${tr('Fecha')}</th></tr>${lista.map((f) => `<tr><td><b>${esc(f.nombre)}</b>${f.acomp.length ? `<br><small>${esc(tr(f.familia ? 'Van: {x}' : 'Con: {x}', { x: f.acomp.join(', ') }))}</small>` : ''}</td><td class="${f.estado}">${tr(ESTADO[f.estado])}</td><td>${f.estado === 'si' ? f.personas : '—'}${f.ninos ? ` + ${tr('{n} niños', { n: f.ninos })}` : ''}</td>${cols.map(([k]) => `<td>${esc(f.datos[k] || '')}</td>`).join('')}<td>${f.fecha ? fechaHora(f.fecha) : ''}</td></tr>`).join('')}</table>`);
   };
   const pendientes = st.sinResponder.filter((i) => i.codigo).sort((a, b) => !!a.abierto - !!b.abierto);
   const soloVan = ctx.el('input', { type: 'checkbox' });

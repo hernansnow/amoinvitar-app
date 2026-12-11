@@ -995,7 +995,7 @@ function campoInvitados() {
     const filas = lista.map((i, n) => el('tr', {},
       // README (ronda 71): en el celular, cada invitado en dos líneas (el título de cada dato va arriba del campo)
       el('td', { class: 'inv-nombre', 'data-et': tr('Nombre') }, el('input', { type: 'text', value: i.nombre, 'aria-label': 'Nombre', oninput: (e) => { i.nombre = e.target.value; guardarLista(); } })),
-      el('td', { class: 'inv-pases', 'data-et': tr('Pases') }, el('input', { type: 'number', class: 'num', min: 0, max: 50, value: i.pases ?? 0, 'aria-label': 'Pases extra', oninput: (e) => { i.pases = e.target.value; guardarLista(); } })),
+      el('td', { class: 'inv-pases', 'data-et': tr('Pases extra') }, el('input', { type: 'number', class: 'num', min: 0, max: 50, value: i.pases ?? 0, 'aria-label': 'Pases extra', oninput: (e) => { i.pases = e.target.value; guardarLista(); } })),
       el('td', { class: 'inv-mesa', 'data-et': tr('Mesa') }, el('input', { type: 'text', class: 'num', value: i.mesa ?? '', 'aria-label': 'Mesa', oninput: (e) => { i.mesa = e.target.value; guardarLista(); } })),
       verFamilias ? el('td', { class: 'inv-familia', 'data-et': tr('Integrantes (familia)') }, el('input', { type: 'text', class: 'ancho', value: i.integrantes ?? '', placeholder: 'Solo si es familia: Juan, Ana…', 'aria-label': 'Integrantes', oninput: (e) => { i.integrantes = e.target.value; guardarLista(); } })) : null,
       // README (ronda 71): ejemplo que no parece un número real: el código del país y unos
