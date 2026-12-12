@@ -61,8 +61,10 @@ ${pie ? `<tr><td style="font-size:13px;color:#6b706c;padding-bottom:12px">${pie}
 const b = (s) => `<b>${escapeHtml(s)}</b>`;
 // README (ronda 118): todos los mails a clientes y profesionales van en su idioma (idioma: es, en, pt, fr, it, de, nl; ver
 // src/lib/idioma-mail.js). T(idioma) → textos; poner('… {x} …', { x }) reemplaza los datos (ya escapados o en negrita).
-const T = (idioma) => TEXTOS_MAIL[lenguaMail(idioma)];
-const fijosDe = (idioma) => FIJOS_MAIL[lenguaMail(idioma)];
+// README (ronda 172): «es-es» (clientes de España) usa la copia con ordenador, móvil, vídeo y correo
+const clave = (idioma) => (/^es-es/i.test(String(idioma || '')) ? 'es-es' : lenguaMail(idioma));
+const T = (idioma) => TEXTOS_MAIL[clave(idioma)];
+const fijosDe = (idioma) => FIJOS_MAIL[clave(idioma)];
 const poner = (t, v = {}) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const fechaDMY = (f) => String(f || '').slice(0, 10).split('-').reverse().join('/');
 

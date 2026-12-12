@@ -30,5 +30,7 @@ export async function idiomaPara(env, email, { evento = null, variante = null, r
   let v = m && env?.DB ? await getState(env, `idiomamail:${m}`).catch(() => null) : null;
   if (!v && request) v = idiomaDeRequest(request);
   if (!v && evento && env?.DB) v = await getState(env, `idiomacli:${evento}`).catch(() => null);
-  return lenguaMail(v || variante);
+  // README (ronda 172): España se distingue (mismos textos en español con las palabras de allá)
+  const x = String(v || variante || '').toLowerCase();
+  return /^es-es/.test(x) || (!v && /^es-es/.test(String(variante || '').toLowerCase())) ? 'es-es' : lenguaMail(x);
 }

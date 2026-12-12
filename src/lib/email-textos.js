@@ -253,3 +253,13 @@ export function productoEn(producto, lengua) {
   if (!tipo) return p;
   return L.pre.replace('{t}', L[tipo]) + p.slice(`Invitación ${TIPOS_ES[tipo]}`.length);
 }
+
+// README (ronda 172) · Clientes de España (su panel o su invitación en es-es): los mismos textos con las palabras de allá
+// (ordenador, móvil, vídeo, correo). El español de los mails es impersonal, así que no hay «ustedes» que cambiar.
+const PALABRAS_ES = [[/\bla computadora\b/g, 'el ordenador'], [/\bcomputadoras\b/g, 'ordenadores'], [/\bcomputadora\b/g, 'ordenador'],
+  [/\bcelulares\b/g, 'móviles'], [/\bcelular\b/g, 'móvil'], [/\bvideos\b/g, 'vídeos'], [/\bvideo\b/g, 'vídeo'], [/\bmails\b/g, 'correos'], [/\bmail\b/g, 'correo']];
+const aEspana = (x) => (typeof x === 'string' ? PALABRAS_ES.reduce((t, [r, n]) => t.replace(r, n), x)
+  : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, aEspana(v)])) : x);
+TEXTOS_MAIL['es-es'] = aEspana(TEXTOS_MAIL.es);
+FIJOS_MAIL['es-es'] = aEspana(FIJOS_MAIL.es);
+
