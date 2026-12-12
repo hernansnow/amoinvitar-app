@@ -1,11 +1,27 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=172c';
-import { leerPlanilla } from './planilla.js?v=172c';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172c';
-import { montarAdmin } from './admin.js?v=172c';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172c';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=172d';
+import { leerPlanilla } from './planilla.js?v=172d';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172d';
+import { montarAdmin } from './admin.js?v=172d';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172d';
+
+// README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
+// abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
+const ES_CELU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+function waApp(url) {
+  const m = /^https:\/\/wa\.me\/(\d*)\/?(?:\?text=(.*))?$/.exec(String(url));
+  if (!ES_CELU || !m) return url;
+  return `whatsapp://send?${m[1] ? `phone=${m[1]}&` : ''}text=${m[2] || ''}`;
+}
+const abrirWa = (url) => { if (ES_CELU && /^https:\/\/wa\.me\//.test(url)) location.href = waApp(url); else window.open(url, '_blank', 'noopener'); };
+document.addEventListener('click', (e) => {
+  const a = ES_CELU && e.target.closest?.('a[href^="https://wa.me/"]');
+  if (!a || e.defaultPrevented) return;
+  e.preventDefault();
+  location.href = waApp(a.href);
+}, true);
 
 const $ = (s, r = document) => r.querySelector(s);
 // README (ronda 98): frases con datos («{nombre} recibe: …»): se traduce la plantilla al idioma del panel y después se ponen
@@ -1691,7 +1707,7 @@ function entregaTarjetaMedida(md, parte) {
       const archivo = new File([blob], `save-the-date-${i + 1}.${(blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`, { type: blob.type });
       if (navigator.canShare?.({ files: [archivo] })) { await navigator.share({ files: [archivo] }); return; }
     } catch (e) { if (e.name === 'AbortError') return; }
-    window.open(`https://wa.me/?text=${encodeURIComponent(location.origin + u)}`, '_blank', 'noopener');
+    abrirWa(`https://wa.me/?text=${encodeURIComponent(location.origin + u)}`);
   };
   const tarjetas = urls.map((u, i) => el('div', { class: 'tj-lista' },
     el('img', { src: u, alt: 'Tarjeta Save The Date' }),
@@ -1733,7 +1749,7 @@ async function compartirTarjeta(url, nombre, soloWa = false) {
       if (navigator.canShare?.({ files: [archivo] })) { await navigator.share({ files: [archivo] }); return; }
     } catch (e) { if (e.name === 'AbortError') return; }
   }
-  window.open(`https://wa.me/?text=${encodeURIComponent(new URL(url, location.origin).href)}`, '_blank', 'noopener');
+  abrirWa(`https://wa.me/?text=${encodeURIComponent(new URL(url, location.origin).href)}`);
 }
 function tarjetasParaEnviar() {
   if (S.esquema?.sinAdmin || S.esquema?.suelta) return [];
@@ -1771,7 +1787,7 @@ function armarTarjeta(c, valor, alCambiar, { def, diseno, base }) {
         const archivo = new File([blob], nombreArchivo, { type: 'image/jpeg' });
         if (navigator.canShare?.({ files: [archivo] })) { await navigator.share({ files: [archivo] }); return; }
       } catch (e) { if (e.name === 'AbortError') return; }
-      window.open(`https://wa.me/?text=${encodeURIComponent(location.origin + valor.generada)}`, '_blank', 'noopener');
+      abrirWa(`https://wa.me/?text=${encodeURIComponent(location.origin + valor.generada)}`);
     };
     const bloqueada = sinPagarTarjeta(c.clase); // README (ronda 144)
     return el('div', { class: 'tj-lista' },
@@ -2297,7 +2313,7 @@ function elegirModelo() {
 // README (ronda 89): el profesional pide el diseño a medida a Amo Invitar (no lo activa solo)
 function solicitarMedida() {
   const wa = S.ayuda?.whatsapp, txt = tr('Quiero contratar un extra · Empresa: {empresa} · Diseño a medida para la invitación {id}', { empresa: S.empresa?.nombre || '', id: S.evento.id });
-  window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(txt)}` : `mailto:hola@amoinvitar.com?subject=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+  abrirWa(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(txt)}` : `mailto:hola@amoinvitar.com?subject=${encodeURIComponent(txt)}`);
 }
 
 // ── README (ronda 162): pedidos de cambio (link, nombres, fechas) ─────────────────────────────────────────────────

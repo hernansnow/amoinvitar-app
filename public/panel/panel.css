@@ -1746,3 +1746,8 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   .ad-link-fila .ad-acciones { grid-column: 1 / -1; justify-content: flex-start; }
   .ad-link-estado { text-align: right; }
 }
+/* README (ronda 172): el texto de WhatsApp siempre a la vista */
+.ad-plantilla.abierta { margin: 10px 0; }
+.ad-plantilla-titulo { margin: 0; font-weight: 600; color: var(--acento); }
+.ad-plantilla.abierta .ad-texto { width: 100%; min-height: 15em; font: inherit; line-height: 1.45; }
+.ad-plantilla.abierta .btn-link { justify-self: start; }

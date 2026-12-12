@@ -73,15 +73,17 @@ const corp = () => ctx.S.evento.tipo === 'empresarial';
 // README (ronda 98): en el idioma del panel (cada línea fija por separado, para que se pueda traducir)
 const lineas = (...xs) => xs.filter((x) => x != null && x !== '').join('\n');
 const limite = () => (cierre() ? tr('(Fecha límite para confirmar: {cierre})') : '');
+// README (ronda 172): el texto base va en párrafos separados por una línea en blanco (cada párrafo, sus líneas)
+const parrafos = (...ps) => ps.map((p) => (Array.isArray(p) ? lineas(...p) : lineas(p))).filter(Boolean).join('\n\n');
 const TEXTO_WA = () => (corp()
-  ? lineas(tr('¡Te invitamos a nuestro evento! ✨'), tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), tr('¡Te esperamos!'), '{nombres}')
+  ? parrafos(tr('¡Te invitamos a nuestro evento! ✨'), tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Te esperamos!'), '{nombres}'])
   : plural()
-  ? lineas(tr('¡Nos casamos y queremos celebrar contigo! 💍'), tr('Te invitamos a nuestra boda. Ingresa a nuestra invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), tr('¡Te esperamos!'), '{nombres}')
-  : lineas(tr('¡Quiero celebrar contigo! 🎉'), tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), tr('¡Te espero!'), '{nombres}'));
-const TEXTO_WA_LISTA = () => lineas(`${tr('¡Hola {invitado}!')} ${corp() ? tr('¡Te invitamos a nuestro evento! ✨') : plural() ? tr('¡Nos casamos y queremos celebrar contigo! 💍') : tr('¡Quiero celebrar contigo! 🎉')}`,
-  !corp() && plural() ? tr('Te invitamos cordialmente a nuestra boda.') : '', tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:'), '{link}{pin}', limite(), tr('¡Saludos!'), '{nombres}');
-const TEXTO_RECORDATORIO = () => lineas(`${tr('¡Hola {invitado}!')} 😊 ${cierre() ? tr('Te recordamos que todavía no confirmaste tu asistencia (la fecha límite es el {cierre}). Puedes hacerlo aquí:') : tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:')}`,
-  '{link}{pin}', tr('¡Gracias!'), '{nombres}');
+  ? parrafos(tr('¡Nos casamos y queremos celebrar contigo! 💍'), tr('Te invitamos a nuestra boda. Ingresa a nuestra invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Te esperamos!'), '{nombres}'])
+  : parrafos(tr('¡Quiero celebrar contigo! 🎉'), tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Te espero!'), '{nombres}']));
+const TEXTO_WA_LISTA = () => parrafos([tr('¡Hola {invitado}!'), corp() ? tr('¡Te invitamos a nuestro evento! ✨') : plural() ? tr('¡Nos casamos y queremos celebrar contigo! 💍') : tr('¡Quiero celebrar contigo! 🎉'),
+  !corp() && plural() ? tr('Te invitamos cordialmente a nuestra boda.') : ''], tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Saludos!'), '{nombres}']);
+const TEXTO_RECORDATORIO = () => parrafos(`${tr('¡Hola {invitado}!')} 😊`, cierre() ? tr('Te recordamos que todavía no confirmaste tu asistencia (la fecha límite es el {cierre}). Puedes hacerlo aquí:') : tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:'),
+  '{link}{pin}', [tr('¡Gracias!'), '{nombres}']);
 // Si hay PIN y el texto (cambiado a mano) no tiene {pin}, el PIN va igual, después del link
 const armarTexto = (plantilla, i = null) => (/\{pin\}/.test(plantilla) ? plantilla : plantilla.replace('{link}', '{link}{pin}'))
   .replace(/\{link\}/g, i ? linkDe(i) : link()).replace(/\{nombres\}/g, nombres()).replace(/\{cierre\}/g, fechaTexto(cierre()))
@@ -339,10 +341,11 @@ const ICONO_NOTA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden=
 const ICONO_MSG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#c4a8e8" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.2-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg>';
 
 function editorTexto(clave, base, titulo, ayuda) {
-  const area = ctx.el('textarea', { rows: 6, class: 'ad-texto' });
+  const area = ctx.el('textarea', { rows: 12, class: 'ad-texto' });
   area.value = admin()[clave] || base();
   let t; area.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => guardarAdmin({ [clave]: area.value }), 700); });
-  return ctx.el('details', { class: 'ad-plantilla' }, ctx.el('summary', {}, titulo),
+  // README (ronda 172): siempre a la vista (antes había que abrirlo)
+  return ctx.el('div', { class: 'ad-plantilla abierta' }, ctx.el('p', { class: 'ad-plantilla-titulo' }, titulo),
     ctx.el('p', { class: 'ayuda' }, ayuda), area,
     ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => { area.value = base(); guardarAdmin({ [clave]: '' }); } }, 'Volver al texto original'));
 }
