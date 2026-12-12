@@ -1733,3 +1733,16 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .ad-cn-txt { flex: 1; min-width: 0; }
 .ad-cn-txt small { display: block; color: var(--gris, #6b706c); }
 .ad-cn-votos { font-weight: 600; white-space: nowrap; }
+
+/* README (ronda 172): Administración → Enviar: la lista de links personales es una lista (no una tabla). En la computadora,
+   una línea por invitado; en el celular, el nombre arriba, el estado y los botones debajo (bajan de renglón, nada se corta) */
+.ad-links-lista { display: grid; margin-top: 6px; }
+.ad-link-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 14px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--borde); font-size: .92rem; }
+.ad-link-quien { min-width: 0; overflow-wrap: anywhere; }
+.ad-link-quien small, .ad-link-estado small { display: block; color: var(--suave); font-size: .8rem; }
+.ad-link-estado { white-space: nowrap; }
+@media (max-width: 700px) {
+  .ad-link-fila { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-link-fila .ad-acciones { grid-column: 1 / -1; justify-content: flex-start; }
+  .ad-link-estado { text-align: right; }
+}

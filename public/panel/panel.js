@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=172b';
-import { leerPlanilla } from './planilla.js?v=172b';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172b';
-import { montarAdmin } from './admin.js?v=172b';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172b';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=172c';
+import { leerPlanilla } from './planilla.js?v=172c';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172c';
+import { montarAdmin } from './admin.js?v=172c';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172c';
 
 const $ = (s, r = document) => r.querySelector(s);
 // README (ronda 98): frases con datos («{nombre} recibe: …»): se traduce la plantilla al idioma del panel y después se ponen

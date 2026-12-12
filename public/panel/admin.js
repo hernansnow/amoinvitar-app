@@ -391,7 +391,7 @@ function vistaEnviarLista() {
   const textoDe = (i) => armarTexto(admin().textoWaLista || TEXTO_WA_LISTA(), i);
   const respondio = new Set(st.filas.map((x) => x.datos.inv));
   const buscar = ctx.el('input', { type: 'search', placeholder: 'Buscar invitado…', class: 'ad-buscar', autocomplete: 'off', name: 'buscar-invitado' }); // README (ronda 172): sin autocompletar del navegador
-  const cuerpo = ctx.el('tbody');
+  const cuerpo = ctx.el('div', { class: 'ad-links-lista' }); // README (ronda 172): lista (no tabla): en el celular los botones bajan de renglón
   // Quién abrió su link y quién no (para recordarle solo a quien ni lo abrió)
   const ESTADOS = {
     todos: ['Todos', () => true],
@@ -410,20 +410,20 @@ function vistaEnviarLista() {
     : i.abierto ? ctx.el('span', { class: 'ad-estado abrio', title: tr('Última vez: {fecha}', { fecha: fechaHora(i.ultima || i.abierto) }) }, i.visitas > 1 ? `${tr('Lo abrió')} (${i.visitas})` : 'Lo abrió')
       : ctx.el('span', { class: 'ad-estado pend' }, 'No lo abrió'));
   // README (ronda 172): cada fila por separado: si una falla, igual se ven las demás (y esa, con lo básico)
-  const fila = (i) => { try { return filaCompleta(i); } catch (e) { console.error('[enviar] fila', i?.codigo, e); return ctx.el('tr', {}, ctx.el('td', {}, ctx.el('strong', {}, i?.nombre || '—')), ctx.el('td', {}), ctx.el('td', {}, i?.codigo ? enlace('Ver', linkDueno(i), 'btn btn-chico btn-sec') : null)); } };
+  const fila = (i) => { try { return filaCompleta(i); } catch (e) { console.error('[enviar] fila', i?.codigo, e); return ctx.el('div', { class: 'ad-link-fila' }, ctx.el('div', { class: 'ad-link-quien' }, ctx.el('strong', {}, i?.nombre || '—')), ctx.el('div', {}), ctx.el('div', { class: 'ad-acciones' }, i?.codigo ? enlace('Ver', linkDueno(i), 'btn btn-chico btn-sec') : null)); } };
   const pintar = () => {
     const q = buscar.value.trim().toLowerCase();
     cuerpo.replaceChildren(...st.lista.filter((i) => ESTADOS[filtro][1](i) && (!q || `${i.nombre} ${i.integrantes || ''}`.toLowerCase().includes(q))).map(fila));
   };
-  const filaCompleta = (i) => (ctx.el('tr', {},
-      ctx.el('td', {}, ctx.el('strong', {}, i.nombre || '—'), ctx.el('small', {}, [i.integrantes ? tr('Familia: {x}', { x: i.integrantes }) : '', i.pases ? (Number(i.pases) === 1 ? tr('+1 pase') : tr('+{n} pases', { n: i.pases })) : (i.integrantes ? '' : tr('Sin pases extra')),
+  const filaCompleta = (i) => (ctx.el('div', { class: 'ad-link-fila' },
+      ctx.el('div', { class: 'ad-link-quien' }, ctx.el('strong', {}, i.nombre || '—'), ctx.el('small', {}, [i.integrantes ? tr('Familia: {x}', { x: i.integrantes }) : '', i.pases ? (Number(i.pases) === 1 ? tr('+1 pase') : tr('+{n} pases', { n: i.pases })) : (i.integrantes ? '' : tr('Sin pases extra')),
         i.mesa ? tr('Mesa {n}', { n: i.mesa }) : '', pinDe(i) ? `PIN ${pinDe(i)}` : '', i.telefono ? `📱 ${i.telefono}` : ''].filter(Boolean).join(' · '))),
-      ctx.el('td', {}, apertura(i), i.abierto && !respondio.has(i.codigo) ? ctx.el('small', {}, fechaHora(i.ultima || i.abierto)) : null),
-      ctx.el('td', {}, ctx.el('div', { class: 'ad-acciones' },
+      ctx.el('div', { class: 'ad-link-estado' }, apertura(i), i.abierto && !respondio.has(i.codigo) ? ctx.el('small', {}, fechaHora(i.ultima || i.abierto)) : null),
+      ctx.el('div', { class: 'ad-acciones' },
         i.codigo ? ctx.el('a', { class: 'btn btn-chico btn-wa', href: wa(textoDe(i), i.telefono), target: '_blank', rel: 'noopener', onclick: () => ctx.api('/enviado', { method: 'POST', body: JSON.stringify({ codigo: i.codigo }) }).catch(() => {}) }, ...conIcono('WhatsApp')) : null,
         i.codigo ? boton('Copiar', () => copiar(`${linkDe(i)}${pinDe(i) ? `  (PIN ${pinDe(i)})` : ''}`, 'Link copiado'), 'btn btn-chico btn-sec') : null,
         i.codigo ? boton('QR', () => mostrarQR(linkDe(i), tr('QR de {nombre}', { nombre: i.nombre })), 'btn btn-chico btn-sec') : null,
-        i.codigo ? enlace('Ver', linkDueno(i), 'btn btn-chico btn-sec') : null))));
+        i.codigo ? enlace('Ver', linkDueno(i), 'btn btn-chico btn-sec') : null)));
   buscar.addEventListener('input', pintar); pintar();
   const sinEnviar = st.lista.filter((i) => i.codigo && !i.enviado && !i.abierto && !respondio.has(i.codigo));
   const tanda = (lista) => enviarEnTanda(lista, { texto: textoDe, titulo: 'Enviar la invitación' });
@@ -440,7 +440,7 @@ function vistaEnviarLista() {
       : boton('Volver a enviar a todos', () => { if (confirm('¿Abrir el mensaje para todos los de la lista, también a los que ya se les envió?')) tanda(st.lista.filter((i) => i.codigo)); }, 'btn btn-wa'))
       : ctx.el('p', { class: 'ad-aviso' }, 'Todavía no hay invitados en la lista.'),
     editorTexto('textoWaLista', TEXTO_WA_LISTA, 'Editar mensaje de WhatsApp', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
-    chips, buscar, ctx.el('div', { class: 'envolver-tabla' }, ctx.el('table', { class: 'ad-tabla ad-links' }, cuerpo)))];
+    chips, buscar, cuerpo)];
 }
 
 function vistaRespuestas() { return [avisoGratis(), ...[].concat(vistaRespuestasBase())].filter(Boolean); }
