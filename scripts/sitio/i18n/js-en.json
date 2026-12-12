@@ -2534,5 +2534,6 @@
  "2537": "WhatsApp message",
  "2538": "{link} is the invitation link, {pin} the PIN (if any), {cierre} the deadline and {nombres} your names.",
  "2539": "Closed list: only guests on the list can get in, each with their personal link and PIN.",
- "2540": "Closed list: only guests on the list can get in, each with their personal link."
+ "2540": "Closed list: only guests on the list can get in, each with their personal link.",
+ "2541": "Just a reminder that you haven’t RSVP’d yet. You can do it here:"
 }

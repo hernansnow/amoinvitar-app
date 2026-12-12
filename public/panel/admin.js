@@ -81,7 +81,8 @@ const despedidaWa = () => (corp() ? tr('¡Te esperamos!') : plural() ? tr('¡Esp
 const TEXTO_WA = () => parrafos(saludoWa(), plural() || corp() ? tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:') : tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:'),
   '{link}', '{pin}', [despedidaWa(), '{nombres}']);
 const TEXTO_WA_LISTA = () => parrafos([tr('¡Hola {invitado}!'), saludoWa()], tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:'), '{link}', '{pin}', [despedidaWa(), '{nombres}']);
-const TEXTO_RECORDATORIO = () => parrafos(`${tr('¡Hola {invitado}!')} 😊`, tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:'), '{link}', '{pin}', [tr('¡Gracias!'), '{nombres}']);
+// README (ronda 172): con un solo festejado, «Te recuerdo»
+const TEXTO_RECORDATORIO = () => parrafos(`${tr('¡Hola {invitado}!')} 😊`, plural() || corp() ? tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:') : tr('Te recuerdo que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:'), '{link}', '{pin}', [tr('¡Gracias!'), '{nombres}']);
 // README (ronda 172): las variables se ven en el idioma del panel ({guest}, {convidado}…) y se guardan en español
 const VARS_IDIOMA = { en: { invitado: 'guest', cierre: 'deadline', nombres: 'names' }, pt: { invitado: 'convidado', cierre: 'prazo', nombres: 'nomes' },
   fr: { invitado: 'invite', cierre: 'date', nombres: 'noms' }, it: { invitado: 'invitato', cierre: 'scadenza', nombres: 'nomi' },

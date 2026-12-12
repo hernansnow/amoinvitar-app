@@ -2534,5 +2534,6 @@
  "2537": "Mensaje de WhatsApp",
  "2538": "{link} es el link de la invitación, {pin} el PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.",
  "2539": "Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN.",
- "2540": "Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal."
+ "2540": "Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal.",
+ "2541": "Te recuerdo que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:"
 }

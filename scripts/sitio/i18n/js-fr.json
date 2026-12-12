@@ -2528,11 +2528,12 @@
  "2531": "Modifier et gérer",
  "2532": "Ouvrir le tableau de bord pour modifier et gérer",
  "2533": "Voir l'invitation publiée (même avec une liste d'invités ou un PIN)",
- "2534": "Nous espérons que tu pourras être des nôtres !",
- "2535": "J'espère que tu pourras être là !",
+ "2534": "Nous espérons que vous pourrez être des nôtres !",
+ "2535": "J’espère que vous pourrez être là !",
  "2536": "Tu peux modifier le texte à ton goût, mais garde les variables entre accolades pour que les données se complètent :",
  "2537": "Message WhatsApp",
  "2538": "{link} est le lien de l'invitation, {pin} le PIN (s'il y en a un), {cierre} la date limite et {nombres} vos prénoms.",
  "2539": "Liste fermée : seuls les invités de la liste peuvent entrer, chacun avec son lien personnel et son PIN.",
- "2540": "Liste fermée : seuls les invités de la liste peuvent entrer, chacun avec son lien personnel."
+ "2540": "Liste fermée : seuls les invités de la liste peuvent entrer, chacun avec son lien personnel.",
+ "2541": "Je vous rappelle que vous n’avez pas encore confirmé votre présence. Vous pouvez le faire ici :"
 }
