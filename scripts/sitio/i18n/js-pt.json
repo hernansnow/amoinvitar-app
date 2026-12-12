@@ -2527,5 +2527,12 @@
  "2530": "Lista de presentes: pelo menos um dado bancário ou uma carteira digital",
  "2531": "Editar e administrar",
  "2532": "Abrir o painel para editar e administrar",
- "2533": "Ver o convite publicado (mesmo com lista de convidados ou PIN)"
+ "2533": "Ver o convite publicado (mesmo com lista de convidados ou PIN)",
+ "2534": "Esperamos que você possa nos acompanhar!",
+ "2535": "Espero que você possa me acompanhar!",
+ "2536": "Você pode editar o texto como quiser, mas mantenha as variáveis entre chaves para que os dados sejam preenchidos:",
+ "2537": "Mensagem de WhatsApp",
+ "2538": "{link} é o link do convite, {pin} o PIN (se houver), {cierre} a data limite e {nombres} os nomes de vocês.",
+ "2539": "Lista fechada: só entram os convidados da lista, cada um com seu link pessoal e seu PIN.",
+ "2540": "Lista fechada: só entram os convidados da lista, cada um com seu link pessoal."
 }

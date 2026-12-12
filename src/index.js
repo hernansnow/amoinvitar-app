@@ -476,7 +476,9 @@ async function publicada(env, url, request, tipo, slug, ctx = null) {
     // README (ronda 80): tampoco suman los ingresos de quien tiene acceso al panel (dueños, pareja, organizador) ni del administrador
     const u = acc.dueno ? null : await usuarioActual(request, env).catch(() => null);
     const delEquipo = acc.dueno || (u && (u.esAdmin || await almacen.tieneAcceso(ev.id, u.id).catch(() => false)));
-    if (!delEquipo) await almacen.visita(ev.id, invitado.codigo).catch(() => {});
+    // README (ronda 172): la vista previa del link (WhatsApp, Telegram, Facebook…) y los robots no cuentan como «Lo abrió»
+    const robot = request.method !== 'GET' || /whatsapp|facebookexternalhit|facebot|meta-externalagent|telegrambot|twitterbot|slackbot|discordbot|linkedinbot|skypeuripreview|applebot|googlebot|bingbot|embedly|pinterest|vkshare|preview|crawler|spider|bot\b/i.test(request.headers.get('user-agent') || '');
+    if (!delEquipo && !robot) await almacen.visita(ev.id, invitado.codigo).catch(() => {});
     invitado = { ...invitado, respuesta: await almacen.respuestaDe(ev.id, invitado.codigo).catch(() => null), pase: !!ev.datos.admin?.checkin, grupo: (ev.datos.previo?.grupo || []).includes(invitado.codigo) };
   }
   let r = await pagina(env, url, evento, { invitado, marca, verGrupo: !!acc.dueno, avisoDemo: !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });

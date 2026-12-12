@@ -2527,5 +2527,12 @@
  "2530": "Gift list: at least one bank detail or digital wallet",
  "2531": "Edit and manage",
  "2532": "Open the dashboard to edit and manage",
- "2533": "View the published invitation (even with a guest list or PIN)"
+ "2533": "View the published invitation (even with a guest list or PIN)",
+ "2534": "We hope you can join us!",
+ "2535": "I hope you can join me!",
+ "2536": "You can edit the text as you like, but keep the variables in braces so the details are filled in:",
+ "2537": "WhatsApp message",
+ "2538": "{link} is the invitation link, {pin} the PIN (if any), {cierre} the deadline and {nombres} your names.",
+ "2539": "Closed list: only guests on the list can get in, each with their personal link and PIN.",
+ "2540": "Closed list: only guests on the list can get in, each with their personal link."
 }

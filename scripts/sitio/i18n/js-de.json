@@ -2527,5 +2527,12 @@
  "2530": "Geschenkliste: mindestens eine Bankangabe oder ein digitales Wallet",
  "2531": "Bearbeiten und verwalten",
  "2532": "Das Dashboard zum Bearbeiten und Verwalten öffnen",
- "2533": "Die veröffentlichte Einladung ansehen (auch mit Gästeliste oder PIN)"
+ "2533": "Die veröffentlichte Einladung ansehen (auch mit Gästeliste oder PIN)",
+ "2534": "Wir hoffen, dass du dabei sein kannst!",
+ "2535": "Ich hoffe, dass du dabei sein kannst!",
+ "2536": "Du kannst den Text nach Belieben bearbeiten, aber lass die Variablen in geschweiften Klammern stehen, damit die Daten eingesetzt werden:",
+ "2537": "WhatsApp-Nachricht",
+ "2538": "{link} ist der Link der Einladung, {pin} die PIN (falls vorhanden), {cierre} die Frist und {nombres} eure Namen.",
+ "2539": "Geschlossene Liste: Nur Gäste auf der Liste kommen hinein, jeder mit seinem persönlichen Link und seiner PIN.",
+ "2540": "Geschlossene Liste: Nur Gäste auf der Liste kommen hinein, jeder mit seinem persönlichen Link."
 }

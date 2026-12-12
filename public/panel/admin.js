@@ -75,19 +75,32 @@ const lineas = (...xs) => xs.filter((x) => x != null && x !== '').join('\n');
 const limite = () => (cierre() ? tr('(Fecha límite para confirmar: {cierre})') : '');
 // README (ronda 172): el texto base va en párrafos separados por una línea en blanco (cada párrafo, sus líneas)
 const parrafos = (...ps) => ps.map((p) => (Array.isArray(p) ? lineas(...p) : lineas(p))).filter(Boolean).join('\n\n');
-const TEXTO_WA = () => (corp()
-  ? parrafos(tr('¡Te invitamos a nuestro evento! ✨'), tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Te esperamos!'), '{nombres}'])
-  : plural()
-  ? parrafos(tr('¡Nos casamos y queremos celebrar contigo! 💍'), tr('Te invitamos a nuestra boda. Ingresa a nuestra invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Te esperamos!'), '{nombres}'])
-  : parrafos(tr('¡Quiero celebrar contigo! 🎉'), tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Te espero!'), '{nombres}']));
-const TEXTO_WA_LISTA = () => parrafos([tr('¡Hola {invitado}!'), corp() ? tr('¡Te invitamos a nuestro evento! ✨') : plural() ? tr('¡Nos casamos y queremos celebrar contigo! 💍') : tr('¡Quiero celebrar contigo! 🎉'),
-  !corp() && plural() ? tr('Te invitamos cordialmente a nuestra boda.') : ''], tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:'), '{link}{pin}', limite(), [tr('¡Saludos!'), '{nombres}']);
-const TEXTO_RECORDATORIO = () => parrafos(`${tr('¡Hola {invitado}!')} 😊`, cierre() ? tr('Te recordamos que todavía no confirmaste tu asistencia (la fecha límite es el {cierre}). Puedes hacerlo aquí:') : tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:'),
-  '{link}{pin}', [tr('¡Gracias!'), '{nombres}']);
-// Si hay PIN y el texto (cambiado a mano) no tiene {pin}, el PIN va igual, después del link
-const armarTexto = (plantilla, i = null) => (/\{pin\}/.test(plantilla) ? plantilla : plantilla.replace('{link}', '{link}{pin}'))
-  .replace(/\{link\}/g, i ? linkDe(i) : link()).replace(/\{nombres\}/g, nombres()).replace(/\{cierre\}/g, fechaTexto(cierre()))
-  .replace(/\{invitado\}/g, i ? (i.integrantes ? String(i.nombre || '') : String(i.nombre || '').split(' ')[0]) : '').replace(/\{pin\}/g, i && pinDe(i) ? `\nPIN: ${pinDe(i)}` : (!i && pinTodos() ? `\nPIN: ${pinTodos()}` : ''));
+// README (ronda 172): saludo, link y PIN en renglones propios, sin la fecha límite (igual con o sin lista de invitados)
+const saludoWa = () => (corp() ? tr('¡Te invitamos a nuestro evento! ✨') : plural() ? `${tr('¡Nos casamos y queremos celebrar contigo! 💍')} ${tr('Te invitamos cordialmente a nuestra boda.')}` : tr('¡Quiero celebrar contigo! 🎉'));
+const despedidaWa = () => (corp() ? tr('¡Te esperamos!') : plural() ? tr('¡Esperamos que nos puedas acompañar!') : tr('¡Espero que me puedas acompañar!'));
+const TEXTO_WA = () => parrafos(saludoWa(), plural() || corp() ? tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:') : tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:'),
+  '{link}', '{pin}', [despedidaWa(), '{nombres}']);
+const TEXTO_WA_LISTA = () => parrafos([tr('¡Hola {invitado}!'), saludoWa()], tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:'), '{link}', '{pin}', [despedidaWa(), '{nombres}']);
+const TEXTO_RECORDATORIO = () => parrafos(`${tr('¡Hola {invitado}!')} 😊`, tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:'), '{link}', '{pin}', [tr('¡Gracias!'), '{nombres}']);
+// README (ronda 172): las variables se ven en el idioma del panel ({guest}, {convidado}…) y se guardan en español
+const VARS_IDIOMA = { en: { invitado: 'guest', cierre: 'deadline', nombres: 'names' }, pt: { invitado: 'convidado', cierre: 'prazo', nombres: 'nomes' },
+  fr: { invitado: 'invite', cierre: 'date', nombres: 'noms' }, it: { invitado: 'invitato', cierre: 'scadenza', nombres: 'nomi' },
+  de: { invitado: 'gast', cierre: 'frist', nombres: 'namen' }, nl: { invitado: 'gast', cierre: 'deadline', nombres: 'namen' } };
+const varsPanel = () => VARS_IDIOMA[idiomaPanel().slice(0, 2)] || {};
+const aVarsLocales = (t) => String(t || '').replace(/\{(invitado|cierre|nombres)\}/g, (x, k) => (varsPanel()[k] ? `{${varsPanel()[k]}}` : x));
+const aVarsBase = (t) => { let r = String(t || ''); for (const m of Object.values(VARS_IDIOMA)) for (const [k, v] of Object.entries(m)) r = r.replace(new RegExp(`\\{${v}\\}`, 'gi'), `{${k}}`); return r; };
+const varsAyuda = () => Object.fromEntries(['invitado', 'link', 'pin', 'cierre', 'nombres'].map((k) => [k, `{${varsPanel()[k] || k}}`]));
+// Si hay PIN y el texto (cambiado a mano) no tiene {pin}, el PIN va igual, debajo del link. README (ronda 172): el PIN en su
+// propio renglón («PIN: 1234»); sin PIN, ese renglón no queda vacío
+const armarTexto = (plantilla, i = null) => {
+  let t = aVarsBase(plantilla);
+  if (!/\{pin\}/.test(t)) t = t.replace('{link}', '{link}\n\n{pin}');
+  t = t.replace(/\{link\}\{pin\}/g, '{link}\n\n{pin}');
+  const pin = i ? pinDe(i) : pinTodos();
+  t = t.replace(/\{link\}/g, i ? linkDe(i) : link()).replace(/\{nombres\}/g, nombres()).replace(/\{cierre\}/g, fechaTexto(cierre()))
+    .replace(/\{invitado\}/g, i ? (i.integrantes ? String(i.nombre || '') : String(i.nombre || '').split(' ')[0]) : '').replace(/\{pin\}/g, pin ? `PIN: ${pin}` : '');
+  return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+};
 // Con teléfono (con código de país) el WhatsApp sale directo a su número; sin teléfono, se elige el contacto
 const wa = (texto, tel = '') => {
   const n = String(tel || '').replace(/^00/, '').replace(/\D/g, '');
@@ -342,12 +355,13 @@ const ICONO_MSG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 
 function editorTexto(clave, base, titulo, ayuda) {
   const area = ctx.el('textarea', { rows: 12, class: 'ad-texto' });
-  area.value = admin()[clave] || base();
-  let t; area.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => guardarAdmin({ [clave]: area.value }), 700); });
-  // README (ronda 172): siempre a la vista (antes había que abrirlo)
-  return ctx.el('div', { class: 'ad-plantilla abierta' }, ctx.el('p', { class: 'ad-plantilla-titulo' }, titulo),
-    ctx.el('p', { class: 'ayuda' }, ayuda), area,
-    ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => { area.value = base(); guardarAdmin({ [clave]: '' }); } }, 'Volver al texto original'));
+  area.value = aVarsLocales(admin()[clave] || base());
+  let t; area.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => guardarAdmin({ [clave]: aVarsBase(area.value) }), 700); });
+  // README (ronda 172): siempre a la vista, con la explicación debajo
+  return ctx.el('div', { class: 'ad-plantilla abierta' }, ctx.el('p', { class: 'ad-plantilla-titulo' }, titulo), area,
+    ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, tr('Puedes editar el texto a tu gusto, pero mantén las variables entre llaves para que los datos se completen:')),
+    ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, tr(ayuda, varsAyuda())),
+    ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => { area.value = aVarsLocales(base()); guardarAdmin({ [clave]: '' }); } }, 'Volver al texto original'));
 }
 // README (ronda 85): sin activar (pagar) no se envía: botones apagados y el aviso con el botón para pagar
 function enviarSinPagar() {
@@ -384,7 +398,7 @@ function vistaEnviarPagada() {
       navigator.share ? boton('Enviar…', () => navigator.share({ title: nombres(), text: texto().replace(link(), '').trim(), url: link() }).catch(() => {})) : null,
       boton('Copiar link', () => copiar(link(), 'Link copiado'), 'btn btn-sec'),
       boton('Código QR', () => mostrarQR(link(), 'Código QR de la invitación'), 'btn btn-sec')),
-    editorTexto('textoWa', TEXTO_WA, 'Editar mensaje de WhatsApp', [tr('Se puede cambiar a gusto. {link} es el link de la invitación, {nombres} los de ustedes y {cierre} la fecha límite para confirmar.'), pinTodos() ? tr('{pin} es el PIN (si no está, va después del link).') : ''].filter(Boolean).join(' ')));
+    editorTexto('textoWa', TEXTO_WA, 'Mensaje de WhatsApp', '{link} es el link de la invitación, {pin} el PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'));
   return [general];
 }
 // Con lista de invitados la invitación es de LISTA CERRADA: no hay link general para mandar,
@@ -431,8 +445,8 @@ function vistaEnviarLista() {
   const sinEnviar = st.lista.filter((i) => i.codigo && !i.enviado && !i.abierto && !respondio.has(i.codigo));
   const tanda = (lista) => enviarEnTanda(lista, { texto: textoDe, titulo: 'Enviar la invitación' });
   return [tarjeta('Lista de invitados',
-    ctx.el('p', { class: 'ad-aviso' }, '🔒 ', ctx.datos.acceso?.modo === 'pin' ? 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN. Ustedes sí pueden verla siempre desde "Ver la invitación".'
-      : 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal. Ustedes sí pueden verla siempre desde "Ver la invitación".'),
+    ctx.el('p', { class: 'ad-aviso' }, '🔒 ', ctx.datos.acceso?.modo === 'pin' ? 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN.'
+      : 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal.'),
     ctx.el('div', { class: 'ad-botones' }, boton('Editar lista de invitados', editarLista, 'btn btn-sec'), boton('Cambiar ajuste', () => ctx.cambiarAjuste?.(), 'btn btn-sec btn-gris')),
     ctx.el('hr', { class: 'ad-separador' }),
     ctx.el('h2', {}, `${tr('Enviar - Links personales')} (${st.lista.length})`),
@@ -442,7 +456,7 @@ function vistaEnviarLista() {
       ? boton(tr('Enviar a todos ({n} sin enviar)', { n: sinEnviar.length }), () => tanda(sinEnviar), 'btn btn-wa')
       : boton('Volver a enviar a todos', () => { if (confirm('¿Abrir el mensaje para todos los de la lista, también a los que ya se les envió?')) tanda(st.lista.filter((i) => i.codigo)); }, 'btn btn-wa'))
       : ctx.el('p', { class: 'ad-aviso' }, 'Todavía no hay invitados en la lista.'),
-    editorTexto('textoWaLista', TEXTO_WA_LISTA, 'Editar mensaje de WhatsApp', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
+    editorTexto('textoWaLista', TEXTO_WA_LISTA, 'Mensaje de WhatsApp', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
     chips, buscar, cuerpo)];
 }
 
@@ -545,7 +559,7 @@ function vistaRespuestasBase() {
         pendientes.some((i) => i.abierto) && pendientes.some((i) => !i.abierto) ? boton(`${tr('Solo a los que no lo abrieron')} (${pendientes.filter((i) => !i.abierto).length})`,
           () => enviarEnTanda(pendientes.filter((i) => !i.abierto), { tipo: 'recordatorio', texto: (i) => armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), i), titulo: 'Recordatorios' }), 'btn btn-sec btn-chico') : null) : null,
       pendientes.length ? ctx.el('div', { class: 'ad-recordar' }, pendientes.map((i) => enlace(`${tr('Recordar a {nombre}', { nombre: i.nombre })}${i.abierto ? '' : ` · ${tr('no lo abrió')}`}${i.recordado ? ' ✓' : ''}`, wa(armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), i), i.telefono), 'btn btn-chico btn-wa'))) : ctx.el('p', { class: 'ayuda' }, '¡Ya respondieron todos!'),
-      editorTexto('textoRecordatorio', TEXTO_RECORDATORIO, 'Texto del recordatorio', '{invitado}, {link}, {pin}, {cierre} y {nombres} se completan solos.'),
+      editorTexto('textoRecordatorio', TEXTO_RECORDATORIO, 'Texto del recordatorio', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
       cierre() ? ctx.el('label', { class: 'ad-check' }, (() => { const c = ctx.el('input', { type: 'checkbox', checked: admin().avisosMail !== false }); c.addEventListener('change', () => guardarAdmin({ avisosMail: c.checked })); return c; })(),
         ' Avisarme por mail 7, 3 y 1 día antes del cierre si hay invitados sin responder') : null) : null,
   ];

@@ -2527,5 +2527,12 @@
  "2530": "Lista regali: almeno un dato bancario o un portafoglio digitale",
  "2531": "Modifica e gestisci",
  "2532": "Apri il pannello per modificare e gestire",
- "2533": "Vedi l'invito pubblicato (anche con lista di invitati o PIN)"
+ "2533": "Vedi l'invito pubblicato (anche con lista di invitati o PIN)",
+ "2534": "Speriamo che tu possa essere con noi!",
+ "2535": "Spero che tu possa essere con me!",
+ "2536": "Puoi modificare il testo come preferisci, ma mantieni le variabili tra parentesi graffe perché i dati si compilino:",
+ "2537": "Messaggio WhatsApp",
+ "2538": "{link} è il link dell'invito, {pin} il PIN (se c'è), {cierre} la data limite e {nombres} i vostri nomi.",
+ "2539": "Lista chiusa: entrano solo gli invitati della lista, ognuno con il proprio link personale e il proprio PIN.",
+ "2540": "Lista chiusa: entrano solo gli invitati della lista, ognuno con il proprio link personale."
 }

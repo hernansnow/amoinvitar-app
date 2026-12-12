@@ -2527,5 +2527,12 @@
  "2530": "Lista de regalos: al menos un dato bancario o una billetera digital",
  "2531": "Editar y administrar",
  "2532": "Abrir el panel para editar y administrar",
- "2533": "Ver la invitación publicada (aunque tenga lista de invitados o PIN)"
+ "2533": "Ver la invitación publicada (aunque tenga lista de invitados o PIN)",
+ "2534": "¡Esperamos que nos puedas acompañar!",
+ "2535": "¡Espero que me puedas acompañar!",
+ "2536": "Puedes editar el texto a tu gusto, pero mantén las variables entre llaves para que los datos se completen:",
+ "2537": "Mensaje de WhatsApp",
+ "2538": "{link} es el link de la invitación, {pin} el PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.",
+ "2539": "Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN.",
+ "2540": "Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal."
 }
