@@ -89,6 +89,8 @@ export async function cuenta(request, env) {
       puedeEliminar: roles[e.id] === 'cliente' || !!u.esAdmin,
       // README (ronda 31): hasta cuándo se ve (según el plan, desde la fecha del evento)
       vence: e.estado === 'publicado' ? venceEvento(e) : null,
+      // README (ronda 172): organizador de mesas independiente: su panel y su página van en /mesas/
+      ...(e.producto === 'mesas' ? { panel: `/mesas/panel/${e.id}`, ruta: `/mesas/${e.datos.mesas?.slug || ''}`, slug: e.datos.mesas?.slug || null, fecha: e.datos.mesas?.fecha || '', vence: null } : {}),
     })),
   }, 200, recordados.length ? { 'set-cookie': cookie('ai_bor', '', { maxAge: 0, secure: isSecureRequest(request) }) } : {});
 }

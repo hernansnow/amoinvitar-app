@@ -72,7 +72,7 @@ export function propuestas(ev) {
 // Nombres que no puede tener un link corto: la web (en todos los idiomas), las rutas de la app y lo que había en la raíz del
 // sitio viejo. Con menos de 3 letras tampoco (carpetas de país).
 const RUTAS = ['a', 'acceso', 'admin', 'album', 'album-recursos', 'api', 'auth', 'ayuda', 'baja', 'comun', 'demo', 'empresa', 'empresa-demos', 'entrar',
-  'factura', 'lore', 'media', 'medida', 'mesa', 'mi-cuenta', 'momentos', 'muestrario', 'pagar', 'panel', 'propio', 'puerta', 'recuerdo', 'sitio', 'std',
+  'factura', 'lore', 'media', 'medida', 'mesa', 'mesas', 'mi-cuenta', 'momentos', 'muestrario', 'pagar', 'panel', 'propio', 'puerta', 'recuerdo', 'sitio', 'std',
   'tienda', 'vista', 'web', 'info', 'ideas', 'sitemap', 'robots', 'favicon', 'index', 'en',
   'modelos', 'sitio', 'lore', 'moments', 'slideshow', 'pantalla', // README (ronda 163): rutas de los álbumes de Albunear
   'empresa-demos', 'muestrario', 'checkin', 'agendar', 'wp-admin', 'wp-login', 'login', 'admin-ajax', 'well-known',

@@ -38,6 +38,7 @@ import { estiloNombres, esMedida, conCorazon } from './lib/estilo-nombres.js'; /
 import { mesaHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
+import { rutasMesas } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
@@ -691,6 +692,9 @@ async function buscarMesa(env, request, url) {
   return json({ resultados: resultados.slice(0, 6) }, 200, { 'cache-control': 'no-store' });
 }
 
+// README (ronda 172): organizador de mesas independiente (src/mesas/): lo que necesita de acá
+const mesasCtx = (env, url) => ({ alm: almacenDe(env), secreto: secretoDe(env), origen: origenPublico(env, url), traductor: (tipo, v) => traductor(tipo, variante(v)) });
+
 // ── Puerta: check-in de los invitados el día del evento ───────────────
 // /puerta/<id>?t=<token>: lista con buscador y lector de QR (el QR es el link personal
 // del invitado, el mismo que muestra su "pase de entrada"). El token sale del panel.
@@ -720,8 +724,9 @@ async function listaPuerta(env, ev) {
   for (const r of await almacen.respuestas(ev.id)) if (r.tipo === 'rsvp' && r.datos.inv && !ultima.has(r.datos.inv)) ultima.set(r.datos.inv, r.datos);
   return (await almacen.invitados(ev.id)).map((i) => {
     const d = ultima.get(i.codigo);
-    return { codigo: i.codigo, nombre: i.nombre, mesa: i.mesa || '', integrantes: i.integrantes || '', respondio: d?.asiste || '',
-      esperan: personasEsperadas(i, d), posibles: personasPosibles(i), llegaron: i.llegaron || 0, llego: i.llego || '' };
+    return { codigo: i.codigo, nombre: i.nombre, mesa: i.mesa || '', integrantes: i.integrantes || '', respondio: ev.producto === 'mesas' ? 'Si' : d?.asiste || '',
+      // README (ronda 172): en el organizador de mesas independiente no hay confirmación: se espera a todos los de la lista
+      esperan: ev.producto === 'mesas' ? personasPosibles(i) : personasEsperadas(i, d), posibles: personasPosibles(i), llegaron: i.llegaron || 0, llego: i.llego || '' };
   });
 }
 async function paginaPuerta(env, url, id, request) {
@@ -2214,6 +2219,7 @@ export default {
         if (p1 === 'invitados.csv') return await invitadosCSV(env, request, url);
         if (p1 === 'agendar.ics') return agendarICS(url); // README (ronda 74)
         if (p1 === 'mesa') return await buscarMesa(env, request, url);
+        if (p1 === 'mesas') return await rutasMesas(env, request, url, partes, mesasCtx(env, url)); // README (ronda 172)
         if (p1 === 'puerta') return await apiPuerta(env, request, url);
         if (p1 === 'panel' && partes[2]) return await apiPanel(env, request, url, partes);
         if (p1 === 'eventos' && request.method === 'POST') return await crearEvento(env, request, url);
@@ -2247,6 +2253,7 @@ export default {
       if ((p0 === 'mi-cuenta' || p0 === 'entrar') && partes.length === 1 && M === 'GET') return await conPais(await env.ASSETS.fetch(new URL(`/${p0}/`, url.origin)), request, 'data-pais-ip');
       if (p0 === 'empresa' && partes.length === 1 && M === 'GET') return await conPais(await env.ASSETS.fetch(new URL('/empresa/', url.origin)), request);
       if (p0 === 'mesa' && partes.length === 2) return await paginaMesa(env, url, p1, request);
+      if (p0 === 'mesas') { const r = await rutasMesas(env, request, url, partes, mesasCtx(env, url)); if (r) return r; } // README (ronda 172)
       if (p0 === 'puerta' && partes.length === 2) return await paginaPuerta(env, url, p1, request);
       if (p0 === 'vista' && partes.length === 2) return await vistaPrevia(env, url, request, p1);
       if (p0 === 'acceso' && partes.length === 2 && request.method === 'POST') return await entrarConPin(env, request, p1);

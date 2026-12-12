@@ -85,7 +85,7 @@
   </dialog>
   <script>
     (function () {
-      var NOMBRES = { invitacion: 'Invitación web', 'std-web': 'STD Web', 'std-tarjeta': 'Save The Date tarjeta', 'std-foto': 'Save The Date foto', 'std-tarjeta-medida': 'Save The Date a medida', 'std-web-medida': 'Save The Date web a medida', agradecimiento: 'Tarjeta de agradecimiento', 'compromiso-web': 'Invitación simple', 'a-medida': 'Diseño a medida' };
+      var NOMBRES = { invitacion: 'Invitación web', mesas: 'Organizador de mesas', 'std-web': 'STD Web', 'std-tarjeta': 'Save The Date tarjeta', 'std-foto': 'Save The Date foto', 'std-tarjeta-medida': 'Save The Date a medida', 'std-web-medida': 'Save The Date web a medida', agradecimiento: 'Tarjeta de agradecimiento', 'compromiso-web': 'Invitación simple', 'a-medida': 'Diseño a medida' };
       var ESTADOS = { borrador: 'Borrador', publicado: 'Publicada', 'en-diseno': 'En diseño', vencido: 'Vencida' };
       function el(tag, attrs, hijos) {
         var e = document.createElement(tag);
@@ -126,7 +126,7 @@
           if (e.vence && !yaVencio) detalle += ' · Online hasta el ' + e.vence.slice(0, 10).split('-').reverse().join('/');
           var acciones = el('div', { class: 'acciones-evento' }, [
             e.estado === 'publicado' && e.slug ? el('a', { class: 'btn btn-sec', href: e.ruta || '/' + e.tipo + '/' + e.slug, target: '_blank', rel: 'noopener', title: 'Ver la invitación publicada' }, 'Ver') : null,
-            el('a', { class: 'btn', href: '/panel/' + e.id, title: 'Abrir el panel para editar' }, 'Editar'),
+            el('a', { class: 'btn', href: e.panel || '/panel/' + e.id, title: 'Abrir el panel para editar' }, 'Editar'),
             e.puedeEliminar ? (function () { var b = el('button', { type: 'button', class: 'btn btn-borrar', title: 'Eliminar definitivamente esta invitación' }, 'Eliminar'); b.addEventListener('click', function () { pedirEliminar(e, titulo); }); return b; })() : null,
           ]);
           lista.append(el('div', { class: 'tarjeta evento' }, [el('div', { class: 'datos' }, [el('strong', {}, [titulo, estado]), el('span', {}, detalle)]), acciones]));
