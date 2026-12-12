@@ -2524,5 +2524,8 @@
  "2527": "The invitation’s «View details» button, with the details to copy and the digital wallets.",
  "2528": "Shown when tapping «Give». They are the same as the «View details» button.",
  "2529": "«View details» button: at least one bank detail or digital wallet",
- "2530": "Gift list: at least one bank detail or digital wallet"
+ "2530": "Gift list: at least one bank detail or digital wallet",
+ "2531": "Edit and manage",
+ "2532": "Open the dashboard to edit and manage",
+ "2533": "View the published invitation (even with a guest list or PIN)"
 }

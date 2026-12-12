@@ -2524,5 +2524,8 @@
  "2527": "El botón «Ver datos» de la invitación, con los datos para copiar y las billeteras digitales.",
  "2528": "Se muestran al tocar «Regalar». Son los mismos del botón «Ver datos».",
  "2529": "Botón «Ver datos»: al menos un dato bancario o una billetera digital",
- "2530": "Lista de regalos: al menos un dato bancario o una billetera digital"
+ "2530": "Lista de regalos: al menos un dato bancario o una billetera digital",
+ "2531": "Editar y administrar",
+ "2532": "Abrir el panel para editar y administrar",
+ "2533": "Ver la invitación publicada (aunque tenga lista de invitados o PIN)"
 }
