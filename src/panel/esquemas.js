@@ -131,7 +131,8 @@ const SI_CUENTAS = { campo: 'regalos.cuentasOn', es: true };
 const SI_SIMBOLICA = [{ campo: 'regalos.listaOn', es: true }, { campo: 'regalos.listaTipo', es: 'simbolica' }];
 const SI_TIENDA = [{ campo: 'regalos.listaOn', es: true }, { campo: 'regalos.listaTipo', es: 'tienda' }];
 const CAMPO_CUENTAS = { id: 'regalos.cuentas', tipo: 'lista', etiqueta: 'Datos bancarios', max: 6, agregar: 'Agregar dato bancario', inicial: 1, requerido: true,
-  etiquetaFalta: 'Botón datos bancarios: al menos un dato', ayuda: 'Cada dato se puede copiar con un toque en la invitación.', campos: [
+  // README (ronda 172): alcanza con una billetera digital (el botón «Ver datos» se muestra igual)
+  requeridoO: 'regalos.billeteras', etiquetaFalta: 'Botón «Ver datos»: al menos un dato bancario o una billetera digital', ayuda: 'Cada dato se puede copiar con un toque en la invitación.', campos: [
     { id: 'etiqueta', tipo: 'texto', etiqueta: 'Dato', max: 30, placeholder: 'Cuenta bancaria / IBAN / Alias / Titular…' }, { id: 'dato', tipo: 'texto', etiqueta: 'Valor', max: 60 },
   ] };
 const CAMPO_BILLETERAS = { id: 'regalos.billeteras', tipo: 'lista', etiqueta: 'Billeteras digitales', max: 4, agregar: 'Agregar billetera digital', campos: [
@@ -489,7 +490,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
         { id: 'id', tipo: 'texto', oculto: true, max: 20 }, // README (ronda 166): id fijo del regalo
       ] },
       // Sin el botón de datos bancarios, la lista simbólica igual los necesita (se muestran al tocar «Regalar»)
-      { ...CAMPO_CUENTAS, etiqueta: 'Datos para la transferencia', etiquetaFalta: 'Lista de regalos: al menos un dato bancario', ayuda: 'Se muestran al tocar «Regalar». Son los mismos del botón «Ver datos».', si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
+      { ...CAMPO_CUENTAS, etiqueta: 'Datos para la transferencia', etiquetaFalta: 'Lista de regalos: al menos un dato bancario o una billetera digital', ayuda: 'Se muestran al tocar «Regalar». Son los mismos del botón «Ver datos».', si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
       { ...CAMPO_BILLETERAS, si: [...SI_SIMBOLICA, { campo: 'regalos.cuentasOn', no: true }] },
       { id: 'regalos.uso', tipo: 'opciones', etiqueta: '¿Cuántas veces se puede regalar cada uno?', defecto: 'multiple', si: SI_SIMBOLICA, valores: [
         { v: 'multiple', etiqueta: 'Varias veces' }, { v: 'unico', etiqueta: 'Una sola vez (después dice «Regalado»)' },
