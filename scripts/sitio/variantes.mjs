@@ -84,6 +84,12 @@ const T_ES = {
   costo: 'coste', costos: 'costes', 'suene a ustedes': 'suene a vosotros', 'son ustedes': 'sois vosotros', video: 'vídeo', videos: 'vídeos', 'solo ustedes las vean': 'solo vosotros las veáis',
   // README (ronda 44): en España, el subtítulo de precios a la pareja (vosotros)
   'pruébala gratis, mírala terminada y paga solo cuando decidas publicarla': 'Probadla gratis, miradla terminada y pagad solo cuando decidáis publicarla',
+  // README (ronda 172): en el panel, lo que se le dice a la pareja en plural (ustedes → vosotros)
+  'ustedes sí pueden verla siempre': 'vosotros sí podéis verla siempre', 'y ustedes las tienen todas': 'y vosotros las tenéis todas',
+  'los de ustedes': 'los vuestros', 'si lo desactivan, solo ustedes ven el álbum': 'si lo desactiváis, solo vosotros veis el álbum',
+  'el álbum oficial de su boda: las fotos que ustedes elijan': 'el álbum oficial de vuestra boda: las fotos que vosotros elijáis',
+  'sus invitados lo ven con un diseño especial': 'vuestros invitados lo ven con un diseño especial', 'les ayudamos a terminarla': 'os ayudamos a terminarla',
+  'compartirlo con ustedes': 'compartirlo con vosotros', 'cada uno de ustedes': 'cada uno de vosotros',
 };
 const T_CL = { bautismo: 'bautizo', bautismos: 'bautizos', computadora: 'computador', computadoras: 'computadores' };
 // México: «XV años» (como se escribe allá)
