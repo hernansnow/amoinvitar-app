@@ -139,8 +139,40 @@ async function contacto(env, request) {
 // Entrada: devuelve la respuesta del sitio viejo o null (si no hay bucket o no existe la ruta)
 // prefijo: carpeta del bucket para un subdominio (panel.amoinvitar.com → "panel": los paneles viejos de los clientes,
 // que en Hostinger eran la carpeta /panel/ servida en ese subdominio)
+// README (ronda 172): invitaciones viejas que se mudaron al sistema nuevo. La página (y el panel viejo del cliente) llevan al
+// nuevo; los archivos quedan en el bucket sin tocar y se siguen viendo como respaldo en «<ruta>-respaldo» (para reponerla,
+// borrar la línea). sitio: amoinvitar.com (con ?inv=… y el resto de la dirección); panel: panel.amoinvitar.com.
+const MUDADAS = [
+  { prefijo: '', viejo: '/boda/edgar-y-azahara', nuevo: '/azahara-y-edgar', conQuery: true },
+  { prefijo: 'panel', viejo: '/es/boda/romantic/edgar-y-azahara', nuevo: 'https://amoinvitar.com/mi-cuenta' },
+];
+const RESPALDO = '-respaldo';
+function mudada(url, prefijo) {
+  let p = url.pathname; try { p = decodeURIComponent(p); } catch { /* tal cual */ }
+  for (const m of MUDADAS) {
+    if (m.prefijo !== prefijo) continue;
+    if (p === m.viejo || p === `${m.viejo}/` || p === `${m.viejo}/index.html` || p === `${m.viejo}.html`) {
+      const destino = new URL(m.nuevo, url.origin);
+      if (m.conQuery) destino.search = url.search;
+      return { redirigir: Response.redirect(destino.href, 302) };
+    }
+    // Respaldo: la misma ruta con «-respaldo» sirve los archivos viejos (con las rutas relativas iguales, misma profundidad)
+    if (p === `${m.viejo}${RESPALDO}` || p.startsWith(`${m.viejo}${RESPALDO}/`) || p === `${m.viejo}${RESPALDO}.html`) {
+      const u = new URL(url); u.pathname = m.viejo + p.slice(m.viejo.length + RESPALDO.length); return { url: u };
+    }
+  }
+  return null;
+}
+
 export async function servirLegado(request, env, url, { prefijo = '' } = {}) {
   if (!env.LEGADO) return null;
+  const mu = mudada(url, prefijo);
+  if (mu?.redirigir) return mu.redirigir;
+  if (mu?.url) {
+    // Carpeta del respaldo sin barra: con barra (como las demás), así las rutas relativas siguen andando
+    if (!prefijo && url.pathname.endsWith(RESPALDO)) return Response.redirect(new URL(`${url.pathname}/${url.search}`, url.origin).href, 301);
+    url = mu.url;
+  }
   if (prefijo) {
     if (!['GET', 'HEAD'].includes(request.method)) return null;
     const e = await buscar(env, `/${prefijo}${url.pathname}`);
