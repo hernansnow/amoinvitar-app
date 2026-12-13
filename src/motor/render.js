@@ -517,7 +517,7 @@ export function renderizar(html, v, t, { origen = 'https://amoinvitar.com' } = {
   regalosExtra(doc, v, t); // README (ronda 165/166): antes de textos (los botones toman su texto con data-t)
   // README (ronda 172): marcos hexagonales (Black): crecen con el contenido (con la tarjeta del invitado la fecha límite
   // quedaba en la punta de abajo, fuera del marco). El contenido va en la franja ancha del hexágono.
-  if (doc.querySelector('.hexagon2')) doc.body.insertAdjacentHTML('beforeend', `<script>(function(){function f(){document.querySelectorAll('.hexagon2').forEach(function(h){var c=h.firstElementChild;if(!c)return;var n=Math.ceil(c.offsetHeight*1.75);h.style.minHeight=n>750?n+'px':''})}
+  if (doc.querySelector('.hexagon2')) doc.body.insertAdjacentHTML('beforeend', `<script>(function(){function f(){document.querySelectorAll('.hexagon2').forEach(function(h){var c=h.firstElementChild;if(!c)return;var n=Math.ceil(c.offsetHeight*1.55);h.style.minHeight=n>750?n+'px':''})}
 if(window.ResizeObserver)document.querySelectorAll('.hexagon2').forEach(function(h){if(h.firstElementChild)new ResizeObserver(f).observe(h.firstElementChild)});addEventListener('load',f);addEventListener('resize',f);f()})();</script>`);
   cancionesExtra(doc, v, t); // README (ronda 169)
   separadores(doc);
