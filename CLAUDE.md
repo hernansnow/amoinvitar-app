@@ -32,6 +32,7 @@ lo personaliza en el panel y paga al publicar. Ver `README.md` (carpetas y cómo
 - `npm run local` → http://localhost:8787 (base en memoria: se borra al reiniciar; reiniciar después de cambiar `src/`).
   La web nueva se ve sin clave en la compu.
 - Verificar con `node --check` los JS tocados.
+- Al tocar plantillas de modelos: `node scripts/pruebas/marcas-secciones.mjs` (y `prendido-apagado.mjs` con el servidor local; ver el archivo).
 
 ## Convenciones
 - Textos para clientes (panel, web, mails): español neutro (tú/ustedes, celular, computadora).

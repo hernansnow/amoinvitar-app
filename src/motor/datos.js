@@ -456,7 +456,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       // Confirmación y álbum: la foto va tal cual se subió, sin recortar
       rsvp: fotosOn('rsvp') ? fotos.rsvp || '' : '', rsvpEstilo: '',
       // La foto de la historia (la "inicial" de Armonía, Lila, Style…)
-      historia: fotosOn('historia') ? fotos.historia || '' : '',
+      historia: fotosOn('historia') && historiaActiva ? fotos.historia || '' : '', // README (ronda 172): con Historia apagada, sin su foto
       historiaEstilo: modelo.fotoHistoria ? `aspect-ratio:${String(modelo.fotoHistoria).replace(':', '/')};object-fit:cover;object-position:${e.fotos?.historiaPos || '50% 50%'}${zoomCss(e.fotos?.historiaPos, e.fotos?.historiaZoom, modelo.fotoHistoria === '1:1')}` : '',
       // Instagram Wall y Álbum QR: la misma foto (van una u otra)
       album: fotosOn('album') ? fotos.instagram || fotos.album || '' : '', albumEstilo: '',
