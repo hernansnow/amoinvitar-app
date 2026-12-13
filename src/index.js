@@ -264,12 +264,15 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
 // Armar la página cuesta procesador (en el plan gratis de Workers el límite es 10 ms por pedido): la página armada se
 // guarda en la caché de Cloudflare con una clave que sale del diseño y de todos los datos que la arman. Si el cliente
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
+// README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
+// hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
+const VERSION_RENDER = '172-3';
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });
   let clave;
   try {
-    const datos = new TextEncoder().encode(plantilla + '\u0000' + JSON.stringify([vista, extra, origen]));
+    const datos = new TextEncoder().encode(plantilla + '\u0000' + JSON.stringify([VERSION_RENDER, vista, extra, origen]));
     const h = await crypto.subtle.digest('SHA-256', datos);
     clave = new Request(`https://render.amoinvitar.internal/v1/${[...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('')}`);
     const hit = await cache.match(clave);

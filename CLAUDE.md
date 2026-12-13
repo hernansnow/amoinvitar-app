@@ -38,6 +38,8 @@ lo personaliza en el panel y paga al publicar. Ver `README.md` (carpetas y cómo
 - Comentarios en el código: en español, cortos; los cambios pedidos llevan `README (ronda N)`.
 - Mensajes de commit en español, describiendo lo que cambia para el usuario.
 - No escribir claves ni secretos en el repo (van con `npx wrangler secret put …`).
+- Las invitaciones armadas se guardan en la caché de Cloudflare (`renderGuardado` en `src/index.js`): si se cambia cómo se arman
+  (`src/motor/`, `src/componentes/`, textos), subir `VERSION_RENDER`, o las invitaciones que no cambiaron siguen con el armado viejo.
 - Publicar: `npx wrangler deploy` (con `CLOUDFLARE_ACCOUNT_ID`); las migraciones de D1 (`migrations/`) se aplican con
   `npx wrangler d1 migrations apply amoinvitar --remote`. Después, purgar la caché de Cloudflare.
 
