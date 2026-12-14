@@ -689,6 +689,15 @@ async function buscarMesa(env, request, url) {
   const palabras = q.split(/\s+/);
   const coincide = (nombre) => { const p = sinTildes(nombre).split(/[\s-]+/); return palabras.every((w) => p.some((x) => x.startsWith(w))); };
   const resultados = [];
+  // README (ronda 173): sin lista de invitados, se busca entre los confirmados y sus acompañantes
+  if (!lista.length) {
+    for (const i of confirmadosSinLista(await almacen.respuestas(ev.id))) {
+      if (coincide(i.nombre)) resultados.push({ nombre: i.nombre, mesa: i.mesa || '' });
+      for (const a of i.acompanantes) if (coincide(a)) resultados.push({ nombre: a, mesa: i.mesa || '', con: i.nombre });
+      if (resultados.length >= 6) break;
+    }
+    return json({ resultados: resultados.slice(0, 6) }, 200, { 'cache-control': 'no-store' });
+  }
   for (const i of lista) {
     if (coincide(i.nombre)) resultados.push({ nombre: i.nombre, mesa: i.mesa || '' });
     for (const a of acomp.get(i.codigo) || []) if (coincide(a)) resultados.push({ nombre: a, mesa: i.mesa || '', con: i.nombre });
@@ -723,11 +732,33 @@ async function eventoPuerta(env, id, t) {
   if (!ev || !t) return null;
   return igual(t, await tokenPuerta(ev, secretoDe(env))) ? ev : null;
 }
+// README (ronda 173): sin lista de invitados, Mesas, Buscá tu mesa y Recepción usan las confirmaciones: cada «Sí» es un
+// invitado (código r<id de la respuesta>) con sus acompañantes; la mesa y la llegada quedan guardadas en la respuesta.
+const acompDeResp = (d) => (d.acompanantes && !/^no$/i.test(d.acompanantes) ? String(d.acompanantes).split(',').map((x) => x.trim()).filter(Boolean) : []);
+function confirmadosSinLista(respuestas) {
+  const vistos = new Set(), out = [];
+  for (const r of respuestas) {
+    if (r.tipo !== 'rsvp' || r.datos.inv && !String(r.datos.inv).startsWith('inv-')) continue;
+    const k = `${r.datos.nombre}|${r.creado}`;
+    if (vistos.has(k)) continue; vistos.add(k);
+    if (r.datos.asiste !== 'Si') continue;
+    const d = r.datos;
+    const gente = d.asisten ? String(d.asisten).split(',').map((x) => x.trim()).filter(Boolean) : [String(d.nombre || '—')];
+    out.push({ codigo: `r${r.id}`, nombre: String(d.nombre || gente[0] || '—'), acompanantes: [...gente.filter((x) => x !== d.nombre), ...acompDeResp(d)], mesa: d.mesa || '',
+      esperan: personasEsperadas(null, d), llegaron: Number(d.llegaron) || 0, llego: d.llego || '' });
+  }
+  return out;
+}
 async function listaPuerta(env, ev) {
   const almacen = almacenDe(env);
+  const invitados0 = await almacen.invitados(ev.id);
+  if (!invitados0.length && ev.producto !== 'mesas') {
+    return confirmadosSinLista(await almacen.respuestas(ev.id)).map((i) => ({ codigo: i.codigo, nombre: i.nombre, mesa: i.mesa, integrantes: i.acompanantes.join(', '), respondio: 'Si',
+      esperan: i.esperan, posibles: i.esperan, llegaron: i.llegaron, llego: i.llego, sinLista: true }));
+  }
   const ultima = new Map();
   for (const r of await almacen.respuestas(ev.id)) if (r.tipo === 'rsvp' && r.datos.inv && !ultima.has(r.datos.inv)) ultima.set(r.datos.inv, r.datos);
-  return (await almacen.invitados(ev.id)).map((i) => {
+  return invitados0.map((i) => {
     const d = ultima.get(i.codigo);
     return { codigo: i.codigo, nombre: i.nombre, mesa: i.mesa || '', integrantes: i.integrantes || '', respondio: ev.producto === 'mesas' ? 'Si' : d?.asiste || '',
       // README (ronda 172): en el organizador de mesas independiente no hay confirmación: se espera a todos los de la lista
@@ -746,6 +777,13 @@ async function apiPuerta(env, request, url) {
     const b = await request.json().catch(() => ({}));
     const ev = await eventoPuerta(env, b.e, b.t);
     if (!ev) return json({ error: 'Link no válido' }, 403);
+    const n = Math.max(0, Math.min(60, parseInt(b.personas, 10) || 0));
+    // README (ronda 173): sin lista, la llegada se guarda en la confirmación
+    const rc = /^r(\d+)$/.exec(String(b.codigo || ''));
+    if (rc) {
+      const ok = await almacenDe(env).marcarRespuesta(ev.id, rc[1], { llegaron: n || null, llego: n ? new Date().toISOString() : null });
+      return ok ? json({ ok: true }) : json({ error: 'No está en la lista' }, 404);
+    }
     const i = await almacenDe(env).invitado(ev.id, String(b.codigo || ''));
     if (!i) return json({ error: 'No está en la lista' }, 404);
     await almacenDe(env).llegada(ev.id, i.codigo, Math.max(0, Math.min(60, parseInt(b.personas, 10) || 0)));
@@ -1704,6 +1742,13 @@ async function apiPanel(env, request, url, partes) {
     return json({ ok: true, fecha: new Date().toISOString() });
   }
   if (accion === 'puerta') return json({ link: `${origenPublico(env, url)}/puerta/${ev.id}?t=${await tokenPuerta(ev, secretoDe(env))}`, invitados: await listaPuerta(env, ev) });
+  // README (ronda 173): mesa de una confirmación (invitaciones sin lista de invitados)
+  if (accion === 'respuesta-mesa' && request.method === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    const mesa = String(b.mesa ?? '').trim().slice(0, 20);
+    const d = await almacen.marcarRespuesta(ev.id, Number(b.r), { mesa: mesa || null });
+    return d ? json({ ok: true, mesa }) : json({ error: 'No encontrada' }, 404);
+  }
   if (accion === 'respuestas' && request.method === 'DELETE') {
     // Solo se borran las respuestas de prueba (las que mandó el dueño desde "Ver la invitación")
     const rid = Number(url.searchParams.get('r'));

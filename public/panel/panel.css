@@ -1832,3 +1832,5 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 /* README (ronda 173): en las barras del Resumen, botones con borde oscuro */
 .rs-barra .btn.btn-sec { color: var(--texto); border-color: var(--texto); background: transparent; }
 .rs-barra .btn.btn-sec:hover { background: rgba(0,0,0,.05); }
+/* README (ronda 173): «Hoy es el gran día» / «Evento finalizado» dentro del anillo */
+.rs-anillo-num strong.texto, .rs-anillo strong.texto { font-size: 1.15rem; font-style: normal; font-weight: 700; line-height: 1.2; max-width: 7.5em; text-align: center; }

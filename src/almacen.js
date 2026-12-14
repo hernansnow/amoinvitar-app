@@ -78,6 +78,15 @@ export function almacenD1(env) {
       await db.prepare('UPDATE invitados SET llego = ?3, llegaron = ?4 WHERE evento_id = ?1 AND codigo = ?2')
         .bind(id, codigo, personas > 0 ? new Date().toISOString() : null, personas > 0 ? personas : null).run();
     },
+    // README (ronda 173): sin lista de invitados, la mesa y la llegada se guardan en la confirmación misma
+    async marcarRespuesta(id, rid, cambios) {
+      const r = await db.prepare("SELECT datos FROM respuestas WHERE evento_id = ? AND id = ? AND tipo = 'rsvp'").bind(id, Number(rid)).first();
+      if (!r) return null;
+      const datos = { ...JSON.parse(r.datos), ...cambios };
+      for (const k of Object.keys(cambios)) if (cambios[k] == null || cambios[k] === '') delete datos[k];
+      await db.prepare('UPDATE respuestas SET datos = ? WHERE evento_id = ? AND id = ?').bind(JSON.stringify(datos), id, Number(rid)).run();
+      return datos;
+    },
     // Su última respuesta (para mostrársela y que la pueda cambiar)
     async respuestaDe(id, codigo) {
       const r = await db.prepare("SELECT id, datos, creado FROM respuestas WHERE evento_id = ? AND tipo = 'rsvp' AND json_extract(datos, '$.inv') = ? ORDER BY creado DESC LIMIT 1").bind(id, codigo).first();

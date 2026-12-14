@@ -313,12 +313,16 @@ function vistaResumen() {
   const candado = ctx.icono?.('candado', 22) || '🔒';
   // 1. Cuenta regresiva
   const inicio = inicioEvento();
-  const dEv = inicio ? diasHasta(inicio) : null;
-  const pct = dEv == null ? 0 : Math.max(0.03, Math.min(1, 1 - dEv / 365));
+  // README (ronda 173): días de calendario (en la zona del evento); el día del evento, «Hoy es el gran día»; 24 h después, «Evento finalizado»
+  const finalizado = !!inicio && ahora >= inicio.getTime() + DIA;
+  const granDia = !!inicio && !finalizado && (hoyISO() >= diaEvento() || ahora >= inicio.getTime());
+  const dEv = inicio ? Math.max(0, Math.round((Date.parse(diaEvento()) - Date.parse(hoyISO())) / DIA)) : null;
+  const pct = dEv == null ? 0 : granDia || finalizado ? 1 : Math.max(0.03, Math.min(1, 1 - dEv / 365));
   const anillo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rs-anillo-fondo"/><circle cx="60" cy="60" r="52" class="rs-anillo-valor" stroke-dasharray="${(pct * 326.7).toFixed(1)} 326.7" transform="rotate(-90 60 60)"/></svg>`;
   const faltan = caja('rs-faltan', titulo(inicio ? (plural() ? 'Faltan para la boda' : 'Faltan para el evento') : 'Cuenta regresiva'),
-    ctx.el('div', { class: 'rs-anillo', html: anillo }, ctx.el('div', { class: 'rs-anillo-num' },
-      ctx.el('strong', { class: String(dEv ?? '').length > 3 ? 'largo' : '' }, dEv == null ? '—' : String(dEv)), ctx.el('span', {}, dEv == null ? tr('Falta la fecha') : textoDias(dEv)))));
+    ctx.el('div', { class: 'rs-anillo', html: anillo }, ctx.el('div', { class: 'rs-anillo-num' }, granDia || finalizado
+      ? ctx.el('strong', { class: 'texto' }, granDia ? 'Hoy es el gran día' : 'Evento finalizado')
+      : [ctx.el('strong', { class: String(dEv ?? '').length > 3 ? 'largo' : '' }, dEv == null ? '—' : String(dEv)), ctx.el('span', {}, dEv == null ? tr('Falta la fecha') : textoDias(dEv))])));
   // 2. Cierre de la lista (sin fecha límite: el día del evento) o, con aforo, los lugares que quedan
   const aforo = Number(ctx.datos.rsvp?.aforo);
   let cierreCaja;
@@ -332,7 +336,9 @@ function vistaResumen() {
     cierreCaja = caja('rs-cierre', titulo('Cierre de la lista'),
       ctx.el('div', { class: `rs-grande${cerrada ? ' cerrada' : ''}` }, ctx.el('strong', {}, !fin ? '—' : cerrada ? tr('Cerrada') : String(diasHasta(fin))),
         fin && !cerrada ? ctx.el('span', {}, textoDias(diasHasta(fin))) : null, ctx.el('small', {}, cierre() ? fechaTexto(cierre()) : tr('el día del evento'))),
-      ir('Enviar invitación', 'enviar'));
+      // README (ronda 173): cerrada, «Cambiar fecha» lleva a Editar → Confirmación (desactivado si el evento ya empezó)
+      cerrada ? ctx.el('button', { type: 'button', class: 'btn btn-sec btn-chico', disabled: !!inicio && ahora >= inicio.getTime(), onclick: () => ctx.irAPaso?.('rsvp') }, ...conIcono('Cambiar fecha', 'respuestas'))
+        : ir('Enviar invitación', 'enviar'));
   }
   // 3. Conteo (sin lista: el total ocupa todo el ancho y debajo asisten / no asisten)
   const n = (num, t, cl) => ctx.el('div', { class: `rs-n ${cl}` }, ctx.el('strong', {}, String(num)), ctx.el('span', {}, t));
@@ -364,8 +370,8 @@ function vistaResumen() {
     ir(bloq ? 'Ver' : 'Administrar', id, 'btn btn-sec btn-chico'));
   const dato = (t, num) => ctx.el('div', { class: 'rs-dato' }, ctx.el('span', {}, t), ctx.el('strong', {}, String(num)));
   const bloqMesas = bloqueo('mesas') && !bloqueo('mesas').apagada ? bloqueo('mesas').nivel : null;
-  const sinMesa = st.lista.filter((i) => !String(i.mesa || '').trim() && !st.noVan.some((x) => x.datos.inv === i.codigo)).length;
-  const mesas = chica('rs-mesas', 'Organizador de mesas', conLista() ? dato('Invitados sin mesa', sinMesa) : ctx.el('p', { class: 'ayuda' }, 'Se arma con la lista de invitados.'), 'mesas', bloqMesas);
+  // README (ronda 173): cuenta personas (invitado, acompañantes y niños), con o sin lista
+  const mesas = chica('rs-mesas', 'Organizador de mesas', dato('Invitados sin mesa', personasSinMesa()), 'mesas', bloqMesas);
   const bloqAlbum = !alcanza('deluxe') && !ctx.S.empresa?.duo ? 'deluxe' : null;
   const album = chica('rs-album', 'Álbum QR', albumActivo() && albumPropio() ? ctx.el('p', { class: 'ayuda' }, 'Con un álbum propio.') : dato('Fotos', '…'), 'album', bloqAlbum);
   if (!bloqAlbum && !(albumActivo() && albumPropio())) {
@@ -374,8 +380,8 @@ function vistaResumen() {
       .catch(() => { if (lugar) lugar.textContent = '—'; });
   }
   const bloqLleg = bloqueo('llegadas') && !bloqueo('llegadas').apagada ? bloqueo('llegadas').nivel : null;
-  const llegaron = st.lista.reduce((s, i) => s + (Number(i.llegaron) || 0), 0);
-  const esperados = c.asisten || c.invitados || 0;
+  const llegaron = conLista() ? st.lista.reduce((s, i) => s + (Number(i.llegaron) || 0), 0) : st.van.reduce((s, x) => s + (Number(x.datos.llegaron) || 0), 0);
+  const esperados = (c.asisten + (c.ninos || 0)) || c.invitados || 0; // README (ronda 173): los niños también se esperan (como en la recepción)
   const recepcion = chica('rs-recepcion', 'Recepción', ctx.el('div', { class: 'rs-dos' }, dato('Llegaron', llegaron), dato('Faltan', Math.max(0, esperados - llegaron))), 'llegadas', bloqLleg);
   return [
     ...(aG ? [aG] : []),
@@ -824,9 +830,20 @@ function vistaRegalos() {
 }
 
 // Mesas: los invitados de la lista con su número de mesa; croquis con un asiento por persona
-function vistaMesas() {
+// README (ronda 173): quiénes ocupan lugar en las mesas. Con lista: los invitados (los que no respondieron, como posibles);
+// sin lista: cada confirmación es un «invitado» con sus acompañantes (y niños), y su mesa se guarda en la respuesta.
+function datosMesas() {
   const st = estadisticas();
-  if (!st.lista.length) return [tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, 'Con la lista de invitados (y la mesa de cada uno) aquí se arma la distribución de las mesas y un croquis para ver e imprimir.'))];
+  // Lugares de una confirmación: los nombres que vinieron y, si dijo más personas (o niños) que nombres, «Nombre +1»…
+  const lugaresDe = (d) => {
+    const g = genteDe(d), total = cuantos(d) + ninosDe(d), base = String(g[0] || d.nombre || '—').split(' ')[0];
+    return [...g, ...Array.from({ length: Math.max(0, total - g.length) }, (_, k) => `${base} +${k + 1}`)];
+  };
+  if (!conLista()) {
+    const lista = st.van.map((x) => ({ codigo: `r${x.id}`, nombre: x.datos.nombre || '—', mesa: x.datos.mesa || '', resp: x }));
+    return { st, lista, sinLista: true, estadoDe: () => 'si', personasDe: (i) => lugaresDe(i.resp.datos),
+      cambiar: async (i, mesa) => { await ctx.api('/respuesta-mesa', { method: 'POST', body: JSON.stringify({ r: i.resp.id, mesa }) }); i.mesa = mesa; i.resp.datos.mesa = mesa; } };
+  }
   const respuestaDe = new Map(st.filas.map((x) => [x.datos.inv, x.datos]));
   // README (ronda 78): como en las apps de organización: los que no van salen de las mesas; los que no respondieron
   // cuentan como posibles hasta la fecha límite (o el día del evento, si no hay o es ese día) y después quedan en rojo
@@ -834,19 +851,28 @@ function vistaMesas() {
   const personasDe = (i) => {
     const d = respuestaDe.get(i.codigo), e = estadoDe(i);
     if (e === 'no' || e === 'vencido') return [];
-    if (e === 'si') return genteDe(d);
+    if (e === 'si') return lugaresDe(d);
     const base = separar(i.integrantes).length ? separar(i.integrantes) : [i.nombre];
     return [...base, ...Array.from({ length: Number(i.pases) || 0 }, (_, k) => `${base[0]} +${k + 1}`)].map((n) => `${n}\u200b`); // marca: posible
   };
-  const noVan = st.lista.filter((i) => estadoDe(i) === 'no');
+  return { st, lista: st.lista, sinLista: false, estadoDe, personasDe, cambiar: async (i, mesa) => { i.mesa = mesa; await ctx.guardarInvitados(); } };
+}
+// Personas que todavía no tienen mesa (Resumen)
+const personasSinMesa = () => { const m = datosMesas(); return m.lista.filter((i) => !String(i.mesa || '').trim()).reduce((n, i) => n + m.personasDe(i).length, 0); };
+function vistaMesas() {
+  const md = datosMesas();
+  const { st, estadoDe, personasDe } = md;
+  if (!md.lista.length) return [tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, md.sinLista
+    ? 'Cuando lleguen las confirmaciones, aquí se arman las mesas con los confirmados y sus acompañantes, con un croquis para ver e imprimir.'
+    : 'Con la lista de invitados (y la mesa de cada uno) aquí se arma la distribución de las mesas y un croquis para ver e imprimir.'))];
+  const noVan = md.lista.filter((i) => estadoDe(i) === 'no');
   const asientos = Number(admin().asientos) || 10;
   const mesas = new Map();
-  for (const i of st.lista.filter((x) => estadoDe(x) !== 'no')) { const k = String(i.mesa || '').trim() || 'Sin mesa'; if (!mesas.has(k)) mesas.set(k, []); mesas.get(k).push(i); }
+  for (const i of md.lista.filter((x) => estadoDe(x) !== 'no')) { const k = String(i.mesa || '').trim() || 'Sin mesa'; if (!mesas.has(k)) mesas.set(k, []); mesas.get(k).push(i); }
   const claves = [...mesas.keys()].sort((a, b) => (a === 'Sin mesa') - (b === 'Sin mesa') || a.localeCompare(b, 'es', { numeric: true }));
   const cambiarMesa = async (i, mesa) => {
     if (String(i.mesa || '') === String(mesa || '')) return;
-    i.mesa = mesa;
-    try { await ctx.guardarInvitados(); } catch (e) { ctx.aviso(e.message, true); }
+    try { await md.cambiar(i, mesa); } catch (e) { ctx.aviso(e.message, true); }
     ctx.redibujar();
   };
   const listado = ctx.el('div', { class: 'ad-mesas' }, claves.map((k) => {
@@ -870,7 +896,7 @@ function vistaMesas() {
     const ms = claves.filter((k) => k !== 'Sin mesa');
     const cols = Math.min(porFila, Math.max(1, ms.length)), R = 70, celda = 260;
     const filas = Math.ceil(ms.length / cols);
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols * celda} ${filas * celda}" font-family="Jost, system-ui, sans-serif">`;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 0 ${cols * celda + 120} ${filas * celda}" font-family="Jost, system-ui, sans-serif">`;
     ms.forEach((k, n) => {
       const cx = (n % cols) * celda + celda / 2, cy = Math.floor(n / cols) * celda + celda / 2;
       const gente = mesas.get(k).flatMap(personasDe);
@@ -899,11 +925,13 @@ function vistaMesas() {
       ctx.el('label', { class: 'ad-check' }, busca, ' Activar la página "Buscá tu mesa"'),
       admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Buscá tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico'))
         : ctx.el('p', { class: 'ayuda' }, 'Apagada: nadie puede buscar en la lista.')),
-    tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, 'Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número. Se guarda en la lista de invitados. Cuentan el invitado y sus acompañantes confirmados.'),
-      ctx.el('p', { class: 'ayuda' }, vencioPlazo()
+    tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, md.sinLista
+      ? 'Sin lista de invitados, las mesas se arman con los que confirmaron: cada uno con sus acompañantes y niños. Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número.'
+      : 'Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número. Se guarda en la lista de invitados. Cuentan el invitado y sus acompañantes confirmados.'),
+      md.sinLista ? null : ctx.el('p', { class: 'ayuda' }, vencioPlazo()
         ? 'Ya pasó la fecha límite para confirmar: los que no respondieron quedan en rojo y no cuentan. Conviene quitarlos o reorganizar esas mesas.'
         : tr('Los que todavía no respondieron cuentan como posibles (con sus pases) hasta {plazo}; después quedan en rojo y dejan de contar. Los que avisaron que no van salen de las mesas.', { plazo: plazoTexto() })),
-      ctx.el('div', { class: 'ad-botones' }, ctx.el('label', { class: 'ad-asientos' }, 'Asientos por mesa ', cant), boton('Editar lista de invitados', editarLista, 'btn btn-sec btn-chico')), listado,
+      ctx.el('div', { class: 'ad-botones' }, ctx.el('label', { class: 'ad-asientos' }, 'Asientos por mesa ', cant), md.sinLista ? null : boton('Editar lista de invitados', editarLista, 'btn btn-sec btn-chico')), listado,
       noVan.length ? ctx.el('details', { class: 'ad-no-van' }, ctx.el('summary', {}, `${tr('No asisten')} (${noVan.length})`),
         ctx.el('p', { class: 'ayuda' }, 'Avisaron que no van: ya no ocupan lugar en las mesas.'),
         ctx.el('ul', {}, noVan.map((i) => ctx.el('li', {}, i.nombre, i.mesa ? ctx.el('small', {}, ` · ${tr('tenía mesa {n}', { n: i.mesa })}`) : null)))) : null),
@@ -1010,8 +1038,8 @@ function vistaAlbum() {
 // La persona que recibe usa el link de la puerta (sin acceso al panel); aquí se ve en vivo.
 let relojLlegadas = null;
 function vistaLlegadas() {
-  if (!conLista()) return [tarjeta('Recepción', ctx.el('p', { class: 'ayuda' }, 'Con la lista de invitados, el día del evento se registra quién llega: escaneando el QR de cada invitado o buscándolo por nombre.'),
-    ctx.el('div', { class: 'ad-botones' }, boton('Editar lista de invitados', editarLista, 'btn btn-sec btn-chico')))];
+  // README (ronda 173): sin lista de invitados, la recepción se arma con los confirmados (se buscan por nombre)
+  const sinLista = !conLista();
   const activo = ctx.el('input', { type: 'checkbox', checked: !!admin().checkin });
   activo.addEventListener('change', async () => { await guardarAdmin({ checkin: activo.checked }); ctx.redibujar(); });
   const cifras = ctx.el('div', { class: 'ad-numeros' });
@@ -1038,11 +1066,13 @@ function vistaLlegadas() {
   clearInterval(relojLlegadas);
   relojLlegadas = setInterval(() => { if (!document.body.contains(lista)) { clearInterval(relojLlegadas); return; } if (!document.hidden) cargar(); }, 15000);
   return [
-    tarjeta('Pase de entrada',
+    sinLista ? null : tarjeta('Pase de entrada',
       ctx.el('p', { class: 'ayuda' }, 'Activado, cada invitado que confirmó ve el botón "Mi pase de entrada" en su invitación: un QR para mostrar en la puerta. También sirve el QR de su link personal.'),
       ctx.el('label', { class: 'ad-check' }, activo, ' Mostrar el pase de entrada a los invitados')),
     tarjeta('Recepción en la puerta',
-      ctx.el('p', { class: 'ayuda' }, 'Quien recibe a los invitados abre este link en su celular: escanea el QR (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
+      ctx.el('p', { class: 'ayuda' }, sinLista
+        ? 'Quien recibe a los invitados abre este link en su celular: busca a cada uno por su nombre (o el de quien lo acompaña) y marca la llegada. Sin lista de invitados, se usan los que confirmaron con sus acompañantes. Pueden usarlo varias personas a la vez.'
+        : 'Quien recibe a los invitados abre este link en su celular: escanea el QR (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
       acciones, cifras, ctx.el('h3', { class: 'ad-subtitulo' }, 'En vivo'), lista),
   ];
 }

@@ -2564,5 +2564,11 @@
  "2567": "{n} pass non utilisés",
  "2568": "1 pass non utilisé",
  "2569": "{n} pass non utilisés",
- "2570": "Pass non utilisés"
+ "2570": "Pass non utilisés",
+ "2571": "C’est le grand jour",
+ "2572": "Événement terminé",
+ "2573": "Changer la date",
+ "2574": "Quand les réponses arrivent, les tables se composent ici avec les invités confirmés et leurs accompagnants, avec un plan à voir et à imprimer.",
+ "2575": "Sans liste d’invités, les tables se composent avec ceux qui ont confirmé : chacun avec ses accompagnants et enfants. Pour changer quelqu’un de table : faites-le glisser (⠿) vers une autre table ou tapez le numéro.",
+ "2576": "La personne qui accueille les invités ouvre ce lien sur son téléphone : elle cherche chacun par son nom (ou celui de son accompagnant) et marque l’arrivée. Sans liste d’invités, on utilise ceux qui ont confirmé avec leurs accompagnants. Plusieurs personnes peuvent l’utiliser en même temps."
 }
