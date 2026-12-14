@@ -99,3 +99,6 @@
 .rp-copiar { flex: none; border: 1px solid rgba(0, 0, 0, .2); background: #fff; color: #222; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
 .rp-entendido { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 0; font-weight: 600; cursor: pointer; color: #222; }
 .rp-entendido input { width: 20px; height: 20px; accent-color: #222; cursor: pointer; }
+/* README (ronda 173): pase de entrada sin lista (link) */
+a.rp-opcion.rp-pase-libre { display: block; text-decoration: none; margin: 0 0 12px; }
+.rp-listo a.rp-opcion.rp-pase-libre { margin: 12px 0 0; }

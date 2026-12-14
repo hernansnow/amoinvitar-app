@@ -29,7 +29,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function reiniciar() {
     r = vacio(); paso = 0;
     if (invitado && invitado.respuesta) resumen(); else dibujar();
+    // README (ronda 173): sin lista, el pase de quien ya confirmó desde este celular queda a mano arriba del formulario
+    var pl = !invitado && paseLibre();
+    if (pl) form.prepend(botonPaseLibre(pl.url, pl.nombre));
     tarjeta();
+  }
+  // README (ronda 173): pase de entrada sin lista de invitados: un link con su QR que da el servidor al confirmar
+  function claveEvento() { return 'ai-pase-' + ((window.INVITACION_CONFIG && window.INVITACION_CONFIG.event_id) || ''); }
+  function paseLibre() { try { return JSON.parse(localStorage.getItem(claveEvento()) || 'null'); } catch (e) { return null; } }
+  function botonPaseLibre(url, nombre) {
+    return h('a', { class: 'rp-opcion rp-pase-libre', href: url, target: '_blank', rel: 'noopener' }, '🎟️ ' + t('textPase', 'Mi pase de entrada') + (nombre ? ' · ' + nombre : ''));
   }
   // README (ronda 78): si ya respondió, el botón dice «Cambiar mi respuesta»; si confirmó y el anfitrión activó el pase,
   // la tarjeta del invitado (nombre, pases, mesa) pasa a ser su pase: al tocarla se abre el QR
@@ -361,11 +370,12 @@ document.addEventListener('DOMContentLoaded', function () {
     fd.set('labels', JSON.stringify(labels));
     if (r.asiste === 'Si' && r.cancion) { fd.set('cancion_titulo', r.cancion.titulo); fd.set('cancion_artista', r.cancion.artista); fd.set('cancion_tapa', r.cancion.tapa || ''); }
     btn.disabled = true; var original = btn.textContent; btn.textContent = t('textEnviando', 'Enviando…');
-    var listo = function (prueba) {
+    var listo = function (prueba, paseUrl) {
       if (invitado && invitado.codigo && !prueba) { invitado.respuesta = Object.assign({ creado: new Date().toISOString() }, datos); tarjeta(); }
       form.replaceChildren(h('div', { class: 'rp-listo' }, [h('p', { class: 'rp-listo-icono', 'aria-hidden': 'true' }, r.asiste === 'Si' ? '🎉' : '💌'),
         h('p', {}, r.asiste === 'Si' ? t('msgOk') : t('msgNoAsiste')), prueba ? h('p', { class: 'rp-ayuda' }, t('msgPrueba', 'Vista previa: esta respuesta no se guarda.')) : null,
-        r.asiste === 'Si' && invitado && invitado.pase && !prueba ? h('button', { type: 'button', class: 'rp-opcion', onclick: mostrarPase }, '🎟️ ' + t('textPase', 'Mi pase de entrada')) : null]));
+        r.asiste === 'Si' && invitado && invitado.pase && !prueba ? h('button', { type: 'button', class: 'rp-opcion', onclick: mostrarPase }, '🎟️ ' + t('textPase', 'Mi pase de entrada')) : null,
+        paseUrl ? botonPaseLibre(paseUrl) : null, paseUrl ? h('p', { class: 'rp-ayuda' }, t('textPaseAyuda')) : null]));
     };
     // Vista previa del panel: se puede recorrer entero, pero no se manda
     if (window.INVITACION_CONFIG && window.INVITACION_CONFIG.prueba) { listo(true); return; }
@@ -375,7 +385,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (res.result !== 'ok') throw Object.assign(new Error('rsvp'), { lleno: !!res.lleno, acceso: !!res.acceso, respondio: true });
       // Para atar después la canción que sugiera a su nombre (sin link personal)
       try { localStorage.setItem('ai-nombre-' + fd.get('event_id'), datos.nombre || ''); } catch (e) { /* sin almacenamiento */ }
-      listo(!!res.prueba);
+      if (res.pase) { try { localStorage.setItem(claveEvento(), JSON.stringify({ url: res.pase, nombre: datos.nombre || '' })); } catch (e) { /* sin almacenamiento */ } }
+      listo(!!res.prueba, res.pase);
     }).catch(function (err) {
       btn.disabled = false; btn.textContent = original;
       error(err.lleno ? t('msgLleno') : err.acceso ? t('msgAcceso', t('msgError')) : err.respondio ? t('msgRespuestaInvalida', t('msgError')) : t('msgError'));

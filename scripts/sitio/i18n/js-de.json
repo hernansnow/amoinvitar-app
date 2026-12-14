@@ -2570,5 +2570,10 @@
  "2573": "Datum ändern",
  "2574": "Sobald die Zusagen eintreffen, werden hier die Tische mit den bestätigten Gästen und ihren Begleitungen erstellt, mit einem Tischplan zum Ansehen und Drucken.",
  "2575": "Ohne Gästeliste werden die Tische mit den Zusagen erstellt: jede Person mit ihren Begleitungen und Kindern. Um jemanden umzusetzen: an einen anderen Tisch ziehen (⠿) oder die Nummer eingeben.",
- "2576": "Wer die Gäste empfängt, öffnet diesen Link auf dem Handy: sucht jede Person nach Namen (oder dem der Begleitung) und markiert die Ankunft. Ohne Gästeliste werden die Zusagen mit ihren Begleitungen verwendet. Mehrere Personen können ihn gleichzeitig nutzen."
+ "2576": "Wer die Gäste empfängt, öffnet diesen Link auf dem Handy: sucht jede Person nach Namen (oder dem der Begleitung) und markiert die Ankunft. Ohne Gästeliste werden die Zusagen mit ihren Begleitungen verwendet. Mehrere Personen können ihn gleichzeitig nutzen.",
+ "2577": "Nicht in der Gästezahl enthalten",
+ "2578": "Ohne Gästeliste werden die Tische mit den Zusagen erstellt: jede Person mit ihren Begleitungen. Um jemanden umzusetzen: an einen anderen Tisch ziehen (⠿) oder die Nummer eingeben.",
+ "2579": "Pass kopieren",
+ "2580": "Aktiviert erhält jede Person, die zusagt, ihren Einlasspass: einen Link mit QR-Code für den Eingang (bleibt auf dem Handy gespeichert, im Zusage-Button). Nur für Zusagen, die bei aktiviertem Pass eingehen.",
+ "2581": "Wer die Gäste empfängt, öffnet diesen Link auf dem Handy: scannt den QR-Code des Einlasspasses (oder sucht nach Namen, auch nach Begleitungen) und markiert die Ankunft. Ohne Gästeliste werden die Zusagen mit ihren Begleitungen verwendet. Mehrere Personen können ihn gleichzeitig nutzen."
 }

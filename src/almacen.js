@@ -93,7 +93,12 @@ export function almacenD1(env) {
       return r ? { ...JSON.parse(r.datos), creado: r.creado } : null;
     },
     async guardarRespuesta(id, tipo, datos) {
-      await db.prepare('INSERT INTO respuestas (evento_id, tipo, datos, creado) VALUES (?, ?, ?, ?)').bind(id, tipo, JSON.stringify(datos), new Date().toISOString()).run();
+      const r = await db.prepare('INSERT INTO respuestas (evento_id, tipo, datos, creado) VALUES (?, ?, ?, ?)').bind(id, tipo, JSON.stringify(datos), new Date().toISOString()).run();
+      return r?.meta?.last_row_id ?? null; // README (ronda 173): para el pase de entrada sin lista
+    },
+    async respuesta(id, rid) {
+      const r = await db.prepare('SELECT id, tipo, datos, creado FROM respuestas WHERE evento_id = ? AND id = ?').bind(id, Number(rid)).first();
+      return r ? { ...r, datos: JSON.parse(r.datos) } : null;
     },
     async respuestas(id) {
       const { results } = await db.prepare('SELECT id, tipo, datos, creado FROM respuestas WHERE evento_id = ? ORDER BY creado DESC').bind(id).all();

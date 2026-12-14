@@ -29,13 +29,13 @@ import { eventoDemo } from './datos/demos.js';
 import { almacenD1 } from './almacen.js';
 import { linkCorto, rutaInv, propuestas, reservado } from './lib/links.js'; // README (ronda 161)
 import { complementos as complementosElegidos, normalizarRegalos } from './panel/esquemas.js'; // README (ronda 164 y 166)
-import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta } from './acceso.js';
+import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta, firmaPase } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
 import { bienvenida as bienvenidaGenerica } from './componentes/bloques.js'; // README (ronda 94)
 import { pagarHTML } from './componentes/pagar.js'; // README (ronda 95)
 import { estiloNombres, esMedida, conCorazon } from './lib/estilo-nombres.js'; // README (ronda 95)
-import { mesaHTML } from './componentes/mesa.js';
+import { mesaHTML, paseHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
 import { rutasMesas } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
@@ -266,7 +266,7 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
 // README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
 // hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
-const VERSION_RENDER = '172-4';
+const VERSION_RENDER = '173-1';
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });
@@ -602,12 +602,17 @@ async function rsvp(env, request) {
   // README (ronda 169): la canción elegida en la confirmación queda con las de «Sugerir canciones» (y suma su voto)
   const cTit = String(f.get('cancion_titulo') || '').slice(0, 120);
   if (accion === 'rsvp') { for (const k of ['cancion_titulo', 'cancion_artista', 'cancion_tapa']) delete datos[k]; }
-  await almacen.guardarRespuesta(eventoId, accion, datos);
+  const rid = await almacen.guardarRespuesta(eventoId, accion, datos);
+  // README (ronda 173): sin lista de invitados y con el pase activado, quien confirma recibe su pase de entrada (link con QR)
+  let pase = null;
+  if (accion === 'rsvp' && rid && datos.asiste === 'Si' && !ver.codigo && !datos.prueba && !usaLista(ev.datos) && ev.datos.admin?.checkin) {
+    pase = `${origenPublico(env, new URL(request.url))}/mesa/${ev.id}/pase/r${rid}.${await firmaPase(ev.id, rid, secretoDe(env))}`;
+  }
   if (accion === 'rsvp' && cTit && conBuscador(ev.id, ev.datos)) {
     await cancionesApi.guardarCancion(env, ev, { titulo: cTit, artista: f.get('cancion_artista'), tapa: f.get('cancion_tapa'), nombre: datos.nombre, inv: ver.codigo, votante: ver.codigo || `rsvp-${String(datos.inv || '').slice(0, 30)}`, prueba: !!datos.prueba }).catch((e) => console.error('[cancion rsvp]', e));
   }
   if (accion === 'rsvp' && !datos.prueba && ev.datos.admin?.avisoRespuestas === 'cada') await avisoRespuesta(env, ev, datos).catch((e) => console.error('[aviso rsvp]', e));
-  return json({ result: 'ok' });
+  return json({ result: 'ok', ...(pase ? { pase } : {}) });
 }
 
 async function invitadosCSV(env, request, url) {
@@ -670,6 +675,22 @@ async function paginaMesa(env, url, id, request) {
   return html(mesaHTML({ t, id: ev.id, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, activa: !!(await eventoConMesas(env, id)), nombresEstilo: neM, marca: await marcaEfectiva(env, empresa), selector: selectorIdioma(corto) }), 200,
     { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
 }
+// README (ronda 173): pase de entrada de quien confirmó sin lista de invitados. El QR es este mismo link; la recepción lo lee
+// y encuentra la confirmación (r<id>). La firma evita que se puedan ver los pases de otros cambiando el número.
+async function paginaPase(env, url, id, codigo, request) {
+  const m = /^r(\d+)\.([A-Za-z0-9]+)$/.exec(codigo || '');
+  const ev = m && await almacenDe(env).evento(id);
+  const nada = () => html('<p style="font-family:sans-serif;text-align:center;padding:40px">Pase no válido.</p>', 404);
+  if (!ev || m[2] !== await firmaPase(ev.id, m[1], secretoDe(env))) return nada();
+  const r = await almacenDe(env).respuesta(ev.id, m[1]);
+  if (!r || r.tipo !== 'rsvp' || r.datos.asiste !== 'Si') return nada();
+  const vi = variante(ev.datos.variante), { variante: v, corto } = idiomaPagina(request, url, vi);
+  const t = traductor(ev.tipo, v, v === vi ? ev.datos.textos : {});
+  const neM = await nombresEstiloDe(env, ev, url);
+  const d = r.datos, gente = d.asisten ? String(d.asisten).split(',').map((x) => x.trim()).filter(Boolean) : [d.nombre, ...acompDeResp(d)].filter(Boolean);
+  return html(paseHTML({ t, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, nombresEstilo: neM,
+    invitado: String(d.nombre || ''), gente, mesa: d.mesa || '', link: url.origin + url.pathname, selector: selectorIdioma(corto) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
+}
 async function buscarMesa(env, request, url) {
   const ev = await eventoConMesas(env, url.searchParams.get('e'));
   const q = sinTildes(url.searchParams.get('q')).trim();
@@ -716,9 +737,10 @@ const sinNum = (x) => (/^\d+$/.test(String(x ?? '').trim()) ? Number(x) : 0);
 function personasEsperadas(i, d) {
   if (d?.asiste === 'No') return 0;
   if (d?.asiste === 'Si') {
-    if (/^\d+$/.test(String(d.personas || ''))) return Number(d.personas) + sinNum(d.ninos);
+    // README (ronda 173): los niños no se suman (van con menú y mesa aparte)
+    if (/^\d+$/.test(String(d.personas || ''))) return Number(d.personas);
     const acomp = d.acompanantes && !/^no$/i.test(d.acompanantes) ? String(d.acompanantes).split(',').filter((x) => x.trim()).length : 0;
-    return 1 + acomp + sinNum(d.ninos);
+    return 1 + acomp;
   }
   // README (ronda 78): sin responder no se espera a nadie (se cuentan aparte como posibles)
   return 0;
@@ -1741,7 +1763,12 @@ async function apiPanel(env, request, url, partes) {
     for (const c of codigos) await almacen.marcarEnvio(ev.id, c, b.tipo);
     return json({ ok: true, fecha: new Date().toISOString() });
   }
-  if (accion === 'puerta') return json({ link: `${origenPublico(env, url)}/puerta/${ev.id}?t=${await tokenPuerta(ev, secretoDe(env))}`, invitados: await listaPuerta(env, ev) });
+  if (accion === 'puerta') {
+    const invs = await listaPuerta(env, ev), origen = origenPublico(env, url);
+    // README (ronda 173): sin lista, el panel tiene el link del pase de cada confirmado (para mandárselo a quien confirmó antes)
+    for (const i of invs) if (i.sinLista) i.pase = `${origen}/mesa/${ev.id}/pase/${i.codigo}.${await firmaPase(ev.id, i.codigo.slice(1), secretoDe(env))}`;
+    return json({ link: `${origen}/puerta/${ev.id}?t=${await tokenPuerta(ev, secretoDe(env))}`, invitados: invs });
+  }
   // README (ronda 173): mesa de una confirmación (invitaciones sin lista de invitados)
   if (accion === 'respuesta-mesa' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
@@ -2304,6 +2331,7 @@ export default {
       if ((p0 === 'mi-cuenta' || p0 === 'entrar') && partes.length === 1 && M === 'GET') return await conPais(await env.ASSETS.fetch(new URL(`/${p0}/`, url.origin)), request, 'data-pais-ip');
       if (p0 === 'empresa' && partes.length === 1 && M === 'GET') return await conPais(await env.ASSETS.fetch(new URL('/empresa/', url.origin)), request);
       if (p0 === 'mesa' && partes.length === 2) return await paginaMesa(env, url, p1, request);
+      if (p0 === 'mesa' && partes.length === 4 && partes[2] === 'pase') return await paginaPase(env, url, p1, partes[3], request); // README (ronda 173)
       if (p0 === 'mesas') { const r = await rutasMesas(env, request, url, partes, mesasCtx(env, url)); if (r) return r; } // README (ronda 172)
       if (p0 === 'puerta' && partes.length === 2) return await paginaPuerta(env, url, p1, request);
       if (p0 === 'vista' && partes.length === 2) return await vistaPrevia(env, url, request, p1);

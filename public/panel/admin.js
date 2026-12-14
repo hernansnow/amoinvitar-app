@@ -381,7 +381,7 @@ function vistaResumen() {
   }
   const bloqLleg = bloqueo('llegadas') && !bloqueo('llegadas').apagada ? bloqueo('llegadas').nivel : null;
   const llegaron = conLista() ? st.lista.reduce((s, i) => s + (Number(i.llegaron) || 0), 0) : st.van.reduce((s, x) => s + (Number(x.datos.llegaron) || 0), 0);
-  const esperados = (c.asisten + (c.ninos || 0)) || c.invitados || 0; // README (ronda 173): los niños también se esperan (como en la recepción)
+  const esperados = c.asisten || c.invitados || 0;
   const recepcion = chica('rs-recepcion', 'Recepción', ctx.el('div', { class: 'rs-dos' }, dato('Llegaron', llegaron), dato('Faltan', Math.max(0, esperados - llegaron))), 'llegadas', bloqLleg);
   return [
     ...(aG ? [aG] : []),
@@ -437,16 +437,19 @@ function conteo(st) {
   }
   return { invitados: st.personas + st.noVan.length, asisten: st.personas, noAsisten: st.noVan.length, sinRespuesta: null, ninos: st.ninos };
 }
+const preguntaNinos = () => ctx.datos.rsvp?.preguntas?.ninos === true && !ctx.datos.rsvp?.adultos;
 const numerosConteo = (st) => {
   const c = conteo(st);
   const sub = (texto, clase) => ctx.el('small', { class: clase }, texto);
   const sinPases = (n, total) => (conLista() && n !== total ? tr('{n} sin contar pases', { n }) : '');
-  return ctx.el('div', { class: `ad-numeros ad-conteo${c.sinRespuesta === null ? ' ad-conteo-3' : ''}` },
+  return ctx.el('div', { class: `ad-numeros ad-conteo${c.sinRespuesta === null ? ' ad-conteo-3' : ''}${preguntaNinos() ? ' con-ninos' : ''}` },
     numero(c.invitados, 'Invitados', 'total', conLista() ? sinPases(c.invitadosSinPases, c.invitados) : 'Respondieron'),
-    numero(c.asisten, '✓ Asisten', 'si', [c.ninos ? `+ ${c.ninos} ${c.ninos === 1 ? 'niño' : 'niños'}` : '', sinPases(c.asistenSinPases, c.asisten) ? sub(sinPases(c.asistenSinPases, c.asisten), 'verde') : ''].filter(Boolean)),
+    numero(c.asisten, '✓ Asisten', 'si', sinPases(c.asistenSinPases, c.asisten) ? sub(sinPases(c.asistenSinPases, c.asisten), 'verde') : ''),
     numero(c.noAsisten, '✗ No asisten', 'no', c.sinUsar ? sub(c.sinUsar === 1 ? tr('Hay 1 pase sin usar') : tr('Hay {n} pases sin usar', { n: c.sinUsar }), 'rojo') : ''),
     c.sinRespuesta !== null ? numero(c.sinRespuesta, '⏳ Sin respuesta', 'pend', c.invitacionesSinRespuesta !== c.sinRespuesta
-      ? (c.invitacionesSinRespuesta === 1 ? tr('1 invitación') : tr('{n} invitaciones', { n: c.invitacionesSinRespuesta })) : '') : null);
+      ? (c.invitacionesSinRespuesta === 1 ? tr('1 invitación') : tr('{n} invitaciones', { n: c.invitacionesSinRespuesta })) : '') : null,
+    // README (ronda 173): los niños van aparte (no suman a los invitados); solo si la confirmación pregunta por niños
+    preguntaNinos() ? numero(c.ninos, 'Niños', 'ninos', 'Aparte del total de invitados') : null);
 };
 const numero = (n, texto, clase = '', sub = '', icono = '') => ctx.el('div', { class: `ad-numero ${clase}` }, ctx.el('strong', {}, String(n)),
   ctx.el('span', {}, icono ? ctx.el('span', { class: 'ad-ico', html: icono }) : null, texto),
@@ -831,12 +834,12 @@ function vistaRegalos() {
 
 // Mesas: los invitados de la lista con su número de mesa; croquis con un asiento por persona
 // README (ronda 173): quiénes ocupan lugar en las mesas. Con lista: los invitados (los que no respondieron, como posibles);
-// sin lista: cada confirmación es un «invitado» con sus acompañantes (y niños), y su mesa se guarda en la respuesta.
+// sin lista: cada confirmación es un «invitado» con sus acompañantes, y su mesa se guarda en la respuesta. Los niños no ocupan lugar.
 function datosMesas() {
   const st = estadisticas();
-  // Lugares de una confirmación: los nombres que vinieron y, si dijo más personas (o niños) que nombres, «Nombre +1»…
+  // Lugares de una confirmación: los nombres que vinieron y, si dijo más personas que nombres, «Nombre +1»…
   const lugaresDe = (d) => {
-    const g = genteDe(d), total = cuantos(d) + ninosDe(d), base = String(g[0] || d.nombre || '—').split(' ')[0];
+    const g = genteDe(d), total = cuantos(d), base = String(g[0] || d.nombre || '—').split(' ')[0]; // README (ronda 173): los niños no (menú y mesa aparte)
     return [...g, ...Array.from({ length: Math.max(0, total - g.length) }, (_, k) => `${base} +${k + 1}`)];
   };
   if (!conLista()) {
@@ -926,7 +929,7 @@ function vistaMesas() {
       admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Buscá tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico'))
         : ctx.el('p', { class: 'ayuda' }, 'Apagada: nadie puede buscar en la lista.')),
     tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, md.sinLista
-      ? 'Sin lista de invitados, las mesas se arman con los que confirmaron: cada uno con sus acompañantes y niños. Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número.'
+      ? 'Sin lista de invitados, las mesas se arman con los que confirmaron: cada uno con sus acompañantes. Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número.'
       : 'Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número. Se guarda en la lista de invitados. Cuentan el invitado y sus acompañantes confirmados.'),
       md.sinLista ? null : ctx.el('p', { class: 'ayuda' }, vencioPlazo()
         ? 'Ya pasó la fecha límite para confirmar: los que no respondieron quedan en rojo y no cuentan. Conviene quitarlos o reorganizar esas mesas.'
@@ -1060,18 +1063,20 @@ function vistaLlegadas() {
     lista.replaceChildren(ctx.el('table', { class: 'ad-tabla' }, ctx.el('tbody', {}, orden.map((i) => ctx.el('tr', { class: i.llegaron ? 'fila-si' : '' },
       ctx.el('td', {}, ctx.el('strong', {}, i.nombre), ctx.el('small', {}, [i.mesa ? tr('Mesa {n}', { n: i.mesa }) : tr('Sin mesa'), i.respondio === 'No' ? tr('avisó que no va') : !i.respondio ? `${tr('sin responder')} · ${(i.posibles || 1) === 1 ? tr('1 persona') : tr('{n} personas', { n: i.posibles })}` : (i.esperan === 1 ? tr('1 persona') : tr('{n} personas', { n: i.esperan }))].join(' · '))),
       ctx.el('td', {}, i.llegaron ? ctx.el('span', { class: 'ad-estado si' }, i.llegaron > 1 ? `${tr('Llegó')} (${i.llegaron})` : 'Llegó') : ctx.el('span', { class: 'ad-estado pend' }, 'Todavía no')),
-      ctx.el('td', {}, i.llego ? fechaHora(i.llego) : ''))))));
+      ctx.el('td', {}, i.llego ? fechaHora(i.llego) : '', i.pase ? boton('Copiar pase', () => copiar(i.pase, 'Link copiado'), 'btn btn-sec btn-chico') : null))))));
   };
   cargar();
   clearInterval(relojLlegadas);
   relojLlegadas = setInterval(() => { if (!document.body.contains(lista)) { clearInterval(relojLlegadas); return; } if (!document.hidden) cargar(); }, 15000);
   return [
-    sinLista ? null : tarjeta('Pase de entrada',
-      ctx.el('p', { class: 'ayuda' }, 'Activado, cada invitado que confirmó ve el botón "Mi pase de entrada" en su invitación: un QR para mostrar en la puerta. También sirve el QR de su link personal.'),
+    tarjeta('Pase de entrada',
+      ctx.el('p', { class: 'ayuda' }, sinLista
+        ? 'Activado, quien confirma su asistencia recibe su pase de entrada: un link con un QR para mostrar en la puerta (queda guardado en su celular, en el botón de confirmar). Solo para las confirmaciones que lleguen con el pase activado.'
+        : 'Activado, cada invitado que confirmó ve el botón "Mi pase de entrada" en su invitación: un QR para mostrar en la puerta. También sirve el QR de su link personal.'),
       ctx.el('label', { class: 'ad-check' }, activo, ' Mostrar el pase de entrada a los invitados')),
     tarjeta('Recepción en la puerta',
       ctx.el('p', { class: 'ayuda' }, sinLista
-        ? 'Quien recibe a los invitados abre este link en su celular: busca a cada uno por su nombre (o el de quien lo acompaña) y marca la llegada. Sin lista de invitados, se usan los que confirmaron con sus acompañantes. Pueden usarlo varias personas a la vez.'
+        ? 'Quien recibe a los invitados abre este link en su celular: escanea el QR del pase de entrada (o busca por nombre, también el de quien acompaña) y marca la llegada. Sin lista de invitados, se usan los que confirmaron con sus acompañantes. Pueden usarlo varias personas a la vez.'
         : 'Quien recibe a los invitados abre este link en su celular: escanea el QR (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
       acciones, cifras, ctx.el('h3', { class: 'ad-subtitulo' }, 'En vivo'), lista),
   ];

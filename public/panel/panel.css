@@ -1834,3 +1834,8 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .rs-barra .btn.btn-sec:hover { background: rgba(0,0,0,.05); }
 /* README (ronda 173): «Hoy es el gran día» / «Evento finalizado» dentro del anillo */
 .rs-anillo-num strong.texto, .rs-anillo strong.texto { font-size: 1.15rem; font-style: normal; font-weight: 700; line-height: 1.2; max-width: 7.5em; text-align: center; }
+/* README (ronda 173): contador de niños aparte en Respuestas */
+.ad-conteo.con-ninos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ad-conteo.ad-conteo-3.con-ninos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ad-numero.ninos strong { color: #6a5acd; }
+@media (max-width: 640px) { .ad-conteo.con-ninos, .ad-conteo.ad-conteo-3.con-ninos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ad-conteo.con-ninos .ad-numero.ninos:nth-child(odd) { grid-column: 1 / -1; } }

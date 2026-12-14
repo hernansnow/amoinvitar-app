@@ -87,3 +87,48 @@ ${activa ? `<script>
 </script>` : ''}
 </body></html>`;
 }
+
+// README (ronda 173): pase de entrada de quien confirmó sin lista de invitados. El QR es el link de esta página: la recepción
+// lo escanea y encuentra la confirmación. Se puede guardar (captura o favorito) y volver a abrir.
+export function paseHTML({ t, nombres, evento = '', lang = 'es', nombresEstilo = null, invitado = '', gente = [], mesa = '', link = '', selector = '' }) {
+  return `<!DOCTYPE html>
+<html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>${esc(t('rsvp.form.pase'))} · ${esc(nombres)}</title>
+<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css">
+${nombresEstilo ? `<link rel="stylesheet" href="${esc(nombresEstilo.css)}">` : ''}
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; padding: 40px 20px; font-family: Jost, system-ui, sans-serif; background: #f6f5f3; color: #212529; text-align: center; }
+  main { max-width: 360px; width: 100%; background: #fff; border-radius: 24px; padding: 28px 22px; box-shadow: 0 6px 30px rgba(0,0,0,.08); align-self: flex-start; }
+  .evento { margin: 0 0 .2rem; font-size: 1rem; font-weight: 700; }
+  .de { margin: 0 0 1rem; font-family: 'Abril Fatface', Georgia, serif; font-size: 1.8rem; line-height: 1.2; overflow-wrap: anywhere; }
+  ${cssNombres('.de', nombresEstilo, 1.8)}
+  h1 { font-size: .95rem; text-transform: uppercase; font-weight: 800; letter-spacing: .1em; margin: 0 0 .8rem; }
+  .quien { font-size: 1.25rem; font-weight: 700; margin: 0; }
+  .gente { margin: .2rem 0 0; font-size: .9rem; opacity: .7; }
+  .mesa { display: inline-block; margin-top: .8rem; padding: 4px 16px; border-radius: 999px; background: #eef4f2; font-weight: 700; }
+  #qr { margin: 1.2rem auto .6rem; width: 220px; height: 220px; }
+  #qr svg { width: 100%; height: 100%; }
+  .ayuda { font-size: .85rem; opacity: .65; margin: 0; }
+</style></head>
+<body>${selector}<main>
+  ${evento ? `<p class="evento">${esc(evento)}</p>` : ''}
+  <p class="de">${esc(nombres)}</p>
+  <h1>🎟️ ${esc(t('rsvp.form.pase'))}</h1>
+  <p class="quien">${esc(invitado)}</p>
+  ${gente.length > 1 ? `<p class="gente">${esc(gente.length)} ${esc(t('rsvp.form.personas'))}: ${esc(gente.join(', '))}</p>` : ''}
+  ${mesa ? `<p class="mesa">${esc(t('mesa.mesa'))} ${esc(mesa)}</p>` : ''}
+  <div id="qr" role="img" aria-label="QR"></div>
+  <p class="ayuda">${esc(t('rsvp.form.paseAyuda'))}</p>
+</main>
+<script src="/comun/js/qrcode.js"></script>
+<script>
+(function () {
+  var q = window.qrcode(0, 'M'); q.addData(${json(link)}); q.make();
+  var n = q.getModuleCount(), d = '';
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + 2) + ',' + (y + 2) + 'h1v1h-1z';
+  document.getElementById('qr').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#111"/></svg>';
+})();
+</script>
+</body></html>`;
+}

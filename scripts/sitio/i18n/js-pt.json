@@ -2570,5 +2570,10 @@
  "2573": "Alterar data",
  "2574": "Quando chegarem as confirmações, aqui se montam as mesas com os confirmados e seus acompanhantes, com um croqui para ver e imprimir.",
  "2575": "Sem lista de convidados, as mesas se montam com quem confirmou: cada um com seus acompanhantes e crianças. Para mudar alguém de mesa: arraste (⠿) para outra mesa ou digite o número.",
- "2576": "Quem recebe os convidados abre este link no celular: procura cada um pelo nome (ou o de quem o acompanha) e marca a chegada. Sem lista de convidados, usam-se os que confirmaram com seus acompanhantes. Várias pessoas podem usá-lo ao mesmo tempo."
+ "2576": "Quem recebe os convidados abre este link no celular: procura cada um pelo nome (ou o de quem o acompanha) e marca a chegada. Sem lista de convidados, usam-se os que confirmaram com seus acompanhantes. Várias pessoas podem usá-lo ao mesmo tempo.",
+ "2577": "Fora do total de convidados",
+ "2578": "Sem lista de convidados, as mesas se montam com quem confirmou: cada um com seus acompanhantes. Para mudar alguém de mesa: arraste (⠿) para outra mesa ou digite o número.",
+ "2579": "Copiar passe",
+ "2580": "Ativado, quem confirma presença recebe seu passe de entrada: um link com um QR para mostrar na porta (fica salvo no celular, no botão de confirmar). Só para as confirmações recebidas com o passe ativado.",
+ "2581": "Quem recebe os convidados abre este link no celular: escaneia o QR do passe de entrada (ou procura pelo nome, também o de quem acompanha) e marca a chegada. Sem lista de convidados, usam-se os que confirmaram com seus acompanhantes. Várias pessoas podem usá-lo ao mesmo tempo."
 }

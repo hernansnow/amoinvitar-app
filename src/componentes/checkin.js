@@ -79,7 +79,7 @@ ${selectorIdioma(idioma.corto)}
 ${idioma.corto !== 'es' ? '<script src="/comun/js/regional.js"></script>' : ''}
 <script>
 (function () {
-  var E = ${json(id)}, T = ${json(t)}, gente = [], filtro = 'todos', sinQR = false; // README (ronda 173): sin lista, sin lector de QR
+  var E = ${json(id)}, T = ${json(t)}, gente = [], filtro = 'todos';
   if (window.AI_REGIONAL) AI_REGIONAL.activar(${json(idioma.regional)});
   var tr = function (x, v) { var s = window.AI_REGIONAL ? AI_REGIONAL.traduce(x) : x; return s.replace(/\\{(\\w+)\\}/g, function (m, k) { return v && k in v ? String(v[k]) : m; }); };
   var personasTxt = function (n) { return n === 1 ? tr('1 persona') : tr('{n} personas', { n: n }); };
@@ -87,7 +87,7 @@ ${idioma.corto !== 'es' ? '<script src="/comun/js/regional.js"></script>' : ''}
   function aviso(m) { var a = document.createElement('div'); a.className = 'aviso'; a.textContent = m; document.body.append(a); setTimeout(function () { a.remove(); }, 2200); }
   function cargar() {
     return fetch('/api/puerta?e=' + encodeURIComponent(E) + '&t=' + encodeURIComponent(T), { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (d) { if (d.invitados) { gente = d.invitados; sinQR = gente.length > 0 && gente.every(function (x) { return x.sinLista; }); $('#escanear').hidden = sinQR; pintar(); } }).catch(function () {});
+      .then(function (d) { if (d.invitados) { gente = d.invitados; pintar(); } }).catch(function () {});
   }
   function marcar(i, personas) {
     i.llegaron = personas; i.llego = personas > 0 ? new Date().toISOString() : ''; pintar();
@@ -138,7 +138,7 @@ ${idioma.corto !== 'es' ? '<script src="/comun/js/regional.js"></script>' : ''}
     var n = i.esperan || i.posibles || 1; var p = document.createElement('p'); p.textContent = [i.mesa ? tr('Mesa {n}', { n: i.mesa }) : tr('Sin mesa'), (i.respondio ? '' : tr('Sin responder') + ' · ') + personasTxt(n)].join(' · ');
     var ya = document.createElement('p'); ya.textContent = i.llegaron ? '✓ ' + tr('Ya registrado ({n})', { n: i.llegaron }) : (i.respondio === 'No' ? tr('Había avisado que no iba') : ''); ya.style.color = '#4e9c87';
     var ok = document.createElement('button'); ok.className = 'btn'; ok.type = 'button'; ok.textContent = i.llegaron ? tr('Listo') : tr('Confirmar llegada');
-    ok.onclick = function () { if (!i.llegaron) marcar(i, Math.max(1, i.esperan || i.posibles || 1)); $('#ficha').close(); if (!sinQR) abrirLector(); };
+    ok.onclick = function () { if (!i.llegaron) marcar(i, Math.max(1, i.esperan || i.posibles || 1)); $('#ficha').close(); abrirLector(); };
     var no = document.createElement('button'); no.className = 'btn sec'; no.type = 'button'; no.textContent = tr('Cerrar'); no.style.marginLeft = '8px';
     no.onclick = function () { $('#ficha').close(); };
     c.append(h, p, ya, ok, no); $('#ficha').showModal();
@@ -146,6 +146,9 @@ ${idioma.corto !== 'es' ? '<script src="/comun/js/regional.js"></script>' : ''}
   // ── Lector de QR ──
   var flujo = null, detector = null, corriendo = false, lienzo = document.createElement('canvas');
   function codigoDe(texto) {
+    // README (ronda 173): pase de quien confirmó sin lista: /mesa/<id>/pase/r<respuesta>.<firma>
+    var p = /\\/mesa\\/[^/]+\\/pase\\/(r\\d+)\\./.exec(String(texto || ''));
+    if (p) return p[1];
     try { var u = new URL(texto); return u.searchParams.get('inv') || ''; } catch (e) { var m = /inv=([^&\\s]+)/.exec(texto); return m ? decodeURIComponent(m[1]) : ''; }
   }
   function leido(texto) {

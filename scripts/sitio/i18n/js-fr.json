@@ -2570,5 +2570,10 @@
  "2573": "Changer la date",
  "2574": "Quand les réponses arrivent, les tables se composent ici avec les invités confirmés et leurs accompagnants, avec un plan à voir et à imprimer.",
  "2575": "Sans liste d’invités, les tables se composent avec ceux qui ont confirmé : chacun avec ses accompagnants et enfants. Pour changer quelqu’un de table : faites-le glisser (⠿) vers une autre table ou tapez le numéro.",
- "2576": "La personne qui accueille les invités ouvre ce lien sur son téléphone : elle cherche chacun par son nom (ou celui de son accompagnant) et marque l’arrivée. Sans liste d’invités, on utilise ceux qui ont confirmé avec leurs accompagnants. Plusieurs personnes peuvent l’utiliser en même temps."
+ "2576": "La personne qui accueille les invités ouvre ce lien sur son téléphone : elle cherche chacun par son nom (ou celui de son accompagnant) et marque l’arrivée. Sans liste d’invités, on utilise ceux qui ont confirmé avec leurs accompagnants. Plusieurs personnes peuvent l’utiliser en même temps.",
+ "2577": "En dehors du total des invités",
+ "2578": "Sans liste d’invités, les tables se composent avec ceux qui ont confirmé : chacun avec ses accompagnants. Pour changer quelqu’un de table : faites-le glisser (⠿) vers une autre table ou tapez le numéro.",
+ "2579": "Copier le pass",
+ "2580": "Activé, la personne qui confirme sa présence reçoit son pass d’entrée : un lien avec un QR à montrer à l’entrée (il reste enregistré sur son téléphone, dans le bouton de confirmation). Seulement pour les réponses reçues avec le pass activé.",
+ "2581": "La personne qui accueille les invités ouvre ce lien sur son téléphone : elle scanne le QR du pass d’entrée (ou cherche par nom, aussi celui des accompagnants) et marque l’arrivée. Sans liste d’invités, on utilise ceux qui ont confirmé avec leurs accompagnants. Plusieurs personnes peuvent l’utiliser en même temps."
 }

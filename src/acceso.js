@@ -104,6 +104,10 @@ export function nuevoCodigo(nombre) {
 }
 export const nuevoPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, '0');
 
+// README (ronda 173): pase de entrada de una confirmación sin lista de invitados (/mesa/<id>/pase/r<respuesta>.<firma>)
+export async function firmaPase(evId, rid, secreto) {
+  return (await firma(secreto, `${evId}|pase|${rid}`)).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+}
 // Link de la puerta (check-in): el dueño lo comparte con quien recibe a los invitados.
 // Deja marcar llegadas y ver la lista, nada más. Si cambia la clave del panel, deja de valer.
 export async function tokenPuerta(ev, secreto) {
