@@ -16,8 +16,8 @@ const tr = (t, v = {}) => String(window.AI_REGIONAL?.traduce ? window.AI_REGIONA
 const idiomaPanel = () => { const c = window.AI_REGIONAL?.clave?.() || 'es'; return /^es/.test(c) ? 'es' : c.replace(/-(\w+)$/, (m, x) => `-${x.toUpperCase()}`); };
 
 const SECCIONES = [
-  ['resumen', 'Resumen'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['mensajes', 'Mensajes'], ['regalos', 'Regalos recibidos'],
-  ['canciones', 'Canciones'], ['mesas', 'Mesas'], ['llegadas', 'Recepción'], ['album', 'Álbum QR'], ['accesos', 'Accesos'], ['recuerdo', 'Recuerdo'],
+  ['resumen', 'Resumen'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['recordatorios', 'Recordatorios'], ['mensajes', 'Mensajes'], ['regalos', 'Regalos recibidos'],
+  ['canciones', 'Canciones'], ['mesas', 'Mesas'], ['llegadas', 'Recepción'], ['album', 'Álbum QR'], ['accesos', 'Permisos'], ['recuerdo', 'Recuerdo'], // README (ronda 172): Recordatorios aparte; Accesos → Permisos
 ];
 
 // ── Datos de la invitación ──
@@ -287,41 +287,108 @@ function enviarEnTanda(lista, { tipo = 'invitacion', texto, titulo }) {
 }
 
 // ── Secciones ──
+// README (ronda 172): Resumen nuevo. Arriba: cuenta regresiva (anillo), cierre de la lista (o el aforo), el conteo de respuestas y
+// la columna Canciones · Mensajes · Recordatorios. Abajo: la Save The Date (si está pagada y generada), Mesas, Álbum QR y
+// Recepción. Lo que no incluye el plan va con candado; lo que está incluido pero apagado, como desactivado.
 function vistaResumen() {
-  const st = estadisticas();
+  const st = estadisticas(), c = conteo(st);
+  const aG = avisoGratis();
+  const ahora = Date.now(), DIA = 86400000;
+  const diasHasta = (t) => Math.max(0, Math.ceil((t - ahora) / DIA));
+  const textoDias = (n) => (n === 1 ? tr('día') : tr('días'));
+  const caja = (clase, ...hijos) => ctx.el('section', { class: `ad-tarjeta rs-caja ${clase}` }, ...hijos);
+  const titulo = (t) => ctx.el('h3', { class: 'rs-titulo' }, t);
+  const ir = (texto, id, clase = 'btn btn-sec btn-chico') => boton(texto, () => irA(id), clase);
+  const candado = ctx.icono?.('candado', 22) || '🔒';
+  // 1. Cuenta regresiva
   const inicio = inicioEvento();
-  const cuenta = ctx.el('div', { class: 'ad-cuenta' });
-  const fin = finCierre();
-  const pintar = () => {
-    if (!inicio) { cuenta.replaceChildren(ctx.el('p', { class: 'ayuda' }, 'Falta la fecha del evento.')); return; }
-    let s = Math.max(0, Math.floor((inicio - Date.now()) / 1000));
-    const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
-    cuenta.replaceChildren(...[[d, 'días'], [h, 'horas'], [m, 'min'], [s, 'seg']].map(([n, t]) => ctx.el('div', {}, ctx.el('strong', {}, String(n).padStart(2, '0')), ctx.el('span', {}, t))));
-  };
-  pintar(); clearInterval(reloj); reloj = setInterval(() => { if (!document.body.contains(cuenta)) { clearInterval(reloj); return; } pintar(); }, 1000);
-  const avisos = [];
-  // README (ronda 98): el cierre de la lista va como aviso (sin segunda cuenta), contado en la zona del evento
-  if (cierre()) {
-    const dias = Math.ceil((fin - 1000 - Date.now()) / 86400000);
-    const faltan = st.sinResponder.length;
-    avisos.push(fin > Date.now()
-      ? [dias === 1 ? tr('Queda 1 día para el cierre de la lista.') : tr('Quedan {n} días para el cierre de la lista.', { n: dias }),
-        conLista() ? (faltan ? (faltan === 1 ? tr('Aún queda 1 invitado sin confirmar.') : tr('Aún quedan {n} invitados sin confirmar.', { n: faltan })) : tr('Ya respondieron todos.')) : ''].filter(Boolean).join(' ')
-      : 'La confirmación ya cerró.');
-  }
+  const dEv = inicio ? diasHasta(inicio) : null;
+  const pct = dEv == null ? 0 : Math.max(0.03, Math.min(1, 1 - dEv / 365));
+  const anillo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rs-anillo-fondo"/><circle cx="60" cy="60" r="52" class="rs-anillo-valor" stroke-dasharray="${(pct * 326.7).toFixed(1)} 326.7" transform="rotate(-90 60 60)"/></svg>`;
+  const faltan = caja('rs-faltan', titulo(inicio ? (plural() ? 'Faltan para la boda' : 'Faltan para el evento') : 'Cuenta regresiva'),
+    ctx.el('div', { class: 'rs-anillo', html: anillo }, ctx.el('div', { class: 'rs-anillo-num' },
+      ctx.el('strong', { class: String(dEv ?? '').length > 3 ? 'largo' : '' }, dEv == null ? '—' : String(dEv)), ctx.el('span', {}, dEv == null ? tr('Falta la fecha') : textoDias(dEv)))));
+  // 2. Cierre de la lista (sin fecha límite: el día del evento) o, con aforo, los lugares que quedan
   const aforo = Number(ctx.datos.rsvp?.aforo);
-  if (aforo > 0) { const libres = Math.max(0, aforo - st.personas); avisos.push(libres === 1 ? 'Queda 1 lugar.' : tr('Quedan {n} lugares (aforo de {aforo}).', { n: libres, aforo })); }
-  const aG = avisoGratis(); // README (ronda 148): también en el Resumen
+  let cierreCaja;
+  if (aforo > 0) {
+    const libres = Math.max(0, aforo - st.personas);
+    cierreCaja = caja('rs-cierre', titulo('Aforo'), ctx.el('div', { class: 'rs-grande' }, ctx.el('strong', {}, String(libres)), ctx.el('span', {}, libres === 1 ? tr('lugar libre') : tr('lugares libres')), ctx.el('small', {}, tr('de {n}', { n: aforo }))),
+      ir('Enviar invitación', 'enviar'));
+  } else {
+    const fin = cierre() ? finCierre() : inicio;
+    const cerrada = fin && fin <= ahora;
+    cierreCaja = caja('rs-cierre', titulo('Cierre de la lista'),
+      ctx.el('div', { class: `rs-grande${cerrada ? ' cerrada' : ''}` }, ctx.el('strong', {}, !fin ? '—' : cerrada ? tr('Cerrada') : String(diasHasta(fin))),
+        fin && !cerrada ? ctx.el('span', {}, textoDias(diasHasta(fin))) : null, ctx.el('small', {}, cierre() ? fechaTexto(cierre()) : tr('el día del evento'))),
+      ir('Enviar invitación', 'enviar'));
+  }
+  // 3. Conteo (sin lista: el total ocupa todo el ancho y debajo asisten / no asisten)
+  const n = (num, t, cl) => ctx.el('div', { class: `rs-n ${cl}` }, ctx.el('strong', {}, String(num)), ctx.el('span', {}, t));
+  const conteoCaja = caja('rs-conteo-caja', ctx.el('div', { class: `rs-conteo${c.sinRespuesta === null ? ' sin-lista' : ''}` },
+    n(c.invitados, conLista() ? 'Invitados' : 'Respondieron', 'total'), n(c.asisten, 'Asisten', 'si'), n(c.noAsisten, 'No asisten', 'no'),
+    c.sinRespuesta !== null ? n(c.sinRespuesta, 'Sin respuesta', 'pend') : null), ir('Ver respuestas', 'respuestas'));
+  // 4. Canciones · Mensajes · Recordatorios
+  const barra = (clase, num, texto, boton2, estado, plan = '') => ctx.el('div', { class: `rs-barra ${clase}${estado !== 'ok' ? ` ${estado}` : ''}` },
+    estado === 'bloqueo' ? ctx.el('span', { class: 'rs-barra-num rs-candado', html: candado }) : ctx.el('strong', { class: 'rs-barra-num' }, estado === 'off' ? '—' : String(num)),
+    ctx.el('span', { class: 'rs-barra-txt' }, texto, estado === 'bloqueo' ? ctx.el('small', {}, tr('Incluido en {plan}', { plan })) : estado === 'off' ? ctx.el('small', {}, tr('Desactivado')) : null), boton2);
+  const barras = esSimple() ? null : ctx.el('div', { class: 'rs-barras' },
+    barra('canciones', (respuestas || []).filter((r) => r.tipo === 'cancion').length, 'Canciones',
+      !alcanza('premium') ? ir('Ver', 'canciones') : ctx.datos.secciones?.canciones === false ? boton('Activar', () => ctx.activarSeccion?.('canciones'), 'btn btn-sec btn-chico') : ir('Ver canciones', 'canciones'),
+      !alcanza('premium') ? 'bloqueo' : ctx.datos.secciones?.canciones === false ? 'off' : 'ok', 'Premium'),
+    barra('mensajes', ultimas().filter((x) => x.datos.mensaje).length, 'Mensajes', ir('Ver mensajes', 'mensajes'), ctx.datos.rsvp?.preguntas?.mensaje === false ? 'off' : 'ok'),
+    conLista() ? barra('recordatorios', st.sinResponder.length, 'Recordatorios', ir('Enviar', 'recordatorios'), 'ok') : null);
+  // 5. Save The Date (pagada y generada)
+  const std = (ctx.tarjetasDatos?.() || []).find((t) => t.clase === 'std');
+  const stdCaja = std ? caja('rs-std', titulo('Tarjeta Save The Date'), ctx.el('div', { class: 'rs-std-cuerpo' },
+    ctx.el('img', { src: std.url, alt: tr('Tarjeta Save The Date'), loading: 'lazy' }),
+    ctx.el('div', { class: 'rs-std-botones' },
+      ctx.el('button', { type: 'button', class: 'btn btn-wa', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo, true) }, ...conIcono('Enviar por WhatsApp')),
+      navigator.share ? ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo) }, 'Compartir') : null,
+      ctx.el('a', { class: 'btn btn-oscuro', href: std.url, download: std.archivo }, ...conIcono('Descargar JPG')),
+      boton('Imprimir tarjeta', () => imprimirTarjeta(std.url), 'btn btn-sec')))) : null;
+  // 6. Mesas · Álbum QR · Recepción (siempre; lo que no incluye el plan, con candado)
+  const chica = (clase, t, cuerpo, id, bloq) => caja(`rs-chica ${clase}${bloq ? ' bloqueo' : ''}`, titulo(t),
+    bloq ? ctx.el('div', { class: 'rs-dato rs-dato-bloqueo' }, ctx.el('span', { class: 'rs-candado', html: candado }), ctx.el('small', {}, tr('Incluido en {plan}', { plan: NOMBRE_NIVEL[bloq] }))) : cuerpo,
+    ir(bloq ? 'Ver' : 'Administrar', id, 'btn btn-sec btn-chico'));
+  const dato = (t, num) => ctx.el('div', { class: 'rs-dato' }, ctx.el('span', {}, t), ctx.el('strong', {}, String(num)));
+  const bloqMesas = bloqueo('mesas') && !bloqueo('mesas').apagada ? bloqueo('mesas').nivel : null;
+  const sinMesa = st.lista.filter((i) => !String(i.mesa || '').trim() && !st.noVan.some((x) => x.datos.inv === i.codigo)).length;
+  const mesas = chica('rs-mesas', 'Organizador de mesas', conLista() ? dato('Invitados sin mesa', sinMesa) : ctx.el('p', { class: 'ayuda' }, 'Se arma con la lista de invitados.'), 'mesas', bloqMesas);
+  const bloqAlbum = !alcanza('deluxe') && !ctx.S.empresa?.duo ? 'deluxe' : null;
+  const album = chica('rs-album', 'Álbum QR', albumActivo() && albumPropio() ? ctx.el('p', { class: 'ayuda' }, 'Con un álbum propio.') : dato('Fotos', '…'), 'album', bloqAlbum);
+  if (!bloqAlbum && !(albumActivo() && albumPropio())) {
+    const lugar = album.querySelector('.rs-dato strong');
+    ctx.api('/albumqr', { method: 'POST', body: JSON.stringify({ accion: 'info' }) }).then((r) => { if (lugar) lugar.textContent = String(r?.counts?.total ?? 0); })
+      .catch(() => { if (lugar) lugar.textContent = '—'; });
+  }
+  const bloqLleg = bloqueo('llegadas') && !bloqueo('llegadas').apagada ? bloqueo('llegadas').nivel : null;
+  const llegaron = st.lista.reduce((s, i) => s + (Number(i.llegaron) || 0), 0);
+  const esperados = c.asisten || c.invitados || 0;
+  const recepcion = chica('rs-recepcion', 'Recepción', ctx.el('div', { class: 'rs-dos' }, dato('Llegaron', llegaron), dato('Faltan', Math.max(0, esperados - llegaron))), 'llegadas', bloqLleg);
   return [
     ...(aG ? [aG] : []),
-    tarjeta(inicio ? `Faltan para ${plural() ? 'la boda' : 'el evento'}` : 'Cuenta regresiva', cuenta, ...avisos.map((a) => ctx.el('p', { class: 'ad-aviso' }, a))),
-    numerosConteo(st),
-    // README (ronda 29): el resumen muestra solo lo que incluye el plan (sin canciones en Basic, etc.)
-    disponible('canciones') || disponible('mensajes') ? ctx.el('div', { class: 'ad-numeros ad-extras' },
-      disponible('canciones') ? numero((respuestas || []).filter((r) => r.tipo === 'cancion').length, 'Canciones sugeridas', 'canciones', '', ICONO_NOTA) : null,
-      disponible('mensajes') ? numero(ultimas().filter((x) => x.datos.mensaje).length, 'Mensajes', 'mensajes', '', ICONO_MSG) : null) : null,
+    ctx.el('div', { class: `rs-grilla${barras ? '' : ' sin-barras'}${conLista() ? '' : ' sin-lista'}` }, faltan, cierreCaja, conteoCaja, barras),
+    esSimple() ? null : ctx.el('div', { class: `rs-grilla2${stdCaja ? '' : ' sin-std'}` }, stdCaja, mesas, album, recepcion),
     !publicada() ? tarjeta(null, ctx.el('p', { class: 'ayuda' }, `La invitación todavía no está publicada. Cuando se publique, aquí se ven las confirmaciones${disponible('mensajes') ? ', los mensajes' : ''}${disponible('canciones') ? ' y las canciones' : ''} que manden los invitados.`)) : null,
   ];
+}
+// README (ronda 172): imprimir la Save The Date en el tamaño elegido (como el QR del álbum: se elige y se abre la hoja lista)
+function imprimirTarjeta(url) {
+  const TAM = [['10 × 15 cm', '100mm 150mm', 1], ['A5', '148mm 210mm', 1], ['A4', '210mm 297mm', 1], [tr('4 por hoja (A4)'), '210mm 297mm', 4]];
+  const abrir = ([nombre, tam, n]) => {
+    const w = window.open('', '_blank');
+    if (!w) { ctx.aviso('El navegador bloqueó la ventana: permitir ventanas emergentes', true); return; }
+    const img = new URL(url, location.origin).href;
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(tr('Tarjeta Save The Date'))} · ${esc(nombre)}</title><style>
+      @page { size: ${tam}; margin: 0 } html, body { margin: 0; height: 100% } body { display: grid; grid-template-columns: repeat(${n === 4 ? 2 : 1}, 1fr); grid-auto-rows: ${n === 4 ? '50%' : '100%'}; }
+      div { display: flex; align-items: center; justify-content: center; padding: ${n === 4 ? '6mm' : '8mm'}; box-sizing: border-box; overflow: hidden }
+      img { max-width: 100%; max-height: 100%; object-fit: contain }</style></head><body>${Array.from({ length: n }, () => `<div><img src="${img}"></div>`).join('')}
+      <script>Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => setTimeout(() => print(), 300))<\/script></body></html>`);
+    w.document.close();
+  };
+  ctx.abrirModal('Imprimir tarjeta', ctx.el('p', { class: 'ayuda' }, 'Elegir el tamaño del papel. Se abre la hoja lista para imprimir (o guardar en PDF).'),
+    ctx.el('div', { class: 'ad-botones ad-centro' }, TAM.map((t) => boton(t[0], () => abrir(t), 'btn btn-sec'))));
 }
 // Conteo en personas (pases): invitados = todos los pases de la lista; asisten = los que confirmaron;
 // sin respuesta = los pases de quienes no respondieron; no asisten = el resto. Sin lista: lo que respondieron.
@@ -382,7 +449,7 @@ const avisoGratis = () => (enGratis() ? ctx.el('div', { class: 'aviso-nivel nive
 function vistaEnviar() {
   // README (ronda 153): arriba de todo, las tarjetas Save The Date y de agradecimiento ya generadas (aunque la invitación
   // todavía no esté publicada: se pagan y se generan aparte)
-  const tjs = ctx.tarjetasEnviar?.() || [];
+  const tjs = ctx.tarjetasEnviar?.({ sinStd: true }) || []; // README (ronda 172): la Save The Date va solo en el Resumen
   if (!publicada()) return [...tjs, ...[].concat(enviarSinPagar())].filter(Boolean);
   return [...tjs, avisoGratis(), ...vistaEnviarPagada()].filter(Boolean);
 }
@@ -476,7 +543,8 @@ function vistaRespuestasBase() {
   let filtro = 'todos', orden = 'fecha';
   const buscar = ctx.el('input', { type: 'search', placeholder: 'Buscar por nombre…', class: 'ad-buscar' });
   const tabla = ctx.el('div', { class: 'envolver-tabla ad-solo-escritorio' });
-  const tarjetas = ctx.el('div', { class: 'ad-resp-tarjetas ad-solo-movil' });
+  // README (ronda 172): en tarjetas también en la computadora (en la tabla, las preguntas largas la sacaban del marco)
+  const tarjetas = ctx.el('div', { class: 'ad-resp-tarjetas' });
   const ESTADO = { si: 'Asiste', no: 'No asiste', pend: 'Sin respuesta' };
   const mesaDe = new Map((st.lista || []).map((i) => [i.codigo, i.mesa]));
   // En el celular, cada respuesta es una tarjeta (como en el panel anterior): nombre y estado arriba,
@@ -541,7 +609,6 @@ function vistaRespuestasBase() {
     imprimir(soloVan ? 'Invitados confirmados' : 'Respuestas', `<p>${[tr('{n} personas confirmadas', { n: st.personas }), st.ninos ? tr('{n} niños', { n: st.ninos }) : '', tr('{n} no van', { n: st.noVan.length }), conLista() ? tr('{n} sin confirmar', { n: st.sinResponder.length }) : ''].filter(Boolean).join(' · ')}</p>
       <table><tr><th>${tr('Invitado')}</th><th>${tr('Estado')}</th><th>${tr('Personas')}</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>${tr('Fecha')}</th></tr>${lista.map((f) => `<tr><td><b>${esc(f.nombre)}</b>${f.acomp.length ? `<br><small>${esc(tr(f.familia ? 'Van: {x}' : 'Con: {x}', { x: f.acomp.join(', ') }))}</small>` : ''}</td><td class="${f.estado}">${tr(ESTADO[f.estado])}</td><td>${f.estado === 'si' ? f.personas : '—'}${f.ninos ? ` + ${tr('{n} niños', { n: f.ninos })}` : ''}</td>${cols.map(([k]) => `<td>${esc(f.datos[k] || '')}</td>`).join('')}<td>${f.fecha ? fechaHora(f.fecha) : ''}</td></tr>`).join('')}</table>`);
   };
-  const pendientes = st.sinResponder.filter((i) => i.codigo).sort((a, b) => !!a.abierto - !!b.abierto);
   const soloVan = ctx.el('input', { type: 'checkbox' });
   const borrar = async (id) => {
     if (!confirm('¿Borrar esta respuesta de prueba?')) return;
@@ -552,18 +619,30 @@ function vistaRespuestasBase() {
     ctx.el('div', { class: 'ad-exportar' },
       boton('Exportar Excel', () => exportar(soloVan.checked, 'csv'), 'btn btn-sec'), boton('Descargar PDF', () => exportar(soloVan.checked, 'pdf'), 'btn btn-sec'),
       ctx.el('label', { class: 'ad-check' }, soloVan, ' Solo confirmados')),
-    tarjeta('Confirmaciones', ctx.el('div', { class: 'ad-barra' }, chips, ctx.el('div', { class: 'ad-barra-der' }, buscar, ordenar)), tabla, tarjetas, avisosRespuestas()),
-    conLista() ? tarjeta(tr('Recordatorios ({n} sin confirmar)', { n: pendientes.length }),
-      ctx.el('p', { class: 'ayuda' }, 'Un mensaje de WhatsApp para cada invitado que todavía no confirmó (se abre WhatsApp con el texto listo para enviar). Primero van los que ni abrieron su link.'),
-      pendientes.length ? ctx.el('div', { class: 'ad-botones' },
-        boton(`${tr('Recordar a todos')} (${pendientes.length})`, () => enviarEnTanda(pendientes, { tipo: 'recordatorio', texto: (i) => armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), i), titulo: 'Recordatorios' }), 'btn btn-wa'),
-        pendientes.some((i) => i.abierto) && pendientes.some((i) => !i.abierto) ? boton(`${tr('Solo a los que no lo abrieron')} (${pendientes.filter((i) => !i.abierto).length})`,
-          () => enviarEnTanda(pendientes.filter((i) => !i.abierto), { tipo: 'recordatorio', texto: (i) => armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), i), titulo: 'Recordatorios' }), 'btn btn-sec btn-chico') : null) : null,
-      pendientes.length ? ctx.el('div', { class: 'ad-recordar' }, pendientes.map((i) => enlace(`${tr('Recordar a {nombre}', { nombre: i.nombre })}${i.abierto ? '' : ` · ${tr('no lo abrió')}`}${i.recordado ? ' ✓' : ''}`, wa(armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), i), i.telefono), 'btn btn-chico btn-wa'))) : ctx.el('p', { class: 'ayuda' }, '¡Ya respondieron todos!'),
-      editorTexto('textoRecordatorio', TEXTO_RECORDATORIO, 'Texto del recordatorio', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
-      cierre() ? ctx.el('label', { class: 'ad-check' }, (() => { const c = ctx.el('input', { type: 'checkbox', checked: admin().avisosMail !== false }); c.addEventListener('change', () => guardarAdmin({ avisosMail: c.checked })); return c; })(),
-        ' Avisarme por mail 7, 3 y 1 día antes del cierre si hay invitados sin responder') : null) : null,
+    tarjeta('Confirmaciones', ctx.el('div', { class: 'ad-barra' }, chips, ctx.el('div', { class: 'ad-barra-der' }, buscar, ordenar)), tarjetas, avisosRespuestas()),
   ];
+}
+// README (ronda 172): Recordatorios en su pestaña (solo con lista de invitados): el texto arriba, los dos botones y una tabla
+// con cada invitado sin confirmar y su botón (como la lista de Enviar)
+function vistaRecordatorios() {
+  const st = estadisticas();
+  const pendientes = st.sinResponder.filter((i) => i.codigo).sort((a, b) => !!a.abierto - !!b.abierto);
+  const texto = (i) => armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), i);
+  const tanda = (lista) => enviarEnTanda(lista, { tipo: 'recordatorio', texto, titulo: 'Recordatorios' });
+  const fila = (i) => ctx.el('div', { class: 'ad-link-fila' },
+    ctx.el('div', { class: 'ad-link-quien' }, ctx.el('strong', {}, i.nombre), ctx.el('small', {}, [i.abierto && Number(i.visitas) > 1 ? tr('Lo abrió') + ` (${i.visitas})` : '', i.recordado ? `${tr('Recordado')} ✓` : '', i.telefono ? `📱 ${i.telefono}` : ''].filter(Boolean).join(' · '))),
+    ctx.el('div', { class: 'ad-link-estado' }, ctx.el('span', { class: `ad-estado ${i.abierto ? 'abrio' : 'pend'}` }, i.abierto ? 'Lo abrió' : 'No lo abrió')),
+    ctx.el('div', { class: 'ad-acciones' }, ctx.el('a', { class: 'btn btn-chico btn-wa', href: wa(texto(i), i.telefono), target: '_blank', rel: 'noopener',
+      onclick: () => ctx.api('/enviado', { method: 'POST', body: JSON.stringify({ codigo: i.codigo, tipo: 'recordatorio' }) }).catch(() => {}) }, ...conIcono('Recordar'))));
+  return [tarjeta(tr('Recordatorios ({n} sin confirmar)', { n: pendientes.length }),
+    ctx.el('p', { class: 'ayuda' }, 'Un mensaje de WhatsApp para cada invitado que todavía no confirmó (se abre WhatsApp con el texto listo para enviar). Primero van los que ni abrieron su link.'),
+    editorTexto('textoRecordatorio', TEXTO_RECORDATORIO, 'Texto del recordatorio', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
+    pendientes.length ? ctx.el('div', { class: 'ad-botones' },
+      boton(`${tr('Recordar a todos')} (${pendientes.length})`, () => tanda(pendientes), 'btn btn-wa'),
+      pendientes.some((i) => i.abierto) && pendientes.some((i) => !i.abierto) ? boton(`${tr('Solo a los que no lo abrieron')} (${pendientes.filter((i) => !i.abierto).length})`, () => tanda(pendientes.filter((i) => !i.abierto)), 'btn btn-sec btn-chico') : null) : null,
+    pendientes.length ? ctx.el('div', { class: 'ad-links-lista' }, pendientes.map(fila)) : ctx.el('p', { class: 'ayuda' }, '¡Ya respondieron todos!'),
+    cierre() ? ctx.el('label', { class: 'ad-check' }, (() => { const c = ctx.el('input', { type: 'checkbox', checked: admin().avisosMail !== false }); c.addEventListener('change', () => guardarAdmin({ avisosMail: c.checked })); return c; })(),
+      ' Avisarme por mail 7, 3 y 1 día antes del cierre si hay invitados sin responder') : null)];
 }
 const si = (x) => !!x;
 // Avisos por mail de respuestas nuevas: lo elige el cliente (si no, todo se ve aquí, como siempre)
@@ -785,6 +864,12 @@ function vistaMesas() {
   const busca = ctx.el('input', { type: 'checkbox', checked: !!admin().buscaMesa });
   busca.addEventListener('change', async () => { await guardarAdmin({ buscaMesa: busca.checked }); ctx.redibujar(); });
   return [
+    // README (ronda 172): «Buscá tu mesa» primero
+    tarjeta('Buscá tu mesa (QR para la entrada)',
+      ctx.el('p', { class: 'ayuda' }, 'Una página donde cada invitado escribe su nombre y ve su número de mesa. Se imprime el QR y se pone en la entrada del salón.'),
+      ctx.el('label', { class: 'ad-check' }, busca, ' Activar la página "Buscá tu mesa"'),
+      admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Buscá tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico'))
+        : ctx.el('p', { class: 'ayuda' }, 'Apagada: nadie puede buscar en la lista.')),
     tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, 'Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número. Se guarda en la lista de invitados. Cuentan el invitado y sus acompañantes confirmados.'),
       ctx.el('p', { class: 'ayuda' }, vencioPlazo()
         ? 'Ya pasó la fecha límite para confirmar: los que no respondieron quedan en rojo y no cuentan. Conviene quitarlos o reorganizar esas mesas.'
@@ -793,11 +878,6 @@ function vistaMesas() {
       noVan.length ? ctx.el('details', { class: 'ad-no-van' }, ctx.el('summary', {}, `${tr('No asisten')} (${noVan.length})`),
         ctx.el('p', { class: 'ayuda' }, 'Avisaron que no van: ya no ocupan lugar en las mesas.'),
         ctx.el('ul', {}, noVan.map((i) => ctx.el('li', {}, i.nombre, i.mesa ? ctx.el('small', {}, ` · ${tr('tenía mesa {n}', { n: i.mesa })}`) : null)))) : null),
-    tarjeta('Buscá tu mesa (QR para la entrada)',
-      ctx.el('p', { class: 'ayuda' }, 'Una página donde cada invitado escribe su nombre y ve su número de mesa. Se imprime el QR y se pone en la entrada del salón.'),
-      ctx.el('label', { class: 'ad-check' }, busca, ' Activar la página "Buscá tu mesa"'),
-      admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Buscá tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico'))
-        : ctx.el('p', { class: 'ayuda' }, 'Apagada: nadie puede buscar en la lista.')),
     tarjeta('Croquis', vista, ctx.el('div', { class: 'ad-botones' },
       boton('Imprimir o guardar en PDF', () => imprimir('Distribución de mesas', `${croquis(3)}<h2 style="font-size:16px;margin-top:24px">${tr('Por mesa')}</h2>${claves.map((k) => `<p><b>${k === 'Sin mesa' ? tr(k) : esc(tr('Mesa {n}', { n: k }))}:</b> ${esc(mesas.get(k).flatMap(personasDe).join(', '))}</p>`).join('')}`), 'btn btn-sec btn-chico'),
       boton('Excel por mesa', () => descargarCSV('mesas.csv', ['Mesa', 'Invitado', 'Personas'], claves.flatMap((k) => mesas.get(k).map((i) => [k === 'Sin mesa' ? tr(k) : k, i.nombre, personasDe(i).join(', ')]))), 'btn btn-sec btn-chico'))),
@@ -1031,7 +1111,7 @@ function comprarRecuerdo(o) {
     ctx.el('div', { class: 'campo-modal' }, 'Medio de pago', medios), cupon, error, boton1);
   cotizar();
 }
-const VISTAS = { regalos: vistaRegalos, recuerdo: vistaRecuerdo, accesos: vistaAccesos, llegadas: vistaLlegadas, resumen: vistaResumen, enviar: vistaEnviar, respuestas: vistaRespuestas, mensajes: vistaMensajes, canciones: vistaCanciones, mesas: vistaMesas, album: vistaAlbum };
+const VISTAS = { recordatorios: vistaRecordatorios, regalos: vistaRegalos, recuerdo: vistaRecuerdo, accesos: vistaAccesos, llegadas: vistaLlegadas, resumen: vistaResumen, enviar: vistaEnviar, respuestas: vistaRespuestas, mensajes: vistaMensajes, canciones: vistaCanciones, mesas: vistaMesas, album: vistaAlbum };
 
 // ── Montaje ──
 export async function montarAdmin(caja, c) {
@@ -1067,7 +1147,11 @@ function arrastrable(item, asa, alSoltar) {
   });
 }
 
+let cajaAdmin = null;
+// README (ronda 172): ir a otra pestaña desde una vista (los botones del Resumen)
+const irA = (id) => { seccion = id; if (cajaAdmin) { dibujar(cajaAdmin); cajaAdmin.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); } };
 function dibujar(caja) {
+  cajaAdmin = caja;
   // El menú se arma una sola vez: al tocar una pestaña solo cambia el contenido,
   // así el menú deslizable del celular no vuelve al principio
   let menu = caja.querySelector('.ad-menu');
@@ -1142,7 +1226,7 @@ const FUNCIONES = {
 // Qué pestañas existen: la invitación simple, solo envío y respuestas
 // README (ronda 166): «Regalos recibidos» solo con la lista simbólica prendida
 const conListaSimbolica = () => ctx.datos.regalos?.listaOn === true && ctx.datos.regalos?.listaTipo === 'simbolica';
-const visible = (id) => id === 'recuerdo' ? !!ctx.S.recuerdo : id === 'regalos' ? !esSimple() && conListaSimbolica() : (!esSimple() || ['resumen', 'enviar', 'respuestas', 'accesos'].includes(id));
+const visible = (id) => id === 'recordatorios' ? conLista() : id === 'recuerdo' ? !!ctx.S.recuerdo : id === 'regalos' ? !esSimple() && conListaSimbolica() : (!esSimple() || ['resumen', 'enviar', 'respuestas', 'accesos'].includes(id));
 const disponible = (id) => {
   if (id === 'mensajes') return !esSimple() && ctx.datos.rsvp?.preguntas?.mensaje !== false;
   if (id === 'canciones') return !esSimple() && alcanza('premium') && ctx.datos.secciones?.canciones !== false;

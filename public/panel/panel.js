@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=172f';
-import { leerPlanilla } from './planilla.js?v=172f';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172f';
-import { montarAdmin } from './admin.js?v=172f';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172f';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=172h';
+import { leerPlanilla } from './planilla.js?v=172h';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172h';
+import { montarAdmin } from './admin.js?v=172h';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172h';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -375,6 +375,8 @@ const TRAZOS = {
   llegadas: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M3 12h11M10 8l4 4-4 4"/>',
   accesos: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
   recuerdo: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+  recordatorios: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4l2-2Z"/><path d="M10 21h4"/>', // README (ronda 172)
+  candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const icono = (n, tam = 18) => (TRAZOS[n] ? `<svg class="ico" viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n]}</svg>` : '');
 
@@ -1751,18 +1753,22 @@ async function compartirTarjeta(url, nombre, soloWa = false) {
   }
   abrirWa(`https://wa.me/?text=${encodeURIComponent(new URL(url, location.origin).href)}`);
 }
-function tarjetasParaEnviar() {
+// README (ronda 172): los datos de las tarjetas generadas (el Resumen muestra la Save The Date; Enviar, el resto)
+function tarjetasDatos() {
   if (S.esquema?.sinAdmin || S.esquema?.suelta) return [];
   const on = (k) => leer(datos, `secciones.${k}`) === true;
   const lista = [];
   if (on('std') && datos.std?.tipo !== 'web' && tarjetaPagada('std')) {
     const urls = datos.std?.tarjeta?.generada ? [datos.std.tarjeta.generada] : (datos.std?.medida?.listo ? datos.std.medida.entrega || [] : []);
-    urls.forEach((u, i) => lista.push({ titulo: 'Tarjeta Save The Date', url: u, archivo: urls.length > 1 ? `save-the-date-${i + 1}.jpg` : 'save-the-date.jpg' }));
+    urls.forEach((u, i) => lista.push({ clase: 'std', titulo: 'Tarjeta Save The Date', url: u, archivo: urls.length > 1 ? `save-the-date-${i + 1}.jpg` : 'save-the-date.jpg' }));
   }
   if (on('agradecimiento') && datos.agradecimiento?.tarjeta?.generada && tarjetaPagada('agradecimiento')) {
-    lista.push({ titulo: 'Tarjeta de agradecimiento', url: datos.agradecimiento.tarjeta.generada, archivo: 'gracias.jpg' });
+    lista.push({ clase: 'agradecimiento', titulo: 'Tarjeta de agradecimiento', url: datos.agradecimiento.tarjeta.generada, archivo: 'gracias.jpg' });
   }
-  return lista.map((t) => el('section', { class: 'ad-tarjeta ad-tarjeta-lista' }, el('h2', {}, t.titulo),
+  return lista;
+}
+function tarjetasParaEnviar({ sinStd = false } = {}) {
+  return tarjetasDatos().filter((t) => !sinStd || t.clase !== 'std').map((t) => el('section', { class: 'ad-tarjeta ad-tarjeta-lista' }, el('h2', {}, t.titulo),
     el('div', { class: 'ad-enviar' },
       el('a', { class: 'btn', href: t.url, download: t.archivo, html: `${icono('descargar', 16) || ''}<span>${tr('Descargar')}</span>` }),
       el('button', { type: 'button', class: 'btn btn-wa', onclick: () => compartirTarjeta(t.url, t.archivo, true), html: `${ICONO_WA}<span>${tr('Enviar por WhatsApp')}</span>` }),
@@ -2825,7 +2831,7 @@ function ponerModo(m) {
       activarSeccion: (sec) => { const p = S.esquema.pasos.find((x) => x.seccion === sec); if (!p) return; prenderPaso(p, true); ponerModo('editar'); irA(p.id); aviso(tr('Listo: se sumó "{seccion}"', { seccion: tr(p.titulo) })); },
       // README (ronda 85): pagar lo que falte y pasar de Gratis a Basic desde Administración
       pagar: () => mostrarResumen(true), subirBasic: () => pasarAGratis(false),
-      tarjetasEnviar: tarjetasParaEnviar, // README (ronda 153)
+      tarjetasEnviar: tarjetasParaEnviar, tarjetasDatos, compartirTarjeta, // README (ronda 153)
       verDeluxe: () => { ponerModo('editar'); const p = S.esquema.pasos.find((x) => x.nivel === 'deluxe' && x.seccion && !pasoActivo(x)); if (p) irA(p.id); aviso('Prende cualquier sección Deluxe y la invitación pasa a Deluxe'); },
       guardarInvitados: async () => { const r = await api('/invitados', { method: 'PUT', body: JSON.stringify({ invitados: S.invitados }) }); S.invitados = r.invitados; } });
   } else if (pasoActual) { history.replaceState(null, '', `#${pasoActual.id}`); requestAnimationFrame(escalarPrevia); }

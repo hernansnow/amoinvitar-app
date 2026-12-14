@@ -249,6 +249,8 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
     { id: 'musica', seccion: 'musica', titulo: 'Música de fondo', campos: [
       { id: 'musica.archivo', tipo: 'mp3', etiqueta: 'Canción (MP3)', sinEtiqueta: true, boton: 'Cargar canción (MP3)', maxMB: 12 },
       { id: 'musica.inicio', tipo: 'contador', etiqueta: 'Empezar la canción en el segundo…', min: 0, max: 600, paso: 5, si: { campo: 'musica.archivo' } },
+      // README (ronda 172): cómo conseguir el MP3
+      { id: 'nota.mp3', tipo: 'nota', estilo: 'ayuda', texto: '¿No tienes la canción en MP3? Busca en Google el nombre de la canción + «mp3», o usa un conversor online de YouTube a MP3 (busca «youtube a mp3»). Descarga el archivo a tu dispositivo y cárgalo aquí.' },
     ] },
     { id: 'historia', seccion: 'historia', titulo: ({ graduacion: 'Mi recorrido', infantil: 'El tiempo vuela', navidad: 'Texto inicial', babyshower: 'Texto inicial', revelacion: 'Texto inicial' })[tipo] || (plural ? 'Nuestra historia' : 'Mi historia'),
       ayudaSeccion: 'Apagada: en su lugar va un saludo corto de bienvenida.',
