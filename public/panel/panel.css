@@ -1829,3 +1829,6 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .ad-numero small.rojo, .ad-sin-usar { color: #b3261e; font-weight: 600; }
 .ad-numero small.verde { color: #2e7d4f; font-weight: 600; }
 .ad-sin-usar { display: block; font-size: .75rem; margin: -4px 0 6px; }
+/* README (ronda 173): en las barras del Resumen, botones con borde oscuro */
+.rs-barra .btn.btn-sec { color: var(--texto); border-color: var(--texto); background: transparent; }
+.rs-barra .btn.btn-sec:hover { background: rgba(0,0,0,.05); }

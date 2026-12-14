@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=173a';
-import { leerPlanilla } from './planilla.js?v=173a';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=173a';
-import { montarAdmin } from './admin.js?v=173a';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=173a';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=173b';
+import { leerPlanilla } from './planilla.js?v=173b';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=173b';
+import { montarAdmin } from './admin.js?v=173b';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=173b';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -2825,7 +2825,7 @@ function ponerModo(m) {
   document.querySelectorAll('#modos .modos-switch > button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
   if (admin) {
     history.replaceState(null, '', '#admin');
-    montarAdmin($('#admin'), { S, datos, api, el, aviso, abrirModal, icono,
+    montarAdmin($('#admin'), { S, datos, api, el, aviso, abrirModal, icono, iconoWa: ICONO_WA,
       clave, editarLista: modalLista, cambiarAjuste: modalAjusteAcceso, redibujarAdmin: () => ponerModo('admin'),
       // README (ronda 29): desde una función con candado, se prende su sección (y el plan sube) o se ven las de Deluxe
       activarSeccion: (sec) => { const p = S.esquema.pasos.find((x) => x.seccion === sec); if (!p) return; prenderPaso(p, true); ponerModo('editar'); irA(p.id); aviso(tr('Listo: se sumó "{seccion}"', { seccion: tr(p.titulo) })); },

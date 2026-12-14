@@ -145,7 +145,7 @@ const tarjeta = (titulo, ...hijos) => ctx.el('section', { class: 'ad-tarjeta' },
 const SVG = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICONOS = [
   [/^Ver\b|^Ver la/, SVG('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')],
-  [/WhatsApp|^Recordar|^Enviar a|^Enviar…|^Solo a los|^Volver a enviar/, SVG('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>')],
+  [/WhatsApp|^Recordar|^Enviar a|^Enviar…|^Solo a los|^Volver a enviar/, () => ctx.iconoWa || SVG('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>')],
   // README (ronda 173): íconos para los botones que no tenían
   [/^Enviar/, SVG('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>')],
   [/^Compartir/, SVG('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>')],
@@ -163,9 +163,12 @@ const ICONOS = [
   [/^Dar acceso/, SVG('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>')],
   [/^Abrir|^Crear el álbum/, SVG('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>')],
 ];
-const conIcono = (texto) => {
+// README (ronda 173): con `seccion`, el ícono de esa pestaña (como en el Resumen); WhatsApp con su logo
+const conIcono = (texto, seccion = '') => {
+  const propio = seccion && ctx.icono?.(seccion, 16);
+  if (propio) return [ctx.el('span', { class: 'ad-ico', html: propio }), texto];
   const i = typeof texto === 'string' && ICONOS.find(([re]) => re.test(texto));
-  return i ? [ctx.el('span', { class: 'ad-ico', html: i[1] }), texto] : [texto];
+  return i ? [ctx.el('span', { class: 'ad-ico', html: typeof i[1] === 'function' ? i[1]() : i[1] }), texto] : [texto];
 };
 const boton = (texto, onclick, clase = 'btn') => ctx.el('button', { type: 'button', class: clase, onclick }, ...conIcono(texto));
 const enlace = (texto, href, clase = 'btn') => ctx.el('a', { class: clase, href, target: '_blank', rel: 'noopener' }, ...conIcono(texto));
@@ -306,7 +309,7 @@ function vistaResumen() {
   const textoDias = (n) => (n === 1 ? tr('día') : tr('días'));
   const caja = (clase, ...hijos) => ctx.el('section', { class: `ad-tarjeta rs-caja ${clase}` }, ...hijos);
   const titulo = (t) => ctx.el('h3', { class: 'rs-titulo' }, t);
-  const ir = (texto, id, clase = 'btn btn-sec btn-chico') => boton(texto, () => irA(id), clase);
+  const ir = (texto, id, clase = 'btn btn-sec btn-chico') => ctx.el('button', { type: 'button', class: clase, onclick: () => irA(id) }, ...conIcono(texto, id === 'enviar' && texto === 'Enviar' ? '' : id));
   const candado = ctx.icono?.('candado', 22) || '🔒';
   // 1. Cuenta regresiva
   const inicio = inicioEvento();
