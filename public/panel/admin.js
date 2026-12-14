@@ -145,11 +145,19 @@ const tarjeta = (titulo, ...hijos) => ctx.el('section', { class: 'ad-tarjeta' },
 const SVG = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICONOS = [
   [/^Ver\b|^Ver la/, SVG('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')],
-  [/WhatsApp|^Recordar|^Enviar a|^Enviar…|^Solo a los/, SVG('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>')],
+  [/WhatsApp|^Recordar|^Enviar a|^Enviar…|^Solo a los|^Volver a enviar/, SVG('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>')],
+  // README (ronda 173): íconos para los botones que no tenían
+  [/^Enviar/, SVG('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>')],
+  [/^Compartir/, SVG('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>')],
+  [/^Administrar/, SVG('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')],
+  [/^Activar/, SVG('<path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/>')],
+  [/^Ir a pagar|^Pagar/, SVG('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>')],
+  [/^Quitar|^Borrar/, SVG('<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>')],
+  [/Libro de mensajes|^Imprimir/, SVG('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>')],
+  [/^Conoc|^Otra opción|^Spotify/, SVG('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>')],
   [/^Copiar/, SVG('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>')],
   [/QR/, SVG('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21h.01"/>')],
   [/^Excel|^PDF|^Descargar|^Exportar/, SVG('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')],
-  [/^Imprimir/, SVG('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>')],
   [/^Cambiar ajuste/, SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>')],
   [/^Editar/, SVG('<path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4"/>')],
   [/^Dar acceso/, SVG('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>')],
@@ -344,7 +352,7 @@ function vistaResumen() {
     ctx.el('img', { src: std.url, alt: tr('Tarjeta Save The Date'), loading: 'lazy' }),
     ctx.el('div', { class: 'rs-std-botones' },
       ctx.el('button', { type: 'button', class: 'btn btn-wa', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo, true) }, ...conIcono('Enviar por WhatsApp')),
-      navigator.share ? ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo) }, 'Compartir') : null,
+      navigator.share ? ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo) }, ...conIcono('Compartir')) : null,
       ctx.el('a', { class: 'btn btn-oscuro', href: std.url, download: std.archivo }, ...conIcono('Descargar JPG')),
       boton('Imprimir tarjeta', () => imprimirTarjeta(std.url), 'btn btn-sec')))) : null;
   // 6. Mesas · Álbum QR · Recepción (siempre; lo que no incluye el plan, con candado)
@@ -392,32 +400,48 @@ function imprimirTarjeta(url) {
 }
 // Conteo en personas (pases): invitados = todos los pases de la lista; asisten = los que confirmaron;
 // sin respuesta = los pases de quienes no respondieron; no asisten = el resto. Sin lista: lo que respondieron.
+// README (ronda 173): cuánto usó cada invitación de la lista. Los integrantes van primero; lo que pasa de ellos son pases.
+const pasesDe = (i) => Number(i?.pases) || 0;
+const baseDe = (i) => Math.max(1, separar(i?.integrantes).length);
+function usoDe(x, inv) {
+  const base = inv ? baseDe(inv) : Math.max(1, cuantos(x.datos) - acompDe(x.datos).length), pases = inv ? pasesDe(inv) : 0;
+  if (x.datos.asiste !== 'Si') return { base, pases, van: 0, pasesUsados: 0, noVan: base, sinUsar: pases };
+  const total = cuantos(x.datos), van = Math.min(base, total), pasesUsados = Math.max(0, total - van);
+  return { base, pases, van, pasesUsados, noVan: base - van, sinUsar: Math.max(0, pases - pasesUsados) };
+}
 function conteo(st) {
   if (conLista()) {
-    const pases = (i) => Math.max(1, separar(i.integrantes).length) + (Number(i.pases) || 0);
-    const invitados = st.lista.reduce((n, i) => n + pases(i), 0);
-    const sinRespuesta = st.sinResponder.reduce((n, i) => n + pases(i), 0);
-    const noAsisten = Math.max(0, invitados - st.personas - sinRespuesta);
-    // README (ronda 112): «No asisten» suma también los pases que no se usaron (alguien con +1 que va solo). La lista cuenta
-    // invitaciones y no personas, así que se aclara cuántos son pases sin usar y cuántas invitaciones no respondieron.
     const porCodigo = new Map(st.lista.map((i) => [i.codigo, i]));
-    const rechazados = st.noVan.reduce((n, x) => n + (porCodigo.has(x.datos.inv) ? pases(porCodigo.get(x.datos.inv)) : 1), 0);
-    return { invitados, asisten: st.personas, noAsisten, sinRespuesta, ninos: st.ninos,
-      sinUsar: Math.max(0, noAsisten - rechazados), invitacionesSinRespuesta: st.sinResponder.length };
+    const total = (i) => baseDe(i) + pasesDe(i);
+    const invitados = st.lista.reduce((n, i) => n + total(i), 0);
+    const invitadosSinPases = st.lista.reduce((n, i) => n + baseDe(i), 0);
+    const sinRespuesta = st.sinResponder.reduce((n, i) => n + total(i), 0);
+    // «No asisten»: solo las personas invitadas que dijeron que no (sin sus pases). Los pases que nadie usa (de los que no van
+    // o de los que van con menos acompañantes) se cuentan aparte, en «Pases sin usar».
+    let asistenSinPases = 0, noAsisten = 0, sinUsar = 0;
+    for (const x of [...st.van, ...st.noVan]) {
+      const u = usoDe(x, porCodigo.get(x.datos.inv));
+      asistenSinPases += u.van; noAsisten += u.noVan; sinUsar += u.sinUsar;
+    }
+    return { invitados, invitadosSinPases, asisten: st.personas, asistenSinPases, noAsisten, sinRespuesta, ninos: st.ninos,
+      sinUsar, invitacionesSinRespuesta: st.sinResponder.length };
   }
   return { invitados: st.personas + st.noVan.length, asisten: st.personas, noAsisten: st.noVan.length, sinRespuesta: null, ninos: st.ninos };
 }
 const numerosConteo = (st) => {
   const c = conteo(st);
+  const sub = (texto, clase) => ctx.el('small', { class: clase }, texto);
+  const sinPases = (n, total) => (conLista() && n !== total ? tr('{n} sin contar pases', { n }) : '');
   return ctx.el('div', { class: `ad-numeros ad-conteo${c.sinRespuesta === null ? ' ad-conteo-3' : ''}` },
-    numero(c.invitados, conLista() ? 'Invitados + pases' : 'Invitados', 'total', conLista() ? '' : 'Respondieron'),
-    numero(c.asisten, '✓ Asisten', 'si', c.ninos ? `+ ${c.ninos} ${c.ninos === 1 ? 'niño' : 'niños'}` : ''),
-    numero(c.noAsisten, '✗ No asisten', 'no', c.sinUsar ? (c.sinUsar === 1 ? tr('incluye 1 pase sin usar') : tr('incluye {n} pases sin usar', { n: c.sinUsar })) : ''),
+    numero(c.invitados, 'Invitados', 'total', conLista() ? sinPases(c.invitadosSinPases, c.invitados) : 'Respondieron'),
+    numero(c.asisten, '✓ Asisten', 'si', [c.ninos ? `+ ${c.ninos} ${c.ninos === 1 ? 'niño' : 'niños'}` : '', sinPases(c.asistenSinPases, c.asisten) ? sub(sinPases(c.asistenSinPases, c.asisten), 'verde') : ''].filter(Boolean)),
+    numero(c.noAsisten, '✗ No asisten', 'no', c.sinUsar ? sub(c.sinUsar === 1 ? tr('Hay 1 pase sin usar') : tr('Hay {n} pases sin usar', { n: c.sinUsar }), 'rojo') : ''),
     c.sinRespuesta !== null ? numero(c.sinRespuesta, '⏳ Sin respuesta', 'pend', c.invitacionesSinRespuesta !== c.sinRespuesta
       ? (c.invitacionesSinRespuesta === 1 ? tr('1 invitación') : tr('{n} invitaciones', { n: c.invitacionesSinRespuesta })) : '') : null);
 };
 const numero = (n, texto, clase = '', sub = '', icono = '') => ctx.el('div', { class: `ad-numero ${clase}` }, ctx.el('strong', {}, String(n)),
-  ctx.el('span', {}, icono ? ctx.el('span', { class: 'ad-ico', html: icono }) : null, texto), sub ? ctx.el('small', {}, sub) : null);
+  ctx.el('span', {}, icono ? ctx.el('span', { class: 'ad-ico', html: icono }) : null, texto),
+  ...[].concat(sub || []).map((x) => (typeof x === 'string' ? ctx.el('small', {}, x) : x)));
 const ICONO_NOTA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#7c5cc4" d="M20 3v12.5a3 3 0 1 1-2-2.8V7.3l-9 2v8.2a3 3 0 1 1-2-2.8V5.6L20 3Z"/></svg>';
 const ICONO_MSG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#c4a8e8" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.2-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg>';
 
@@ -537,7 +561,7 @@ function vistaRespuestasBase() {
     for (const k of Object.keys(x.datos)) if (!['inv', 'nombre', 'asiste', 'acompanantes', 'labels', 'mensaje', 'prueba', 'asisten', 'no_asisten', 'personas', 'importado'].includes(k)) preguntas.set(k, lab[k] || k);
   }
   const filas = [
-    ...st.filas.map((x) => ({ id: x.id, nombre: x.datos.nombre || '—', estado: x.datos.asiste === 'Si' ? 'si' : 'no', acomp: x.datos.asisten ? genteDe(x.datos) : acompDe(x.datos), personas: cuantos(x.datos), familia: !!x.datos.asisten, ninos: ninosDe(x.datos), fecha: x.creado, datos: x.datos })),
+    ...st.filas.map((x) => ({ id: x.id, nombre: x.datos.nombre || '—', estado: x.datos.asiste === 'Si' ? 'si' : 'no', acomp: x.datos.asisten ? genteDe(x.datos) : acompDe(x.datos), personas: cuantos(x.datos), familia: !!x.datos.asisten, ninos: ninosDe(x.datos), fecha: x.creado, datos: x.datos, sinUsar: conLista() ? usoDe(x, (st.lista || []).find((i) => i.codigo === x.datos.inv)).sinUsar : 0 })),
     ...st.sinResponder.map((i) => ({ nombre: i.nombre, estado: 'pend', acomp: [], ninos: 0, fecha: '', datos: {}, invitado: i })),
   ];
   let filtro = 'todos', orden = 'fecha';
@@ -556,6 +580,7 @@ function vistaRespuestasBase() {
     const mesa = f.invitado?.mesa || mesaDe.get(f.datos.inv);
     return ctx.el('article', { class: `ad-resp ad-resp-${f.estado}` },
       ctx.el('header', {}, ctx.el('strong', {}, f.nombre), ctx.el('span', { class: `ad-estado ${f.estado}` }, ESTADO[f.estado])),
+      f.sinUsar ? ctx.el('small', { class: 'ad-sin-usar' }, f.sinUsar === 1 ? tr('1 pase sin usar') : tr('{n} pases sin usar', { n: f.sinUsar })) : null,
       ctx.el('div', { class: 'ad-datos' }, ...[
         // README (ronda 172): «Personas» (invitado incluido), no «Pases» (en la lista, los pases son los extra)
         f.estado === 'si' ? dato('Personas', f.personas) : null,
@@ -571,7 +596,7 @@ function vistaRespuestasBase() {
   };
   const visibles = () => {
     const q = buscar.value.trim().toLowerCase();
-    return filas.filter((f) => (filtro === 'todos' || f.estado === filtro) && (!q || f.nombre.toLowerCase().includes(q) || f.acomp.join(' ').toLowerCase().includes(q)))
+    return filas.filter((f) => (filtro === 'todos' || f.estado === filtro || (filtro === 'pases' && f.sinUsar > 0)) && (!q || f.nombre.toLowerCase().includes(q) || f.acomp.join(' ').toLowerCase().includes(q)))
       .sort((a, b) => (orden === 'nombre' ? a.nombre.localeCompare(b.nombre, 'es') : String(b.fecha).localeCompare(String(a.fecha))));
   };
   const pintar = () => {
@@ -590,7 +615,8 @@ function vistaRespuestasBase() {
     tarjetas.replaceChildren(...(vis.length ? vis.map((f) => tarjetaResp(f, cols)) : [ctx.el('p', { class: 'ayuda' }, 'No hay respuestas con ese filtro.')]));
   };
   const chips = ctx.el('div', { class: 'ad-filtros' }, [['todos', `${tr('Todos')} (${filas.length})`], ['si', `✓ ${tr('Asisten')} (${st.van.length})`], ['no', `✗ ${tr('No asisten')} (${st.noVan.length})`],
-    ...(conLista() ? [['pend', `⏳ ${tr('Sin respuesta')} (${st.sinResponder.length})`]] : [])].map(([v, t]) => {
+    ...(conLista() ? [['pend', `⏳ ${tr('Sin respuesta')} (${st.sinResponder.length})`]] : []),
+    ...(filas.some((f) => f.sinUsar > 0) ? [['pases', `${tr('Pases sin usar')} (${filas.filter((f) => f.sinUsar > 0).length})`]] : [])].map(([v, t]) => {
     const b = ctx.el('button', { type: 'button', class: `ad-chip${v === filtro ? ' activo' : ''}`, onclick: () => { filtro = v; chips.querySelectorAll('.ad-chip').forEach((x) => x.classList.toggle('activo', x === b)); pintar(); } }, t);
     return b;
   }));

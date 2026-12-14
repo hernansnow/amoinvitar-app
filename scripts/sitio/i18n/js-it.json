@@ -2558,5 +2558,11 @@
  "2561": "4 per foglio (A4)",
  "2562": "Scegli il formato della carta. Si apre il foglio pronto da stampare (o salvare in PDF).",
  "2563": "Ricordato",
- "2564": "Non hai la canzone in MP3? Cerca su Google il nome della canzone + «mp3», oppure usa un convertitore online da YouTube a MP3 (cerca «youtube mp3»). Scarica il file sul tuo dispositivo e caricalo qui."
+ "2564": "Non hai la canzone in MP3? Cerca su Google il nome della canzone + «mp3», oppure usa un convertitore online da YouTube a MP3 (cerca «youtube mp3»). Scarica il file sul tuo dispositivo e caricalo qui.",
+ "2565": "{n} senza contare i pass",
+ "2566": "C’è 1 pass non usato",
+ "2567": "Ci sono {n} pass non usati",
+ "2568": "1 pass non usato",
+ "2569": "{n} pass non usati",
+ "2570": "Pass non usati"
 }

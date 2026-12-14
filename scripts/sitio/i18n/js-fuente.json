@@ -2558,5 +2558,11 @@
  "2561": "4 por hoja (A4)",
  "2562": "Elegir el tamaño del papel. Se abre la hoja lista para imprimir (o guardar en PDF).",
  "2563": "Recordado",
- "2564": "¿No tienes la canción en MP3? Busca en Google el nombre de la canción + «mp3», o usa un conversor online de YouTube a MP3 (busca «youtube a mp3»). Descarga el archivo a tu dispositivo y cárgalo aquí."
+ "2564": "¿No tienes la canción en MP3? Busca en Google el nombre de la canción + «mp3», o usa un conversor online de YouTube a MP3 (busca «youtube a mp3»). Descarga el archivo a tu dispositivo y cárgalo aquí.",
+ "2565": "{n} sin contar pases",
+ "2566": "Hay 1 pase sin usar",
+ "2567": "Hay {n} pases sin usar",
+ "2568": "1 pase sin usar",
+ "2569": "{n} pases sin usar",
+ "2570": "Pases sin usar"
 }

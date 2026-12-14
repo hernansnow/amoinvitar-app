@@ -2558,5 +2558,11 @@
  "2561": "4 por folha (A4)",
  "2562": "Escolha o tamanho do papel. A folha abre pronta para imprimir (ou salvar em PDF).",
  "2563": "Lembrado",
- "2564": "Não tem a música em MP3? Pesquise no Google o nome da música + “mp3”, ou use um conversor online de YouTube para MP3 (pesquise “youtube para mp3”). Baixe o arquivo no seu dispositivo e envie aqui."
+ "2564": "Não tem a música em MP3? Pesquise no Google o nome da música + “mp3”, ou use um conversor online de YouTube para MP3 (pesquise “youtube para mp3”). Baixe o arquivo no seu dispositivo e envie aqui.",
+ "2565": "{n} sem contar passes",
+ "2566": "Há 1 passe sem usar",
+ "2567": "Há {n} passes sem usar",
+ "2568": "1 passe sem usar",
+ "2569": "{n} passes sem usar",
+ "2570": "Passes sem usar"
 }

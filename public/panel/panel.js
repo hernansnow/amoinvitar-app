@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=172h';
-import { leerPlanilla } from './planilla.js?v=172h';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=172h';
-import { montarAdmin } from './admin.js?v=172h';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=172h';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=173a';
+import { leerPlanilla } from './planilla.js?v=173a';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=173a';
+import { montarAdmin } from './admin.js?v=173a';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=173a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).

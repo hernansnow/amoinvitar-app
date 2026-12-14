@@ -1824,3 +1824,8 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   .rs-std, .rs-mesas { grid-column: 1 / -1; }
   .rs-barra { padding: 12px; gap: 10px; } .rs-barra-num { font-size: 1.8rem; }
 }
+
+/* README (ronda 173): números de Respuestas: pases sin usar (rojo) y sin contar pases (verde) */
+.ad-numero small.rojo, .ad-sin-usar { color: #b3261e; font-weight: 600; }
+.ad-numero small.verde { color: #2e7d4f; font-weight: 600; }
+.ad-sin-usar { display: block; font-size: .75rem; margin: -4px 0 6px; }

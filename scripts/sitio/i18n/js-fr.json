@@ -2558,5 +2558,11 @@
  "2561": "4 par feuille (A4)",
  "2562": "Choisissez le format du papier. La page s’ouvre prête à imprimer (ou à enregistrer en PDF).",
  "2563": "Relancé",
- "2564": "Vous n’avez pas la chanson en MP3 ? Cherchez sur Google le nom de la chanson + « mp3 », ou utilisez un convertisseur en ligne YouTube vers MP3 (cherchez « youtube mp3 »). Téléchargez le fichier sur votre appareil et importez-le ici."
+ "2564": "Vous n’avez pas la chanson en MP3 ? Cherchez sur Google le nom de la chanson + « mp3 », ou utilisez un convertisseur en ligne YouTube vers MP3 (cherchez « youtube mp3 »). Téléchargez le fichier sur votre appareil et importez-le ici.",
+ "2565": "{n} sans compter les pass",
+ "2566": "1 pass non utilisé",
+ "2567": "{n} pass non utilisés",
+ "2568": "1 pass non utilisé",
+ "2569": "{n} pass non utilisés",
+ "2570": "Pass non utilisés"
 }
