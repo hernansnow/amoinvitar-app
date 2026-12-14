@@ -910,8 +910,10 @@ export function normalizarRegalos(d) {
   return d;
 }
 function conReglasRegalos(pasos, datos) {
-  const tiendaLibre = !reglas166(datos) && leer(datos, 'regalos.listaTipo') !== 'simbolica';
-  return pasos.map((p) => (p.id !== 'regalos' ? p : { ...p, campos: p.campos.map((c) => (c.id === 'regalos.listaOn' && !tiendaLibre ? { ...c, paquete: 'deluxe' } : c)) }));
+  // README (ronda 172): lista de regalos incluida desde la consola (sin cobrar): ni la lista ni la sección piden plan
+  const regalada = datos?.regaloLista === true;
+  const tiendaLibre = regalada || (!reglas166(datos) && leer(datos, 'regalos.listaTipo') !== 'simbolica');
+  return pasos.map((p) => (p.id !== 'regalos' ? p : { ...p, ...(regalada ? { nivelPaso: 'basic' } : {}), campos: p.campos.map((c) => (c.id === 'regalos.listaOn' && !tiendaLibre ? { ...c, paquete: 'deluxe' } : c)) }));
 }
 function conReglas146(pasos, datos, { gratis, empresa }) {
   if (!reglasNuevas(datos) || empresa) return pasos;

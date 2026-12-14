@@ -386,7 +386,15 @@
     var REC = [['pdf', 'Recuerdo en PDF'], ['web', 'Página web para descargar (ZIP)'], ['online', 'Permanencia online ilimitada']];
     var marcasRec = REC.map(function (x) { return el('label', {}, [el('input', { type: 'checkbox', value: x[0], checked: (e.recuerdo || []).indexOf(x[0]) >= 0 }), x[1]]); });
     c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Recuerdo (regalar sin cobrar)'), el('div', { class: 'marcas' }, marcasRec), el('div', { class: 'fila', style: 'margin:0' }, btn('Guardar recuerdo', 'sec', function (b) { accion(b, '/api/admin/eventos/' + e.id + '/recuerdo', { opciones: marcasRec.map(function (l) { return l.firstChild; }).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }) }, 'Recuerdo guardado', rec); }))]));
-    c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Complementos incluidos (sin cobrar)'), el('div', { class: 'marcas' }, marcas), el('div', { class: 'fila', style: 'margin:0' }, btn('Guardar complementos', 'sec', function (b) { accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: marcas.map(function (l) { return l.firstChild; }).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }) }, 'Complementos guardados', rec); }))]));
+    // README (ronda 172): la lista de regalos (Deluxe) también se puede incluir sin cobrar
+    var marcaLista = el('label', {}, [el('input', { type: 'checkbox', checked: !!e.listaRegalo }), 'Lista de regalos (simbólica o de tienda, con la sección Regalos)']);
+    c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Complementos incluidos (sin cobrar)'), el('div', { class: 'marcas' }, marcas.concat([marcaLista])), el('div', { class: 'fila', style: 'margin:0' }, btn('Guardar complementos', 'sec', function (b) {
+      var lista = marcaLista.firstChild.checked;
+      var extras = marcas.map(function (l) { return l.firstChild; }).filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
+      if (lista === !!e.listaRegalo) return accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: extras }, 'Complementos guardados', rec);
+      b.disabled = true;
+      api('/api/admin/eventos/' + e.id + '/lista-regalos', { activo: lista }).then(function () { e.listaRegalo = lista; b.disabled = false; accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: extras }, 'Complementos guardados', rec); }).catch(function (er) { aviso(er.message, true); b.disabled = false; });
+    }))]));
     var slug = el('input', { value: e.slug || '', placeholder: 'link-de-la-invitacion' });
     c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Link de la invitación'), el('div', { class: 'fila', style: 'margin:0' }, [slug, btn('Cambiar link', 'sec', function (b) { accion(b, '/api/admin/eventos/' + e.id + '/slug', { slug: slug.value }, 'Link cambiado', rec); })])]));
     var mail = el('input', { type: 'email', placeholder: 'mail de quien también administra' });

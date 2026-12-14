@@ -244,7 +244,7 @@ export async function eventos(request, env) {
     const valido = (x) => (/^[A-Z]{2}$/i.test(x || '') && !/^(XX|T1)$/i.test(x) ? String(x).toUpperCase() : null);
     const pais = valido(d.paisAlta) || valido(e.pais_pedido) || valido(e.pais_cliente) || valido(paisDeZona(d.zonaHoraria));
     return { id: e.id, producto: e.producto, tipo: e.tipo, modelo: e.modelo, paquete: e.paquete, estado: e.estado, slug: e.slug, nombres: nombresDe(d), fecha: fechaEvento(d) || null,
-      vence: venceEvento({ ...e, datos: d }), venceManual: e.vence || null, clientes: e.clientes || '', empresa: e.empresa || null, respuestas: e.respuestas, extras: d.extras || [], albumRegalo: !!d.album?.regalo /* README (ronda 108) */, recuerdo: Object.keys(d.recuerdo || {}).filter((k) => ['pdf', 'web', 'online'].includes(k)), // README (ronda 95)
+      vence: venceEvento({ ...e, datos: d }), venceManual: e.vence || null, clientes: e.clientes || '', empresa: e.empresa || null, respuestas: e.respuestas, extras: d.extras || [], albumRegalo: !!d.album?.regalo /* README (ronda 108) */, listaRegalo: !!d.regaloLista /* README (ronda 172) */, recuerdo: Object.keys(d.recuerdo || {}).filter((k) => ['pdf', 'web', 'online'].includes(k)), // README (ronda 95)
       link: e.estado === 'publicado' && e.slug ? rutaDeFila(e) : null, actualizado: e.actualizado, creado: e.creado,
       pais, paisEstimado: !valido(d.paisAlta) && !valido(e.pais_pedido) && !valido(e.pais_cliente), pagado: e.pagado ? new Date(e.pagado * 1000).toISOString() : null,
       idioma: claveMail(e.idioma_cli || d.variante),
@@ -371,6 +371,15 @@ export async function accionEvento(request, env, id, accion) {
     if (activo) { ev.datos.album.origen = 'propio'; ev.datos.secciones = { ...(ev.datos.secciones || {}), album: true, instagram: false }; }
     await alm.guardarEvento(ev);
     await registrar(env, u, 'evento.album-regalo', objeto, { activo });
+    return json({ ok: true });
+  }
+  // README (ronda 172): lista de regalos como complemento incluido (sin cobrar): la lista (Deluxe) y la sección Regalos
+  // (Premium) quedan sin pedir plan. Quitarla vuelve a pedirlo (lo prendido sin pagar se apaga en la invitación).
+  if (accion === 'lista-regalos') {
+    const activo = !!b.activo;
+    if (activo) ev.datos.regaloLista = true; else delete ev.datos.regaloLista;
+    await alm.guardarEvento(ev);
+    await registrar(env, u, 'evento.lista-regalos', objeto, { activo });
     return json({ ok: true });
   }
   if (accion === 'extras') {

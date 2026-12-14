@@ -1393,6 +1393,7 @@ async function apiPanel(env, request, url, partes) {
     if (ev.datos.vinculo) limpio.vinculo = ev.datos.vinculo; // README (ronda 52): de qué álbum de Albunear viene
     if (ev.datos.albunear) limpio.albunear = ev.datos.albunear; // README (ronda 52): el álbum Classic creado desde acá
     if (ev.datos.albumPropioCliente) limpio.albumPropioCliente = ev.datos.albumPropioCliente; // README (ronda 172)
+    if (ev.datos.regaloLista) limpio.regaloLista = true; // README (ronda 172): lista de regalos incluida desde la consola
     if (ev.datos.propio) limpio.propio = ev.datos.propio; // README (ronda 57): el diseño propio lo maneja el administrador
     if ('linkCorto' in ev.datos) limpio.linkCorto = ev.datos.linkCorto; // README (ronda 161): con qué link se publicó
     // README (ronda 166): cada regalo de la lista simbólica con un id fijo (para «Regalado» y los avisos, aunque se reordenen)
