@@ -258,6 +258,11 @@ function conSaltos(el, texto) {
 function textos(doc, v, t) {
   // README (ronda 141): los títulos de los lugares y sus 3 letras ya vienen en el idioma de la invitación (o los escribió el
   // cliente): translate="no" para que los textos fijos (traducirEstaticos) no los cambien (un título «Fiesta» quedaba «Party» con FIE)
+  // README (ronda 177): marca los títulos de las secciones antes de borrar data-t/data-campo (para la regla de Dantina y Amsterdam)
+  for (const el of todos(doc, '[data-t],[data-campo],[data-campo-html]')) {
+    const ruta = el.getAttribute('data-t') || el.getAttribute('data-campo') || el.getAttribute('data-campo-html') || '';
+    if (/\.titulo$/.test(ruta) && !/^(portada|nombres)\./.test(ruta)) el.setAttribute('data-ai-tit', '');
+  }
   for (const el of todos(doc, '[data-campo]')) {
     const ruta = el.getAttribute('data-campo');
     conSaltos(el, valor(v, ruta)); el.removeAttribute('data-campo');
@@ -365,6 +370,10 @@ function cabecera(doc, v, origen) {
   const local = 'if(INV.cuentaFin){var d=new Date(INV.cuentaFin),z=function(n){return(n<10?"0":"")+n};INV.cuenta=d.getFullYear()+"/"+z(d.getMonth()+1)+"/"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}';
   doc.head.insertAdjacentHTML('beforeend', `<script>window.INV = ${JSON.stringify(inv).replace(/</g, '\\u003c')};${local}</script>`);
   if (inv.videoPortada) doc.body.insertAdjacentHTML('beforeend', `<script src="${v.rutas.comun}/js/video-portada.js" defer></script>`);
+  // README (ronda 177): con Dantina o Amsterdam Four, los títulos de las secciones van solo con la primera letra en mayúscula
+  // (CONFIRMACIÓN → Confirmación): en mayúsculas esas letras se salen de la pantalla. Los nombres se respetan como se escriban.
+  doc.head.insertAdjacentHTML('beforeend', '<style>html body .ai-tit-min{text-transform:lowercase!important}html body .ai-tit-min::first-letter{text-transform:uppercase!important}</style>');
+  doc.body.insertAdjacentHTML('beforeend', `<script>(function(){function f(){document.querySelectorAll('[data-ai-tit]').forEach(function(e){var h=e.closest('h1,h2,h3,h4,h5,h6')||e;if(!/dantina|amsterdam/i.test(getComputedStyle(h).fontFamily+' '+getComputedStyle(e).fontFamily))return;h.classList.add('ai-tit-min');if(getComputedStyle(h).display==='inline')h.style.display='inline-block'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();window.addEventListener('load',f)})()</script>`);
   // Byn / Romantic: "mostrar en color" vale para todas las fotos de la invitación
   if (v.galeria?.color) doc.body.classList.add('ai-fotos-color');
   // Minimal: la portada en color (sin el sepia del diseño)

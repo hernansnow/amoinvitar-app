@@ -455,3 +455,10 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Invitación: el botón «Lista de regalos» del propio diseño abre una ventana a pantalla completa dentro de la invitación (sin salir; el «atrás» del celular la cierra). Tiene la grilla de regalos (2, 3 o 4 columnas), y «Regalar» muestra el valor y los datos para la transferencia, todo con «Copiar». Se arma en `src/motor/render.js` (`listaSimbolica`, antes de `textos`), con `public/comun/css/regalos.css` y `public/comun/js/regalos.js`. Toma las clases del título y del botón del diseño; si no contrastan sobre blanco (diseños oscuros), el JS usa un tono oscuro del mismo diseño. Los diseños sin ese botón (Navidad) reciben uno con el estilo de otro botón del diseño.
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
+
+### Ronda 177 · Títulos de secciones con Dantina y Amsterdam Four
+- Con Dantina o Amsterdam Four (la del modelo o la que elija el cliente), los títulos de las secciones se ven solo con la
+  primera letra en mayúscula aunque se escriban en mayúsculas (CONFIRMACIÓN → Confirmación, RSVP → Rsvp): en mayúsculas se
+  salían de la pantalla. Los nombres y la portada se respetan como se escriban.
+- `src/motor/render.js`: `textos()` marca los títulos (`data-ai-tit`) y un script chico mira la fuente real y suma `.ai-tit-min`.
+  `VERSION_RENDER` = '177-1'.
