@@ -1934,3 +1934,8 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-style: normal; letter-spacing: 0; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
 /* Lo que no es un número («Hoy es el gran día», «Evento finalizado», «Cerrada») sigue con la letra del panel */
 .rs-anillo-num strong.texto, .rs-grande.cerrada strong { font-family: inherit; font-weight: 700; }
+/* README (ronda 174): Save The Date sin generar: su vista previa (o el fondo vacío mientras se dibuja) */
+.rs-std-img { width: 42%; max-width: 200px; flex: none; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; background: #efece6; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.rs-std-cuerpo .rs-std-img img { width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; border-radius: 0; box-shadow: none; }
+.rs-std-img.cargando img, .rs-std-img.vacia img { visibility: hidden; }
+.rs-std-botones .ayuda { margin: 0 0 4px; }

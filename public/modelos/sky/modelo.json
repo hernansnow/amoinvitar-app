@@ -374,7 +374,7 @@
                 "tam": 301.8,
                 "fuente": "titulos",
                 "color": "#4a7ea6",
-                "ancho": 1500,
+                "ancho": 1400,
                 "ajustar": true
               },
               {
@@ -562,7 +562,7 @@
                 "tam": 301.8,
                 "fuente": "titulos",
                 "color": "#4a7ea6",
-                "ancho": 1500,
+                "ancho": 1400,
                 "ajustar": true
               },
               {
@@ -746,7 +746,7 @@
                 "tam": 301.8,
                 "fuente": "titulos",
                 "color": "#4a7ea6",
-                "ancho": 1500,
+                "ancho": 1400,
                 "ajustar": true
               },
               {
@@ -930,7 +930,7 @@
                 "tam": 301.8,
                 "fuente": "titulos",
                 "color": "#4a7ea6",
-                "ancho": 1500,
+                "ancho": 1400,
                 "ajustar": true
               },
               {
@@ -1033,7 +1033,7 @@
             "tam": 200.7,
             "fuente": "titulos",
             "color": "#34435a",
-            "ancho": 1700,
+            "ancho": 1400,
             "ajustar": true,
             "amp": {
               "fondo": "#3d6a9a",

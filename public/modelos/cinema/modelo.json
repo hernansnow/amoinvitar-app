@@ -363,7 +363,7 @@
                 "tam": 214.3,
                 "fuente": "titulos",
                 "color": "#050505",
-                "ancho": 1950,
+                "ancho": 1350,
                 "ajustar": true
               },
               {
@@ -543,7 +543,7 @@
                 "tam": 214.3,
                 "fuente": "titulos",
                 "color": "#050505",
-                "ancho": 1950,
+                "ancho": 1350,
                 "ajustar": true
               },
               {
@@ -717,7 +717,7 @@
                 "tam": 214.3,
                 "fuente": "titulos",
                 "color": "#050505",
-                "ancho": 1950,
+                "ancho": 1350,
                 "ajustar": true
               },
               {
@@ -891,7 +891,7 @@
                 "tam": 214.3,
                 "fuente": "titulos",
                 "color": "#050505",
-                "ancho": 1950,
+                "ancho": 1350,
                 "ajustar": true
               },
               {
@@ -989,7 +989,7 @@
             "tam": 134,
             "fuente": "titulos",
             "color": "#111111",
-            "ancho": 1950,
+            "ancho": 1350,
             "ajustar": true,
             "amp": {
               "fondo": "#994052",
