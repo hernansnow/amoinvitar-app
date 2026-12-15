@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=174g';
-import { leerPlanilla } from './planilla.js?v=174g';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=174g';
-import { montarAdmin } from './admin.js?v=174g';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=174g';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=174h';
+import { leerPlanilla } from './planilla.js?v=174h';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=174h';
+import { montarAdmin } from './admin.js?v=174h';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=174h';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -1877,22 +1877,43 @@ function tarjetasDatos() {
   }
   return lista;
 }
-// README (ronda 174): la Save The Date activa pero todavía sin generar: el Resumen la muestra igual (dibujada con lo que hay:
-// el diseño, los nombres y la fecha; la foto si ya la subió) con el botón «Generar tarjeta», que lleva a su sección
-function stdPendiente() {
-  if (S.esquema?.sinAdmin || S.esquema?.suelta) return false;
-  const std = datos.std || {};
-  return leer(datos, 'secciones.std') === true && std.tipo !== 'web' && !std.tarjeta?.generada && !std.medida && !std.propio
-    && !!S.esquema?.pasos?.some((p) => p.id === 'std' && p.campos?.some((c) => c.id === 'std.tarjeta'));
+// README (ronda 174): las fichas de tarjetas del Resumen: Save The Date (del modelo, con foto, web o a medida) y agradecimiento.
+// estado: «lista» (generada y pagada), «pagar» (generada, falta pagar), «pendiente» (activa sin generar: vista previa y
+// «Generar tarjeta»), «web» (su propio panel) o «medida» (la diseña el equipo). paso: la sección de edición
+function tarjetasResumen() {
+  if (S.esquema?.sinAdmin || S.esquema?.suelta) return [];
+  const on = (k) => leer(datos, `secciones.${k}`) === true;
+  const hay = (paso, campo) => !!S.esquema?.pasos?.some((p) => p.id === paso && p.campos?.some((c) => c.id === campo));
+  const gen = tarjetasDatos(), out = [];
+  if (on('std')) {
+    const std = datos.std || {};
+    const g = gen.filter((t) => t.clase === 'std');
+    if (std.vinculado?.id || ['web', 'web-medida'].includes(std.tipo)) {
+      const v = std.vinculado || {};
+      out.push({ clase: 'std', paso: 'std', estado: 'web', titulo: v.producto === 'std-tarjeta-medida' ? 'Save The Date a medida' : 'Save The Date web',
+        panel: v.id ? `/panel/${v.id}?k=${encodeURIComponent(v.clave || '')}` : null });
+    } else if (g.length) out.push(...g.map((t) => ({ ...t, paso: 'std', estado: 'lista' })));
+    else if (std.tipo === 'tarjeta-medida') out.push({ clase: 'std', paso: 'std', estado: 'medida', titulo: 'Save The Date a medida' });
+    else if (std.tarjeta?.generada) out.push({ clase: 'std', paso: 'std', estado: 'pagar', titulo: 'Tarjeta Save The Date', url: std.tarjeta.generada });
+    else if (hay('std', 'std.tarjeta')) out.push({ clase: 'std', paso: 'std', estado: 'pendiente', titulo: std.tipo === 'foto' ? 'Save The Date con foto' : 'Tarjeta Save The Date' });
+  }
+  if (on('agradecimiento')) {
+    const a = datos.agradecimiento || {}, g = gen.find((t) => t.clase === 'agradecimiento');
+    if (g) out.push({ ...g, paso: 'agradecimiento', estado: 'lista' });
+    else if (a.tarjeta?.generada) out.push({ clase: 'agradecimiento', paso: 'agradecimiento', estado: 'pagar', titulo: 'Tarjeta de agradecimiento', url: a.tarjeta.generada });
+    else if (hay('agradecimiento', 'agradecimiento.tarjeta')) out.push({ clase: 'agradecimiento', paso: 'agradecimiento', estado: 'pendiente', titulo: 'Tarjeta de agradecimiento' });
+  }
+  return out;
 }
-async function previaStd() {
+// Vista previa de una tarjeta todavía sin generar (dibujada con lo que hay: el diseño, los nombres, la fecha y la foto si ya la subió)
+async function previaTarjeta(clase = 'std') {
   try {
-    const x = await disenoTarjeta({ clase: 'std', id: 'std.tarjeta' });
+    const x = await disenoTarjeta({ clase, id: `${clase}.tarjeta` });
     if (!x) return null;
-    const actual = datos.std?.tarjeta || {};
+    const actual = leer(datos, `${clase}.tarjeta`) || {};
     const blob = await dibujarTarjeta({ def: x.def, diseno: x.diseno, base: x.base, tipo: S.evento.tipo, valor: actual, vars: varsTarjeta(actual.datos) });
     return URL.createObjectURL(blob);
-  } catch (e) { console.error('[previa std]', e); return null; }
+  } catch (e) { console.error('[previa tarjeta]', clase, e); return null; }
 }
 function tarjetasParaEnviar({ sinStd = false } = {}) {
   return tarjetasDatos().filter((t) => !sinStd || t.clase !== 'std').map((t) => el('section', { class: 'ad-tarjeta ad-tarjeta-lista' }, el('h2', {}, t.titulo),
@@ -2958,7 +2979,7 @@ function ponerModo(m) {
     montarAdmin($('#admin'), { S, datos, api, el, aviso, abrirModal, icono, iconoWa: ICONO_WA,
       irAPaso: (id) => { ponerModo('editar'); irA(id); }, // README (ronda 173): «Cambiar fecha» del Resumen
       listaInvitados: (o) => campoInvitados(o), cajaAcceso, // README (ronda 174): pestaña «Invitados»
-      stdPendiente, previaStd, // README (ronda 174): la Save The Date sin generar, en el Resumen
+      tarjetasResumen, previaTarjeta, // README (ronda 174): las tarjetas (también sin generar) en el Resumen
       clave, editarLista: modalLista, cambiarAjuste: modalAjusteAcceso, redibujarAdmin: () => ponerModo('admin'),
       // README (ronda 29): desde una función con candado, se prende su sección (y el plan sube) o se ven las de Deluxe
       activarSeccion: (sec) => { const p = S.esquema.pasos.find((x) => x.seccion === sec); if (!p) return; prenderPaso(p, true); ponerModo('editar'); irA(p.id); aviso(tr('Listo: se sumó "{seccion}"', { seccion: tr(p.titulo) })); },

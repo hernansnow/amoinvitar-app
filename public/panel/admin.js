@@ -304,16 +304,35 @@ function enviarEnTanda(lista, { tipo = 'invitacion', texto, titulo }) {
 // README (ronda 172): Resumen nuevo. Arriba: cuenta regresiva (anillo), cierre de la lista (o el aforo), el conteo de respuestas y
 // la columna Canciones · Mensajes · Recordatorios. Abajo: la Save The Date (si está pagada y generada), Mesas, Álbum QR y
 // Recepción. Lo que no incluye el plan va con candado; lo que está incluido pero apagado, como desactivado.
-// README (ronda 174): Save The Date activa pero sin generar: su vista previa (dibujada en el momento) y «Generar tarjeta»
-function stdSinGenerar() {
-  const img = ctx.el('img', { alt: tr('Tarjeta Save The Date'), class: 'rs-std-previa' });
-  const marco = ctx.el('div', { class: 'rs-std-img cargando' }, img);
-  ctx.previaStd?.().then((u) => { if (u) { img.src = u; marco.classList.remove('cargando'); } else marco.classList.add('vacia'); });
-  return ctx.el('section', { class: 'ad-tarjeta rs-caja rs-std' }, ctx.el('h3', { class: 'rs-titulo' }, 'Tarjeta Save The Date'),
-    ctx.el('div', { class: 'rs-std-cuerpo' }, marco,
-      ctx.el('div', { class: 'rs-std-botones' },
-        ctx.el('p', { class: 'ayuda' }, 'Todavía no la generaste. Revisa los textos (y la foto, si lleva) y genérala para descargarla y enviarla.'),
-        ctx.el('button', { type: 'button', class: 'btn', onclick: () => ctx.irAPaso?.('std') }, ...conIcono('Generar tarjeta', 'editar')))));
+// README (ronda 174): ficha de cada tarjeta en el Resumen (Save The Date de cualquier tipo y agradecimiento). Generada: descargar,
+// compartir e imprimir. Sin generar: su vista previa (dibujada en el momento) y «Generar tarjeta», que lleva a su sección. Web: su
+// propio panel. A medida: la sección con el estado del pedido
+function fichaTarjeta(f) {
+  const titulo = ctx.el('h3', { class: 'rs-titulo' }, f.titulo);
+  const imagen = (src) => ctx.el('img', { src, alt: tr(f.titulo), loading: 'lazy' });
+  const irSeccion = (texto, ico = 'editar') => ctx.el('button', { type: 'button', class: 'btn', onclick: () => ctx.irAPaso?.(f.paso) }, ...conIcono(texto, ico));
+  const cuerpo = (img, ...botones) => ctx.el('div', { class: 'rs-std-cuerpo' }, img, ctx.el('div', { class: 'rs-std-botones' }, ...botones));
+  const caja = (...h) => ctx.el('section', { class: `ad-tarjeta rs-caja rs-std rs-tj-${f.estado}` }, titulo, ...h);
+  if (f.estado === 'lista') return caja(cuerpo(imagen(f.url),
+    ctx.el('button', { type: 'button', class: 'btn btn-wa', onclick: () => ctx.compartirTarjeta?.(f.url, f.archivo, true) }, ...conIcono('Enviar por WhatsApp')),
+    navigator.share ? ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => ctx.compartirTarjeta?.(f.url, f.archivo) }, ...conIcono('Compartir')) : null,
+    ctx.el('a', { class: 'btn btn-oscuro', href: f.url, download: f.archivo }, ...conIcono('Descargar JPG')),
+    boton('Imprimir tarjeta', () => imprimirTarjeta(f.url), 'btn btn-sec')));
+  if (f.estado === 'pagar') return caja(cuerpo(imagen(f.url),
+    ctx.el('p', { class: 'ayuda' }, 'La tarjeta ya está generada: se descarga y se comparte una vez pagada.'), irSeccion('Ver tarjeta', 'Ver')));
+  if (f.estado === 'pendiente') {
+    const img = ctx.el('img', { alt: tr(f.titulo) });
+    const marco = ctx.el('div', { class: 'rs-std-img cargando' }, img);
+    ctx.previaTarjeta?.(f.clase).then((u) => { if (u) { img.src = u; marco.classList.remove('cargando'); } else marco.classList.add('vacia'); });
+    return caja(cuerpo(marco,
+      ctx.el('p', { class: 'ayuda' }, 'Todavía no la generaste. Revisa los textos (y la foto, si lleva) y genérala para descargarla y enviarla.'),
+      irSeccion('Generar tarjeta')));
+  }
+  const icono = ctx.el('div', { class: 'rs-std-img rs-std-icono', html: ctx.icono?.('std', 54) || '' });
+  if (f.estado === 'web') return caja(cuerpo(icono,
+    ctx.el('p', { class: 'ayuda' }, f.panel ? 'Tu Save The Date web tiene su propio panel: fotos, textos, música y su link para compartir.' : 'Tu Save The Date web se arma aparte, con su propio panel. Créala desde su sección.'),
+    f.panel ? ctx.el('a', { class: 'btn', href: f.panel, target: '_blank', rel: 'noopener' }, ...conIcono('Ver y editar Save The Date', 'editar')) : irSeccion('Crear Save The Date')));
+  return caja(cuerpo(icono, ctx.el('p', { class: 'ayuda' }, 'La diseña nuestro equipo: en su sección ves en qué estado está.'), irSeccion('Ver el estado', 'Ver')));
 }
 function vistaResumen() {
   const st = estadisticas(), c = conteo(st);
@@ -369,15 +388,10 @@ function vistaResumen() {
       !alcanza('premium') ? 'bloqueo' : ctx.datos.secciones?.canciones === false ? 'off' : 'ok', 'Premium'),
     barra('mensajes', ultimas().filter((x) => x.datos.mensaje).length, 'Mensajes', ir('Ver mensajes', 'mensajes'), ctx.datos.rsvp?.preguntas?.mensaje === false ? 'off' : 'ok'),
     conLista() ? barra('recordatorios', st.sinResponder.length, 'Recordatorios', ir('Enviar', 'recordatorios'), 'ok') : null);
-  // 5. Save The Date (pagada y generada)
-  const std = (ctx.tarjetasDatos?.() || []).find((t) => t.clase === 'std');
-  const stdCaja = std ? caja('rs-std', titulo('Tarjeta Save The Date'), ctx.el('div', { class: 'rs-std-cuerpo' },
-    ctx.el('img', { src: std.url, alt: tr('Tarjeta Save The Date'), loading: 'lazy' }),
-    ctx.el('div', { class: 'rs-std-botones' },
-      ctx.el('button', { type: 'button', class: 'btn btn-wa', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo, true) }, ...conIcono('Enviar por WhatsApp')),
-      navigator.share ? ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => ctx.compartirTarjeta?.(std.url, std.archivo) }, ...conIcono('Compartir')) : null,
-      ctx.el('a', { class: 'btn btn-oscuro', href: std.url, download: std.archivo }, ...conIcono('Descargar JPG')),
-      boton('Imprimir tarjeta', () => imprimirTarjeta(std.url), 'btn btn-sec')))) : ctx.stdPendiente?.() ? stdSinGenerar() : null;
+  // 5. Tarjetas: Save The Date y agradecimiento (README ronda 174: también sin generar, web o a medida)
+  const fichas = (ctx.tarjetasResumen?.() || []).map(fichaTarjeta);
+  const stdCaja = fichas.length === 1 ? fichas[0] : null;
+  const filaTarjetas = fichas.length > 1 ? ctx.el('div', { class: 'rs-tarjetas' }, ...fichas) : null;
   // 6. Mesas · Álbum QR · Recepción (siempre; lo que no incluye el plan, con candado)
   const chica = (clase, t, cuerpo, id, bloq) => caja(`rs-chica ${clase}${bloq ? ' bloqueo' : ''}`, titulo(t),
     bloq ? ctx.el('div', { class: 'rs-dato rs-dato-bloqueo' }, ctx.el('span', { class: 'rs-candado', html: candado }), ctx.el('small', {}, tr('Incluido en {plan}', { plan: NOMBRE_NIVEL[bloq] }))) : cuerpo,
@@ -406,6 +420,7 @@ function vistaResumen() {
     rapidos,
     ...(aG ? [aG] : []),
     ctx.el('div', { class: `rs-grilla${barras ? '' : ' sin-barras'}${conLista() ? '' : ' sin-lista'}` }, faltan, cierreCaja, conteoCaja, barras),
+    esSimple() ? null : filaTarjetas,
     esSimple() ? null : ctx.el('div', { class: `rs-grilla2${stdCaja ? '' : ' sin-std'}` }, stdCaja, mesas, album, recepcion),
     !publicada() ? tarjeta(null, ctx.el('p', { class: 'ayuda' }, `La invitación todavía no está publicada. Cuando se publique, aquí se ven las confirmaciones${disponible('mensajes') ? ', los mensajes' : ''}${disponible('canciones') ? ' y las canciones' : ''} que manden los invitados.`)) : null,
   ];

@@ -1939,3 +1939,7 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .rs-std-cuerpo .rs-std-img img { width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; border-radius: 0; box-shadow: none; }
 .rs-std-img.cargando img, .rs-std-img.vacia img { visibility: hidden; }
 .rs-std-botones .ayuda { margin: 0 0 4px; }
+/* README (ronda 174): con Save The Date y agradecimiento, las dos fichas van en su propia fila */
+.rs-tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+@media (max-width: 899px) { .rs-tarjetas { grid-template-columns: 1fr; } }
+.rs-std-icono { display: grid; place-items: center; color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, #fff); }
