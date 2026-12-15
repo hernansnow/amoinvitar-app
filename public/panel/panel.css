@@ -1927,10 +1927,10 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .inv-guia p { margin: 0 0 10px; line-height: 1.55; }
 #modal:has(.inv-caja) { width: min(900px, calc(100vw - 24px)); } /* README (ronda 174): la lista de invitados desde «Mesas» */
 .ejemplo-caja { display: grid; gap: 8px; } .ejemplo-caja .ejemplo-acceso { margin: 0; } .aviso-lista-cerrada { font-size: .9rem; } /* README (ronda 174) */
-/* README (ronda 174): los números grandes de los contadores (Resumen, Respuestas y Recepción) en Cinzel (la de Cinzel Decorative, que
-   pidió el dueño, pero sin decorar: en la Decorative el 1 parece una «I» y el 0 una «O»).
-   La fuente viene en un solo peso: sin negrita ni cursiva (si no, el navegador la deforma). Los textos quedan igual */
+/* README (ronda 174): los números grandes de los contadores (Resumen, Respuestas y Recepción) en Playfair Display 700, con números
+   alineados (lnum: por defecto Playfair los baja, como el 3). Antes se probó Cinzel Decorative (el 1 parecía una «I»).
+   Los textos quedan igual */
 .rs-anillo-num strong, .rs-grande strong, .rs-n strong, .rs-barra-num, .rs-dato strong, .ad-numero strong {
-  font-family: 'Cinzel', 'Cinzel Decorative', Georgia, serif; font-weight: 400; font-style: normal; letter-spacing: 0; font-variant-numeric: lining-nums; }
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-style: normal; letter-spacing: 0; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
 /* Lo que no es un número («Hoy es el gran día», «Evento finalizado», «Cerrada») sigue con la letra del panel */
 .rs-anillo-num strong.texto, .rs-grande.cerrada strong { font-family: inherit; font-weight: 700; }
