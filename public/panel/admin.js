@@ -557,18 +557,14 @@ function vistaEnviarLista() {
   buscar.addEventListener('input', pintar); pintar();
   const sinEnviar = st.lista.filter((i) => i.codigo && !i.enviado && !i.abierto && !respondio.has(i.codigo));
   const tanda = (lista) => enviarEnTanda(lista, { texto: textoDe, titulo: 'Enviar la invitación' });
-  return [tarjeta('Lista de invitados',
-    ctx.el('p', { class: 'ad-aviso' }, '🔒 ', ctx.datos.acceso?.modo === 'pin' ? 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN.'
-      : 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal.'),
-    ctx.el('div', { class: 'ad-botones' }, ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => irA('invitados') }, ...conIcono('Editar lista de invitados', 'invitados'))), // README (ronda 174): la lista va en «Invitados»
-    ctx.el('hr', { class: 'ad-separador' }),
-    ctx.el('h2', {}, `${tr('Enviar - Links personales')} (${st.lista.length})`),
+  // README (ronda 174): la lista (y el aviso de lista cerrada) va en «Invitados»; aquí, solo el envío
+  return [tarjeta(`${tr('Enviar - Links personales')} (${st.lista.length})`,
     ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, 'Cada invitado tiene su propio link (con su nombre, pases y mesa). El mensaje sale personalizado con su nombre.'),
     ctx.el('p', { class: 'ayuda' }, '"Lo abrió" cuenta las veces que el invitado entró con su link. Con el teléfono cargado, el WhatsApp sale directo a su número.'),
     st.lista.length ? ctx.el('div', { class: 'ad-botones' }, sinEnviar.length
       ? boton(tr('Enviar a todos ({n} sin enviar)', { n: sinEnviar.length }), () => tanda(sinEnviar), 'btn btn-wa')
       : boton('Volver a enviar a todos', () => { if (confirm('¿Abrir el mensaje para todos los de la lista, también a los que ya se les envió?')) tanda(st.lista.filter((i) => i.codigo)); }, 'btn btn-wa'))
-      : ctx.el('p', { class: 'ad-aviso' }, 'Todavía no hay invitados en la lista.'),
+      : ctx.el('div', { class: 'ad-botones' }, ctx.el('p', { class: 'ad-aviso' }, 'Todavía no hay invitados en la lista.'), ctx.el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => irA('invitados') }, ...conIcono('Cargar la lista de invitados', 'invitados'))),
     editorTexto('textoWaLista', TEXTO_WA_LISTA, 'Mensaje de WhatsApp', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
     chips, buscar, cuerpo)];
 }
@@ -579,7 +575,7 @@ function vistaRespuestasBase() {
   const preguntas = new Map();   // campo → etiqueta, según lo que respondieron
   for (const x of st.filas) {
     let lab = {}; try { lab = JSON.parse(x.datos.labels || '{}'); } catch { /* viejas */ }
-    for (const k of Object.keys(x.datos)) if (!['inv', 'nombre', 'asiste', 'acompanantes', 'labels', 'mensaje', 'prueba', 'asisten', 'no_asisten', 'personas', 'importado'].includes(k)) preguntas.set(k, lab[k] || k);
+    for (const k of Object.keys(x.datos)) if (!['inv', 'nombre', 'asiste', 'acompanantes', 'labels', 'mensaje', 'prueba', 'asisten', 'no_asisten', 'personas', 'importado', 'mesa', 'llegaron', 'llego'].includes(k)) preguntas.set(k, lab[k] || k);
   }
   const filas = [
     ...st.filas.map((x) => ({ id: x.id, nombre: x.datos.nombre || '—', estado: x.datos.asiste === 'Si' ? 'si' : 'no', acomp: x.datos.asisten ? genteDe(x.datos) : acompDe(x.datos), personas: cuantos(x.datos), familia: !!x.datos.asisten, ninos: ninosDe(x.datos), fecha: x.creado, datos: x.datos, sinUsar: conLista() ? usoDe(x, (st.lista || []).find((i) => i.codigo === x.datos.inv)).sinUsar : 0 })),
@@ -611,7 +607,6 @@ function vistaRespuestasBase() {
         mesa ? dato('Mesa', mesa) : null,
         f.fecha ? dato('Respondió', fechaHora(f.fecha)) : null,
       ].filter(Boolean)),
-      f.datos.mensaje ? ctx.el('p', { class: 'ad-resp-msg' }, `💬 “${f.datos.mensaje}”`) : null,
       f.datos.prueba ? ctx.el('span', { class: 'ad-prueba' }, 'Prueba ', ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => borrar(f.id) }, 'Borrar')) : null,
       !f.fecha && f.invitado?.codigo ? ctx.el('div', { class: 'ad-resp-pie' }, enlace('Recordar', wa(armarTexto(admin().textoRecordatorio || TEXTO_RECORDATORIO(), f.invitado), f.invitado.telefono), 'btn btn-chico btn-wa'), ingresos(f)) : null);
   };
@@ -1265,7 +1260,7 @@ function dibujar(caja) {
       onclick: () => { lateral.classList.add('abierta'); document.body.classList.add('sin-scroll'); lateral.querySelector('[aria-current]')?.focus(); } });
     caja.classList.add('ad-con-lateral');
     caja.replaceChildren(lateral, ctx.el('div', { class: 'ad-cuerpo' },
-      ctx.el('div', { class: 'ad-barra' }, abrirMenu, ctx.el('div', { class: 'ad-menu-caja' }, menu, mas)), ctx.el('div', { class: 'ad-contenido' })));
+      ctx.el('div', { class: 'ad-barra-movil' }, abrirMenu, ctx.el('div', { class: 'ad-menu-caja' }, menu, mas)), ctx.el('div', { class: 'ad-contenido' })));
     requestAnimationFrame(flecha);
   }
   caja.querySelectorAll('.ad-tab, .ad-lado').forEach((b) => {

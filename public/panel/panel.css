@@ -1855,7 +1855,7 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 @media (min-width: 1024px) {
   body.modo-admin .admin.ad-con-lateral { display: grid; grid-template-columns: 320px minmax(0, 1fr); overflow: hidden; padding: 0; }
   .ad-lateral { display: flex; flex-direction: column; gap: 2px; overflow: auto; background: var(--tarjeta); border-right: 1px solid var(--borde); padding: 12px 8px; }
-  .ad-lateral-cabeza, .ad-barra { display: none !important; }
+  .ad-lateral-cabeza, .ad-barra-movil { display: none !important; }
   .ad-cuerpo { overflow: auto; min-height: 0; padding: 18px clamp(16px, 3vw, 40px) 60px; }
   .ad-contenido { max-width: 1100px; margin: 0 auto; }
 }
@@ -1865,10 +1865,10 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   .ad-lateral.abierta { display: flex; flex-direction: column; gap: 2px; position: fixed; inset: 0; z-index: 45; overflow: auto; padding: 16px; background: #fff; }
   .ad-lateral-cabeza { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 10px; }
   .ad-lateral .ad-lado { font-size: 1.02rem; padding: 10px; }
-  .ad-barra { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: 8px; background: #fff; padding: 8px 12px; border-bottom: 1px solid var(--borde); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-  .ad-barra .ad-menu-caja { flex: 1; min-width: 0; margin: 0; }
-  .ad-barra .ad-menu { padding-bottom: 0; }
-  .ad-barra .ad-menu-mas { height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 45%); }
+  .ad-barra-movil { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: 8px; background: #fff; padding: 8px 12px; border-bottom: 1px solid var(--borde); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .ad-barra-movil .ad-menu-caja { flex: 1; min-width: 0; margin: 0; }
+  .ad-barra-movil .ad-menu { padding-bottom: 0; }
+  .ad-barra-movil .ad-menu-mas { height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 45%); }
   .ad-contenido { padding: 14px clamp(12px, 3vw, 32px) 0; }
 }
 /* Resumen: Ver la invitación · Enviar invitación · Respuestas */
@@ -1926,3 +1926,4 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .inv-form-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .inv-guia p { margin: 0 0 10px; line-height: 1.55; }
 #modal:has(.inv-caja) { width: min(900px, calc(100vw - 24px)); } /* README (ronda 174): la lista de invitados desde «Mesas» */
+.ejemplo-caja { display: grid; gap: 8px; } .ejemplo-caja .ejemplo-acceso { margin: 0; } .aviso-lista-cerrada { font-size: .9rem; } /* README (ronda 174) */

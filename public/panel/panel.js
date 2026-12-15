@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=174a';
-import { leerPlanilla } from './planilla.js?v=174a';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=174a';
-import { montarAdmin } from './admin.js?v=174a';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=174a';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=174b';
+import { leerPlanilla } from './planilla.js?v=174b';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=174b';
+import { montarAdmin } from './admin.js?v=174b';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=174b';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -938,7 +938,12 @@ function ejemploAcceso() {
     lista: `${tr('{nombre} recibe:', { nombre: quien })} ${base}?inv=${i.codigo || 'juan-xk2p'}`,
     listaPin: `${tr('{nombre} recibe:', { nombre: quien })} ${base}?inv=${i.codigo || 'juan-xk2p'} · PIN ${i.pin || '4821'}`,
   }[t];
-  return el('p', { class: 'ejemplo-acceso' }, el('span', { 'aria-hidden': 'true' }, '💬 '), txt);
+  const ej = el('p', { class: 'ejemplo-acceso' }, el('span', { 'aria-hidden': 'true' }, '💬 '), txt);
+  // README (ronda 174): con lista, el aviso de lista cerrada va debajo del ejemplo (antes estaba en «Enviar»)
+  if (!t.startsWith('lista')) return ej;
+  return el('div', { class: 'ejemplo-caja' }, ej, el('p', { class: 'ad-aviso aviso-lista-cerrada' }, '🔒 ', t === 'listaPin'
+    ? 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN.'
+    : 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal.'));
 }
 
 // Prefijo telefónico y número de ejemplo según el país / zona horaria del evento (scripts/prefijos.py)
@@ -1950,7 +1955,10 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
   if (!visibleUi(c)) return null;
   const idHtml = `c-${prefijo}${c.id.replace(/\W/g, '-')}-${++contadorIds}`;
   // Funciones de un plan más alto: se pueden usar y suben el plan (el aviso lo indica)
-  const insignia = S.esquema?.sinNiveles ? null : c.insigniaGratis ? insigniaNivel(c.insigniaGratis, true) : c.paquete && c.paquete !== 'basic' && pasoActual?.nivel !== c.paquete ? insigniaNivel(c.paquete) : null;
+  // README (ronda 174): una foto que depende de su interruptor («Incluir foto/s») no repite la insignia: la lleva solo el interruptor
+  const siFoto = ['foto', 'fotos'].includes(c.tipo) && (JSON.stringify(c.si || '').match(/fotosOn\.[\w-]+/) || [])[0];
+  const padreFoto = siFoto && pasoActual?.campos?.find((x) => x.id === siFoto && x.tipo === 'switch');
+  const insignia = S.esquema?.sinNiveles || (padreFoto && padreFoto.paquete === c.paquete) ? null : c.insigniaGratis ? insigniaNivel(c.insigniaGratis, true) : c.paquete && c.paquete !== 'basic' && pasoActual?.nivel !== c.paquete ? insigniaNivel(c.paquete) : null;
   // Necesita algo de otra sección, o queda fijo por lo que se eligió en otra
   // README (ronda 92): desactivarSi = se desactiva aunque tenga algo escrito (ej.: el título del cierre cuando hay logo)
   const desactivado = (c.requiere && !cumple(c.requiere) && !leer(datos, c.id)) || !!(c.desactivarSi && cumple(c.desactivarSi));
