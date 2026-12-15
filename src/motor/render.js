@@ -370,10 +370,10 @@ function cabecera(doc, v, origen) {
   const local = 'if(INV.cuentaFin){var d=new Date(INV.cuentaFin),z=function(n){return(n<10?"0":"")+n};INV.cuenta=d.getFullYear()+"/"+z(d.getMonth()+1)+"/"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}';
   doc.head.insertAdjacentHTML('beforeend', `<script>window.INV = ${JSON.stringify(inv).replace(/</g, '\\u003c')};${local}</script>`);
   if (inv.videoPortada) doc.body.insertAdjacentHTML('beforeend', `<script src="${v.rutas.comun}/js/video-portada.js" defer></script>`);
-  // README (ronda 177): con Dantina o Amsterdam Four, los títulos de las secciones van solo con la primera letra en mayúscula
+  // README (ronda 177): con Dantina, Amsterdam Four o Great Vibes, los títulos de las secciones van solo con la primera letra en mayúscula
   // (CONFIRMACIÓN → Confirmación): en mayúsculas esas letras se salen de la pantalla. Los nombres se respetan como se escriban.
   doc.head.insertAdjacentHTML('beforeend', '<style>html body .ai-tit-min{text-transform:lowercase!important}html body .ai-tit-min::first-letter{text-transform:uppercase!important}</style>');
-  doc.body.insertAdjacentHTML('beforeend', `<script>(function(){function f(){document.querySelectorAll('[data-ai-tit]').forEach(function(e){var h=e.closest('h1,h2,h3,h4,h5,h6')||e;if(!/dantina|amsterdam/i.test(getComputedStyle(h).fontFamily+' '+getComputedStyle(e).fontFamily))return;h.classList.add('ai-tit-min');if(getComputedStyle(h).display==='inline')h.style.display='inline-block'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();window.addEventListener('load',f)})()</script>`);
+  doc.body.insertAdjacentHTML('beforeend', `<script>(function(){function f(){document.querySelectorAll('[data-ai-tit]').forEach(function(e){var h=e.closest('h1,h2,h3,h4,h5,h6')||e;if(!/dantina|amsterdam|great vibes/i.test(getComputedStyle(h).fontFamily+' '+getComputedStyle(e).fontFamily))return;h.classList.add('ai-tit-min');if(getComputedStyle(h).display==='inline')h.style.display='inline-block'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();window.addEventListener('load',f)})()</script>`);
   // Byn / Romantic: "mostrar en color" vale para todas las fotos de la invitación
   if (v.galeria?.color) doc.body.classList.add('ai-fotos-color');
   // Minimal: la portada en color (sin el sepia del diseño)

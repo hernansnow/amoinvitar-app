@@ -456,9 +456,9 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
-### Ronda 177 · Títulos de secciones con Dantina y Amsterdam Four
-- Con Dantina o Amsterdam Four (la del modelo o la que elija el cliente), los títulos de las secciones se ven solo con la
+### Ronda 177 · Títulos de secciones con Dantina, Amsterdam Four y Great Vibes
+- Con Dantina, Amsterdam Four o Great Vibes (sumada después: Estilo/graduación la usa) (la del modelo o la que elija el cliente), los títulos de las secciones se ven solo con la
   primera letra en mayúscula aunque se escriban en mayúsculas (CONFIRMACIÓN → Confirmación, RSVP → Rsvp): en mayúsculas se
   salían de la pantalla. Los nombres y la portada se respetan como se escriban.
 - `src/motor/render.js`: `textos()` marca los títulos (`data-ai-tit`) y un script chico mira la fuente real y suma `.ai-tit-min`.
-  `VERSION_RENDER` = '177-1'.
+  `VERSION_RENDER` = '177-2'.
