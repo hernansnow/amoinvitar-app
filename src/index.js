@@ -28,7 +28,7 @@ import { renderizar } from './motor/render.js';
 import { eventoDemo } from './datos/demos.js';
 import { almacenD1 } from './almacen.js';
 import { linkCorto, rutaInv, propuestas, reservado } from './lib/links.js'; // README (ronda 161)
-import { complementos as complementosElegidos, normalizarRegalos, normalizarStd, stdActivas, stdWebMedida } from './panel/esquemas.js'; // README (ronda 164 y 166)
+import { complementos as complementosElegidos, normalizarRegalos, normalizarStd, stdActivas, stdWebMedida, tipoVinculo } from './panel/esquemas.js'; // README (ronda 164 y 166)
 import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta, firmaPase } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
@@ -1376,12 +1376,23 @@ async function apiPanel(env, request, url, partes) {
   }
   // README (ronda 144): la Save The Date vinculada que se borró (desde Mis invitaciones): la invitación vuelve a ofrecer crearla
   if (ev.datos.std?.vinculado?.id && !(await almacen.evento(ev.datos.std.vinculado.id).catch(() => null))) { delete ev.datos.std.vinculado; await almacen.guardarEvento(ev); }
+  // README (ronda 175): igual con cada vínculo (web y a medida)
+  for (const [t, v] of Object.entries(ev.datos.std?.vinculos || {})) {
+    if (v?.id && !(await almacen.evento(v.id).catch(() => null))) { delete ev.datos.std.vinculos[t]; await almacen.guardarEvento(ev); }
+  }
   let esquema = await esquemaDe(env, url, ev, ev.datos, { admin });
   // README (ronda 175): la Save The Date con una sola opción (std.tipo, invitaciones de antes) pasa a opciones activas a la vez
   // (std.activas; la con foto, a stdFoto). Solo en las invitaciones (las Save The Date sueltas siguen con su tipo)
   {
     const pStd = esquema.pasos.find((p) => p.id === 'std');
-    if (ev.producto === 'invitacion' && pStd?.campos?.some((c) => c.id.startsWith('std.activas.')) && normalizarStd(ev.datos, { conTarjeta: pStd.campos.some((c) => c.id === 'std.activas.tarjeta') })) {
+    let cambioStd = ev.producto === 'invitacion' && pStd?.campos?.some((c) => c.id.startsWith('std.activas.')) && normalizarStd(ev.datos, { conTarjeta: pStd.campos.some((c) => c.id === 'std.activas.tarjeta') });
+    // En Premium y Deluxe la tarjeta del diseño va de regalo: siempre activa (README ronda 175)
+    if (pStd?.fijo && !(ev.datos.secciones?.std === true && ev.datos.std?.activas?.tarjeta === true)) {
+      ev.datos.secciones = { ...(ev.datos.secciones || {}), std: true };
+      ev.datos.std = { ...(ev.datos.std || {}), activas: { ...(ev.datos.std?.activas || {}), tarjeta: true } };
+      cambioStd = true;
+    }
+    if (cambioStd) {
       await almacen.guardarEvento(ev);
       esquema = await esquemaDe(env, url, ev, ev.datos, { admin });
     }
@@ -1461,6 +1472,8 @@ async function apiPanel(env, request, url, partes) {
     // Los campos de cada idioma (bandera, traducciones) dependen de los idiomas que llegan ahora
     const conIdiomas = datos?.idiomas ? await esquemaDe(env, url, ev, { ...ev.datos, idiomas: datos.idiomas, variante: datos.variante ?? ev.datos.variante }, { admin }) : esquema;
     const limpio = limpiarDatos(conIdiomas, datos || {}, ev.datos);
+    // README (ronda 175): la Save The Date incluida en Premium y Deluxe no se apaga
+    if (conIdiomas.pasos.find((p) => p.id === 'std')?.fijo) { limpio.secciones = { ...(limpio.secciones || {}), std: true }; limpio.std = { ...(limpio.std || {}), activas: { ...(limpio.std?.activas || {}), tarjeta: true } }; }
     if (disenoBloqueado(ev.datos) && !admin) limpio.diseno = ev.datos.diseno;
     if (limpio.secciones) limpio.secciones = sinInstagramSiAlbum(limpio); // README (ronda 130): álbum QR prendido → Instagram Wall apagado
     // Tarjetas ya generadas: quedan fijas
@@ -1647,13 +1660,17 @@ async function apiPanel(env, request, url, partes) {
     const { id: idStd, clave: claveStd } = await request.json().catch(() => ({}));
     const otro = await almacen.evento(String(idStd || '').slice(0, 40)).catch(() => null);
     if (!otro || !igual(String(claveStd || ''), otro.clave) || !['std-web', 'std-web-medida', 'std-tarjeta-medida'].includes(otro.producto)) return json({ error: 'Save The Date no válida' }, 400);
-    ev.datos.std = { ...(ev.datos.std || {}), vinculado: { id: otro.id, clave: otro.clave, producto: otro.producto } };
+    // README (ronda 175): cada una en su lugar (web o a medida) y con su opción prendida: conviven con las demás
+    const tv = tipoVinculo(otro.producto), vin = { id: otro.id, clave: otro.clave, producto: otro.producto };
+    ev.datos.std = { ...(ev.datos.std || {}), vinculos: { ...(ev.datos.std?.vinculos || {}), [tv]: vin } };
+    if (ev.datos.std.activas) { ev.datos.std.activas = { ...ev.datos.std.activas, [tv]: true }; if (otro.producto === 'std-web-medida') ev.datos.std.webMedida = true; }
+    else ev.datos.std.vinculado = vin; // la sección de antes (una sola opción) sigue con su vínculo único
     ev.datos.secciones = { ...(ev.datos.secciones || {}), std: true };
     await almacen.guardarEvento(ev);
     otro.datos = { ...otro.datos, origen: { id: ev.id }, ...(ev.datos.variante ? { variante: ev.datos.variante } : {}), ...(ev.datos.zonaHoraria ? { zonaHoraria: ev.datos.zonaHoraria } : {}) };
     await almacen.guardarEvento(otro);
     if (usuario) await almacen.darAcceso(otro.id, usuario.id, 'cliente').catch(() => {});
-    return json({ ok: true, vinculado: ev.datos.std.vinculado });
+    return json({ ok: true, vinculado: vin });
   }
   if (accion === 'tarjeta' && request.method === 'POST') {
     const { clase, url: imagen, reabrir, verificar } = await request.json();

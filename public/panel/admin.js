@@ -330,7 +330,7 @@ function fichaTarjeta(f) {
   }
   const icono = ctx.el('div', { class: 'rs-std-img rs-std-icono', html: ctx.icono?.('std', 54) || '' });
   if (f.estado === 'web') return caja(cuerpo(icono,
-    ctx.el('p', { class: 'ayuda' }, f.panel ? 'Tu Save The Date web tiene su propio panel: fotos, textos, música y su link para compartir.' : 'Tu Save The Date web se arma aparte, con su propio panel. Créala desde su sección.'),
+    ctx.el('p', { class: 'ayuda' }, f.panel ? (/medida/.test(f.titulo) ? 'Tiene su propio panel: ahí sigues el diseño con el equipo, la pagas y la descargas.' : 'Tu Save The Date web tiene su propio panel: fotos, textos, música y su link para compartir.') : 'Tu Save The Date web se arma aparte, con su propio panel. Créala desde su sección.'),
     f.panel ? ctx.el('a', { class: 'btn', href: f.panel, target: '_blank', rel: 'noopener' }, ...conIcono('Ver y editar Save The Date', 'editar')) : irSeccion('Crear Save The Date')));
   return caja(cuerpo(icono, ctx.el('p', { class: 'ayuda' }, 'La diseña nuestro equipo: en su sección ves en qué estado está.'), irSeccion('Ver el estado', 'Ver')));
 }

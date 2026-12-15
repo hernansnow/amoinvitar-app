@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=175b';
-import { leerPlanilla } from './planilla.js?v=175b';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=175b';
-import { montarAdmin } from './admin.js?v=175b';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=175b';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=175c';
+import { leerPlanilla } from './planilla.js?v=175c';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=175c';
+import { montarAdmin } from './admin.js?v=175c';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=175c';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -1294,8 +1294,9 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
     // README (ronda 175): «oblea» de cada opción de la Save The Date: nombre, precio, para qué es y su interruptor. Activada, su
     // contenido se despliega debajo (dentro de la oblea); desactivada, se cierra. Se pueden tener varias activas a la vez
     case 'stdOpcion': {
-      const i = el('input', { id: idHtml, type: 'checkbox', role: 'switch', disabled: dis, 'aria-label': c.etiqueta });
-      i.checked = !!valor;
+      // Con «fijo» (la tarjeta incluida en Premium y Deluxe) queda siempre activa: no se apaga
+      const i = el('input', { id: idHtml, type: 'checkbox', role: 'switch', disabled: dis || !!c.fijo, 'aria-label': c.etiqueta, title: c.fijo ? tr('Incluida en tu plan') : null });
+      i.checked = !!valor || !!c.fijo;
       i.addEventListener('change', () => {
         alCambiar(i.checked, { rearmar: true });
         if (i.checked && c.grupo === 'medida') aviso('Cuéntanos tu idea y envíala al equipo de diseño');
@@ -1303,7 +1304,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       const precio = c.extra && S.plan?.preciosExtras?.[c.extra];
       return el('label', { class: 'oblea-cabeza', for: idHtml },
         el('span', { class: 'oblea-texto' }, el('strong', {}, c.etiqueta, precio ? el('b', { class: 'precio-opcion' }, ` ${precio}`) : null), c.ayuda ? el('small', {}, c.ayuda) : null),
-        el('span', { class: 'interruptor' }, i));
+        el('span', { class: `interruptor${c.fijo ? ' fijo' : ''}` }, i));
     }
     case 'opciones': {
       const actual = valor ?? c.defecto;
@@ -1425,7 +1426,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
     }
     case 'medidaStd': return avisoMedidaStd();
     case 'crearStd': return crearStdCaja(c); // README (ronda 144)
-    case 'stdVinculado': return stdVinculadoCaja();
+    case 'stdVinculado': return stdVinculadoCaja(c);
     case 'avisoDiseno': return avisoDisenoEnviado();
     case 'avisoPersonalizacion': return el('div', { class: 'aviso-medida en-paso' }, // README (ronda 96)
       el('p', {}, el('strong', {}, 'Tu diseño se hizo con estas ideas.'), ' Para cambiar algo del diseño (colores, estilo, imágenes…), contáctanos y lo habilitamos.'),
@@ -1780,8 +1781,11 @@ function modalCrearStd(c) {
       el('label', { class: 'campo' }, el('span', {}, tr('Fecha del evento')), fecha)),
     error, el('div', { class: 'modal-botones' }, boton));
 }
-function stdVinculadoCaja() {
-  const v = datos.std?.vinculado || {};
+// README (ronda 175): cada Save The Date con su propio panel (web o a medida) tiene su vínculo, y su botón va dentro de su oblea
+const tipoVinculo = (producto) => (producto === 'std-tarjeta-medida' ? 'medida' : 'web');
+const stdVinculo = (tipo) => { const s = datos.std || {}; return s.vinculos?.[tipo]?.id ? s.vinculos[tipo] : s.vinculado?.id && tipoVinculo(s.vinculado.producto) === tipo ? s.vinculado : null; };
+function stdVinculadoCaja(c = {}) {
+  const v = (c.vinculo ? stdVinculo(c.vinculo) : datos.std?.vinculado || stdVinculo('web') || stdVinculo('medida')) || {};
   const nombre = { 'std-web': 'Save The Date web', 'std-web-medida': 'Save The Date web a medida', 'std-tarjeta-medida': 'Save The Date a medida' }[v.producto] || 'Save The Date';
   return el('div', { class: 'crear-std' },
     el('p', {}, tr('Tu {nombre} tiene su propio panel (también está en Mis invitaciones).', { nombre: tr(nombre) })),
@@ -1915,7 +1919,7 @@ function tarjetasResumen() {
   const gen = tarjetasDatos(), out = [];
   if (on('std')) {
     // README (ronda 175): una ficha por cada opción activa (la del diseño, con foto, web y a medida)
-    const std = datos.std || {}, v = std.vinculado || {};
+    const std = datos.std || {}, v = stdVinculo('web') || {}, vm = stdVinculo('medida') || {};
     const ficha = (clase, titulo, campo, generada) => {
       const g = gen.find((t) => t.clase === clase && !t.medida);
       if (g) return { ...g, paso: 'std', estado: 'lista' };
@@ -1924,9 +1928,11 @@ function tarjetasResumen() {
     };
     if (stdOn('tarjeta') || (!std.activas && std.tipo === 'foto')) out.push(ficha('std', !std.activas && std.tipo === 'foto' ? 'Save The Date con foto' : 'Tarjeta Save The Date', 'std.tarjeta', std.tarjeta?.generada));
     if (stdOn('foto') && std.activas) out.push(ficha('stdFoto', 'Save The Date con foto', 'stdFoto.tarjeta', datos.stdFoto?.tarjeta?.generada));
-    if (stdOn('web') || v.id) out.push({ clase: 'std', paso: 'std', estado: 'web', titulo: v.producto === 'std-tarjeta-medida' ? 'Save The Date a medida' : v.producto === 'std-web-medida' ? 'Save The Date web a medida' : 'Save The Date web',
+    if (stdOn('web') || v.id) out.push({ clase: 'std', paso: 'std', estado: 'web', titulo: v.producto === 'std-web-medida' || (!v.id && datos.std?.webMedida) ? 'Save The Date web a medida' : 'Save The Date web',
       panel: v.id ? `/panel/${v.id}?k=${encodeURIComponent(v.clave || '')}` : null });
-    if (stdOn('medida') && !(v.id && v.producto === 'std-tarjeta-medida')) {
+    // La tarjeta a medida con su propio panel (creada aparte): el botón a ese panel
+    if (vm.id) out.push({ clase: 'std', paso: 'std', estado: 'web', titulo: 'Save The Date a medida', panel: `/panel/${vm.id}?k=${encodeURIComponent(vm.clave || '')}` });
+    else if (stdOn('medida')) {
       const g = gen.filter((t) => t.medida);
       if (g.length) out.push(...g.map((t) => ({ ...t, paso: 'std', estado: 'lista' })));
       else out.push({ clase: 'std', paso: 'std', estado: 'medida', titulo: 'Save The Date a medida' });
@@ -2052,7 +2058,7 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
       : el('div', { class: `etiqueta${c.requerido ? ' requerido' : ''}` }, c.etiqueta, insignia);
   const clases = ['campo', c.ancho === 'mitad' ? (c.id.startsWith('nombres.') ? 'mitad nombre-par' : 'mitad') : '', c.tipo === 'nota' && c.estilo ? `nota-${c.estilo}` : '', c.cerrado || desactivado ? 'bloqueado' : ''].filter(Boolean).join(' ');
   const oblea = c.tipo === 'stdOpcion'; // README (ronda 175)
-  const nodo = el('div', { class: `${clases}${oblea ? ` oblea${valor ? ' abierta' : ''}` : ''}`, 'data-si': c.si ? JSON.stringify(c.si) : null, 'data-grupo': c.grupo || null },
+  const nodo = el('div', { class: `${clases}${oblea ? ` oblea${valor || c.fijo ? ' abierta' : ''}` : ''}`, 'data-si': c.si ? JSON.stringify(c.si) : null, 'data-grupo': c.grupo || null },
     etiqueta, c.subtitulo ? el('p', { class: 'subtitulo-campo' }, c.subtitulo) : null, control(c, valor, alCambiar, idHtml, extra), sinEtiqueta && !enLinea && insignia, motivo, aviso, c.ayuda && !oblea ? el('p', { class: 'ayuda' }, c.ayuda) : null,
     oblea ? el('div', { class: 'oblea-cuerpo' }) : null);
   if (c.si) nodo.hidden = !visible(c);
@@ -2127,7 +2133,7 @@ const insigniaNivel = (n, fijo) => { const k = fijo ? n : nivelDe(n); return n &
 // Si un paso está prendido en la invitación (las obligatorias siempre)
 function albumPrendido(d) { return d?.secciones?.album === true || (d?.secciones?.album !== false && !!(d?.album?.albunear || d?.album?.url)); }
 function pasoActivo(p) {
-  if (p.obligatoria) return true;
+  if (p.obligatoria || p.fijo) return true;
   if (p.interruptor) return !!leer(datos, p.interruptor) || !!(p.fijoSi && cumple(p.fijoSi));
   if (!p.seccion) return true;
   // Las referencias de estilos dependen del dress code: con el dress code apagado, se ven apagadas
@@ -2177,7 +2183,7 @@ function interruptorPaso(p) {
   if (compBloqueado(p)) return el('span');
   // Las secciones obligatorias (y las que no se apagan) no llevan interruptor: siempre están
   if (p.sinInterruptor || p.obligatoria || (!p.seccion && !p.interruptor)) return el('span');
-  const fijo = p.obligatoria || (p.fijoSi && cumple(p.fijoSi)) || !!S.esquema?.cerrada || !!p.bloqueado; // README (ronda 93): bloqueado = ya enviado
+  const fijo = p.obligatoria || !!p.fijo /* README (ronda 175): la Save The Date incluida en Premium y Deluxe */ || (p.fijoSi && cumple(p.fijoSi)) || !!S.esquema?.cerrada || !!p.bloqueado; // README (ronda 93): bloqueado = ya enviado
   const sinComplementos = false; // README (ronda 28): los complementos se suman siempre (en gratis, pasa a Basic)
   const chk = el('input', { type: 'checkbox', role: 'switch', 'aria-label': `${pasoActivo(p) ? 'Apagar' : 'Prender'} ${p.titulo}`, disabled: fijo || sinComplementos,
     title: p.obligatoria ? 'Sección obligatoria' : sinComplementos ? 'No disponible en el plan gratis' : '' });
