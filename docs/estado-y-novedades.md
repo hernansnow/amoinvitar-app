@@ -458,10 +458,11 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
 
 ### Ronda 177 · Títulos de secciones con letras manuscritas
 - Con Dantina, Amsterdam Four, Great Vibes, Sacramento, Fleur De Leah, Passions Conflict, Ruthie o Montez (la del modelo o la
-  que se le cambie), los títulos de las secciones se ven solo con la primera letra en mayúscula aunque se escriban en
-  mayúsculas (CONFIRMACIÓN → Confirmación, RSVP → Rsvp): en mayúsculas se salían de la pantalla. Los nombres y la portada
+  que se le cambie), los títulos de las secciones van «tipo título» escriba como escriba el cliente: mayúscula en cada
+  palabra principal y minúscula en los conectores de todos los idiomas (y, de, en, tus, and, of, da, et…): CONFIRMACIÓN →
+  Confirmación, Dress code → Dress Code, COMPARTE TUS FOTOS → Comparte tus Fotos. En mayúsculas se salían de la pantalla. Los nombres y la portada
   se respetan como se escriban (Compromiso tiene los nombres con una ruta de título: quedan afuera).
 - En todos los modelos, si un título igual no entra en el ancho (una palabra larga), se achica la letra (hasta 60 %); si
   achicar no lo arregla (líneas decorativas de «Save the date»), queda como estaba.
-- `src/motor/render.js`: `textos()` marca los títulos (`data-ai-tit`) y un script chico mira la fuente real, suma
-  `.ai-tit-min` y ajusta el tamaño. Revisado modelo por modelo a 360 px con «CONFIRMACIÓN». `VERSION_RENDER` = '177-3'.
+- `src/motor/render.js`: `textos()` marca los títulos (`data-ai-tit`) y un script chico mira la fuente real, cambia el texto
+  (`.ai-tit-tc`) y ajusta el tamaño. Revisado modelo por modelo a 360 px con «CONFIRMACIÓN». `VERSION_RENDER` = '177-4'.
