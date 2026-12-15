@@ -1749,7 +1749,7 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 /* README (ronda 172): el texto de WhatsApp siempre a la vista */
 .ad-plantilla.abierta { margin: 10px 0; }
 .ad-plantilla-titulo { margin: 0; font-weight: 600; color: var(--acento); }
-.ad-plantilla.abierta .ad-texto { width: 100%; min-height: 15em; font: inherit; line-height: 1.45; }
+.ad-plantilla.abierta .ad-texto { width: 100%; min-height: 6em; overflow: hidden; resize: none; font: inherit; line-height: 1.45; }
 .ad-plantilla.abierta .btn-link { justify-self: start; }
 
 /* README (ronda 172): Respuestas en tarjetas también en la computadora (varias por fila; nada se sale del marco) */
@@ -1957,3 +1957,8 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .oblea-cuerpo > .campo { margin: 0; }
 .campo.oblea > .oblea-cabeza { display: flex !important; flex-direction: row; align-items: center; margin: 0; width: 100%; }
 .campo.oblea > .oblea-cabeza .interruptor { margin: 0 0 0 auto; width: auto; }
+/* README (ronda 176): en el modal de pago, el botón de administración (texto largo) parte en renglones y nada se sale del modal */
+.btn-envolver { white-space: normal; text-align: center; max-width: 100%; }
+#modal-cuerpo { grid-template-columns: minmax(0, 1fr); }
+#modal-cuerpo > * { max-width: 100%; min-width: 0; }
+#modal-cuerpo select { max-width: 100%; }

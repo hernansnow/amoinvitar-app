@@ -150,7 +150,7 @@ const siFotos = (grupo) => ({ campo: `fotosOn.${grupo}`, no: false });
 const titulo = (clave, extra = {}) => ({ id: `textos.${clave}`, tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: clave, ...extra });
 
 // Lugar: fecha y hora, nombre y el link de Google Maps (con él se arma el mapa y el botón)
-const AYUDA_MAPA = 'En Google Maps: buscar el lugar, tocar "Compartir" y "Copiar link" (o copiar la dirección de la barra del navegador). Con eso se arman el mapa y el botón "¿Cómo llegar?".';
+const AYUDA_MAPA = 'En Google Maps: buscar el lugar, tocar "Compartir" y "Copiar link" (o copiar la dirección de la barra del navegador).';
 const lugarCampos = (p, { fecha, ejemplo, cual = fecha.replace(/^Fecha de(l| la)? /, '') }) => [
   { id: `${p}.fecha`, tipo: 'fecha', etiqueta: fecha, requerido: true, ancho: 'mitad' },
   { id: `${p}.hora`, tipo: 'hora', etiqueta: 'Hora de inicio', etiquetaFalta: `Hora de inicio (${cual})`, requerido: true, ancho: 'mitad' },
@@ -327,7 +327,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
         { id: 'rsvp.cierre', tipo: 'fecha', etiqueta: 'Recibir confirmaciones hasta el', ayuda: 'Vacío: se puede confirmar hasta el día del evento.' },
         { id: 'rsvp.aforo', tipo: 'numero', etiqueta: 'Aforo máximo', min: 1, max: 5000, placeholder: 'Sin límite', ayuda: 'Al llegar al límite se cierra (cuenta invitados, acompañantes y niños).' },
         { id: 'rsvp.acompanantes', tipo: 'contador', etiqueta: 'Cantidad de acompañantes que puede sumar cada invitado', min: 0, max: 10, defecto: 0,
-          ayuda: 'Con la lista de invitados, los acompañantes salen de los pases de cada uno.',
+          ayuda: 'Con la lista de invitados, se le puede asignar distinta cantidad de pases a cada invitado.',
           si: { campo: 'acceso.lista', no: true } },
         // Los modelos con la galería dentro de la confirmación no llevan foto aquí
         ...(g.enRsvp || modelo.sinFotoRsvp ? [] : [
@@ -344,7 +344,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
         // «Preguntar si toma alcohol» ya no se ofrece: solo la ven (para apagarla) las que la tenían prendida
         { id: 'rsvp.preguntas.alcohol', tipo: 'switch', etiqueta: 'Preguntar si toma alcohol', si: { campo: 'rsvp.preguntas.alcohol' } },
         ...(pruebaCanciones ? [{ id: 'rsvp.preguntas.cancion', tipo: 'switch', etiqueta: 'Preguntar qué canción no puede faltar', paquete: 'premium',
-          ayuda: 'Se guarda junto con las de la sección «Sugerir canciones» (al prenderla, se prende también la sección).' }] : []),
+          ayuda: 'Si la activas, se prende también la sección «Sugerir canciones».' }] : []),
         // Un mensaje para los anfitriones: se ve en la administración (Mensajes)
         { id: 'rsvp.preguntas.mensaje', tipo: 'switch', defecto: true, etiqueta: `Pedir un mensaje para ${({ boda: 'los novios', 15: 'la quinceañera', bautismo: 'la familia', comunion: 'la familia', cumple: 'quien cumple años', infantil: 'quien cumple años', graduacion: 'quien se gradúa', babyshower: 'la familia', revelacion: 'los papás', navidad: 'los anfitriones' })[tipo] || 'los anfitriones'}`,
           ayuda: 'Al final de la confirmación, cada invitado puede dejar un mensaje (es opcional).' },
@@ -427,7 +427,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
     { id: 'instagram', seccion: 'instagram', titulo: 'Instagram Wall', excluye: 'album', campos: [
       titulo('hashtag.titulo'),
       { id: 'album.hashtag', tipo: 'texto', etiqueta: 'Hashtag de Instagram', max: 40, placeholder: plural ? 'LauyPablo2027' : 'Sofi2027', // README (ronda 87): un solo nombre si el evento es de una persona
-        ayuda: 'Sin el #. Vacío: se arma solo con los nombres y el año. Los invitados etiquetan sus fotos y el botón "Ver fotos" las muestra.' },
+        ayuda: 'Si no lo completas, se crea solo con los nombres y el año. Los invitados etiquetan sus fotos y el botón "Ver fotos" las muestra.' },
       { id: 'textos.hashtag.texto', tipo: 'area', etiqueta: 'Texto', max: 300, base: 'hashtag.texto' },
       conFotos('instagram'),
       { id: 'fotos.instagram', tipo: 'foto', etiqueta: 'Foto de la sección', sinRecorte: true, si: siFotos('instagram') },

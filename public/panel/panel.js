@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=175c';
-import { leerPlanilla } from './planilla.js?v=175c';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=175c';
-import { montarAdmin } from './admin.js?v=175c';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=175c';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=176a';
+import { leerPlanilla } from './planilla.js?v=176a';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=176a';
+import { montarAdmin } from './admin.js?v=176a';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=176a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -2729,7 +2729,7 @@ async function mostrarResumen(paraPagar, plan = S.plan) {
     } catch (e) { error.textContent = e.message; boton.disabled = false; boton.textContent = plan.aPagar.eur ? 'Pagar y obtener mi link' : 'Obtener mi link'; }
   });
   // Solo administradores: publicar sin cobrar (para probar; no genera factura)
-  const sinPagar = S.usuario?.admin ? el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: async (e) => {
+  const sinPagar = S.usuario?.admin ? el('button', { type: 'button', class: 'btn btn-sec btn-chico btn-envolver', onclick: async (e) => {
     e.target.disabled = true;
     try {
       const r = await fetch('/api/tienda/comprar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ borrador: { evento: id, clave }, medio: 'admin', sinPagar: true }) }).then(async (x) => ({ ok: x.ok, ...(await x.json()) }));
@@ -2740,7 +2740,7 @@ async function mostrarResumen(paraPagar, plan = S.plan) {
   abrirModal(plan.producto ? plan.nombre : 'Obtener el link de la invitación', ...partes.filter(Boolean),
     mail ? el('label', { class: 'campo-modal' }, 'Mail para recibir el acceso y la factura', mail) : null,
     plan.aPagar.eur ? el('div', { class: 'campo-modal' }, 'Medio de pago', medios) : null,
-    plan.aPagar.eur ? el('label', { class: 'campo-modal' }, 'País de facturación (el IVA y los descuentos dependen de tu ubicación y de este país, no de la moneda)', paisF) : null,
+    plan.aPagar.eur ? el('label', { class: 'campo-modal' }, 'País de facturación', paisF) : null,
     plan.aPagar.eur ? cupon : null, error, boton, sinPagar,
     el('p', { class: 'ayuda' }, 'No se envía nada a los invitados: el link lo compartes tú cuando quieras. Y la invitación se puede seguir editando todas las veces que haga falta.'));
   if (plan.aPagar.eur) cotizar();

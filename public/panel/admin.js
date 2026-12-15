@@ -79,13 +79,34 @@ const limite = () => (cierre() ? tr('(Fecha límite para confirmar: {cierre})') 
 // README (ronda 172): el texto base va en párrafos separados por una línea en blanco (cada párrafo, sus líneas)
 const parrafos = (...ps) => ps.map((p) => (Array.isArray(p) ? lineas(...p) : lineas(p))).filter(Boolean).join('\n\n');
 // README (ronda 172): saludo, link y PIN en renglones propios, sin la fecha límite (igual con o sin lista de invitados)
-const saludoWa = () => (corp() ? tr('¡Te invitamos a nuestro evento! ✨') : plural() ? `${tr('¡Nos casamos y queremos celebrar contigo! 💍')} ${tr('Te invitamos cordialmente a nuestra boda.')}` : tr('¡Quiero celebrar contigo! 🎉'));
-const despedidaWa = () => (corp() ? tr('¡Te esperamos!') : plural() ? tr('¡Esperamos que nos puedas acompañar!') : tr('¡Espero que me puedas acompañar!'));
-const TEXTO_WA = () => parrafos(saludoWa(), plural() || corp() ? tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:') : tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:'),
-  '{link}', '{pin}', [despedidaWa(), '{nombres}']);
-const TEXTO_WA_LISTA = () => parrafos([tr('¡Hola {invitado}!'), saludoWa()], tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:'), '{link}', '{pin}', [despedidaWa(), '{nombres}']);
+// README (ronda 176): el saludo según el tipo de evento (antes, con dos nombres siempre decía «Nos casamos»)
+const SALUDO_WA = {
+  boda: ['¡Nos casamos y queremos celebrar contigo! 💍', 'Te invitamos cordialmente a nuestra boda.'],
+  15: ['¡Cumplo 15 años y quiero celebrar contigo! ✨', 'Te invito cordialmente a mi fiesta de quince.'],
+  cumple: ['¡Cumplo años y quiero celebrar contigo! 🎉', 'Te invito cordialmente a mi cumpleaños.'],
+  infantil: ['¡Cumplo años y quiero celebrar contigo! 🎈', 'Te invito a mi fiesta de cumpleaños.'],
+  bautismo: ['¡Me bautizo y quiero celebrar contigo! 🕊️', 'Te invito cordialmente a mi bautismo.'],
+  comunion: ['¡Tomo mi primera comunión y quiero celebrar contigo! 🕊️', 'Te invito cordialmente a mi primera comunión.'],
+  graduacion: ['¡Me gradúo y quiero celebrar contigo! 🎓', 'Te invito cordialmente a mi fiesta de graduación.'],
+  babyshower: ['¡Se viene el bebé y queremos celebrar contigo! 🍼', 'Te invitamos cordialmente a nuestro baby shower.'],
+  revelacion: ['¡Queremos descubrir contigo si es niño o niña! 🎈', 'Te invitamos cordialmente a nuestra revelación.'],
+};
+// En plural («Te invitamos», «Te recordamos»): boda, baby shower, revelación, empresa o con dos nombres
+const nos = () => corp() || plural() || ['boda', 'babyshower', 'revelacion'].includes(ctx.S.evento.tipo);
+const saludoWa = () => {
+  if (corp()) return tr('¡Te invitamos a nuestro evento! ✨');
+  const f = SALUDO_WA[ctx.S.evento.tipo];
+  if (!f) return plural() ? `${tr('¡Queremos celebrar contigo! 🎉')}` : tr('¡Quiero celebrar contigo! 🎉');
+  const seg = ctx.S.evento.tipo === 'bautismo' && ctx.datos.bautizo ? f[1].replace('bautismo', 'bautizo') : f[1];
+  return `${tr(f[0])} ${tr(seg)}`;
+};
+const despedidaWa = () => (corp() ? tr('¡Te esperamos!') : nos() ? tr('¡Esperamos que nos puedas acompañar!') : tr('¡Espero que me puedas acompañar!'));
+// README (ronda 176): el link va en la misma línea que la frase; saludo y frase juntos, sin renglón en blanco en el medio
+const TEXTO_WA = () => parrafos(saludoWa(), `${nos() ? tr('Ingresa a la invitación digital para ver todos los detalles y confirmar tu asistencia:') : tr('Ingresa a mi invitación digital para ver todos los detalles y confirmar tu asistencia:')} {link}`,
+  '{pin}', [despedidaWa(), '{nombres}']);
+const TEXTO_WA_LISTA = () => parrafos([tr('¡Hola {invitado}!'), saludoWa()], `${tr('En tu invitación personal están todos los detalles y puedes confirmar tu asistencia:')} {link}`, '{pin}', [despedidaWa(), '{nombres}']);
 // README (ronda 172): con un solo festejado, «Te recuerdo»
-const TEXTO_RECORDATORIO = () => parrafos(`${tr('¡Hola {invitado}!')} 😊`, plural() || corp() ? tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:') : tr('Te recuerdo que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:'), '{link}', '{pin}', [tr('¡Gracias!'), '{nombres}']);
+const TEXTO_RECORDATORIO = () => parrafos([`${tr('¡Hola {invitado}!')} 😊`, `${nos() ? tr('Te recordamos que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:') : tr('Te recuerdo que todavía no confirmaste tu asistencia. Puedes hacerlo aquí:')} {link}`], '{pin}', [tr('¡Gracias!'), '{nombres}']);
 // README (ronda 172): las variables se ven en el idioma del panel ({guest}, {convidado}…) y se guardan en español
 const VARS_IDIOMA = { en: { invitado: 'guest', cierre: 'deadline', nombres: 'names' }, pt: { invitado: 'convidado', cierre: 'prazo', nombres: 'nomes' },
   fr: { invitado: 'invite', cierre: 'date', nombres: 'noms' }, it: { invitado: 'invitato', cierre: 'scadenza', nombres: 'nomi' },
@@ -493,14 +514,19 @@ const ICONO_NOTA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden=
 const ICONO_MSG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#c4a8e8" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.2-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg>';
 
 function editorTexto(clave, base, titulo, ayuda) {
-  const area = ctx.el('textarea', { rows: 12, class: 'ad-texto' });
+  const area = ctx.el('textarea', { rows: 4, class: 'ad-texto' });
   area.value = aVarsLocales(admin()[clave] || base());
-  let t; area.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => guardarAdmin({ [clave]: aVarsBase(area.value) }), 700); });
-  // README (ronda 172): siempre a la vista, con la explicación debajo
-  return ctx.el('div', { class: 'ad-plantilla abierta' }, ctx.el('p', { class: 'ad-plantilla-titulo' }, titulo), area,
-    ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, tr('Puedes editar el texto a tu gusto, pero mantén las variables entre llaves para que los datos se completen:')),
+  // README (ronda 176): el alto del campo se ajusta al texto
+  const ajustar = () => { if (!area.isConnected || !area.offsetParent) return; area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; };
+  requestAnimationFrame(ajustar); setTimeout(ajustar, 300);
+  if (window.IntersectionObserver) new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) ajustar(); }).observe(area);
+  let t; area.addEventListener('input', () => { ajustar(); clearTimeout(t); t = setTimeout(() => guardarAdmin({ [clave]: aVarsBase(area.value) }), 700); });
+  // README (ronda 176): la indicación va bajo el título y la explicación de las variables, debajo del campo
+  return ctx.el('div', { class: 'ad-plantilla abierta' }, ctx.el('p', { class: 'ad-plantilla-titulo' }, titulo),
+    ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, tr('Puedes editar el texto a tu gusto, pero mantén las variables entre llaves para que los datos se completen.')),
+    area,
     ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, tr(ayuda, varsAyuda())),
-    ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => { area.value = aVarsLocales(base()); guardarAdmin({ [clave]: '' }); } }, 'Volver al texto original'));
+    ctx.el('button', { type: 'button', class: 'btn-link', onclick: () => { area.value = aVarsLocales(base()); ajustar(); guardarAdmin({ [clave]: '' }); } }, 'Volver al texto original'));
 }
 // README (ronda 85): sin activar (pagar) no se envía: botones apagados y el aviso con el botón para pagar
 function enviarSinPagar() {
@@ -585,8 +611,7 @@ function vistaEnviarLista() {
   const tanda = (lista) => enviarEnTanda(lista, { texto: textoDe, titulo: 'Enviar la invitación' });
   // README (ronda 174): la lista (y el aviso de lista cerrada) va en «Invitados»; aquí, solo el envío
   return [tarjeta(`${tr('Enviar - Links personales')} (${st.lista.length})`,
-    ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, 'Cada invitado tiene su propio link (con su nombre, pases y mesa). El mensaje sale personalizado con su nombre.'),
-    ctx.el('p', { class: 'ayuda' }, '"Lo abrió" cuenta las veces que el invitado entró con su link. Con el teléfono cargado, el WhatsApp sale directo a su número.'),
+    ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, 'Cada invitado tiene su propio link (con su nombre, pases y mesa). El mensaje sale personalizado con su nombre. Con el teléfono cargado, el WhatsApp sale directo a su número.'),
     st.lista.length ? ctx.el('div', { class: 'ad-botones' }, sinEnviar.length
       ? boton(tr('Enviar a todos ({n} sin enviar)', { n: sinEnviar.length }), () => tanda(sinEnviar), 'btn btn-wa')
       : boton('Volver a enviar a todos', () => { if (confirm('¿Abrir el mensaje para todos los de la lista, también a los que ya se les envió?')) tanda(st.lista.filter((i) => i.codigo)); }, 'btn btn-wa'))
@@ -711,7 +736,7 @@ function vistaRecordatorios() {
     ctx.el('div', { class: 'ad-acciones' }, ctx.el('a', { class: 'btn btn-chico btn-wa', href: wa(texto(i), i.telefono), target: '_blank', rel: 'noopener',
       onclick: () => ctx.api('/enviado', { method: 'POST', body: JSON.stringify({ codigo: i.codigo, tipo: 'recordatorio' }) }).catch(() => {}) }, ...conIcono('Recordar'))));
   return [tarjeta(tr('Recordatorios ({n} sin confirmar)', { n: pendientes.length }),
-    ctx.el('p', { class: 'ayuda' }, 'Un mensaje de WhatsApp para cada invitado que todavía no confirmó (se abre WhatsApp con el texto listo para enviar). Primero van los que ni abrieron su link.'),
+    ctx.el('p', { class: 'ayuda' }, 'Un mensaje de WhatsApp para cada invitado que todavía no confirmó (se abre WhatsApp con el texto listo para enviar).'),
     editorTexto('textoRecordatorio', TEXTO_RECORDATORIO, 'Texto del recordatorio', '{invitado} es el nombre del invitado, {link} su link personal, {pin} su PIN (si hay), {cierre} la fecha límite y {nombres} los de ustedes.'),
     pendientes.length ? ctx.el('div', { class: 'ad-botones' },
       boton(`${tr('Recordar a todos')} (${pendientes.length})`, () => tanda(pendientes), 'btn btn-wa'),
@@ -1163,7 +1188,7 @@ function vistaAccesos() {
   };
   cargar();
   return [tarjeta('Accesos',
-    ctx.el('p', { class: 'ayuda' }, 'Quiénes pueden editar y administrar la invitación, cada uno con su mail (entran con un link por correo o con Google, sin contraseña).', ' ', // README (ronda 46): frases completas para poder traducirlas
+    ctx.el('p', { class: 'ayuda' }, 'Quiénes pueden editar y administrar la invitación, cada uno ingresa con su mail.', ' ', // README (ronda 46): frases completas para poder traducirlas
        ctx.S.evento.tipo === 'boda' ? 'Se puede sumar a la pareja y hasta 3 administradores: wedding planner, organizador, un familiar…' : corp() ? 'Se pueden sumar hasta 3 administradores: organizador, agencia, alguien del equipo…' : 'Se pueden sumar hasta 3 administradores: wedding planner, organizador, un familiar…'),
     caja)];
 }
