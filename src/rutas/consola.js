@@ -23,6 +23,7 @@ import { avisarMedidaLista } from '../medida-avisos.js'; // README (ronda 133)
 import { PROFESIONALES } from '../catalogo.js';
 import { sumarMeses, nuevoLote, renovarPase as renovarPaseBase, catalogoCompras } from '../pro/empresa.js';
 import { pagarCompra } from '../pro/compras.js';
+import { tipoMedidaStd } from '../panel/esquemas.js'; // README (ronda 175)
 import { activarDemo, terminarDemo } from '../pro/demo.js'; // README (ronda 128)
 import { extrasDe, cambiarExtras, sumarSaldo, COMPLEMENTOS_PRO, sumarDuo, paseDuo } from '../pro/extras.js';
 import { dominiosParaAdmin, marcarDominio, quitarDominio, revisarDominio, conCloudflare, cnameDe } from '../pro/dominios.js';
@@ -53,11 +54,11 @@ export async function resumen(request, env) {
     for (const [parte, m] of [['medida', d.medida], ['std', d.std?.medida]]) {
       if (!m?.enviado) continue;
       // README (ronda 92): qué se entrega: la invitación o la STD web (con «Diseño propio») o la tarjeta STD (imágenes en el panel)
-      const t = parte === 'std' ? d.std?.tipo : f.producto;
+      const t = parte === 'std' ? tipoMedidaStd(d) : f.producto; // README (ronda 175)
       const entrega = t === 'tarjeta-medida' || t === 'std-tarjeta-medida' ? 'tarjeta' : t === 'web-medida' || t === 'std-web-medida' ? 'web' : 'invitacion';
       // README (ronda 164): pagado = la invitación (o la Save The Date suelta) dejó de ser borrador; la Save The Date a medida
       // dentro de una invitación, con su complemento en datos.extras. Aprobado sin pagar: «Aprobado · esperando pago».
-      const pagado = !!f.empresa_id || (parte === 'std' ? (d.extras || []).includes(d.std?.tipo === 'web-medida' ? 'std-web-medida' : 'std-tarjeta-medida') : f.paquete !== 'borrador');
+      const pagado = !!f.empresa_id || (parte === 'std' ? (d.extras || []).includes(tipoMedidaStd(d) === 'web-medida' ? 'std-web-medida' : 'std-tarjeta-medida') : f.paquete !== 'borrador');
       medidas.push({ id: f.id, parte, producto: f.producto, tipo: f.tipo, nombres: [d.nombres?.a, d.nombres?.b].filter(Boolean).join(' & '), enviado: m.enviado, aprobado: m.aprobado || null, listo: m.listo || null, pagado,
         entrega, entregadas: (m.entrega || []).length, abierta: !!m.abierta, consultada: (m.consultas || []).slice(-1)[0]?.fecha || null, disenoId: parte === 'std' ? `${f.id}std` : f.id });
     }

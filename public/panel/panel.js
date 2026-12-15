@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=174h';
-import { leerPlanilla } from './planilla.js?v=174h';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=174h';
-import { montarAdmin } from './admin.js?v=174h';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=174h';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=175b';
+import { leerPlanilla } from './planilla.js?v=175b';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=175b';
+import { montarAdmin } from './admin.js?v=175b';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=175b';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -119,6 +119,7 @@ function cambio(ruta, valor, { rearmar = false } = {}) {
   if (ruta === 'miniatura.conTexto' && datos.miniatura?.foto) { encuadrandoMiniatura = false; setTimeout(() => dibujarPaso(), 0); } // README (ronda 108): la vista previa pasa a la miniatura con nombres
   if (ruta === 'meta.descripcion' && $('#compartir-desc')) $('#compartir-desc').textContent = valor || String(S.textos?.['meta.descripcion'] || '');
   if (ruta === 'std.tipo' || ruta === 'std.diseno') escribir(datos, 'std.tarjeta.textos', {});
+  if (ruta === 'stdFoto.diseno') escribir(datos, 'stdFoto.tarjeta.textos', {}); // README (ronda 175)
   if (ruta === 'agradecimiento.tipo' || ruta === 'agradecimiento.diseno') escribir(datos, 'agradecimiento.tarjeta.textos', {});
   if (ruta.startsWith('nombres.')) $('#titulo-evento').textContent = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ') || 'Mi invitación';
   // README (ronda 169): solo para adultos apaga la pregunta por los niños; la canción del RSVP prende la sección «Sugerir canciones»
@@ -1290,6 +1291,20 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       // README (ronda 166): la insignia del plan va al lado del nombre, no debajo
       return el('label', { class: 'interruptor' }, ladoA, i, ladoB || (a ? null : el('span', {}, c.etiqueta, extra.insignia || null)));
     }
+    // README (ronda 175): «oblea» de cada opción de la Save The Date: nombre, precio, para qué es y su interruptor. Activada, su
+    // contenido se despliega debajo (dentro de la oblea); desactivada, se cierra. Se pueden tener varias activas a la vez
+    case 'stdOpcion': {
+      const i = el('input', { id: idHtml, type: 'checkbox', role: 'switch', disabled: dis, 'aria-label': c.etiqueta });
+      i.checked = !!valor;
+      i.addEventListener('change', () => {
+        alCambiar(i.checked, { rearmar: true });
+        if (i.checked && c.grupo === 'medida') aviso('Cuéntanos tu idea y envíala al equipo de diseño');
+      });
+      const precio = c.extra && S.plan?.preciosExtras?.[c.extra];
+      return el('label', { class: 'oblea-cabeza', for: idHtml },
+        el('span', { class: 'oblea-texto' }, el('strong', {}, c.etiqueta, precio ? el('b', { class: 'precio-opcion' }, ` ${precio}`) : null), c.ayuda ? el('small', {}, c.ayuda) : null),
+        el('span', { class: 'interruptor' }, i));
+    }
     case 'opciones': {
       const actual = valor ?? c.defecto;
       if (c.multiple) {
@@ -1630,10 +1645,11 @@ const cargarCatalogo = (carpeta) => (catalogos[carpeta] ??= fetch(`/comun/tarjet
 // El diseño que corresponde a la tarjeta: el del modelo o uno del catálogo con foto
 async function disenoTarjeta(c) {
   const t = S.modelo?.tarjetas;
-  // Con foto: la Save The Date si se eligió "Tarjeta con foto"; la de agradecimiento salvo que se elija la del modelo
-  const conFoto = c.clase === 'std' ? leer(datos, 'std.tipo') === 'foto' : true; // el agradecimiento va siempre con foto
+  // Con foto: la Save The Date con foto (stdFoto; en la suelta, std con tipo «foto») y el agradecimiento (siempre con foto)
+  // README (ronda 175): en la invitación la con foto es su propia tarjeta (stdFoto): la del diseño (std) ya no cambia a foto
+  const conFoto = c.clase === 'std' ? !datos.std?.activas && leer(datos, 'std.tipo') === 'foto' : true;
   if (conFoto) {
-    const carpeta = c.clase === 'std' ? 'foto' : 'gracias';
+    const carpeta = c.clase === 'agradecimiento' ? 'gracias' : 'foto';
     const cat = await cargarCatalogo(carpeta);
     const d = cat.disenos.find((x) => x.id === leer(datos, `${c.clase}.diseno`)) || cat.disenos[0];
     if (!d) return null;
@@ -1660,7 +1676,7 @@ async function pasarAMedida(c) {
     return;
   }
   const antes = leer(datos, c.campo);
-  if (antes && !/-medida$/.test(antes)) cambio('std.tipoAntes', antes);
+  if (typeof antes === 'string' && antes && !/-medida$/.test(antes)) cambio('std.tipoAntes', antes);
   cambio(c.campo, c.v, { rearmar: true });
   aviso('Cuéntanos tu idea y envíala al equipo de diseño');
 }
@@ -1707,13 +1723,16 @@ const TIPOS_STD = [['boda', 'Boda'], ['15', '15 años'], ['cumple', 'Cumpleaños
 const PLURAL_STD = new Set(['boda']);
 function productoStdElegido(c) {
   if (!c.medida) return { producto: 'std-web', modelo: datos.std?.web || 'std-classic' };
+  // README (ronda 175): la web a medida (dentro de la oblea «Web») o la tarjeta a medida (oblea «A medida»)
+  if (datos.std?.activas) return { producto: c.web ? 'std-web-medida' : 'std-tarjeta-medida' };
   return { producto: datos.std?.tipo === 'web-medida' ? 'std-web-medida' : 'std-tarjeta-medida' };
 }
 function crearStdCaja(c) {
   const { producto } = productoStdElegido(c);
   const web = producto !== 'std-tarjeta-medida';
   const precio = S.plan?.preciosExtras?.[producto];
-  const volver = () => cambio('std.tipo', datos.std?.tipoAntes || (S.modelo?.tarjetas?.std ? 'tarjeta' : 'foto'), { rearmar: true });
+  const volver = () => (datos.std?.activas ? cambio(c.web ? 'std.webMedida' : 'std.activas.medida', false, { rearmar: true }) // README (ronda 175)
+    : cambio('std.tipo', datos.std?.tipoAntes || (S.modelo?.tarjetas?.std ? 'tarjeta' : 'foto'), { rearmar: true }));
   const texto = c.medida
     ? (web ? 'Tu Save The Date web a medida se diseña aparte, con su propio panel: allí nos cuentas tu idea y la envías al equipo de diseño.' : 'Tu tarjeta Save The Date a medida se diseña aparte, con su propio panel: allí nos cuentas tu idea y la envías al equipo de diseño.')
     : 'Tu Save The Date web se arma aparte, con su propio panel: fotos, textos, música y su link para compartir.';
@@ -1721,7 +1740,7 @@ function crearStdCaja(c) {
     el('p', {}, tr(texto), ' ', tr('Queda en Mis invitaciones y se paga en ese panel.'), precio && !/^\+?0/.test(precio) ? el('strong', {}, ` ${precio.replace(/^\+/, '')}`) : null),
     el('div', { class: 'crear-std-botones' },
       el('button', { type: 'button', class: 'btn', onclick: () => modalCrearStd(c) }, 'Crear Save The Date'),
-      c.medida && !c.sinVolver && S.esquema?.producto !== 'a-medida' ? el('button', { type: 'button', class: 'btn-link', onclick: volver }, '← Volver a los diseños') : null));
+      c.medida && !c.sinVolver && S.esquema?.producto !== 'a-medida' && (!datos.std?.activas || c.web) ? el('button', { type: 'button', class: 'btn-link', onclick: volver }, '← Volver a los diseños') : null)); // README (ronda 175): la oblea «A medida» se apaga con su interruptor
 }
 function modalCrearStd(c) {
   const { producto, modelo } = productoStdElegido(c);
@@ -1771,8 +1790,9 @@ function stdVinculadoCaja() {
 }
 function avisoMedidaStd() {
   const md = datos.std?.medida || {};
-  const web = datos.std?.tipo === 'web-medida';
-  const volver = () => { cambio('std.tipo', datos.std?.tipoAntes || (S.modelo?.tarjetas?.std ? 'tarjeta' : 'foto'), { rearmar: true }); };
+  // README (ronda 175): con opciones activas a la vez, la web a medida es std.webMedida y la tarjeta a medida, la oblea «A medida»
+  const web = datos.std?.activas ? !!datos.std?.webMedida : datos.std?.tipo === 'web-medida';
+  const volver = () => { if (datos.std?.activas) cambio(web ? 'std.webMedida' : 'std.activas.medida', false, { rearmar: true }); else cambio('std.tipo', datos.std?.tipoAntes || (S.modelo?.tarjetas?.std ? 'tarjeta' : 'foto'), { rearmar: true }); };
   const enviar = async (b) => {
     b.disabled = true; clearTimeout(guardarTimer); await guardar();
     try { await api('/enviarMedida', { method: 'POST', body: JSON.stringify({ parte: 'std' }) }); await recargar(); aviso('¡Enviado al equipo de diseño!'); }
@@ -1847,7 +1867,8 @@ function entregaTarjetaMedida(md, parte) {
 function tarjetaPagada(clase) {
   const ext = datos.extras || [];
   if (['std-tarjeta', 'std-foto', 'agradecimiento'].includes(S.evento?.producto)) return !!S.plan?.pagado;
-  if (clase === 'std') return datos.std?.tipo === 'foto' ? ext.includes('std-foto') : ['premium', 'deluxe'].includes(S.evento?.paquete) || ext.some((x) => String(x).startsWith('std-'));
+  if (clase === 'stdFoto') return ext.includes('std-foto'); // README (ronda 175)
+  if (clase === 'std') return !datos.std?.activas && datos.std?.tipo === 'foto' ? ext.includes('std-foto') : ['premium', 'deluxe'].includes(S.evento?.paquete) || ext.includes('std-tarjeta');
   return ext.includes('agradecimiento');
 }
 const sinPagarTarjeta = (clase) => !S.usuario?.admin && !tarjetaPagada(clase);
@@ -1864,19 +1885,26 @@ async function compartirTarjeta(url, nombre, soloWa = false) {
   abrirWa(`https://wa.me/?text=${encodeURIComponent(new URL(url, location.origin).href)}`);
 }
 // README (ronda 172): los datos de las tarjetas generadas (el Resumen muestra la Save The Date; Enviar, el resto)
+// README (ronda 175): con opciones activas a la vez (std.activas), la del diseño (std) y la con foto (stdFoto) por separado
+const stdOn = (k) => (datos.std?.activas ? !!datos.std.activas[k] : ({ tarjeta: ['tarjeta', undefined, ''], foto: ['foto'], web: ['web', 'web-medida'], medida: ['tarjeta-medida'] }[k] || []).includes(datos.std?.tipo));
 function tarjetasDatos() {
   if (S.esquema?.sinAdmin || S.esquema?.suelta) return [];
   const on = (k) => leer(datos, `secciones.${k}`) === true;
   const lista = [];
-  if (on('std') && datos.std?.tipo !== 'web' && tarjetaPagada('std')) {
-    const urls = datos.std?.tarjeta?.generada ? [datos.std.tarjeta.generada] : (datos.std?.medida?.listo ? datos.std.medida.entrega || [] : []);
-    urls.forEach((u, i) => lista.push({ clase: 'std', titulo: 'Tarjeta Save The Date', url: u, archivo: urls.length > 1 ? `save-the-date-${i + 1}.jpg` : 'save-the-date.jpg' }));
+  if (on('std')) {
+    const viejaFoto = !datos.std?.activas && datos.std?.tipo === 'foto';
+    if ((stdOn('tarjeta') || viejaFoto) && datos.std?.tarjeta?.generada && tarjetaPagada('std')) lista.push({ clase: 'std', titulo: viejaFoto ? 'Save The Date con foto' : 'Tarjeta Save The Date', url: datos.std.tarjeta.generada, archivo: 'save-the-date.jpg' });
+    if (stdOn('foto') && datos.stdFoto?.tarjeta?.generada && tarjetaPagada('stdFoto')) lista.push({ clase: 'stdFoto', titulo: 'Save The Date con foto', url: datos.stdFoto.tarjeta.generada, archivo: 'save-the-date-foto.jpg' });
+    // A medida (la tarjeta que entregó el equipo de diseño)
+    const urls = datos.std?.medida?.listo && !stdWebMediaLista() ? datos.std.medida.entrega || [] : [];
+    urls.forEach((u, i) => lista.push({ clase: 'std', medida: true, titulo: 'Save The Date a medida', url: u, archivo: urls.length > 1 ? `save-the-date-${i + 1}.jpg` : 'save-the-date-a-medida.jpg' }));
   }
   if (on('agradecimiento') && datos.agradecimiento?.tarjeta?.generada && tarjetaPagada('agradecimiento')) {
     lista.push({ clase: 'agradecimiento', titulo: 'Tarjeta de agradecimiento', url: datos.agradecimiento.tarjeta.generada, archivo: 'gracias.jpg' });
   }
   return lista;
 }
+const stdWebMediaLista = () => (datos.std?.activas ? !!datos.std?.webMedida && !stdOn('medida') : datos.std?.tipo === 'web-medida');
 // README (ronda 174): las fichas de tarjetas del Resumen: Save The Date (del modelo, con foto, web o a medida) y agradecimiento.
 // estado: «lista» (generada y pagada), «pagar» (generada, falta pagar), «pendiente» (activa sin generar: vista previa y
 // «Generar tarjeta»), «web» (su propio panel) o «medida» (la diseña el equipo). paso: la sección de edición
@@ -1886,16 +1914,23 @@ function tarjetasResumen() {
   const hay = (paso, campo) => !!S.esquema?.pasos?.some((p) => p.id === paso && p.campos?.some((c) => c.id === campo));
   const gen = tarjetasDatos(), out = [];
   if (on('std')) {
-    const std = datos.std || {};
-    const g = gen.filter((t) => t.clase === 'std');
-    if (std.vinculado?.id || ['web', 'web-medida'].includes(std.tipo)) {
-      const v = std.vinculado || {};
-      out.push({ clase: 'std', paso: 'std', estado: 'web', titulo: v.producto === 'std-tarjeta-medida' ? 'Save The Date a medida' : 'Save The Date web',
-        panel: v.id ? `/panel/${v.id}?k=${encodeURIComponent(v.clave || '')}` : null });
-    } else if (g.length) out.push(...g.map((t) => ({ ...t, paso: 'std', estado: 'lista' })));
-    else if (std.tipo === 'tarjeta-medida') out.push({ clase: 'std', paso: 'std', estado: 'medida', titulo: 'Save The Date a medida' });
-    else if (std.tarjeta?.generada) out.push({ clase: 'std', paso: 'std', estado: 'pagar', titulo: 'Tarjeta Save The Date', url: std.tarjeta.generada });
-    else if (hay('std', 'std.tarjeta')) out.push({ clase: 'std', paso: 'std', estado: 'pendiente', titulo: std.tipo === 'foto' ? 'Save The Date con foto' : 'Tarjeta Save The Date' });
+    // README (ronda 175): una ficha por cada opción activa (la del diseño, con foto, web y a medida)
+    const std = datos.std || {}, v = std.vinculado || {};
+    const ficha = (clase, titulo, campo, generada) => {
+      const g = gen.find((t) => t.clase === clase && !t.medida);
+      if (g) return { ...g, paso: 'std', estado: 'lista' };
+      if (generada) return { clase, paso: 'std', estado: 'pagar', titulo, url: generada };
+      return hay('std', campo) ? { clase, paso: 'std', estado: 'pendiente', titulo } : null;
+    };
+    if (stdOn('tarjeta') || (!std.activas && std.tipo === 'foto')) out.push(ficha('std', !std.activas && std.tipo === 'foto' ? 'Save The Date con foto' : 'Tarjeta Save The Date', 'std.tarjeta', std.tarjeta?.generada));
+    if (stdOn('foto') && std.activas) out.push(ficha('stdFoto', 'Save The Date con foto', 'stdFoto.tarjeta', datos.stdFoto?.tarjeta?.generada));
+    if (stdOn('web') || v.id) out.push({ clase: 'std', paso: 'std', estado: 'web', titulo: v.producto === 'std-tarjeta-medida' ? 'Save The Date a medida' : v.producto === 'std-web-medida' ? 'Save The Date web a medida' : 'Save The Date web',
+      panel: v.id ? `/panel/${v.id}?k=${encodeURIComponent(v.clave || '')}` : null });
+    if (stdOn('medida') && !(v.id && v.producto === 'std-tarjeta-medida')) {
+      const g = gen.filter((t) => t.medida);
+      if (g.length) out.push(...g.map((t) => ({ ...t, paso: 'std', estado: 'lista' })));
+      else out.push({ clase: 'std', paso: 'std', estado: 'medida', titulo: 'Save The Date a medida' });
+    }
   }
   if (on('agradecimiento')) {
     const a = datos.agradecimiento || {}, g = gen.find((t) => t.clase === 'agradecimiento');
@@ -1903,7 +1938,7 @@ function tarjetasResumen() {
     else if (a.tarjeta?.generada) out.push({ clase: 'agradecimiento', paso: 'agradecimiento', estado: 'pagar', titulo: 'Tarjeta de agradecimiento', url: a.tarjeta.generada });
     else if (hay('agradecimiento', 'agradecimiento.tarjeta')) out.push({ clase: 'agradecimiento', paso: 'agradecimiento', estado: 'pendiente', titulo: 'Tarjeta de agradecimiento' });
   }
-  return out;
+  return out.filter(Boolean);
 }
 // Vista previa de una tarjeta todavía sin generar (dibujada con lo que hay: el diseño, los nombres, la fecha y la foto si ya la subió)
 async function previaTarjeta(clase = 'std') {
@@ -1916,7 +1951,7 @@ async function previaTarjeta(clase = 'std') {
   } catch (e) { console.error('[previa tarjeta]', clase, e); return null; }
 }
 function tarjetasParaEnviar({ sinStd = false } = {}) {
-  return tarjetasDatos().filter((t) => !sinStd || t.clase !== 'std').map((t) => el('section', { class: 'ad-tarjeta ad-tarjeta-lista' }, el('h2', {}, t.titulo),
+  return tarjetasDatos().filter((t) => !sinStd || !['std', 'stdFoto'].includes(t.clase)).map((t) => el('section', { class: 'ad-tarjeta ad-tarjeta-lista' }, el('h2', {}, t.titulo),
     el('div', { class: 'ad-enviar' },
       el('a', { class: 'btn', href: t.url, download: t.archivo, html: `${icono('descargar', 16) || ''}<span>${tr('Descargar')}</span>` }),
       el('button', { type: 'button', class: 'btn btn-wa', onclick: () => compartirTarjeta(t.url, t.archivo, true), html: `${ICONO_WA}<span>${tr('Enviar por WhatsApp')}</span>` }),
@@ -1932,7 +1967,7 @@ function campoTarjeta(c, valor, alCambiar) {
 }
 function armarTarjeta(c, valor, alCambiar, { def, diseno, base }) {
   const tipo = S.evento.tipo;
-  const nombreArchivo = c.clase === 'std' ? 'save-the-date.jpg' : 'gracias.jpg';
+  const nombreArchivo = c.clase === 'agradecimiento' ? 'gracias.jpg' : c.clase === 'stdFoto' ? 'save-the-date-foto.jpg' : 'save-the-date.jpg';
   // Ya generada: la imagen, descargar y compartir
   if (valor?.generada) {
     const compartir = async () => {
@@ -2010,14 +2045,16 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
   if (!posicion.pos && (c.tipo === 'foto' && c.encuadre)) { extra.pos = () => leer(datos, `${c.id}Pos`); extra.alPos = (p) => cambio(`${c.id}Pos`, p); }
   // README (ronda 66): zoom en las fotos con encuadre (lugares, historia)
   if (c.tipo === 'foto' && c.zoom && !extra.alZoom) { extra.zoom = () => leer(datos, `${c.id}Zoom`); extra.alZoom = (z) => cambio(`${c.id}Zoom`, z); }
-  const sinEtiqueta = (c.tipo === 'switch' && !c.opciones) || ['nota', 'botonTextos', 'agregarIdioma', 'revelar'].includes(c.tipo) || c.titulo || c.sinEtiqueta;
+  const sinEtiqueta = (c.tipo === 'switch' && !c.opciones) || ['nota', 'botonTextos', 'agregarIdioma', 'revelar', 'stdOpcion'].includes(c.tipo) || c.titulo || c.sinEtiqueta;
   const etiqueta = sinEtiqueta ? null
     : ['texto', 'url', 'area', 'numero', 'fecha', 'fechaHora', 'hora', 'color', 'zona', 'idioma'].includes(c.tipo) || (c.tipo === 'opciones' && !c.multiple && !c.tarjetas && (c.iconos || c.valores.length > 4 || c.desplegable))
       ? el('label', { for: idHtml, class: c.requerido ? 'requerido' : '' }, c.etiqueta, insignia)
       : el('div', { class: `etiqueta${c.requerido ? ' requerido' : ''}` }, c.etiqueta, insignia);
   const clases = ['campo', c.ancho === 'mitad' ? (c.id.startsWith('nombres.') ? 'mitad nombre-par' : 'mitad') : '', c.tipo === 'nota' && c.estilo ? `nota-${c.estilo}` : '', c.cerrado || desactivado ? 'bloqueado' : ''].filter(Boolean).join(' ');
-  const nodo = el('div', { class: clases, 'data-si': c.si ? JSON.stringify(c.si) : null },
-    etiqueta, c.subtitulo ? el('p', { class: 'subtitulo-campo' }, c.subtitulo) : null, control(c, valor, alCambiar, idHtml, extra), sinEtiqueta && !enLinea && insignia, motivo, aviso, c.ayuda ? el('p', { class: 'ayuda' }, c.ayuda) : null);
+  const oblea = c.tipo === 'stdOpcion'; // README (ronda 175)
+  const nodo = el('div', { class: `${clases}${oblea ? ` oblea${valor ? ' abierta' : ''}` : ''}`, 'data-si': c.si ? JSON.stringify(c.si) : null, 'data-grupo': c.grupo || null },
+    etiqueta, c.subtitulo ? el('p', { class: 'subtitulo-campo' }, c.subtitulo) : null, control(c, valor, alCambiar, idHtml, extra), sinEtiqueta && !enLinea && insignia, motivo, aviso, c.ayuda && !oblea ? el('p', { class: 'ayuda' }, c.ayuda) : null,
+    oblea ? el('div', { class: 'oblea-cuerpo' }) : null);
   if (c.si) nodo.hidden = !visible(c);
   return nodo;
 }
@@ -2114,7 +2151,7 @@ function prenderPaso(p, on) {
   // La primera sección Premium o Deluxe prende la Save The Date del diseño (viene incluida en esos planes)
   if (on && ['premium', 'deluxe'].includes(p.nivel)) {
     const std = S.esquema.pasos.find((x) => x.id === 'std');
-    if (std?.incluidaPremium && leer(datos, 'secciones.std') === undefined) { escribir(datos, 'secciones.std', true); escribir(datos, 'std.tipo', 'tarjeta'); escribir(datos, 'std.auto', true) /* README (ronda 146) */; aviso('Se sumó la tarjeta Save The Date: viene incluida en Premium y Deluxe.'); }
+    if (std?.incluidaPremium && leer(datos, 'secciones.std') === undefined) { escribir(datos, 'secciones.std', true); escribir(datos, 'std.activas', { ...(datos.std?.activas || {}), tarjeta: true }) /* README (ronda 175) */; escribir(datos, 'std.auto', true) /* README (ronda 146) */; aviso('Se sumó la tarjeta Save The Date: viene incluida en Premium y Deluxe.'); }
   }
   cambio(`secciones.${p.seccion}`, on, { rearmar: true });
 }
@@ -2230,6 +2267,11 @@ function dibujarPaso() {
   const siempre = p.campos.filter((c) => c.siempre);
   const arriba = siempre.length ? el('div', { class: 'tarjeta' }, siempre.map((c) => campo(c, leer(datos, c.id), (v, op) => cambio(c.id, v, op)))) : null;
   const cuerpo = el('div', { class: `tarjeta${activo ? '' : ' atenuada'}` }, p.campos.filter((c) => !c.siempre).map((c) => campo(c, leer(datos, c.id), (v, op) => cambio(c.id, v, op))));
+  // README (ronda 175): lo de cada opción de la Save The Date va dentro de su oblea (los campos de su mismo grupo, que siguen)
+  cuerpo.querySelectorAll(':scope > .campo.oblea').forEach((ob) => {
+    const dest = ob.querySelector('.oblea-cuerpo');
+    for (let n = ob.nextElementSibling; n && !n.classList.contains('oblea') && n.dataset.grupo === ob.dataset.grupo;) { const sig = n.nextElementSibling; dest.append(n); n = sig; }
+  });
   // Apagada: no se puede editar ni subir nada hasta prenderla
   if (!activo) { cuerpo.inert = true; cuerpo.setAttribute('aria-disabled', 'true'); }
   f.replaceChildren(...[

@@ -1943,3 +1943,17 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .rs-tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 @media (max-width: 899px) { .rs-tarjetas { grid-template-columns: 1fr; } }
 .rs-std-icono { display: grid; place-items: center; color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, #fff); }
+/* README (ronda 175): Save The Date: cada opción en su oblea desplegable (varias activas a la vez) */
+.campo.oblea { border: 1px solid var(--borde); border-radius: 12px; background: #fff; padding: 0; overflow: hidden; }
+.campo.oblea.abierta { border-color: var(--acento); }
+.oblea-cabeza { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.campo.oblea.abierta .oblea-cabeza { background: color-mix(in srgb, var(--acento) 8%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--acento) 25%, #fff); }
+.oblea-texto { flex: 1; min-width: 0; }
+.oblea-texto strong { display: block; font-weight: 600; }
+.oblea-texto small { display: block; color: var(--suave); font-size: .82rem; line-height: 1.4; }
+.oblea-cabeza .interruptor { flex: none; }
+.oblea-cuerpo { display: grid; gap: 14px; padding: 14px; }
+.oblea-cuerpo:empty, .campo.oblea:not(.abierta) .oblea-cuerpo { display: none; }
+.oblea-cuerpo > .campo { margin: 0; }
+.campo.oblea > .oblea-cabeza { display: flex !important; flex-direction: row; align-items: center; margin: 0; width: 100%; }
+.campo.oblea > .oblea-cabeza .interruptor { margin: 0 0 0 auto; width: auto; }

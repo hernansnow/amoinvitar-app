@@ -28,7 +28,7 @@ import { renderizar } from './motor/render.js';
 import { eventoDemo } from './datos/demos.js';
 import { almacenD1 } from './almacen.js';
 import { linkCorto, rutaInv, propuestas, reservado } from './lib/links.js'; // README (ronda 161)
-import { complementos as complementosElegidos, normalizarRegalos } from './panel/esquemas.js'; // README (ronda 164 y 166)
+import { complementos as complementosElegidos, normalizarRegalos, normalizarStd, stdActivas, stdWebMedida } from './panel/esquemas.js'; // README (ronda 164 y 166)
 import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta, firmaPase } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
@@ -427,14 +427,14 @@ async function saveTheDate(env, url, request, id) {
   const suelta = MODELOS.find((m) => m.id === ev.modelo)?.std;
   // README (ronda 92): web a medida, suelta (diseño propio de la invitación) o complemento (diseño propio «<evento>std»)
   const medidaSuelta = ev.producto === 'std-web-medida';
-  const medidaComp = !medidaSuelta && ev.datos.std?.tipo === 'web-medida';
+  const medidaComp = !medidaSuelta && stdWebMedida(ev.datos); // README (ronda 175): web a medida (std.webMedida o el tipo de antes)
   const forzar = (medidaSuelta || medidaComp) && url.searchParams.get('propio') === '1' && !!(await usuarioActual(request, env).catch(() => null))?.esAdmin;
   const pp = medidaSuelta ? propioDe(ev.datos, forzar) : medidaComp ? propioDe(ev.datos.std, forzar) : null;
   const modelo = pp ? pp.base : suelta ? ev.modelo : (ev.datos.std?.web || 'std-classic');
   const m = MODELOS.find((x) => x.id === modelo);
   const lista = medidaSuelta ? !!ev.datos.propio?.activo && ev.paquete !== 'borrador'
     : medidaComp ? !!ev.datos.std?.propio?.activo && (ev.datos.extras || []).includes('std-web-medida')
-      : suelta ? ev.estado === 'publicado' : ev.datos.std?.tipo === 'web' && (ev.datos.extras || []).includes('std-web');
+      : suelta ? ev.estado === 'publicado' : stdActivas(ev.datos).web && !stdWebMedida(ev.datos) && (ev.datos.extras || []).includes('std-web');
   if (!m?.std || (!pp && !m.eventos.includes(ev.tipo)) || (!lista && !dueno && !forzar)) return html('<p style="font-family:sans-serif;text-align:center;padding:40px">Esta Save The Date todavía no está disponible.</p>', 404);
   if (!dueno && vencido(ev)) return html(paginaVencida(nombresDe(ev.datos.nombres)), 410, { 'x-robots-tag': 'noindex' });
   const evento = { ...paraMotor(ev), modelo, paquete: 'basic', propio: pp };
@@ -1376,7 +1376,16 @@ async function apiPanel(env, request, url, partes) {
   }
   // README (ronda 144): la Save The Date vinculada que se borró (desde Mis invitaciones): la invitación vuelve a ofrecer crearla
   if (ev.datos.std?.vinculado?.id && !(await almacen.evento(ev.datos.std.vinculado.id).catch(() => null))) { delete ev.datos.std.vinculado; await almacen.guardarEvento(ev); }
-  const esquema = await esquemaDe(env, url, ev, ev.datos, { admin });
+  let esquema = await esquemaDe(env, url, ev, ev.datos, { admin });
+  // README (ronda 175): la Save The Date con una sola opción (std.tipo, invitaciones de antes) pasa a opciones activas a la vez
+  // (std.activas; la con foto, a stdFoto). Solo en las invitaciones (las Save The Date sueltas siguen con su tipo)
+  {
+    const pStd = esquema.pasos.find((p) => p.id === 'std');
+    if (ev.producto === 'invitacion' && pStd?.campos?.some((c) => c.id.startsWith('std.activas.')) && normalizarStd(ev.datos, { conTarjeta: pStd.campos.some((c) => c.id === 'std.activas.tarjeta') })) {
+      await almacen.guardarEvento(ev);
+      esquema = await esquemaDe(env, url, ev, ev.datos, { admin });
+    }
+  }
 
   // README (ronda 82): la última vez que el cliente entró a su panel (el administrador no cuenta), para la consola
   // README (ronda 83): días desde el ingreso anterior (para el aviso de ayuda al volver) y el mail que dejó al guardar
@@ -1466,9 +1475,11 @@ async function apiPanel(env, request, url, partes) {
     if ('linkCorto' in ev.datos) limpio.linkCorto = ev.datos.linkCorto; // README (ronda 161): con qué link se publicó
     // README (ronda 166): cada regalo de la lista simbólica con un id fijo (para «Regalado» y los avisos, aunque se reordenen)
     for (const x of limpio.regalos?.productos || []) if (x && !x.id) x.id = `r${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
-    for (const clase of ['std', 'agradecimiento']) {
+    // Tarjetas ya generadas: quedan fijas. README (ronda 175): en la Save The Date solo la tarjeta (las demás opciones se siguen
+    // activando); la con foto (stdFoto) y el agradecimiento, enteras
+    for (const clase of ['std', 'stdFoto', 'agradecimiento']) {
       const prev = ev.datos[clase]?.tarjeta;
-      if (prev?.generada && !admin) limpio[clase] = ev.datos[clase];
+      if (prev?.generada && !admin) { if (clase === 'std') limpio.std = { ...(limpio.std || {}), tarjeta: prev }; else limpio[clase] = ev.datos[clase]; }
       else if (prev?.generada && limpio[clase]?.tarjeta) Object.assign(limpio[clase].tarjeta, { generada: prev.generada, generadaEn: prev.generadaEn });
     }
     // README (ronda 142): el lugar libre solo para un grupo va con la lista de invitados
@@ -1555,7 +1566,9 @@ async function apiPanel(env, request, url, partes) {
     const { parte } = await request.json().catch(() => ({}));
     const std = parte === 'std';
     const tipoStd = ev.datos.std?.tipo || esquema.pasos.find((p) => p.id === 'std')?.campos.find((c) => c.id === 'std.tipo')?.defecto;
-    if (std ? !['tarjeta-medida', 'web-medida'].includes(tipoStd) : !['a-medida', 'std-tarjeta-medida', 'std-web-medida'].includes(ev.producto)) return json({ error: 'No es un diseño a medida' }, 400);
+    // README (ronda 175): con opciones activas a la vez, la a medida (tarjeta) o la web a medida
+    const conMedida = ev.datos.std?.activas ? (stdActivas(ev.datos).medida || stdWebMedida(ev.datos)) : ['tarjeta-medida', 'web-medida'].includes(tipoStd);
+    if (std ? !conMedida : !['a-medida', 'std-tarjeta-medida', 'std-web-medida'].includes(ev.producto)) return json({ error: 'No es un diseño a medida' }, 400);
     // README (ronda 133): la invitación a medida se envía con las ideas para el diseño (el resto se completa con el diseño listo)
     const soloBrief = !std && ['a-medida', 'std-tarjeta-medida', 'std-web-medida'].includes(ev.producto); // README (ronda 144): también la Save The Date a medida suelta
     const faltan = faltantes(esquema, ev.datos).filter((x) => (std ? x.paso === 'std' : !soloBrief || x.paso === 'brief'));
@@ -1644,7 +1657,7 @@ async function apiPanel(env, request, url, partes) {
   }
   if (accion === 'tarjeta' && request.method === 'POST') {
     const { clase, url: imagen, reabrir, verificar } = await request.json();
-    if (!['std', 'agradecimiento'].includes(clase)) return json({ error: 'Tarjeta desconocida' }, 400);
+    if (!['std', 'stdFoto', 'agradecimiento'].includes(clase)) return json({ error: 'Tarjeta desconocida' }, 400); // README (ronda 175): stdFoto = la con foto
     // El superusuario puede volver a abrir una tarjeta ya generada
     if (reabrir && admin) {
       if (ev.datos[clase]?.tarjeta) { delete ev.datos[clase].tarjeta.generada; delete ev.datos[clase].tarjeta.generadaEn; }
@@ -1658,9 +1671,10 @@ async function apiPanel(env, request, url, partes) {
     // Comprada suelta (sin invitación): vale cuando ya se pagó ese producto
     const suelta = ['std-tarjeta', 'std-foto', 'agradecimiento'].includes(ev.producto);
     const pagada = suelta ? ev.paquete !== 'borrador' && !(await tienda.pagoPendiente(env, ev.id))
-      : clase === 'std'
-        ? (ev.datos.std?.tipo === 'foto' ? extras.includes('std-foto') : ['premium', 'deluxe'].includes(ev.paquete) || extras.some((x) => x.startsWith('std-')))
-        : extras.includes('agradecimiento');
+      : clase === 'stdFoto' ? extras.includes('std-foto')
+        : clase === 'std'
+          ? (!ev.datos.std?.activas && ev.datos.std?.tipo === 'foto' ? extras.includes('std-foto') : ['premium', 'deluxe'].includes(ev.paquete) || extras.includes('std-tarjeta'))
+          : extras.includes('agradecimiento');
     if (!pagada && !admin) return json({ error: 'pagar' }, 402);
     // Antes de armar el JPG, el panel pregunta si ya se puede (sin pagar, la tarjeta no se genera ni se descarga)
     if (verificar) return json({ ok: true });

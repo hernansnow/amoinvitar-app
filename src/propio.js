@@ -24,6 +24,7 @@ import { almacenD1 } from './almacen.js';
 import { MODELOS } from './modelos.js';
 import { HttpError } from './lib/util.js';
 import { rutaInv } from './lib/links.js';
+import { tipoMedidaStd } from './panel/esquemas.js'; // README (ronda 175)
 
 const PREFIJO = (id) => `propio/${id}/`;
 const ID_OK = /^ev_[a-z0-9]+$/i;
@@ -242,7 +243,7 @@ export async function adminPropio(request, env, id, sub) {
   const { real, std } = desdeIdStd(id);
   const ev = await alm.evento(real);
   if (!ev) throw new HttpError(404, 'Invitación no encontrada');
-  if (std && ev.datos.std?.tipo !== 'web-medida') throw new HttpError(404, 'Esta invitación no tiene Save The Date web a medida');
+  if (std && tipoMedidaStd(ev.datos) !== 'web-medida') throw new HttpError(404, 'Esta invitación no tiene Save The Date web a medida');
   const url = new URL(request.url);
   const p = propioGuardado(ev, std);
   const stdWeb = esStdWeb(ev, std);
@@ -332,7 +333,7 @@ export async function adminPropio(request, env, id, sub) {
 // (queda activo); la tarjeta Save The Date, con las imágenes entregadas. Devuelve el error o null (y deja ev listo para guardar).
 export function prepararLista(ev, parte) {
   const std = parte === 'std';
-  const tipo = std ? ev.datos.std?.tipo : ev.producto;
+  const tipo = std ? tipoMedidaStd(ev.datos) : ev.producto; // README (ronda 175)
   const md = (std ? ev.datos.std?.medida : ev.datos.medida) || {};
   if (tipo === 'a-medida' || tipo === 'std-web-medida' || tipo === 'web-medida') {
     const p = std ? ev.datos.std?.propio : ev.datos.propio;

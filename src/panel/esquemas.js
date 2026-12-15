@@ -568,12 +568,43 @@ const OPCIONES_STD_MEDIDA = [
   { v: 'tarjeta-medida', etiqueta: 'Tarjeta · Diseño a medida', ayuda: 'La diseñamos para ti (incluye la versión con foto).', extra: 'std-tarjeta-medida' },
   { v: 'web-medida', etiqueta: 'Web · Diseño a medida', ayuda: 'Una Save The Date interactiva con su link, diseñada para ti.', extra: 'std-web-medida' },
 ];
-const siMedida = { o: [{ campo: 'std.tipo', es: 'tarjeta-medida' }, { campo: 'std.tipo', es: 'web-medida' }] };
-const noMedida = [{ campo: 'std.tipo', no: 'tarjeta-medida' }, { campo: 'std.tipo', no: 'web-medida' }];
-const CAMPOS_STD_MEDIDA = [
-  { id: 'std.medidaAviso', tipo: 'medidaStd', etiqueta: 'Save The Date a medida', sinEtiqueta: true, si: siMedida },
-  ...camposBrief({ clase: 'std', pre: 'std.medida', si: siMedida }),
+// README (ronda 175): la Save The Date con varias opciones activas a la vez (cada una en su «oblea» desplegable): la tarjeta
+// del diseño (incluida en Premium y Deluxe), con foto, web y a medida. std.activas = { tarjeta, foto, web, medida }; la web a
+// medida es la web con std.webMedida. La tarjeta con foto se guarda aparte (stdFoto: diseno, disenoOk, tarjeta), así no pisa la
+// del diseño. Las invitaciones de antes tenían una sola (std.tipo): stdActivas() la lee igual y normalizarStd() la pasa.
+export function stdActivas(datos, defecto = '') {
+  const s = datos?.std || {};
+  if (s.activas && typeof s.activas === 'object') return { tarjeta: !!s.activas.tarjeta, foto: !!s.activas.foto, web: !!s.activas.web, medida: !!s.activas.medida };
+  const t = s.tipo || defecto;
+  return { tarjeta: t === 'tarjeta', foto: t === 'foto', web: t === 'web' || t === 'web-medida', medida: t === 'tarjeta-medida' };
+}
+// La Save The Date a medida que se pidió (para el equipo de diseño): la web a medida o la tarjeta a medida
+export const tipoMedidaStd = (datos) => (datos?.std?.activas ? (stdWebMedida(datos) ? 'web-medida' : stdActivas(datos).medida ? 'tarjeta-medida' : '') : datos?.std?.tipo || '');
+export const stdWebMedida = (datos) => !!(datos?.std?.webMedida || (!datos?.std?.activas && datos?.std?.tipo === 'web-medida'));
+// Pasa una invitación de antes (una sola opción en std.tipo) a std.activas. conTarjeta: el modelo tiene tarjeta propia.
+// Devuelve true si cambió algo (para guardarla)
+export function normalizarStd(d, { conTarjeta = true } = {}) {
+  if (!d || typeof d !== 'object') return false;
+  const s = d.std || (d.std = {});
+  if (s.activas && typeof s.activas === 'object') return false;
+  const t = s.tipo || (conTarjeta ? 'tarjeta' : 'foto');
+  s.activas = { tarjeta: t === 'tarjeta', foto: t === 'foto', web: t === 'web' || t === 'web-medida', medida: t === 'tarjeta-medida' };
+  if (t === 'web-medida') s.webMedida = true;
+  // La tarjeta con foto estaba en std.tarjeta (y su diseño en std.diseno): pasa a stdFoto
+  if (t === 'foto' && !d.stdFoto) {
+    d.stdFoto = { ...(s.diseno ? { diseno: s.diseno } : {}), ...(s.disenoOk ? { disenoOk: s.disenoOk } : {}), ...(s.tarjeta ? { tarjeta: s.tarjeta } : {}) };
+    delete s.tarjeta; delete s.diseno; delete s.disenoOk;
+  }
+  return true;
+}
+const siMedida = { o: [{ campo: 'std.activas.medida', es: true }, [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', es: true }]] };
+const camposStdMedida = (si) => [
+  { id: 'std.medidaAviso', tipo: 'medidaStd', etiqueta: 'Save The Date a medida', sinEtiqueta: true, si },
+  ...camposBrief({ clase: 'std', pre: 'std.medida', si }),
 ];
+// En la invitación (opciones activas a la vez) y en el paso «Save The Date a medida» (una sola, con std.tipo)
+const CAMPOS_STD_MEDIDA = camposStdMedida(siMedida);
+const CAMPOS_STD_MEDIDA_TIPO = camposStdMedida({ o: [{ campo: 'std.tipo', es: 'tarjeta-medida' }, { campo: 'std.tipo', es: 'web-medida' }] });
 // En el diseño a medida, la Save The Date solo a medida
 // README (ronda 30): la web a medida no va como complemento en cumpleaños, bautismo, comunión y baby shower
 const SIN_WEB_MEDIDA = new Set(['cumple', 'infantil', 'bautismo', 'comunion', 'babyshower', 'revelacion']);
@@ -588,7 +619,7 @@ const pasoTarjetaMedida = (tipo, { aparte = false, vinculada = false } = {}) => 
     { id: 'nota.std', tipo: 'nota', estilo: 'ayuda', texto: 'Una Save The Date con el mismo estilo que tu invitación, diseñada por el equipo.' },
     { id: 'std.tipo', tipo: 'opciones', etiqueta: 'Tipo de Save The Date', defecto: 'tarjeta-medida', rearmar: true,
       valores: OPCIONES_STD_MEDIDA.filter((o) => o.v !== 'web-medida' || !SIN_WEB_MEDIDA.has(tipo)) },
-    ...(aparte ? [{ id: 'std.crearMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, sinVolver: true }] : CAMPOS_STD_MEDIDA),
+    ...(aparte ? [{ id: 'std.crearMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, sinVolver: true }] : CAMPOS_STD_MEDIDA_TIPO),
   ],
 });
 const pasoTarjeta = (clase, modelo, tipo, { aparte = false, vinculada = false } = {}) => (clase === 'std' ? vinculada ? {
@@ -599,33 +630,39 @@ const pasoTarjeta = (clase, modelo, tipo, { aparte = false, vinculada = false } 
   incluidaPremium: !!modelo?.tarjetas?.std,
   campos: [
     { id: 'nota.std', tipo: 'nota', estilo: 'ayuda', texto: modelo?.tarjetas?.std
-      ? 'Una tarjeta para mandar antes de la invitación. La del mismo diseño viene incluida en Premium y Deluxe.'
-      : 'Una tarjeta para mandar antes de la invitación, con una foto y el diseño que se elija. Se suma en cualquier plan.', si: noMedida },
-    // Las opciones de siempre, con su precio: tarjeta del diseño, con foto y web (la foto y la web, en boda y 15)
-    // README (ronda 108): «A medida» es una ficha más, al final (antes era un recuadro debajo de «Generar tarjeta»)
-    { id: 'std.tipo', tipo: 'opciones', etiqueta: 'Tipo de Save The Date', defecto: modelo?.tarjetas?.std ? 'tarjeta' : 'foto', rearmar: true, si: noMedida, valores: [
-      ...(modelo?.tarjetas?.std ? [{ v: 'tarjeta', etiqueta: 'Tarjeta', ayuda: 'Con el mismo diseño que la invitación.', extra: 'std-tarjeta' }] : []),
-      ...(CON_FOTO_STD.has(tipo) ? [{ v: 'foto', etiqueta: 'Foto', ayuda: 'Tu foto con el diseño que elijas.', extra: 'std-foto' }] : []),
-      ...(CON_FOTO.has(tipo) ? [
-        // README (ronda 22): la Save The Date web (Classic o Soft) solo en boda y 15, con su propio link
-        { v: 'web', etiqueta: 'Web', ayuda: 'Una página con su link: foto, nombres, fecha y botón para agendar.', extra: 'std-web' },
-      ] : []),
-      { v: 'tarjeta-medida', etiqueta: 'A medida', ayuda: 'Actívalo para enviarnos tu idea y estilo, así diseñamos la tarjeta de tus sueños.', extra: 'std-tarjeta-medida', medida: true },
-      // Válida pero sin ficha propia: se elige desde los diseños de la web
-      ...OPCIONES_STD_MEDIDA.filter((o) => o.v === 'web-medida' && CON_FOTO.has(tipo)).map((o) => ({ ...o, oculta: true })),
-    ] },
-    { id: 'std.web', tipo: 'disenoStd', etiqueta: 'Diseño de la Save The Date web', defecto: 'std-classic', valores: DISENOS_STD_WEB, rearmar: true, si: { campo: 'std.tipo', es: 'web' },
-      medida: { campo: 'std.tipo', v: 'web-medida', extra: 'std-web-medida', img: '/comun/img/std-medida-web.webp' } },
-    ...(aparte ? [{ id: 'std.crearWeb', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, si: { campo: 'std.tipo', es: 'web' } }] : [
-    { id: 'textos.std.titulo', tipo: 'texto', etiqueta: 'Texto de arriba', max: 20, base: 'std.titulo', si: { campo: 'std.tipo', es: 'web' } },
-    { id: 'textos.std.mensaje', tipo: 'area', etiqueta: 'Mensaje breve', max: 60, base: 'std.mensaje', si: { campo: 'std.tipo', es: 'web' } },
-    { ...CAMPO_LINK_STD, si: { campo: 'std.tipo', es: 'web' } }]),
-    // Diseños con foto: no dependen del modelo (public/comun/tarjetas/foto/catalogo.json); el último, a medida
-    { id: 'std.disenoOk', tipo: 'switch', oculto: true, etiqueta: 'Diseño elegido' },
-    { id: 'std.diseno', tipo: 'disenoFoto', etiqueta: 'Diseños', defecto: DISENOS_FOTO[0].v, valores: DISENOS_FOTO, rearmar: true, colapsar: 'std.disenoOk', si: { campo: 'std.tipo', es: 'foto' },
-      medida: { campo: 'std.tipo', v: 'tarjeta-medida', extra: 'std-tarjeta-medida', img: '/comun/img/std-medida-tarjeta.jpg' } },
-    { id: 'std.tarjeta', tipo: 'tarjeta', clase: 'std', etiqueta: 'Tarjeta', sinEtiqueta: true, si: [{ campo: 'std.tipo', no: 'web' }, ...noMedida] },
-    ...(aparte ? [{ id: 'std.crearMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, si: siMedida }] : CAMPOS_STD_MEDIDA),
+      ? 'Una tarjeta para mandar antes de la invitación. La del mismo diseño viene incluida en Premium y Deluxe. Puedes activar más de una opción.'
+      : 'Una tarjeta para mandar antes de la invitación, con una foto y el diseño que se elija. Se suma en cualquier plan. Puedes activar más de una opción.' },
+    // README (ronda 175): cada opción es una «oblea» con su interruptor: activada, se despliega su contenido debajo (grupo)
+    ...(modelo?.tarjetas?.std ? [
+      { id: 'std.activas.tarjeta', tipo: 'stdOpcion', etiqueta: 'Tarjeta', ayuda: 'Con el mismo diseño que la invitación.', extra: 'std-tarjeta', grupo: 'tarjeta' },
+      { id: 'std.tarjeta', tipo: 'tarjeta', clase: 'std', etiqueta: 'Tarjeta', sinEtiqueta: true, grupo: 'tarjeta', si: { campo: 'std.activas.tarjeta', es: true } },
+    ] : []),
+    ...(CON_FOTO_STD.has(tipo) ? [
+      { id: 'std.activas.foto', tipo: 'stdOpcion', etiqueta: 'Foto', ayuda: 'Tu foto con el diseño que elijas.', extra: 'std-foto', grupo: 'foto' },
+      // Diseños con foto: no dependen del modelo (public/comun/tarjetas/foto/catalogo.json); el último, a medida
+      { id: 'stdFoto.disenoOk', tipo: 'switch', oculto: true, etiqueta: 'Diseño elegido' },
+      { id: 'stdFoto.diseno', tipo: 'disenoFoto', etiqueta: 'Diseños', defecto: DISENOS_FOTO[0].v, valores: DISENOS_FOTO, rearmar: true, colapsar: 'stdFoto.disenoOk', grupo: 'foto', si: { campo: 'std.activas.foto', es: true },
+        medida: { campo: 'std.activas.medida', v: true, extra: 'std-tarjeta-medida', img: '/comun/img/std-medida-tarjeta.jpg' } },
+      { id: 'stdFoto.tarjeta', tipo: 'tarjeta', clase: 'stdFoto', etiqueta: 'Tarjeta', sinEtiqueta: true, grupo: 'foto', si: { campo: 'std.activas.foto', es: true } },
+    ] : []),
+    // README (ronda 22): la Save The Date web (Classic o Soft) solo en boda y 15, con su propio link
+    ...(CON_FOTO.has(tipo) ? [
+      { id: 'std.activas.web', tipo: 'stdOpcion', etiqueta: 'Web', ayuda: 'Una página con su link: foto, nombres, fecha y botón para agendar.', extra: 'std-web', grupo: 'web' },
+      { id: 'std.webMedida', tipo: 'switch', oculto: true, etiqueta: 'Web a medida' },
+      { id: 'std.web', tipo: 'disenoStd', etiqueta: 'Diseño de la Save The Date web', defecto: 'std-classic', valores: DISENOS_STD_WEB, rearmar: true, grupo: 'web', si: [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', no: true }],
+        medida: { campo: 'std.webMedida', v: true, extra: 'std-web-medida', img: '/comun/img/std-medida-web.webp' } },
+      ...(aparte ? [
+        { id: 'std.crearWeb', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, grupo: 'web', si: [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', no: true }] },
+        { id: 'std.crearWebMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, web: true, grupo: 'web', si: [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', es: true }] },
+      ] : [
+        { id: 'textos.std.titulo', tipo: 'texto', etiqueta: 'Texto de arriba', max: 20, base: 'std.titulo', grupo: 'web', si: [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', no: true }] },
+        { id: 'textos.std.mensaje', tipo: 'area', etiqueta: 'Mensaje breve', max: 60, base: 'std.mensaje', grupo: 'web', si: [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', no: true }] },
+        { ...CAMPO_LINK_STD, grupo: 'web', si: [{ campo: 'std.activas.web', es: true }, { campo: 'std.webMedida', no: true }] }]),
+    ] : []),
+    // README (ronda 108): «A medida» es una ficha más, al final
+    { id: 'std.activas.medida', tipo: 'stdOpcion', etiqueta: 'A medida', ayuda: 'Actívalo para enviarnos tu idea y estilo, así diseñamos la tarjeta de tus sueños.', extra: 'std-tarjeta-medida', grupo: 'medida' },
+    ...(aparte ? [{ id: 'std.crearMedida', tipo: 'crearStd', etiqueta: 'Crear Save The Date', sinEtiqueta: true, medida: true, grupo: 'medida', si: { campo: 'std.activas.medida', es: true } }]
+      : CAMPOS_STD_MEDIDA.map((c) => ({ ...c, grupo: c.grupo || 'medida' }))),
   ],
 } : {
   id: 'agradecimiento', seccion: 'agradecimiento', complemento: true, titulo: 'Tarjeta de agradecimiento',
@@ -946,12 +983,26 @@ export function complementos(esquema, datos) {
     if (datos.diseno?.paleta?.modo === 'cambiar' || datos.diseno?.tipografia?.modo === 'cambiar') x.push('diseno');
   }
   if (paso('std') && seccionActiva(paso('std'), datos)) {
-    const t = datos.std?.tipo || (paso('std').campos.find((c) => c.id === 'std.tipo')?.defecto) || (paso('std').incluidaPremium ? 'tarjeta' : 'foto');
-    // README (ronda 29): la Save The Date a medida se cobra recién cuando el equipo aprueba el proyecto
-    const medida = t === 'tarjeta-medida' || t === 'web-medida';
-    // README (ronda 144): la web y las a medida se pagan en su propio panel (y con la Save The Date ya creada, nada acá)
-    const aparte = paso('std').stdAparte && (datos.std?.vinculado?.id || t === 'web' || medida);
-    if (!aparte && (!medida || datos.std?.medida?.aprobado || datos.medida?.aprobado)) x.push({ web: 'std-web', foto: 'std-foto', 'tarjeta-medida': 'std-tarjeta-medida', 'web-medida': 'std-web-medida' }[t] || 'std-tarjeta');
+    const campoTipo = paso('std').campos.find((c) => c.id === 'std.tipo');
+    // README (ronda 175): varias opciones a la vez (std.activas); las invitaciones de antes, con su std.tipo
+    if (campoTipo) {
+      // Pasos con una sola opción (Save The Date suelta o a medida): como antes
+      const t = datos.std?.tipo || campoTipo.defecto || (paso('std').incluidaPremium ? 'tarjeta' : 'foto');
+      // README (ronda 29): la Save The Date a medida se cobra recién cuando el equipo aprueba el proyecto
+      const medida = t === 'tarjeta-medida' || t === 'web-medida';
+      // README (ronda 144): la web y las a medida se pagan en su propio panel (y con la Save The Date ya creada, nada acá)
+      const aparte = paso('std').stdAparte && (datos.std?.vinculado?.id || t === 'web' || medida);
+      if (!aparte && (!medida || datos.std?.medida?.aprobado || datos.medida?.aprobado)) x.push({ web: 'std-web', foto: 'std-foto', 'tarjeta-medida': 'std-tarjeta-medida', 'web-medida': 'std-web-medida' }[t] || 'std-tarjeta');
+    } else {
+      const a = stdActivas(datos, paso('std').incluidaPremium ? 'tarjeta' : 'foto');
+      const aprobado = !!(datos.std?.medida?.aprobado || datos.medida?.aprobado);
+      // La web y las a medida se crean y se pagan aparte (su propio panel) cuando el paso es «aparte»
+      const aparte = !!paso('std').stdAparte;
+      if (a.tarjeta) x.push('std-tarjeta');
+      if (a.foto) x.push('std-foto');
+      if (a.web && !aparte && !datos.std?.vinculado?.id) { if (!stdWebMedida(datos)) x.push('std-web'); else if (aprobado) x.push('std-web-medida'); }
+      if (a.medida && !aparte && aprobado) x.push('std-tarjeta-medida');
+    }
   }
   if (paso('agradecimiento') && seccionActiva(paso('agradecimiento'), datos)) x.push('agradecimiento');
   // Video de portada: complemento en cualquier plan
@@ -1346,7 +1397,7 @@ function limpiarValor(c, v) {
       return s;
     }
     case 'numero': case 'contador': { const n = Number(v); return Number.isFinite(n) ? Math.min(c.max ?? n, Math.max(c.min ?? n, n)) : undefined; }
-    case 'switch': case 'revelar': return !!v;
+    case 'switch': case 'revelar': case 'stdOpcion': return !!v; // README (ronda 175): stdOpcion = las obleas de la Save The Date
     case 'fecha': return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
     case 'fechaHora': return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? v : undefined;
     case 'hora': return /^\d{2}:\d{2}$/.test(v) ? v : undefined;
