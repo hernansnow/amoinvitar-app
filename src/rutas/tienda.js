@@ -13,7 +13,7 @@ import { rutaInv } from '../lib/links.js'; // README (ronda 161)
 import { CURRENCIES, currencyForCountry, getRates, priceIn, isZeroDecimal, promoPara, promosVigentes, categoriaDeTipo, PLANES_PROMO, claveDePromo, aplicaDe, cargarConfig, paisFiscal, convertirSimple } from '../lib/fx.js';
 import { formatMoney } from '../lib/dinero.js';
 import { methodsFor, transferInfo, createMpPreference, findMpApproved, getMpPayment } from '../lib/pagos.js';
-import { createCheckoutSession, retrieveCheckoutSession, verifyWebhook } from '../lib/stripe.js';
+import { createCheckoutSession, getPaymentIntent, retrieveCheckoutSession, verifyWebhook } from '../lib/stripe.js';
 import { createPaypalOrder, capturePaypalOrder } from '../lib/paypal.js';
 import { sendEmail, mailPedidoListo, mailRecuerdoListo, mailAdicionalPagado, mailTransferencia, mailAvisoInterno, mailFactura } from '../lib/email.js';
 import { issueInvoice, invoiceUrl } from '../lib/facturas.js';
@@ -288,7 +288,9 @@ export async function comprar(request, env) {
   } : null;
   await env.DB.prepare(`INSERT INTO pedidos (id, numero, usuario_id, email, tipo, detalle, evento_id, medio, moneda, importe, iva, iva_tasa, eur, cupon, descuento, pais, factura, inversion, vies, creado)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, numero, usuario?.id || null, email, borrador ? 'borrador' : rec ? 'recuerdo' : adic ? 'adicional' : mejora ? 'mejora' : 'nuevo', JSON.stringify({ ...pedido, pais: b.pais || null, idioma: idiomaDeRequest(request) || null /* README (ronda 118) */, ...(adic ? { adicional: adic.adicional.id } : {}) }), adic ? (adic.adicional.evento || null) : mejora?.evento.id || null, medio,
+    .bind(id, numero, usuario?.id || null, email, borrador ? 'borrador' : rec ? 'recuerdo' : adic ? 'adicional' : mejora ? 'mejora' : 'nuevo', JSON.stringify({ ...pedido, pais: b.pais || null, idioma: idiomaDeRequest(request) || null /* README (ronda 118) */,
+      // README (ronda 176): pruebas del país del cliente para el IVA: el de la IP y el que declaró (el de la tarjeta se suma al cobrar con Stripe)
+      paisIp: paisIp(request), paisDeclarado: /^[A-Za-z]{2}$/.test(b.paisFact || '') ? String(b.paisFact).toUpperCase() : null, ...(adic ? { adicional: adic.adicional.id } : {}) }), adic ? (adic.adicional.evento || null) : mejora?.evento.id || null, medio,
       elegido?.moneda || moneda, total, elegido?.iva || 0, elegido?.ivaTasa || 0, eur, cupon?.codigo || null, 0, pais, factura ? JSON.stringify(factura) : null,
       rc ? 1 : 0, rc ? (rc.consultation || 'VIES ' + new Date().toISOString().slice(0, 10)) : null, now()).run();
 
@@ -466,6 +468,7 @@ export async function confirmar(request, env) {
     if (p.medio === 'stripe' && session.startsWith('cs_') && env.STRIPE_SECRET_KEY) {
       const s = await retrieveCheckoutSession(env, session);
       ok = s.metadata?.order_id === id && s.payment_status === 'paid';
+      if (ok) await guardarPaisTarjeta(env, id, s.payment_intent); // README (ronda 176)
     } else if (p.medio === 'paypal' && p.ref_externa && env.PAYPAL_CLIENT_ID) {
       ok = await capturePaypalOrder(env, p.ref_externa);
     } else if (p.medio === 'mercadopago' && env.MP_ACCESS_TOKEN) {
@@ -499,10 +502,24 @@ export async function webhookStripe(request, env) {
   const evt = JSON.parse(cuerpo);
   if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(evt.type)) {
     const s = evt.data.object;
-    if (s.payment_status === 'paid' && s.metadata?.order_id) await cumplirPedido(env, request, s.metadata.order_id);
+    if (s.payment_status === 'paid' && s.metadata?.order_id) {
+      await cumplirPedido(env, request, s.metadata.order_id);
+      await guardarPaisTarjeta(env, s.metadata.order_id, s.payment_intent);
+    }
     if (s.payment_status === 'paid' && s.metadata?.compra_pro) await pagarCompra(env, s.metadata.compra_pro, { medio: 'stripe', base: sitio(env, request) });
   }
   return json({ recibido: true });
+}
+
+// README (ronda 176): el país de la tarjeta con la que pagó (Stripe lo informa en el cobro): segunda prueba del país para el IVA
+async function guardarPaisTarjeta(env, pedidoId, piId) {
+  try {
+    if (!piId || typeof piId !== 'string') return;
+    const pi = await getPaymentIntent(env, piId);
+    const ch = pi?.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+    const pais = ch?.payment_method_details?.card?.country || ch?.billing_details?.address?.country || null;
+    if (pais) await env.DB.prepare("UPDATE pedidos SET detalle = json_set(detalle, '$.paisTarjeta', ?) WHERE id = ?").bind(String(pais).toUpperCase(), pedidoId).run();
+  } catch (e) { console.error('[stripe pais tarjeta]', e?.message || e); }
 }
 
 // Mercado Pago avisa con el id del pago y se consulta a su API (así no se puede falsificar)

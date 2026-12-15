@@ -2740,7 +2740,7 @@ async function mostrarResumen(paraPagar, plan = S.plan) {
   abrirModal(plan.producto ? plan.nombre : 'Obtener el link de la invitación', ...partes.filter(Boolean),
     mail ? el('label', { class: 'campo-modal' }, 'Mail para recibir el acceso y la factura', mail) : null,
     plan.aPagar.eur ? el('div', { class: 'campo-modal' }, 'Medio de pago', medios) : null,
-    plan.aPagar.eur ? el('label', { class: 'campo-modal' }, 'País de facturación', paisF) : null,
+    plan.aPagar.eur ? (window.AI_PAIS_COMPACTO ? window.AI_PAIS_COMPACTO(paisF) : el('label', { class: 'campo-modal' }, 'País de facturación', paisF)) : null, // README (ronda 176)
     plan.aPagar.eur ? cupon : null, error, boton, sinPagar,
     el('p', { class: 'ayuda' }, 'No se envía nada a los invitados: el link lo compartes tú cuando quieras. Y la invitación se puede seguir editando todas las veces que haga falta.'));
   if (plan.aPagar.eur) cotizar();

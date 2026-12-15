@@ -120,6 +120,8 @@ function cotizar() {
 }
 
 // País de facturación: parte del detectado por la IP; al cambiarlo se vuelve a calcular el precio
+// README (ronda 176): escondido, «Facturación: España · Cambiar»
+{ const fp = $('#f-pais'), c = $('#campo-pais'); if (fp && c && window.AI_PAIS_COMPACTO) c.replaceChildren(window.AI_PAIS_COMPACTO(fp)); }
 function paisFact() { const e = $('#f-pais'); return e && e.value ? e.value : undefined; }
 function datosFactura() {
   const tipo = $('#f-tipo').value, nombre = $('#f-nombre').value.trim(), id = $('#f-id').value.trim();

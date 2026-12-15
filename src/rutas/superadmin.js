@@ -107,7 +107,7 @@ export async function pedidos(request, env) {
   const out = [];
   for (const p of rows.slice(0, POR_PAGINA)) {
     let d = {}; try { d = JSON.parse(p.detalle || '{}'); } catch { /* sin detalle */ }
-    out.push({ ...p, detalle: undefined, producto: d.nombre || d.producto, urlFactura: p.factura_id ? await invoiceUrl(env, b, { id: p.factura_id }) : null });
+    out.push({ ...p, detalle: undefined, producto: d.nombre || d.producto, paisIp: d.paisIp || null, paisDeclarado: d.paisDeclarado || null, paisTarjeta: d.paisTarjeta || null /* README (ronda 176) */, urlFactura: p.factura_id ? await invoiceUrl(env, b, { id: p.factura_id }) : null });
   }
   return json({ pedidos: out, pagina: pag, hayMas: hay });
 }

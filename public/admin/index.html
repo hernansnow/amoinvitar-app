@@ -276,7 +276,7 @@
       }
       if (p.evento_id) a.push(el('a', { class: 'b sec', href: '/panel/' + p.evento_id + '?admin=1', target: '_blank', rel: 'noopener' }, 'Panel'));
       var cls = p.estado === 'pagado' ? '' : p.estado === 'pendiente' ? 'aviso' : 'mal';
-      return [el('div', {}, [el('strong', {}, '#' + p.numero), el('div', { class: 'meta' }, p.producto || ''), el('div', { class: 'chico' }, fechaSeg(p.creado) + (p.cupon ? ' · cupón ' + p.cupon : '') + (p.pais ? ' · ' + p.pais : ''))]), p.email,
+      return [el('div', {}, [el('strong', {}, '#' + p.numero), el('div', { class: 'meta' }, p.producto || ''), el('div', { class: 'chico' }, fechaSeg(p.creado) + (p.cupon ? ' · cupón ' + p.cupon : '') + (p.pais ? ' · ' + p.pais : '') + (p.paisIp || p.paisDeclarado || p.paisTarjeta ? ' (IP ' + (p.paisIp || '—') + ' · declarado ' + (p.paisDeclarado || '—') + ' · tarjeta ' + (p.paisTarjeta || '—') + ')' : '') /* README (ronda 176) */)]), p.email,
         p.importe ? dinero(p.importe, p.moneda) : 'Gratis', MEDIOS[p.medio] || p.medio, tag(p.estado, cls), el('div', { class: 'acciones' }, a)];
     })));
     v.append(paginas(d.pagina, d.hayMas, function (n) { PAG.pedidos = n; VISTAS.pedidos = null; pinta(); }));

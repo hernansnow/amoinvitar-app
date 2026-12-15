@@ -64,6 +64,11 @@ export function createCheckoutSession(env, { amount, currency, productName, desc
   return stripe(env, 'POST', '/checkout/sessions', body, metadata?.order_id ? 'cs-' + metadata.order_id : undefined);
 }
 
+// README (ronda 176): el cobro con los datos de la tarjeta (país)
+export function getPaymentIntent(env, id) {
+  return stripe(env, 'GET', '/payment_intents/' + encodeURIComponent(id) + '?expand[]=latest_charge');
+}
+
 export function retrieveCheckoutSession(env, id) {
   return stripe(env, 'GET', '/checkout/sessions/' + encodeURIComponent(id));
 }

@@ -178,8 +178,8 @@ var ESCALA_FUENTE = { Dantina: 0.47, 'Amsterdam Four': 0.52, 'Fleur De Leah': 0.
     <li><strong>Pago.</strong> <span>Con el proyecto aprobado, pagas tu invitación (un único pago) y empezamos a diseñarla.</span></li>
     <li><strong>Diseño.</strong> <span>Te avisamos cuando está lista la primera versión: entras a tu panel, completas los datos de cada sección y nos pides los cambios que quieras.</span></li>
   </ol></div></dialog>
-<script src="/comun/js/paises-fact.js" defer></script>
-<script src="/comun/js/regional.js?v=eba5cf50" defer></script>
+<script src="/comun/js/paises-fact.js?v=176" defer></script>
+<script src="/comun/js/regional.js?v=b924b9ee" defer></script>
 <script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script>
 (function () {
@@ -497,7 +497,7 @@ var ESCALA_FUENTE = { Dantina: 0.47, 'Amsterdam Four': 0.52, 'Fleur De Leah': 0.
     $('#vista').replaceChildren(el('div', { class: 'tarjeta estado' }, [el('div', { class: 'ic-grande' }, ic('pincel')), el('h1', {}, 'Estamos listos para crear tu diseño'),
       el('p', { class: 'bajada' }, esStd() ? 'Estamos entusiasmados en hacer realidad tu proyecto. Para que podamos comenzar a crear tu diseño, debes realizar el pago de tu Save The Date. Recuerda que es un pago único y, una vez lista la primera versión de tu diseño, podrás pedirnos los cambios y ajustes que quieras.' : 'Estamos entusiasmados en hacer realidad tu proyecto. Para que podamos comenzar a crear tu diseño, debes realizar el pago de tu invitación. Recuerda que es un pago único y, una vez lista la primera versión de tu diseño, podrás pedirnos los cambios y ajustes que quieras y empezar a completar los datos y textos de cada sección.'),
       precio, el('p', { class: 'ayuda' }, esStd() ? 'Pago único' : 'Pago único · incluye todas las secciones'), medios,
-      el('label', { class: 'campo-pago' }, [el('span', {}, 'País de facturación'), paisF]), el('div', { class: 'campo-pago' }, cupon), error, boton,
+      window.AI_PAIS_COMPACTO ? el('div', { class: 'campo-pago' }, window.AI_PAIS_COMPACTO(paisF)) : el('label', { class: 'campo-pago' }, [el('span', {}, 'País de facturación'), paisF]), /* README (ronda 176) */ el('div', { class: 'campo-pago' }, cupon), error, boton,
       el('p', { class: 'ayuda', style: 'margin:22px 0 10px' }, '¿Tienes dudas? Escríbenos.'), contactos(), lineaTiempo(2)]));
     $('#pie').hidden = true;
     cotizar();
