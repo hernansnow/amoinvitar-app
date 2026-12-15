@@ -260,8 +260,9 @@ function textos(doc, v, t) {
   // cliente): translate="no" para que los textos fijos (traducirEstaticos) no los cambien (un título «Fiesta» quedaba «Party» con FIE)
   // README (ronda 177): marca los títulos de las secciones antes de borrar data-t/data-campo (para la regla de Dantina y Amsterdam)
   for (const el of todos(doc, '[data-t],[data-campo],[data-campo-html]')) {
-    const ruta = el.getAttribute('data-t') || el.getAttribute('data-campo') || el.getAttribute('data-campo-html') || '';
-    if (/\.titulo$/.test(ruta) && !/^(portada|nombres)\./.test(ruta)) el.setAttribute('data-ai-tit', '');
+    const rutas = ['data-t', 'data-campo', 'data-campo-html'].map((x) => el.getAttribute(x) || '');
+    // (Compromiso tiene los nombres con data-campo de título: si alguna ruta es de nombres o portada, no es un título)
+    if (rutas.some((r) => /\.titulo$/.test(r)) && !rutas.some((r) => /^(portada|nombres)\./.test(r))) el.setAttribute('data-ai-tit', '');
   }
   for (const el of todos(doc, '[data-campo]')) {
     const ruta = el.getAttribute('data-campo');
@@ -370,10 +371,12 @@ function cabecera(doc, v, origen) {
   const local = 'if(INV.cuentaFin){var d=new Date(INV.cuentaFin),z=function(n){return(n<10?"0":"")+n};INV.cuenta=d.getFullYear()+"/"+z(d.getMonth()+1)+"/"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}';
   doc.head.insertAdjacentHTML('beforeend', `<script>window.INV = ${JSON.stringify(inv).replace(/</g, '\\u003c')};${local}</script>`);
   if (inv.videoPortada) doc.body.insertAdjacentHTML('beforeend', `<script src="${v.rutas.comun}/js/video-portada.js" defer></script>`);
-  // README (ronda 177): con Dantina, Amsterdam Four o Great Vibes, los títulos de las secciones van solo con la primera letra en mayúscula
+  // README (ronda 177): con letras manuscritas (Dantina, Amsterdam Four, Great Vibes, Sacramento, Fleur De Leah,
+  // Passions Conflict, Ruthie, Montez), los títulos de las secciones van solo con la primera letra en mayúscula
   // (CONFIRMACIÓN → Confirmación): en mayúsculas esas letras se salen de la pantalla. Los nombres se respetan como se escriban.
+  // Y si un título no entra en el ancho (una palabra larga), se achica la letra hasta que entre.
   doc.head.insertAdjacentHTML('beforeend', '<style>html body .ai-tit-min{text-transform:lowercase!important}html body .ai-tit-min::first-letter{text-transform:uppercase!important}</style>');
-  doc.body.insertAdjacentHTML('beforeend', `<script>(function(){function f(){document.querySelectorAll('[data-ai-tit]').forEach(function(e){var h=e.closest('h1,h2,h3,h4,h5,h6')||e;if(!/dantina|amsterdam|great vibes/i.test(getComputedStyle(h).fontFamily+' '+getComputedStyle(e).fontFamily))return;h.classList.add('ai-tit-min');if(getComputedStyle(h).display==='inline')h.style.display='inline-block'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();window.addEventListener('load',f)})()</script>`);
+  doc.body.insertAdjacentHTML('beforeend', `<script>(function(){var L=/dantina|amsterdam|great vibes|sacramento|fleur de leah|passions conflict|ruthie|montez/i;function f(){document.querySelectorAll('[data-ai-tit]').forEach(function(e){var h=e.closest('h1,h2,h3,h4,h5,h6')||e;if(L.test(getComputedStyle(h).fontFamily+' '+getComputedStyle(e).fontFamily)){h.classList.add('ai-tit-min');if(getComputedStyle(h).display==='inline')h.style.display='inline-block'}if(!h.clientWidth||e.style.fontSize)return;var fs0=parseFloat(getComputedStyle(e).fontSize),fs=fs0,d=function(){return h.scrollWidth-h.clientWidth},x=d();while(x>1&&fs>fs0*0.6){fs*=0.94;e.style.fontSize=fs+'px';var y=d();if(y>=x)break;x=y}if(d()>1)e.style.fontSize=''})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();window.addEventListener('load',f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)})()</script>`);
   // Byn / Romantic: "mostrar en color" vale para todas las fotos de la invitación
   if (v.galeria?.color) doc.body.classList.add('ai-fotos-color');
   // Minimal: la portada en color (sin el sepia del diseño)
