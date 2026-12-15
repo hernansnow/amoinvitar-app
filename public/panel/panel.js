@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=173d';
-import { leerPlanilla } from './planilla.js?v=173d';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=173d';
-import { montarAdmin } from './admin.js?v=173d';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=173d';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=174a';
+import { leerPlanilla } from './planilla.js?v=174a';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=174a';
+import { montarAdmin } from './admin.js?v=174a';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=174a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -377,6 +377,10 @@ const TRAZOS = {
   recuerdo: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
   recordatorios: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4l2-2Z"/><path d="M10 21h4"/>', // README (ronda 172)
   candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  // README (ronda 174): lista de invitados y menú de Administración
+  editar: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M14 6l4 4"/>',
+  subir: '<path d="M12 20V8M7 12.5l5-5 5 5M5 4h14"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 const icono = (n, tam = 18) => (TRAZOS[n] ? `<svg class="ico" viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n]}</svg>` : '');
 
@@ -962,37 +966,69 @@ function telInternacional(t) {
   return p.cod + n;
 }
 
-function campoInvitados() {
-  const caja = el('div');
+// README (ronda 174): ventana propia (aparte de #modal), para abrir encima de otra (la lista dentro de «Mesas»)
+function abrirDialogo(titulo, cuerpo, pie = null) {
+  const d = el('dialog', { class: 'modal dialogo' });
+  const cerrar = () => d.close();
+  d.append(el('div', { class: 'modal-cuerpo' }, el('div', { class: 'modal-cabeza' }, el('h2', {}, titulo), el('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Cerrar', onclick: cerrar }, '✕')), cuerpo, pie));
+  d.addEventListener('click', (e) => { if (e.target === d) cerrar(); });
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal();
+  return { cerrar, d };
+}
+// README (ronda 174): ¿quién puede entrar? (las tarjetas de «Invitados y acceso»), para la pestaña «Invitados» de Administración.
+// Al cambiar el tipo se guarda y se avisa (la administración se vuelve a armar: cambian las pestañas que dependen de la lista)
+function cajaAcceso(alCambiarTipo) {
+  const paso = S.esquema.pasos.find((p) => p.campos?.some((c) => c.id === 'acceso.tipo'));
+  const campos = (paso?.campos || []).filter((c) => c.id.startsWith('acceso.'));
+  const caja = el('div', { class: 'modal-acceso' });
+  const pintar = () => caja.replaceChildren(...campos.filter((c) => !c.si || cumple(c.si)).map((c) => campo(c, leer(datos, c.id), async (v) => {
+    cambio(c.id, v);
+    if (c.id !== 'acceso.tipo') return;
+    pintar(); clearTimeout(guardarTimer);
+    try { await guardar(); } catch { /* el aviso ya salió */ }
+    alCambiarTipo?.();
+  }, 'aj-')).filter(Boolean));
+  pintar();
+  return caja;
+}
+// README (ronda 174): la lista de invitados, igual en «Invitados y acceso» (edición), la pestaña «Invitados» y «Mesas»
+// (administración): una fila por invitado con sus pases y su mesa a mano (selectores), y nombre, teléfono o familia desde el lápiz.
+function campoInvitados({ aviso: conAviso = false, titulo = 'Lista de invitados' } = {}) {
+  const caja = el('div', { class: 'inv-caja' });
   let lista = S.invitados.map((i) => ({ ...i }));
   // README (ronda 32): el plan Gratis admite hasta 35 invitados (el servidor también lo controla)
   const TOPE = S.plan?.plan === 'gratis' ? (S.plan?.topeGratis || 35) : 0; // README (ronda 147): solo mientras siga en Gratis
-  let t = null;
-  const guardarLista = () => { clearTimeout(t); t = setTimeout(async () => {
+  let t = null, version = 0;
+  const guardarLista = () => { version++; clearTimeout(t); t = setTimeout(async () => {
+    const v = version;
     try {
-      const r = await api('/invitados', { method: 'PUT', body: JSON.stringify({ invitados: lista }) });
+      const r = await api('/invitados', { method: 'PUT', body: JSON.stringify({ invitados: lista.filter((i) => String(i.nombre || '').trim()) }) });
       S.invitados = r.invitados;
-      // Sin volver a dibujar la tabla (si no, se pierde la celda en la que se está escribiendo):
-      // cada fila con nombre recibe su código y su PIN; las filas vacías quedan como están
-      const conNombre = lista.filter((i) => String(i.nombre || '').trim());
-      conNombre.forEach((i, k) => { const g = r.invitados[k]; if (g) Object.assign(i, { codigo: g.codigo, pin: g.pin }); });
-      caja.querySelectorAll('td.pin').forEach((td) => { const i = lista[Number(td.dataset.n)]; if (i) td.textContent = i.pin || '…'; });
-      const total = caja.querySelector('.total-lista'); if (total) total.textContent = resumenLista();
+      // Si no se tocó nada mientras se guardaba, la lista queda con los códigos y PIN que dio el servidor
+      if (v === version) { lista = r.invitados.map((i) => ({ ...i })); pintarFilas(); }
       estado('Guardado ✓');
     } catch (e) { aviso(e?.message && /Gratis/.test(e.message) ? e.message : 'No se pudo guardar la lista', true); }
-  }, 800); };
+  }, 600); };
   const sumar = (filas) => {
     let nuevas = filas.filter((x) => x.nombre);
     let cortado = false;
     if (TOPE && lista.length + nuevas.length > TOPE) { nuevas = nuevas.slice(0, Math.max(0, TOPE - lista.length)); cortado = true; }
+    if (nuevas.some((x) => x.telefono)) verTel = true;
     lista.push(...nuevas);
     dibujar(); guardarLista();
     aviso(cortado ? tr('El plan Gratis admite hasta {tope} invitados: se sumaron {n}. Mejora tu plan para sumar más.', { tope: TOPE, n: nuevas.length }) : nuevas.length ? tr('{n} invitados sumados', { n: nuevas.length }) : 'No se encontraron nombres en el archivo', cortado || !nuevas.length);
   };
   const archivo = el('input', { type: 'file', accept: '.xlsx,.csv,.txt,.vcf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/vcard,text/x-vcard' });
-  // Contactos del celular: en Android (Chrome) se eligen directo de la agenda; en el iPhone, con el archivo .vcf
+  archivo.addEventListener('change', async () => {
+    const a = archivo.files[0]; if (!a) return;
+    try { sumar((await leerPlanilla(a)).map((i) => ({ ...i, telefono: telInternacional(i.telefono) }))); } catch (e) { aviso(e.message || 'No se pudo leer el archivo', true); }
+    archivo.value = '';
+  });
+  // Contactos del celular: en Android (Chrome) se eligen directo de la agenda; en el iPhone, con el archivo .vcf (la ayuda lo explica)
   const hayAgenda = 'contacts' in navigator && 'select' in (navigator.contacts || {});
   const desdeAgenda = async () => {
+    if (!hayAgenda) { ayuda(); return; }
     try {
       const cs = await navigator.contacts.select(['name', 'tel'], { multiple: true });
       sumar(cs.map((c) => ({ nombre: String((c.name || [])[0] || '').slice(0, 80), telefono: telInternacional((c.tel || [])[0]), pases: 0, mesa: '' })));
@@ -1002,49 +1038,118 @@ function campoInvitados() {
   let verFamilias = lista.some((i) => i.integrantes);
   let verTel = lista.some((i) => i.telefono);
   if (!PREFIJOS) cargarPrefijos().then(() => dibujar());
-  archivo.addEventListener('change', async () => {
-    const a = archivo.files[0]; if (!a) return;
-    try { sumar((await leerPlanilla(a)).map((i) => ({ ...i, telefono: telInternacional(i.telefono) }))); } catch (e) { aviso(e.message || 'No se pudo leer el archivo', true); }
-    archivo.value = '';
-  });
-  const dibujar = () => {
+  const lleno = () => { if (TOPE && lista.length >= TOPE) { aviso(tr('El plan Gratis admite hasta {tope} invitados. Mejora tu plan para sumar más.', { tope: TOPE }), true); return true; } return false; };
+  const textoTel = () => (prefijoEvento() ? tr('Teléfono con código de país ({cod} es el de {pais}). Si se escribe sin código, se completa solo con el del país del evento.', { cod: prefijoEvento().cod, pais: tr(ZONA_NOMBRE()) })
+    : 'Teléfono con código de país. Si se escribe sin código, se completa solo con el del país del evento.');
+  const ayuda = () => abrirDialogo('Guía para cargar invitados', el('div', { class: 'inv-guia' },
+    el('p', {}, 'Puedes cargarlos uno a uno, elegirlos desde la agenda de contactos (en el celular) o subir un archivo Excel, CSV o de contactos (.vcf).'),
+    el('p', {}, 'Puedes descargar nuestra planilla modelo, completarla en Excel y luego subirla. Si ya tienes una lista en Excel, para que se reconozca es importante que esté armada así:'),
+    el('p', {}, 'Columnas: nombre, pases extra y mesa (y, si se quiere, integrantes y teléfono). Si la planilla tiene títulos ("Nombre", "Pases", "Mesa", "Integrantes", "Teléfono"…) se reconocen solos, en cualquier orden.'),
+    el('p', {}, 'Contactos del iPhone: en la app Contactos, mantener apretada una lista (o un contacto) → Exportar → guardar el archivo .vcf y subirlo aquí.'),
+    hayAgenda ? el('p', {}, 'Con "Elegir de mis contactos" se suman nombre y teléfono desde la agenda del celular.') : null,
+    el('p', {}, textoTel())));
+  // Selectores de pases y mesa (los de cada fila y los de la ventana de carga)
+  const NUEVA = '__nueva', OTRA = '__otra';
+  const mesasUsadas = () => [...new Set(lista.map((i) => String(i.mesa ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+  const textoMesa = (m) => (/^\d+$/.test(m) ? tr('Mesa {n}', { n: m }) : m);
+  const selPases = (valor, alCambiar) => {
+    const n = parseInt(valor, 10) || 0;
+    const s = el('select', { 'aria-label': 'Pases extra' }, el('option', { value: '0' }, 'Sin pases'),
+      ...[1, 2, 3, 4, 5, ...(n > 5 ? [n] : [])].map((k) => el('option', { value: String(k) }, k === 1 ? tr('1 pase') : tr('{n} pases', { n: k }))),
+      el('option', { value: OTRA }, 'Otra cantidad…'));
+    s.value = String(n);
+    s.addEventListener('change', () => {
+      if (s.value !== OTRA) { alCambiar(Number(s.value)); return; }
+      const x = parseInt(prompt(tr('¿Cuántos pases extra?'), String(n)) ?? '', 10);
+      if (Number.isFinite(x) && x >= 0 && x <= 50) alCambiar(x); else s.value = String(n);
+    });
+    return s;
+  };
+  const selMesa = (valor, alCambiar) => {
+    const m = String(valor ?? '').trim(), usadas = mesasUsadas();
+    const sig = String(Math.max(0, ...usadas.filter((x) => /^\d+$/.test(x)).map(Number)) + 1);
+    const s = el('select', { 'aria-label': 'Mesa' }, el('option', { value: '' }, 'Sin mesa'),
+      ...usadas.map((x) => el('option', { value: x }, textoMesa(x))),
+      el('option', { value: NUEVA }, tr('Mesa {n} (nueva)', { n: sig })), el('option', { value: OTRA }, 'Otra mesa…'));
+    s.value = m;
+    s.addEventListener('change', () => {
+      if (s.value === NUEVA) { alCambiar(sig); return; }
+      if (s.value !== OTRA) { alCambiar(s.value); return; }
+      const x = prompt(tr('Número o nombre de la mesa'), m);
+      if (x != null) alCambiar(x.trim().slice(0, 20)); else s.value = m;
+    });
+    return s;
+  };
+  const chip = (ico, sel) => el('label', { class: `inv-chip${sel.value && sel.value !== '0' ? ' con-valor' : ''}` }, el('span', { class: 'inv-chip-ico', html: icono(ico, 14) }), sel);
+  // Ventana «Cargar invitado» / «Editar invitado»
+  const editar = (i = null) => {
+    if (!i && lleno()) return;
+    const nuevo = !i, item = i ? { ...i } : { nombre: '', pases: 0, mesa: '', telefono: '', integrantes: '' };
+    const nombre = el('input', { type: 'text', value: item.nombre || '', maxlength: 80, autocomplete: 'off', placeholder: 'Nombre y apellido' });
+    const tel = el('input', { type: 'tel', value: item.telefono || '', inputmode: 'tel', autocomplete: 'off', placeholder: `${prefijoEvento()?.cod || '+1'} 111 111 111` });
+    const fam = el('input', { type: 'text', value: item.integrantes || '', placeholder: 'Solo si es familia: Juan, Ana…' });
+    const pases = selPases(item.pases, (v) => { item.pases = v; }), mesa = selMesa(item.mesa, (v) => { item.mesa = v; });
+    const fila = (et, c, ayudaTxt) => el('label', { class: 'inv-campo' }, el('span', {}, et), c, ayudaTxt ? el('small', { class: 'ayuda' }, ayudaTxt) : null);
+    const aplicar = () => {
+      const n = nombre.value.trim();
+      if (!n) { nombre.focus(); aviso('Falta el nombre', true); return false; }
+      Object.assign(item, { nombre: n, telefono: telInternacional(tel.value.trim()), integrantes: verFamilias || fam.value.trim() ? fam.value.trim() : item.integrantes || '' });
+      if (item.telefono) verTel = true;
+      if (item.integrantes) verFamilias = true;
+      if (nuevo) lista.push(item); else Object.assign(i, item);
+      dibujar(); guardarLista();
+      return true;
+    };
+    const { cerrar } = abrirDialogo(nuevo ? 'Cargar invitado' : 'Editar invitado', el('form', { class: 'inv-form', onsubmit: (e) => { e.preventDefault(); if (aplicar()) cerrar(); } },
+      fila('Nombre', nombre), fila('WhatsApp', tel, 'Opcional: el envío sale directo a su número.'),
+      verFamilias || item.integrantes ? fila('Integrantes (familia)', fam) : null,
+      el('div', { class: 'inv-form-dos' }, fila('Pases extra', pases), fila('Mesa', mesa)),
+      el('div', { class: 'ad-botones' }, el('button', { type: 'submit', class: 'btn' }, nuevo ? 'Agregar' : 'Guardar'),
+        nuevo ? el('button', { type: 'button', class: 'btn btn-sec', onclick: () => { if (aplicar()) { cerrar(); editar(); } } }, 'Agregar y cargar otro') : null)));
+    setTimeout(() => nombre.focus(), 50);
+  };
+  const quitar = (i) => {
+    if (!confirm(tr('¿Quitar a {nombre} de la lista?', { nombre: i.nombre || '—' }))) return;
+    lista.splice(lista.indexOf(i), 1); dibujar(); guardarLista();
+  };
+  const cuerpo = el('div', { class: 'inv-filas' });
+  const total = el('span', { class: 'inv-total' });
+  const pintarFilas = () => {
     const pinVisible = datos.acceso?.modo === 'pin' && datos.acceso?.pinPorInvitado;
     const verGrupo = !!(datos.previo?.activo && datos.previo?.soloGrupo); // README (ronda 141)
-    const filas = lista.map((i, n) => el('tr', {},
-      // README (ronda 71): en el celular, cada invitado en dos líneas (el título de cada dato va arriba del campo)
-      el('td', { class: 'inv-nombre', 'data-et': tr('Nombre') }, el('input', { type: 'text', value: i.nombre, 'aria-label': 'Nombre', oninput: (e) => { i.nombre = e.target.value; guardarLista(); } })),
-      el('td', { class: 'inv-pases', 'data-et': tr('Pases extra') }, el('input', { type: 'number', class: 'num', min: 0, max: 50, value: i.pases ?? 0, 'aria-label': 'Pases extra', oninput: (e) => { i.pases = e.target.value; guardarLista(); } })),
-      el('td', { class: 'inv-mesa', 'data-et': tr('Mesa') }, el('input', { type: 'text', class: 'num', value: i.mesa ?? '', 'aria-label': 'Mesa', oninput: (e) => { i.mesa = e.target.value; guardarLista(); } })),
-      verFamilias ? el('td', { class: 'inv-familia', 'data-et': tr('Integrantes (familia)') }, el('input', { type: 'text', class: 'ancho', value: i.integrantes ?? '', placeholder: 'Solo si es familia: Juan, Ana…', 'aria-label': 'Integrantes', oninput: (e) => { i.integrantes = e.target.value; guardarLista(); } })) : null,
-      // README (ronda 71): ejemplo que no parece un número real: el código del país y unos
-      verTel ? el('td', { class: 'inv-tel', 'data-et': tr('WhatsApp') }, el('input', { type: 'tel', class: 'tel', value: i.telefono ?? '', placeholder: `${prefijoEvento()?.cod || '+1'} 111 111 111`, 'aria-label': 'Teléfono', inputmode: 'tel',
-        oninput: (e) => { i.telefono = e.target.value; guardarLista(); },
-        onblur: (e) => { const v = telInternacional(e.target.value); if (v !== e.target.value) { e.target.value = v; i.telefono = v; guardarLista(); } } })) : null,
-      pinVisible ? el('td', { class: 'pin', 'data-n': n, 'data-et': tr('PIN') }, i.pin || '…') : null,
-      verGrupo ? el('td', { class: 'inv-grupo', 'data-et': tr('Lugar/fecha adicional') }, el('input', { type: 'checkbox', checked: !!i.grupo, 'aria-label': tr('Lugar/fecha adicional'), onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } })) : null,
-      el('td', { class: 'acciones-fila' },
-        el('button', { type: 'button', class: 'btn-icono', title: 'Quitar', onclick: () => { lista.splice(n, 1); dibujar(); guardarLista(); } }, '✕'))));
-    caja.replaceChildren(
-      el('div', { class: 'envolver-tabla' }, el('table', { class: 'tabla-invitados' },
-        el('thead', {}, el('tr', {}, el('th', {}, 'Nombre'), el('th', {}, 'Pases extra'), el('th', {}, 'Mesa'), verFamilias ? el('th', {}, 'Integrantes (familia)') : null, verTel ? el('th', {}, 'WhatsApp') : null, pinVisible ? el('th', {}, 'PIN') : null, verGrupo ? el('th', { title: tr('Ve el lugar/fecha adicional (solo para un grupo)') }, 'Lugar/fecha adicional') : null, el('th', {}, ''))),
-        el('tbody', {}, filas))),
-      el('p', {}, el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => { if (TOPE && lista.length >= TOPE) { aviso(tr('El plan Gratis admite hasta {tope} invitados. Mejora tu plan para sumar más.', { tope: TOPE }), true); return; } lista.push({ nombre: '', pases: 0 }); dibujar(); caja.querySelector('tbody tr:last-child input')?.focus(); } }, '＋ Agregar invitado')),
-      el('div', { class: 'casillas-lista' },
-        el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: verFamilias, onchange: (e) => { verFamilias = e.target.checked; dibujar(); } }),
-          el('span', {}, 'Familias', el('small', {}, ' · un link para toda la familia; cada integrante confirma por separado'))),
-        el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: verTel, onchange: (e) => { verTel = e.target.checked; dibujar(); } }),
-          el('span', {}, 'Teléfonos', el('small', {}, ' · el WhatsApp sale directo a su número')))),
-      el('div', { class: 'subir-excel' },
-        el('label', { class: 'btn btn-chico' }, archivo, '⬆ Subir Excel, CSV o contactos (.vcf)'),
-        hayAgenda ? el('button', { type: 'button', class: 'btn btn-chico', onclick: desdeAgenda }, '👥 Elegir de mis contactos') : null,
-        el('a', { class: 'btn btn-sec btn-chico', href: '/panel/plantilla-invitados.xlsx', download: 'invitados.xlsx' }, 'Descargar planilla modelo')),
-      el('p', { class: 'ayuda' }, 'Columnas: nombre, pases extra y mesa (y, si se quiere, integrantes y teléfono). Si la planilla tiene títulos ("Nombre", "Pases", "Mesa", "Integrantes", "Teléfono"…) se reconocen solos, en cualquier orden.'),
-      el('p', { class: 'ayuda' }, hayAgenda ? 'Con "Elegir de mis contactos" se suman nombre y teléfono desde la agenda del celular.' : 'Contactos del iPhone: en la app Contactos, mantener apretada una lista (o un contacto) → Exportar → guardar el archivo .vcf y subirlo aquí.'),
-      verTel ? el('p', { class: 'ayuda' }, prefijoEvento() ? tr('Teléfono con código de país ({cod} es el de {pais}). Si se escribe sin código, se completa solo con el del país del evento.', { cod: prefijoEvento().cod, pais: tr(ZONA_NOMBRE()) })
-        : 'Teléfono con código de país. Si se escribe sin código, se completa solo con el del país del evento.') : null,
-      el('p', { class: 'ayuda total-lista' }, resumenLista()));
+    cuerpo.replaceChildren(...(lista.length ? lista.map((i) => el('div', { class: 'inv-fila' },
+      el('div', { class: 'inv-quien' }, el('strong', {}, i.nombre || '—'),
+        el('small', {}, [i.telefono, i.integrantes ? tr('Familia: {x}', { x: i.integrantes }) : '', pinVisible ? `PIN ${i.pin || '…'}` : ''].filter(Boolean).join(' · '))),
+      el('div', { class: 'inv-chips' },
+        chip('invitados', selPases(i.pases, (v) => { i.pases = v; pintarFilas(); guardarLista(); })),
+        chip('mesas', selMesa(i.mesa, (v) => { i.mesa = v; pintarFilas(); guardarLista(); })),
+        verGrupo ? el('label', { class: 'inv-chip', title: tr('Ve el lugar/fecha adicional (solo para un grupo)') }, el('input', { type: 'checkbox', checked: !!i.grupo, onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } }), tr('Lugar/fecha adicional')) : null),
+      el('div', { class: 'inv-iconos' },
+        el('button', { type: 'button', class: 'btn-icono', title: 'Editar', 'aria-label': tr('Editar a {nombre}', { nombre: i.nombre }), html: icono('editar', 17), onclick: () => editar(i) }),
+        el('button', { type: 'button', class: 'btn-icono', title: 'Quitar', 'aria-label': tr('Quitar a {nombre}', { nombre: i.nombre }), html: icono('quitar', 17), onclick: () => quitar(i) }))))
+      : [el('p', { class: 'ayuda inv-vacia' }, 'Todavía no hay invitados. Agrégalos uno a uno o súbelos desde un archivo.')]));
+    const base = lista.reduce((s, i) => s + Math.max(1, String(i.integrantes || '').split(',').filter((x) => x.trim()).length), 0);
+    const personas = base + lista.reduce((s, i) => s + (parseInt(i.pases, 10) || 0), 0);
+    total.textContent = `${personas === 1 ? tr('1 invitado') : tr('{n} invitados', { n: personas })}${personas !== base ? ` (${tr('{n} sin contar pases', { n: base })})` : ''}${TOPE ? ` · ${tr('{n} de {tope} del plan Gratis', { n: lista.length, tope: TOPE })}` : ''}`;
   };
-  const resumenLista = () => `${lista.length}${TOPE ? ` de ${TOPE}` : ''} invitados · ${lista.reduce((s, i) => s + Math.max(1, String(i.integrantes || '').split(',').filter((x) => x.trim()).length) + (parseInt(i.pases, 10) || 0), 0)} personas`;
+  const casilla = (marcado, texto, sub, alCambiar) => el('label', { class: 'inv-casilla' }, el('input', { type: 'checkbox', checked: marcado, onchange: (e) => alCambiar(e.target.checked) }),
+    el('span', {}, el('strong', {}, texto), el('small', {}, sub)));
+  const dibujar = () => {
+    pintarFilas();
+    caja.replaceChildren(...[
+      titulo ? el('h3', { class: 'inv-titulo' }, titulo) : null,
+      conAviso ? el('p', { class: 'ayuda inv-aviso' }, 'Si aún no tienes la lista, la puedes cargar y editar luego con la invitación publicada.') : null,
+      el('div', { class: 'inv-casillas' },
+        casilla(verFamilias, 'Incluir familias', 'Un link para toda la familia; cada integrante confirma por separado', (v) => { verFamilias = v; dibujar(); }),
+        casilla(verTel, 'Incluir teléfonos', 'El envío por WhatsApp sale directo a su número', (v) => { verTel = v; dibujar(); })),
+      el('div', { class: 'inv-acciones' }, el('button', { type: 'button', class: 'btn inv-agregar', onclick: () => editar() }, el('span', { 'aria-hidden': 'true' }, '＋ '), 'Agregar invitado'), total),
+      el('div', { class: 'inv-acciones inv-cargas' },
+        el('label', { class: 'btn btn-sec btn-chico' }, archivo, el('span', { class: 'ad-ico', html: icono('subir', 15) }), 'Subir Excel, CSV o contactos (.vcf)'),
+        el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: desdeAgenda }, el('span', { class: 'ad-ico', html: icono('invitados', 15) }), 'Elegir de mis contactos'),
+        el('a', { class: 'btn-link inv-link', href: '/panel/plantilla-invitados.xlsx', download: 'invitados.xlsx' }, el('span', { class: 'ad-ico', html: icono('descargar', 15) }), 'Descargar planilla modelo'),
+        el('button', { type: 'button', class: 'btn-link inv-link', onclick: ayuda }, 'Ayuda')),
+      cuerpo].filter(Boolean));
+  };
   dibujar();
   return caja;
 }
@@ -1360,7 +1465,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
     case 'mp3': return campoMp3({ ...c, bloqueado: dis }, valor, alCambiar);
     case 'lista': return campoLista(c, valor, alCambiar);
     case 'slug': return campoSlug(c, valor, alCambiar);
-    case 'invitados': return campoInvitados();
+    case 'invitados': return campoInvitados({ aviso: true }); // README (ronda 174): en edición, con el aviso
     case 'ejemploAcceso': return ejemploAcceso();
     case 'nota': {
       // {precio:idioma}, {precio:diseno}: el precio en la moneda del cliente (S.plan.preciosExtras)
@@ -2804,7 +2909,7 @@ function recordarBorrador() {
 // (sin salir de "Administración"); al cerrarla se guarda y se vuelve a armar la administración
 function alCerrarModal(fn) { $('#modal').addEventListener('close', fn, { once: true }); }
 function modalLista() {
-  abrirModal('Lista de invitados', campoInvitados());
+  abrirModal('Lista de invitados', campoInvitados({ titulo: '' }));
   alCerrarModal(() => ponerModo('admin'));
 }
 function modalAjusteAcceso() {
@@ -2827,6 +2932,7 @@ function ponerModo(m) {
     history.replaceState(null, '', '#admin');
     montarAdmin($('#admin'), { S, datos, api, el, aviso, abrirModal, icono, iconoWa: ICONO_WA,
       irAPaso: (id) => { ponerModo('editar'); irA(id); }, // README (ronda 173): «Cambiar fecha» del Resumen
+      listaInvitados: (o) => campoInvitados(o), cajaAcceso, // README (ronda 174): pestaña «Invitados»
       clave, editarLista: modalLista, cambiarAjuste: modalAjusteAcceso, redibujarAdmin: () => ponerModo('admin'),
       // README (ronda 29): desde una función con candado, se prende su sección (y el plan sube) o se ven las de Deluxe
       activarSeccion: (sec) => { const p = S.esquema.pasos.find((x) => x.seccion === sec); if (!p) return; prenderPaso(p, true); ponerModo('editar'); irA(p.id); aviso(tr('Listo: se sumó "{seccion}"', { seccion: tr(p.titulo) })); },

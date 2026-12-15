@@ -1839,3 +1839,90 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .ad-conteo.ad-conteo-3.con-ninos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ad-numero.ninos strong { color: #6a5acd; }
 @media (max-width: 640px) { .ad-conteo.con-ninos, .ad-conteo.ad-conteo-3.con-ninos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ad-conteo.con-ninos .ad-numero.ninos:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ── README (ronda 174): Administración con menú lateral (computadora) y barra fija con menú (celular) ── */
+.admin.ad-con-lateral > * { max-width: none; margin: 0; }
+.ad-lado { border: 0; background: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; font-size: .92rem; display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; color: var(--texto); }
+.ad-lado:hover { background: var(--fondo); }
+.ad-lado .num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--fondo); color: var(--suave); }
+.ad-lado .nombre { flex: 1; min-width: 0; }
+.ad-lado.activo { background: var(--acento); color: var(--acento-texto); font-weight: 600; }
+.ad-lado.activo .num { background: rgba(255,255,255,.25); color: #fff; }
+.ad-lado .ad-candado, .ad-tab .ad-candado { display: inline-flex; color: var(--suave); }
+.ad-lado.activo .ad-candado { color: #fff; }
+.ad-lateral-cabeza strong { font-size: 1.2rem; }
+.ad-menu-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--acento); color: var(--acento); background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+@media (min-width: 1024px) {
+  body.modo-admin .admin.ad-con-lateral { display: grid; grid-template-columns: 320px minmax(0, 1fr); overflow: hidden; padding: 0; }
+  .ad-lateral { display: flex; flex-direction: column; gap: 2px; overflow: auto; background: var(--tarjeta); border-right: 1px solid var(--borde); padding: 12px 8px; }
+  .ad-lateral-cabeza, .ad-barra { display: none !important; }
+  .ad-cuerpo { overflow: auto; min-height: 0; padding: 18px clamp(16px, 3vw, 40px) 60px; }
+  .ad-contenido { max-width: 1100px; margin: 0 auto; }
+}
+@media (max-width: 1023px) {
+  body.modo-admin .admin.ad-con-lateral { padding: 0 0 60px; }
+  .ad-lateral { display: none; }
+  .ad-lateral.abierta { display: flex; flex-direction: column; gap: 2px; position: fixed; inset: 0; z-index: 45; overflow: auto; padding: 16px; background: #fff; }
+  .ad-lateral-cabeza { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 10px; }
+  .ad-lateral .ad-lado { font-size: 1.02rem; padding: 10px; }
+  .ad-barra { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: 8px; background: #fff; padding: 8px 12px; border-bottom: 1px solid var(--borde); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .ad-barra .ad-menu-caja { flex: 1; min-width: 0; margin: 0; }
+  .ad-barra .ad-menu { padding-bottom: 0; }
+  .ad-barra .ad-menu-mas { height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 45%); }
+  .ad-contenido { padding: 14px clamp(12px, 3vw, 32px) 0; }
+}
+/* Resumen: Ver la invitación · Enviar invitación · Respuestas */
+.rs-rapidos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.rs-rapidos .btn { justify-content: center; border-radius: 999px; }
+.rs-rapidos .rs-ver { border-width: 1.5px; }
+.rs-rapidos .rs-oscuro { background: #fff; color: var(--texto); border: 1.5px solid var(--texto); }
+.rs-rapidos .rs-oscuro:hover { background: rgba(0,0,0,.04); }
+@media (max-width: 599px) { .rs-rapidos { grid-template-columns: 1fr 1fr; gap: 8px; } .rs-rapidos .rs-ver { grid-column: 1 / -1; } }
+
+/* ── README (ronda 174): lista de invitados (edición, Administración → Invitados y Mesas) ── */
+.inv-caja { display: grid; gap: 14px; }
+.inv-titulo { margin: 0; font-size: 1.15rem; }
+.inv-aviso { margin: -8px 0 0; }
+.inv-casillas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.inv-casilla { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; cursor: pointer; background: #fff; }
+.inv-casilla input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--acento); flex: none; }
+.inv-casilla strong { display: block; font-weight: 600; }
+.inv-casilla small { display: block; color: var(--suave); font-size: .78rem; line-height: 1.35; }
+.inv-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.inv-agregar { border-radius: 999px; padding: 11px 22px; font-size: 1rem; }
+.inv-total { color: var(--suave); font-size: .9rem; }
+.inv-cargas { gap: 8px 12px; }
+.inv-cargas input[type="file"] { display: none; }
+.inv-cargas .btn { border-radius: 999px; }
+.inv-link { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.inv-filas { display: grid; gap: 8px; }
+.inv-vacia { padding: 14px; border: 1px dashed var(--borde); border-radius: 12px; text-align: center; margin: 0; }
+.inv-fila { display: grid; grid-template-columns: minmax(0, 230px) 1fr auto; align-items: center; gap: 8px 14px; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 10px 10px 14px; background: #fff; }
+.inv-quien { min-width: 0; }
+.inv-quien strong { display: block; overflow-wrap: anywhere; }
+.inv-quien small { display: block; color: var(--suave); font-size: .78rem; overflow-wrap: anywhere; }
+.inv-quien small:empty { display: none; }
+.inv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.inv-chip { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--borde); border-radius: 999px; padding: 0 0 0 10px; color: var(--suave); font-size: .82rem; background: #fff; cursor: pointer; }
+.inv-chip.con-valor { color: var(--acento); border-color: color-mix(in srgb, var(--acento) 35%, #fff); }
+.inv-chip-ico { display: inline-flex; }
+.inv-chip select { appearance: none; -webkit-appearance: none; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236b706c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center / 11px; padding: 6px 26px 6px 4px; font: inherit; color: inherit; cursor: pointer; min-height: 0; width: auto; box-shadow: none; field-sizing: content; }
+.inv-chip select:focus { outline: none; }
+.inv-chip:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
+.inv-chip input[type="checkbox"] { margin: 0 6px 0 0; }
+.inv-iconos { display: flex; gap: 2px; }
+.inv-iconos .btn-icono { color: var(--suave); width: 36px; height: 36px; display: grid; place-items: center; }
+.inv-iconos .btn-icono:hover { color: var(--texto); }
+@media (max-width: 640px) {
+  .inv-casillas { grid-template-columns: 1fr; }
+  .inv-fila { grid-template-columns: minmax(0, 1fr) auto; }
+  .inv-chips { grid-column: 1 / -1; grid-row: 2; }
+  .inv-agregar { width: 100%; justify-content: center; }
+}
+.inv-form { display: grid; gap: 12px; }
+.inv-campo { display: grid; gap: 4px; }
+.inv-campo > span { font-weight: 600; font-size: .9rem; }
+.inv-campo input, .inv-campo select { width: 100%; }
+.inv-form-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.inv-guia p { margin: 0 0 10px; line-height: 1.55; }
+#modal:has(.inv-caja) { width: min(900px, calc(100vw - 24px)); } /* README (ronda 174): la lista de invitados desde «Mesas» */

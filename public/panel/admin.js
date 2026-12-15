@@ -16,9 +16,12 @@ const tr = (t, v = {}) => String(window.AI_REGIONAL?.traduce ? window.AI_REGIONA
 const idiomaPanel = () => { const c = window.AI_REGIONAL?.clave?.() || 'es'; return /^es/.test(c) ? 'es' : c.replace(/-(\w+)$/, (m, x) => `-${x.toUpperCase()}`); };
 
 const SECCIONES = [
-  ['resumen', 'Resumen'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['recordatorios', 'Recordatorios'], ['mensajes', 'Mensajes'], ['regalos', 'Regalos recibidos'],
+  ['resumen', 'Resumen'], ['invitados', 'Invitados'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['recordatorios', 'Recordatorios'], ['mensajes', 'Mensajes'], ['regalos', 'Regalos recibidos'],
   ['canciones', 'Canciones'], ['mesas', 'Mesas'], ['llegadas', 'Recepción'], ['album', 'Álbum QR'], ['accesos', 'Permisos'], ['recuerdo', 'Recuerdo'], // README (ronda 172): Recordatorios aparte; Accesos → Permisos
 ];
+// README (ronda 174): en el menú lateral, el nombre largo; y el título de adentro de «Invitados»
+const LARGO = { enviar: 'Enviar invitación' };
+const TITULO = { invitados: 'Lista de invitados' };
 
 // ── Datos de la invitación ──
 const link = () => `${ctx.S.empresa?.host ? `https://${ctx.S.empresa.host}` : location.origin}/${ctx.S.evento.linkCorto ? '' : `${ctx.S.evento.tipo}/`}${ctx.datos.slug || ctx.S.evento.slug || ''}`; // README (ronda 161): link corto // README (ronda 89): con el dominio propio (Studio)
@@ -383,7 +386,13 @@ function vistaResumen() {
   const llegaron = conLista() ? st.lista.reduce((s, i) => s + (Number(i.llegaron) || 0), 0) : st.van.reduce((s, x) => s + (Number(x.datos.llegaron) || 0), 0);
   const esperados = c.asisten || c.invitados || 0;
   const recepcion = chica('rs-recepcion', 'Recepción', ctx.el('div', { class: 'rs-dos' }, dato('Llegaron', llegaron), dato('Faltan', Math.max(0, esperados - llegaron))), 'llegadas', bloqLleg);
+  // README (ronda 174): accesos rápidos (Ver la invitación ya no está fijo arriba)
+  const rapidos = ctx.el('div', { class: 'rs-rapidos' },
+    publicada() ? enlace('Ver la invitación', linkDueno(), 'btn btn-sec rs-ver')
+      : ctx.el('button', { type: 'button', class: 'btn btn-sec rs-ver', disabled: true, title: tr('Todavía no está publicada') }, ...conIcono('Ver la invitación')),
+    ir('Enviar invitación', 'enviar', 'btn rs-oscuro'), ir('Respuestas', 'respuestas', 'btn rs-oscuro'));
   return [
+    rapidos,
     ...(aG ? [aG] : []),
     ctx.el('div', { class: `rs-grilla${barras ? '' : ' sin-barras'}${conLista() ? '' : ' sin-lista'}` }, faltan, cierreCaja, conteoCaja, barras),
     esSimple() ? null : ctx.el('div', { class: `rs-grilla2${stdCaja ? '' : ' sin-std'}` }, stdCaja, mesas, album, recepcion),
@@ -551,7 +560,7 @@ function vistaEnviarLista() {
   return [tarjeta('Lista de invitados',
     ctx.el('p', { class: 'ad-aviso' }, '🔒 ', ctx.datos.acceso?.modo === 'pin' ? 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal y su PIN.'
       : 'Lista cerrada: solo entran los invitados de la lista, cada uno con su link personal.'),
-    ctx.el('div', { class: 'ad-botones' }, boton('Editar lista de invitados', editarLista, 'btn btn-sec'), boton('Cambiar ajuste', () => ctx.cambiarAjuste?.(), 'btn btn-sec btn-gris')),
+    ctx.el('div', { class: 'ad-botones' }, ctx.el('button', { type: 'button', class: 'btn btn-sec', onclick: () => irA('invitados') }, ...conIcono('Editar lista de invitados', 'invitados'))), // README (ronda 174): la lista va en «Invitados»
     ctx.el('hr', { class: 'ad-separador' }),
     ctx.el('h2', {}, `${tr('Enviar - Links personales')} (${st.lista.length})`),
     ctx.el('p', { class: 'ayuda ad-ayuda-junta' }, 'Cada invitado tiene su propio link (con su nombre, pases y mesa). El mensaje sale personalizado con su nombre.'),
@@ -662,6 +671,14 @@ function vistaRespuestasBase() {
 }
 // README (ronda 172): Recordatorios en su pestaña (solo con lista de invitados): el texto arriba, los dos botones y una tabla
 // con cada invitado sin confirmar y su botón (como la lista de Enviar)
+// README (ronda 174): «Invitados»: quién puede entrar (las tarjetas, sin ventana) y la lista. Siempre visible, aunque el plan no
+// incluya la lista (sus tarjetas lo dicen) o todavía no se haya cargado
+function vistaInvitados() {
+  const acceso = ctx.cajaAcceso ? tarjeta(null, ctx.cajaAcceso(() => ctx.redibujarAdmin?.())) : null;
+  if (esSimple()) return [acceso];
+  return [acceso, conLista() && ctx.listaInvitados ? tarjeta(null, ctx.listaInvitados({ titulo: 'Invitados' }))
+    : tarjeta('Invitados', ctx.el('p', { class: 'ayuda' }, 'Con «Lista de invitados» o «Lista + PIN», cada invitado recibe su link personal (con su nombre, pases y mesa) y aquí se carga la lista.'))];
+}
 function vistaRecordatorios() {
   const st = estadisticas();
   const pendientes = st.sinResponder.filter((i) => i.codigo).sort((a, b) => !!a.abierto - !!b.abierto);
@@ -1175,7 +1192,7 @@ function comprarRecuerdo(o) {
     ctx.el('div', { class: 'campo-modal' }, 'Medio de pago', medios), cupon, error, boton1);
   cotizar();
 }
-const VISTAS = { recordatorios: vistaRecordatorios, regalos: vistaRegalos, recuerdo: vistaRecuerdo, accesos: vistaAccesos, llegadas: vistaLlegadas, resumen: vistaResumen, enviar: vistaEnviar, respuestas: vistaRespuestas, mensajes: vistaMensajes, canciones: vistaCanciones, mesas: vistaMesas, album: vistaAlbum };
+const VISTAS = { invitados: vistaInvitados, recordatorios: vistaRecordatorios, regalos: vistaRegalos, recuerdo: vistaRecuerdo, accesos: vistaAccesos, llegadas: vistaLlegadas, resumen: vistaResumen, enviar: vistaEnviar, respuestas: vistaRespuestas, mensajes: vistaMensajes, canciones: vistaCanciones, mesas: vistaMesas, album: vistaAlbum };
 
 // ── Montaje ──
 export async function montarAdmin(caja, c) {
@@ -1212,8 +1229,10 @@ function arrastrable(item, asa, alSoltar) {
 }
 
 let cajaAdmin = null;
+const cerrarLateral = () => { cajaAdmin?.querySelector('.ad-lateral')?.classList.remove('abierta'); document.body.classList.remove('sin-scroll'); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarLateral(); });
 // README (ronda 172): ir a otra pestaña desde una vista (los botones del Resumen)
-const irA = (id) => { seccion = id; if (cajaAdmin) { dibujar(cajaAdmin); cajaAdmin.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); } };
+const irA = (id) => { seccion = id; if (cajaAdmin) { dibujar(cajaAdmin); cajaAdmin.querySelector('.ad-cuerpo')?.scrollTo?.({ top: 0 }); cajaAdmin.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); } };
 function dibujar(caja) {
   cajaAdmin = caja;
   // El menú se arma una sola vez: al tocar una pestaña solo cambia el contenido,
@@ -1227,34 +1246,35 @@ function dibujar(caja) {
     if (!verAlbum && seccion === 'album') seccion = 'resumen';
     const tabs = SECCIONES.filter(([id]) => (id !== 'album' || verAlbum) && visible(id));
     if (!tabs.some(([id]) => id === seccion)) seccion = 'resumen';
+    const candado = (id) => (bloqueo(id) && !bloqueo(id).apagada ? ctx.el('span', { class: 'ad-candado', title: `Incluido en ${NOMBRE_NIVEL[bloqueo(id).nivel]}`, html: ctx.icono?.('candado', 14) || '🔒' }) : null);
+    const ir = (id) => { seccion = id; cerrarLateral(); dibujar(caja); caja.querySelector('.ad-cuerpo')?.scrollTo?.({ top: 0 }); };
+    // Celular: la barra blanca fija con las pestañas deslizables (como hasta ahora), el botón del menú y la flecha
     menu = ctx.el('nav', { class: 'ad-menu', 'aria-label': 'Administración' }, tabs.map(([id, t]) => ctx.el('button', { type: 'button', class: `ad-tab${bloqueo(id) ? ' bloqueada' : ''}`, 'data-id': id,
-      title: bloqueo(id) ? `Incluido en ${NOMBRE_NIVEL[bloqueo(id).nivel]}` : null, onclick: () => { seccion = id; dibujar(caja); } }, ctx.el('span', { class: 'ad-tab-ico', html: ctx.icono?.(id, 16) || '' }), t)));
+      title: bloqueo(id) ? `Incluido en ${NOMBRE_NIVEL[bloqueo(id).nivel]}` : null, onclick: () => ir(id) }, ctx.el('span', { class: 'ad-tab-ico', html: ctx.icono?.(id, 16) || '' }), t)));
     const mas = ctx.el('button', { type: 'button', class: 'ad-menu-mas', 'aria-label': 'Ver más opciones', html: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       onclick: () => menu.scrollBy({ left: menu.clientWidth * 0.6, behavior: 'smooth' }) });
     const flecha = () => mas.hidden = menu.scrollLeft + menu.clientWidth >= menu.scrollWidth - 4;
     menu.addEventListener('scroll', flecha, { passive: true }); addEventListener('resize', flecha);
-    // README (ronda 96): en escritorio, dos filas: Resumen, Enviar y Respuestas anchos arriba; el resto abajo (con la flecha)
-    const fila1 = ctx.el('nav', { class: 'ad-menu-1', 'aria-label': 'Administración' });
-    const PRINCIPALES = ['resumen', 'enviar', 'respuestas'];
-    const acomodar = () => {
-      const escritorio = matchMedia('(min-width: 900px)').matches;
-      const tabsTodas = [...caja.querySelectorAll('.ad-tab')].sort((a, b) => SECCIONES.findIndex(([x]) => x === a.dataset.id) - SECCIONES.findIndex(([x]) => x === b.dataset.id));
-      if (escritorio) { tabsTodas.filter((t) => PRINCIPALES.includes(t.dataset.id)).forEach((t) => fila1.append(t)); tabsTodas.filter((t) => !PRINCIPALES.includes(t.dataset.id)).forEach((t) => menu.append(t)); }
-      else tabsTodas.forEach((t) => menu.append(t));
-      fila1.hidden = !escritorio || !fila1.children.length; flecha();
-    };
-    caja.replaceChildren(ctx.el('div', { class: 'ad-cabeza' }, ctx.el('h1', {}, 'Administración'), publicada() ? enlace('Ver la invitación', linkDueno(), 'btn btn-sec btn-chico') : ctx.el('span', { class: 'chip' }, 'Sin publicar')),
-      fila1, ctx.el('div', { class: 'ad-menu-caja' }, menu, mas), ctx.el('div', { class: 'ad-contenido' }));
-    acomodar(); matchMedia('(min-width: 900px)').addEventListener('change', acomodar);
+    // README (ronda 174): menú lateral con cada sección (ícono y nombre; candado si no está en el plan). En la computadora va fijo
+    // a la izquierda (como «Editar invitación»); en el celular se abre con el botón ☰ de la barra, a pantalla completa
+    const lateral = ctx.el('nav', { class: 'ad-lateral', 'aria-label': 'Secciones de la administración' },
+      ctx.el('div', { class: 'ad-lateral-cabeza' }, ctx.el('strong', {}, 'Administración'), ctx.el('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Cerrar', onclick: () => cerrarLateral() }, '✕')),
+      ...tabs.map(([id, t]) => ctx.el('button', { type: 'button', class: `ad-lado${bloqueo(id) ? ' bloqueada' : ''}`, 'data-id': id, onclick: () => ir(id) },
+        ctx.el('span', { class: 'num', html: ctx.icono?.(id, 15) || '' }), ctx.el('span', { class: 'nombre' }, LARGO[id] || t), candado(id))));
+    const abrirMenu = ctx.el('button', { type: 'button', class: 'ad-menu-btn', 'aria-label': 'Ver todas las secciones', title: 'Ver todas las secciones', html: ctx.icono?.('menu', 20) || '☰',
+      onclick: () => { lateral.classList.add('abierta'); document.body.classList.add('sin-scroll'); lateral.querySelector('[aria-current]')?.focus(); } });
+    caja.classList.add('ad-con-lateral');
+    caja.replaceChildren(lateral, ctx.el('div', { class: 'ad-cuerpo' },
+      ctx.el('div', { class: 'ad-barra' }, abrirMenu, ctx.el('div', { class: 'ad-menu-caja' }, menu, mas)), ctx.el('div', { class: 'ad-contenido' })));
     requestAnimationFrame(flecha);
   }
-  caja.querySelectorAll('.ad-tab').forEach((b) => {
+  caja.querySelectorAll('.ad-tab, .ad-lado').forEach((b) => {
     const activo = b.dataset.id === seccion;
     b.classList.toggle('activo', activo);
-    if (activo) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } else b.removeAttribute('aria-current');
+    if (activo) { b.setAttribute('aria-current', 'page'); if (b.classList.contains('ad-tab')) b.parentElement.scrollTo?.({ left: b.offsetLeft - 8, behavior: 'smooth' }); } else b.removeAttribute('aria-current');
   });
   // README (ronda 95): el título de la pestaña con su ícono grande (como las secciones de «Editar invitación»)
-  const nombreSec = (SECCIONES.find(([x]) => x === seccion) || [])[1] || '';
+  const nombreSec = TITULO[seccion] || LARGO[seccion] || (SECCIONES.find(([x]) => x === seccion) || [])[1] || '';
   let tituloSec = ctx.el('h2', { class: 'ad-titulo-sec' }, ctx.el('span', { class: 'ico-titulo', html: ctx.icono?.(seccion, 22) || '' }), nombreSec);
   // README (ronda 108): Álbum QR: «Powered by Albunear» a la derecha del título (link a Albunear). Los profesionales, como antes
   if (seccion === 'album' && !ctx.S.empresa) tituloSec = ctx.el('div', { class: 'ad-titulo-fila' }, tituloSec,
@@ -1290,7 +1310,7 @@ const FUNCIONES = {
 // Qué pestañas existen: la invitación simple, solo envío y respuestas
 // README (ronda 166): «Regalos recibidos» solo con la lista simbólica prendida
 const conListaSimbolica = () => ctx.datos.regalos?.listaOn === true && ctx.datos.regalos?.listaTipo === 'simbolica';
-const visible = (id) => id === 'recordatorios' ? conLista() : id === 'recuerdo' ? !!ctx.S.recuerdo : id === 'regalos' ? !esSimple() && conListaSimbolica() : (!esSimple() || ['resumen', 'enviar', 'respuestas', 'accesos'].includes(id));
+const visible = (id) => id === 'invitados' ? true : id === 'recordatorios' ? conLista() : id === 'recuerdo' ? !!ctx.S.recuerdo : id === 'regalos' ? !esSimple() && conListaSimbolica() : (!esSimple() || ['resumen', 'enviar', 'respuestas', 'accesos'].includes(id));
 const disponible = (id) => {
   if (id === 'mensajes') return !esSimple() && ctx.datos.rsvp?.preguntas?.mensaje !== false;
   if (id === 'canciones') return !esSimple() && alcanza('premium') && ctx.datos.secciones?.canciones !== false;
