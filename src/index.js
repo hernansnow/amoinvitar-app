@@ -34,7 +34,7 @@ import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
 import { bienvenida as bienvenidaGenerica } from './componentes/bloques.js'; // README (ronda 94)
 import { pagarHTML } from './componentes/pagar.js'; // README (ronda 95)
-import { estiloNombres, esMedida, conCorazon } from './lib/estilo-nombres.js'; // README (ronda 95)
+import { estiloNombres, esMedida, conCorazon, nombrePropio } from './lib/estilo-nombres.js'; // README (ronda 95)
 import { mesaHTML, paseHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
@@ -152,7 +152,7 @@ function traductor(tipo, varnt, propios = {}, nombres = '', modelo = null, { bau
   if (tipo === '15' && sweet16 && String(varnt).startsWith('en')) for (const k of Object.keys(d)) if (typeof d[k] === 'string' && !(k in propios)) d[k] = aSweet16(d[k]);
   return (k) => String(d[k] ?? '').replaceAll('{nombres}', nombres);
 }
-const nombresDe = (n = {}) => [n.a, n.b].filter(Boolean).join(' & ');
+const nombresDe = (n = {}) => [n.a, n.b].filter(Boolean).map((x) => nombrePropio(String(x).trim())).join(' & '); // README (ronda 177): Juan Pablo
 
 // Títulos y textos que el cliente reescribió en el panel ({ historia: { titulo } } → 'historia.titulo').
 // Los que la plantilla pone como HTML (con saltos de línea) se escapan aquí.
@@ -266,7 +266,7 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
 // README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
 // hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
-const VERSION_RENDER = '177-4';
+const VERSION_RENDER = '177-5';
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });

@@ -63,3 +63,14 @@ export function cssNombres(sel, ne, base) {
 }
 // A medida (diseño a medida y corporativo): Kaushan Script en negro
 export const esMedida = (ev) => ev?.producto === 'a-medida' || ev?.tipo === 'empresarial';
+
+// README (ronda 177): los nombres siempre con la primera letra de cada nombre en mayúscula («juan pablo» → «Juan Pablo»),
+// menos las partículas en el medio (María de los Ángeles). Escrito todo en mayúsculas (JUAN PABLO) se respeta. El resto de
+// cada palabra no se toca (McDonald, DiCaprio). Lo mismo hace el panel en las tarjetas (nombrePropio en panel.js).
+const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'da', 'do', 'dos', 'das', 'di', 'van', 'von', 'der', 'den', 'du', 'le']);
+export function nombrePropio(s) {
+  const t = String(s ?? '');
+  if (!/\p{L}/u.test(t) || t === t.toLocaleUpperCase()) return t;
+  let i = 0;
+  return t.replace(/[\p{L}\p{M}]+/gu, (p) => (i++ && PARTICULAS.has(p) ? p : p.charAt(0).toLocaleUpperCase() + p.slice(1)));
+}

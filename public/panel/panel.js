@@ -1,11 +1,11 @@
 // Panel del cliente · se arma solo con el esquema que manda el servidor
 // (src/panel/esquemas.js). No hay un panel distinto por modelo.
 
-import { armarMiniatura, achicarFoto } from './miniatura.js?v=176a';
-import { leerPlanilla } from './planilla.js?v=176a';
-import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=176a';
-import { montarAdmin } from './admin.js?v=176a';
-import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=176a';
+import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
+import { leerPlanilla } from './planilla.js?v=177a';
+import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
+import { montarAdmin } from './admin.js?v=177a';
+import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
 // abrían web.whatsapp.com con los links wa.me). En la computadora siguen igual (WhatsApp Web o la app de escritorio).
@@ -1575,9 +1575,19 @@ function horaPais(hora, corta = false) {
   if (f.h === 12) return `${h % 12 || 12}${corta && m[2] === '00' ? '' : ':' + m[2]} ${h < 12 ? 'am' : 'pm'}`;
   return `${corta ? m[1] + (m[2] === '00' ? '' : ':' + m[2]) : m[1].padStart(2, '0') + ':' + m[2]}${f.suf}`;
 }
+// README (ronda 177): igual que nombrePropio en src/lib/estilo-nombres.js
+const PARTICULAS_NOMBRE = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'da', 'do', 'dos', 'das', 'di', 'van', 'von', 'der', 'den', 'du', 'le']);
+function nombrePropio(s) {
+  const t = String(s ?? '');
+  if (!/\p{L}/u.test(t) || t === t.toLocaleUpperCase()) return t;
+  let i = 0;
+  return t.replace(/[\p{L}\p{M}]+/gu, (p) => (i++ && PARTICULAS_NOMBRE.has(p) ? p : p.charAt(0).toLocaleUpperCase() + p.slice(1)));
+}
 function varsTarjetaEs(o = {}) {
   // o: lo que el cliente cambió en los campos de la tarjeta (nombres, fecha, hora); si no, lo de la invitación
-  const nA = o.a ?? datos.nombres?.a ?? '', nB = o.b ?? datos.nombres?.b ?? '';
+  // README (ronda 177): con la primera letra de cada nombre en mayúscula, como en la invitación (salvo todo en mayúsculas)
+  const np = (x) => (S.evento.tipo === 'empresarial' ? x : nombrePropio(x));
+  const nA = np(o.a ?? datos.nombres?.a ?? ''), nB = np(o.b ?? datos.nombres?.b ?? '');
   const lugar = datos.celebracion?.nombre || datos.ceremonia?.nombre || '';
   const iso = o.fecha || datos.celebracion?.fecha || (datos.celebracion?.inicio || '').slice(0, 10) || datos.ceremonia?.fecha || datos.std?.fecha || '';
   const hora = o.hora ?? datos.celebracion?.hora ?? '';

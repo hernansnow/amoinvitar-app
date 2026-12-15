@@ -10,6 +10,7 @@ import { formatoPais, paisDeZona, horaTexto, horaDeTexto } from '../textos/regio
 import { ICONOS_COMUNES, normalizarRegalos, reglas169 } from '../panel/esquemas.js';
 import { cierreCanciones, cancionesCerradas, conBuscador } from '../lib/canciones.js';
 import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
+import { nombrePropio } from '../lib/estilo-nombres.js'; // README (ronda 177)
 
 const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
 // Duración típica de la fiesta para el calendario de los invitados (ya no se pide la hora de fin)
@@ -200,7 +201,9 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   const paquete = modelo.paquetes[e.paquete] || modelo.paquetes.basic;
   // Basic trae la cuenta regresiva; el plan gratis no
   const incluye = { ...paquete.incluye, ...(e.paquete === 'basic' ? { cuenta: !e.gratis } : {}) };
-  const nA = String(e.nombres?.a || '').trim(), nB = String(e.nombres?.b || '').trim(); // README (ronda 116): sin espacios de más
+  // README (ronda 177): con la primera letra de cada nombre en mayúscula (no en empresariales: es el nombre del evento o la empresa)
+  const np = (x) => { const n = String(x || '').trim(); return e.tipo === 'empresarial' ? n : nombrePropio(n); };
+  const nA = np(e.nombres?.a), nB = np(e.nombres?.b); // README (ronda 116): sin espacios de más
   const nombresTexto = plural ? `${nA} & ${nB}` : nA;
   // Cada nombre en su caja (ai-n): un nombre compuesto no se parte entre el corazón y el otro nombre;
   // si no entran en una línea, el segundo nombre baja entero

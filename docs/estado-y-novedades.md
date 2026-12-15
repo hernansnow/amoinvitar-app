@@ -465,4 +465,11 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
 - En todos los modelos, si un título igual no entra en el ancho (una palabra larga), se achica la letra (hasta 60 %); si
   achicar no lo arregla (líneas decorativas de «Save the date»), queda como estaba.
 - `src/motor/render.js`: `textos()` marca los títulos (`data-ai-tit`) y un script chico mira la fuente real, cambia el texto
-  (`.ai-tit-tc`) y ajusta el tamaño. Revisado modelo por modelo a 360 px con «CONFIRMACIÓN». `VERSION_RENDER` = '177-4'.
+  (`.ai-tit-tc`) y ajusta el tamaño. Revisado modelo por modelo a 360 px con «CONFIRMACIÓN». `VERSION_RENDER` = '177-5'.
+
+- **Nombres** (todas las fuentes): con la primera letra de cada nombre en mayúscula («paula» → «Paula», «Juan pablo» →
+  «Juan Pablo»), menos las partículas en el medio (María de los Ángeles); escritos todo en mayúsculas se respetan y el resto
+  de cada palabra no se toca (McDonald). `nombrePropio` en `src/lib/estilo-nombres.js` (en `armarVista` y `nombresDe` de
+  `src/index.js`: invitación, acceso, mesas, pase) y su copia en `public/panel/panel.js` (tarjetas). No en empresariales.
+- **Cinzel Decorative** (Romantic): la regla de las manuscritas en los títulos y en todos sus textos cortos, sin las mayúsculas
+  forzadas del diseño (Date and Time, Add to Calendar, la cuenta regresiva: Days/Días); los nombres quedan afuera (`data-ai-nom`).
