@@ -301,6 +301,14 @@ const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta|regalos|cancion
 // workers.dev (webhooks de pago, pruebas), los links salen con el dominio principal. El dominio de un profesional y la
 // compu (localhost) se respetan.
 const origenPublico = (env, url) => (/^(app|www|panel)\.amoinvitar\.com$|\.workers\.dev$/i.test(url.hostname) ? String(env.SITE_URL || url.origin).replace(/\/$/, '') : url.origin);
+// README (ronda 174): origen de los links que arma el panel (recepción, pases): el dominio propio activo del profesional
+// (Studio, sin DEMO) o, si no tiene, el de siempre
+async function origenEvento(env, url, ev) {
+  if (ev?.empresaId) {
+    try { const x = await extrasDe(env, ev.empresaId); if (!x.demo && paseVigente(await proDe(env, ev.empresaId))) { const d = await dominioDe(env, ev.empresaId).catch(() => null); if (d?.estado === 'activo' && d.host) return `https://${d.host}`; } } catch { /* el de siempre */ }
+  }
+  return origenPublico(env, url);
+}
 const noExiste = () => html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No encontrado</title><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#444"><p>Esta página no existe.</p>', 404, { 'x-robots-tag': 'noindex' });
 // Devuelve una respuesta si hay que cortar acá; null para seguir con el resto
 async function dominioPropio(env, request, url, emp) {
@@ -606,7 +614,7 @@ async function rsvp(env, request) {
   // README (ronda 173): sin lista de invitados y con el pase activado, quien confirma recibe su pase de entrada (link con QR)
   let pase = null;
   if (accion === 'rsvp' && rid && datos.asiste === 'Si' && !ver.codigo && !datos.prueba && !usaLista(ev.datos) && ev.datos.admin?.checkin) {
-    pase = `${origenPublico(env, new URL(request.url))}/mesa/${ev.id}/pase/r${rid}.${await firmaPase(ev.id, rid, secretoDe(env))}`;
+    pase = `${await origenEvento(env, new URL(request.url), ev)}/mesa/${ev.id}/pase/r${rid}.${await firmaPase(ev.id, rid, secretoDe(env))}`;
   }
   if (accion === 'rsvp' && cTit && conBuscador(ev.id, ev.datos)) {
     await cancionesApi.guardarCancion(env, ev, { titulo: cTit, artista: f.get('cancion_artista'), tapa: f.get('cancion_tapa'), nombre: datos.nombre, inv: ver.codigo, votante: ver.codigo || `rsvp-${String(datos.inv || '').slice(0, 30)}`, prueba: !!datos.prueba }).catch((e) => console.error('[cancion rsvp]', e));
@@ -1764,7 +1772,7 @@ async function apiPanel(env, request, url, partes) {
     return json({ ok: true, fecha: new Date().toISOString() });
   }
   if (accion === 'puerta') {
-    const invs = await listaPuerta(env, ev), origen = origenPublico(env, url);
+    const invs = await listaPuerta(env, ev), origen = await origenEvento(env, url, ev); // README (ronda 174): con el dominio propio del profesional
     // README (ronda 173): sin lista, el panel tiene el link del pase de cada confirmado (para mandárselo a quien confirmó antes)
     for (const i of invs) if (i.sinLista) i.pase = `${origen}/mesa/${ev.id}/pase/${i.codigo}.${await firmaPase(ev.id, i.codigo.slice(1), secretoDe(env))}`;
     return json({ link: `${origen}/puerta/${ev.id}?t=${await tokenPuerta(ev, secretoDe(env))}`, invitados: invs });

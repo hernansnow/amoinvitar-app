@@ -930,7 +930,7 @@ function vistaMesas() {
   const vista = ctx.el('div', { class: 'ad-croquis', html: croquis() });
   const cant = ctx.el('input', { type: 'number', min: 2, max: 30, value: asientos, class: 'ad-mesa-num', 'aria-label': 'Asientos por mesa' });
   cant.addEventListener('change', async () => { await guardarAdmin({ asientos: Number(cant.value) || 10 }); ctx.redibujar(); });
-  const linkMesa = `${location.origin}/mesa/${ctx.S.evento.id}`;
+  const linkMesa = `${ctx.S.empresa?.host ? `https://${ctx.S.empresa.host}` : location.origin}/mesa/${ctx.S.evento.id}`; // README (ronda 174): con el dominio propio
   const busca = ctx.el('input', { type: 'checkbox', checked: !!admin().buscaMesa });
   busca.addEventListener('change', async () => { await guardarAdmin({ buscaMesa: busca.checked }); ctx.redibujar(); });
   return [
