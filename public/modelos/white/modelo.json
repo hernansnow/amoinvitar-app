@@ -1189,9 +1189,9 @@
           {
             "id": "dsem",
             "texto": "{diaSemanaCorto}",
-            "x": 938,
-            "y": 1717,
-            "tam": 24.7,
+            "x": 948,
+            "y": 1712,
+            "tam": 52,
             "fuente": "texto",
             "color": "#969696",
             "mayus": true
@@ -1208,9 +1208,9 @@
           {
             "id": "mes",
             "texto": "{mesCorto}",
-            "x": 1219,
-            "y": 1715,
-            "tam": 39.5,
+            "x": 1212,
+            "y": 1712,
+            "tam": 52,
             "fuente": "texto",
             "color": "#969696",
             "mayus": true
