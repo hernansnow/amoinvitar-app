@@ -1,7 +1,7 @@
 {
  "etiqueta": "Informations légales",
  "actualizado": "Dernière mise à jour :",
- "fecha6": "11 novembre 2026",
+ "fecha6": "16 décembre 2026",
  "fecha10": "10 novembre 2026",
  "fechaPriv": "16 décembre 2026",
  "prevalece": "Ceci est une traduction fournie pour votre commodité. En cas de divergence, la version espagnole prévaut.",
@@ -12,7 +12,8 @@
   "politica-de-cookies": "Cookies",
   "terminos-y-condiciones": "Conditions",
   "politica-de-devoluciones": "Remboursements",
-  "rgpd": "RGPD"
+  "rgpd": "RGPD",
+  "encargo-de-tratamiento": "Sous-traitance"
  },
  "paginas": {
   "aviso-legal": [
@@ -38,6 +39,10 @@
   "rgpd": [
    "Vos droits (RGPD)",
    "Comment exercer vos droits sur vos données personnelles."
+  ],
+  "encargo-de-tratamiento": [
+   "Accord de sous-traitance des données (annexe)",
+   "L’accord pour les comptes professionnels sur la façon dont nous traitons les données de leurs clients et invités (art. 28 RGPD)."
   ]
  },
  "fechaRgpd": "16 décembre 2026"

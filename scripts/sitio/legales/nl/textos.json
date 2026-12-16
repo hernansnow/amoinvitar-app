@@ -1,7 +1,7 @@
 {
  "etiqueta": "Juridische informatie",
  "actualizado": "Laatst bijgewerkt:",
- "fecha6": "11 november 2026",
+ "fecha6": "16 december 2026",
  "fecha10": "10 november 2026",
  "fechaPriv": "16 december 2026",
  "prevalece": "Dit is een vertaling voor je gemak. Bij verschillen geldt de Spaanse versie.",
@@ -12,7 +12,8 @@
   "politica-de-cookies": "Cookies",
   "terminos-y-condiciones": "Voorwaarden",
   "politica-de-devoluciones": "Terugbetaling",
-  "rgpd": "AVG"
+  "rgpd": "AVG",
+  "encargo-de-tratamiento": "Verwerkersovereenkomst"
  },
  "paginas": {
   "aviso-legal": [
@@ -38,6 +39,10 @@
   "rgpd": [
    "Je rechten (AVG)",
    "Zo oefen je je rechten over je persoonsgegevens uit."
+  ],
+  "encargo-de-tratamiento": [
+   "Verwerkersovereenkomst (bijlage)",
+   "De overeenkomst voor professionele accounts over hoe wij de gegevens van hun klanten en gasten verwerken (art. 28 AVG)."
   ]
  },
  "fechaRgpd": "16 december 2026"

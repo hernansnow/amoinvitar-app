@@ -42,6 +42,7 @@ const LEGALES = {
   'terminos-y-condiciones': ['terms-and-conditions', 'termos-e-condicoes', 'conditions-generales', 'termini-e-condizioni', 'agb', 'algemene-voorwaarden'],
   'politica-de-devoluciones': ['refund-policy', 'politica-de-reembolso', 'politique-de-remboursement', 'politica-di-rimborso', 'rueckerstattung', 'retourbeleid'],
   rgpd: ['gdpr', 'rgpd', 'rgpd', 'gdpr', 'dsgvo', 'avg'],
+  'encargo-de-tratamiento': ['data-processing-agreement', 'acordo-de-tratamento-de-dados', 'accord-de-sous-traitance', 'accordo-trattamento-dati', 'auftragsverarbeitung', 'verwerkersovereenkomst'], // README (ronda 181)
 };
 // /crear-invitacion-para-<evento>: el evento en cada idioma (en otros idiomas, «<crear-invitacion>-<evento>»)
 const EV_CREAR = {

@@ -1,7 +1,7 @@
 {
  "etiqueta": "Informação legal",
  "actualizado": "Última atualização:",
- "fecha6": "11 de novembro de 2026",
+ "fecha6": "16 de dezembro de 2026",
  "fecha10": "10 de novembro de 2026",
  "fechaPriv": "16 de dezembro de 2026",
  "prevalece": "Esta é uma tradução para a sua comodidade. Em caso de qualquer divergência, prevalece a versão em espanhol.",
@@ -12,7 +12,8 @@
   "politica-de-cookies": "Cookies",
   "terminos-y-condiciones": "Termos",
   "politica-de-devoluciones": "Devoluções",
-  "rgpd": "RGPD"
+  "rgpd": "RGPD",
+  "encargo-de-tratamiento": "Tratamento de dados"
  },
  "paginas": {
   "aviso-legal": [
@@ -38,6 +39,10 @@
   "rgpd": [
    "Seus direitos (RGPD)",
    "Como exercer seus direitos sobre seus dados pessoais."
+  ],
+  "encargo-de-tratamiento": [
+   "Acordo de tratamento de dados (anexo)",
+   "O acordo para contas profissionais sobre como tratamos os dados dos seus clientes e convidados (art. 28.º do RGPD)."
   ]
  },
  "fechaRgpd": "16 de dezembro de 2026"

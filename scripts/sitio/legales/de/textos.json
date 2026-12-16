@@ -1,7 +1,7 @@
 {
  "etiqueta": "Rechtliches",
  "actualizado": "Zuletzt aktualisiert:",
- "fecha6": "11. November 2026",
+ "fecha6": "16. Dezember 2026",
  "fecha10": "10. November 2026",
  "fechaPriv": "16. Dezember 2026",
  "prevalece": "Dies ist eine Übersetzung zu deiner Information. Bei Abweichungen gilt die spanische Fassung.",
@@ -12,7 +12,8 @@
   "politica-de-cookies": "Cookies",
   "terminos-y-condiciones": "AGB",
   "politica-de-devoluciones": "Rückerstattung",
-  "rgpd": "DSGVO"
+  "rgpd": "DSGVO",
+  "encargo-de-tratamiento": "Auftragsverarbeitung"
  },
  "paginas": {
   "aviso-legal": [
@@ -38,6 +39,10 @@
   "rgpd": [
    "Deine Rechte (DSGVO)",
    "So machst du deine Rechte an deinen personenbezogenen Daten geltend."
+  ],
+  "encargo-de-tratamiento": [
+   "Vertrag zur Auftragsverarbeitung (Anhang)",
+   "Der Vertrag für Profi-Konten darüber, wie wir die Daten ihrer Kunden und Gäste verarbeiten (Art. 28 DSGVO)."
   ]
  },
  "fechaRgpd": "16. Dezember 2026"

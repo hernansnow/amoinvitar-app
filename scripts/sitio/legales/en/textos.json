@@ -1,7 +1,7 @@
 {
  "etiqueta": "Legal information",
  "actualizado": "Last updated:",
- "fecha6": "November 11, 2026",
+ "fecha6": "December 16, 2026",
  "fecha10": "November 10, 2026",
  "fechaPriv": "December 16, 2026",
  "prevalece": "This is a translation for your convenience. In case of any discrepancy, the Spanish version prevails.",
@@ -12,7 +12,8 @@
   "politica-de-cookies": "Cookies",
   "terminos-y-condiciones": "Terms",
   "politica-de-devoluciones": "Refunds",
-  "rgpd": "GDPR"
+  "rgpd": "GDPR",
+  "encargo-de-tratamiento": "Processing agreement"
  },
  "paginas": {
   "aviso-legal": [
@@ -38,6 +39,10 @@
   "rgpd": [
    "Your rights (GDPR)",
    "How to exercise your rights over your personal data."
+  ],
+  "encargo-de-tratamiento": [
+   "Data processing agreement (annex)",
+   "The agreement for professional accounts on how we process the data of their clients and guests (Art. 28 GDPR)."
   ]
  },
  "fechaRgpd": "December 16, 2026"

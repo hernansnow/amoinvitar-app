@@ -967,16 +967,18 @@ const LEGALES = [
   ['terminos-y-condiciones', 'Términos y condiciones', 'Las condiciones de contratación de nuestros servicios.'],
   ['politica-de-devoluciones', 'Política de devoluciones y reembolsos', 'Cuándo puedes cancelar un pedido y recuperar tu dinero.'],
   ['rgpd', 'Tus derechos (RGPD)', 'Cómo ejercer tus derechos sobre tus datos personales.'],
+  // README (ronda 181): anexo de los Términos para las cuentas profesionales con marca propia (art. 28 RGPD)
+  ['encargo-de-tratamiento', 'Acuerdo de encargo de tratamiento (anexo)', 'El acuerdo para las cuentas profesionales sobre cómo tratamos los datos de sus clientes e invitados (art. 28 RGPD).'],
 ];
 // README (ronda 46): también en los otros idiomas, si existe scripts/sitio/legales/<idioma>/<página>.html (títulos y textos
 // fijos en legales/<idioma>/textos.json). Llevan el aviso de que, ante cualquier diferencia, vale la versión en español.
 const DIR_LEG = join(dirname(fileURLToPath(import.meta.url)), 'legales');
 const legalHtml = (slug, titulo, sub, cuerpo, T) => `<section class="cabecera-simple"><div class="caja"><span class="etiqueta">${T.etiqueta}</span><h1>${titulo}</h1><p class="lead">${sub}</p></div></section>
-<section class="seccion"><div class="caja"><article class="legal-txt"><p class="legal-fecha">${T.actualizado} ${slug === 'terminos-y-condiciones' ? T.fecha6 : slug === 'politica-de-privacidad' ? (T.fechaPriv || T.fecha10) : slug === 'rgpd' ? (T.fechaRgpd || T.fecha10) : T.fecha10}</p>${T.prevalece ? `\n<p class="legal-aviso"><em>${T.prevalece}</em></p>` : ''}
+<section class="seccion"><div class="caja"><article class="legal-txt"><p class="legal-fecha">${T.actualizado} ${slug === 'terminos-y-condiciones' ? T.fecha6 : slug === 'politica-de-privacidad' ? (T.fechaPriv || T.fecha10) : slug === 'rgpd' || slug === 'encargo-de-tratamiento' ? (T.fechaRgpd || T.fecha10) : T.fecha10}</p>${T.prevalece ? `\n<p class="legal-aviso"><em>${T.prevalece}</em></p>` : ''}
 ${cuerpo}
 <p class="legal-otros">${T.otros} ${LEGALES.map(([s2]) => `<a href="/info/${s2}">${T.corto[s2]}</a>`).join(' · ')}</p></article></div></section>`;
-const T_ES = { etiqueta: 'Información legal', actualizado: 'Última actualización:', fecha6: '11 de noviembre de 2026', fecha10: '10 de noviembre de 2026', fechaPriv: '16 de diciembre de 2026', fechaRgpd: '16 de diciembre de 2026', otros: 'Otros textos legales:',
-  corto: { 'aviso-legal': 'Aviso legal', 'politica-de-privacidad': 'Privacidad', 'politica-de-cookies': 'Cookies', 'terminos-y-condiciones': 'Términos', 'politica-de-devoluciones': 'Devoluciones', rgpd: 'RGPD' } };
+const T_ES = { etiqueta: 'Información legal', actualizado: 'Última actualización:', fecha6: '16 de diciembre de 2026', fecha10: '10 de noviembre de 2026', fechaPriv: '16 de diciembre de 2026', fechaRgpd: '16 de diciembre de 2026', otros: 'Otros textos legales:',
+  corto: { 'aviso-legal': 'Aviso legal', 'politica-de-privacidad': 'Privacidad', 'politica-de-cookies': 'Cookies', 'terminos-y-condiciones': 'Términos', 'politica-de-devoluciones': 'Devoluciones', rgpd: 'RGPD', 'encargo-de-tratamiento': 'Encargo de tratamiento' } };
 for (const [slug, titulo, sub] of LEGALES) {
   const cuerpo = readFileSync(join(DIR_LEG, slug + '.html'), 'utf8');
   const P = { titulo, descripcion: sub, noindex: true };
