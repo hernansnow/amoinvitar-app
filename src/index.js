@@ -16,7 +16,7 @@
 
 import { enPrueba } from './lib/pruebas.js'; // README (ronda 169)
 import { conBuscador } from './lib/canciones.js';
-import { cargarConfig, getRates, currencyForCountry, convertirSimple } from './lib/fx.js';
+import { cargarConfig, getRates, currencyForCountry, convertirSimple, isEU, EUROPA_OTROS } from './lib/fx.js';
 import { formatMoney } from './lib/dinero.js';
 import { diccionario, varianteDePais, VARIANTES, esPlural } from './textos/index.js';
 import { formatoPais, paisDeZona } from './textos/regional.js';
@@ -211,7 +211,7 @@ function conIconoPro(h, icono) {
 // README (ronda 128): cartel flotante de las invitaciones publicadas con la demo Event Studio Duo
 const TXT_DEMO = { es: 'Invitación en modo Demo', en: 'Invitation in Demo mode', pt: 'Convite em modo Demo', fr: 'Invitation en mode Démo', it: 'Invito in modalità Demo', de: 'Einladung im Demo-Modus', nl: 'Uitnodiging in demomodus', ca: 'Invitació en mode Demo' };
 const avisoDemoHTML = (v) => `<div id="ai-demo-aviso" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;background:rgba(17,17,17,.9);color:#fff;font:600 13px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap">${TXT_DEMO[String(v || 'es').slice(0, 2)] || TXT_DEMO.es}</div>`;
-async function pagina(env, url, evento, { demo = false, invitado = null, marca = null, sinSobre = false, prueba = false, forzarPropio = false, idPropio = null, avisoDemo = false, verGrupo = false } = {}) {
+async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invitado = null, marca = null, sinSobre = false, prueba = false, forzarPropio = false, idPropio = null, avisoDemo = false, verGrupo = false } = {}) {
   // README (ronda 57): diseño propio (carpeta de la invitación sobre la del modelo base). En a medida/corporativo,
   // el modelo base es el punto de partida del diseño.
   const propio = demo ? null : propioDe(evento, forzarPropio);
@@ -228,7 +228,7 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
   const conCuenta = evento.paquete === 'basic' && !evento.gratis && evento.portada?.cuenta !== false;
   const plantilla = modelo && await plantillaDe(env, evento.modelo, evento.tipo, conCuenta ? 'premium' : evento.paquete, url.origin, propio ? { ev: idP, plantilla: propio.plantilla } : null);
   if (!plantilla) return html('<p>Diseño en preparación.</p>', 404);
-  const idiomas = demo ? [variante(evento.variante)] : idiomasDe(evento);
+  const idiomas = demo ? (demoIdiomas ? [variante(evento.variante), ...demoIdiomas.lista.filter((x) => x.slice(0, 2) !== variante(evento.variante).slice(0, 2))] : [variante(evento.variante)]) : idiomasDe(evento);
   const v = demo ? variante(evento.variante) : idiomaPedido(url, evento);
   // Idioma adicional: lo que el cliente tradujo pisa sus textos del idioma principal
   if (v !== idiomas[0]) {
@@ -242,7 +242,7 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
   // README (ronda 141): el lugar extra solo para un grupo lo ven: el dueño, la vista previa y quien abre el link del grupo (?g=)
   const conGrupo = !demo && (verGrupo || sinSobre || prueba || (!!evento.previo?.clave && url.searchParams.get('g') === evento.previo.clave));
   const vista = armarVista({ evento, modelo, t, variante: v, rutas, demo, invitado, marca, verGrupo: conGrupo });
-  vista.idiomas = { lista: idiomas, actual: v, banderas: Object.fromEntries(idiomas.map((x) => [x.slice(0, 2), banderaDe(x.slice(0, 2), evento)])) };
+  vista.idiomas = { lista: demoIdiomas ? demoIdiomas.lista : idiomas, actual: v, banderas: demoIdiomas ? demoIdiomas.banderas : Object.fromEntries(idiomas.map((x) => [x.slice(0, 2), banderaDe(x.slice(0, 2), evento)])), sinAuto: !!demoIdiomas };
   vista.prueba = prueba;
   if (sinSobre) { // la vista previa del panel abre directo (sin sobre ni ventana de bienvenida)
     vista.paquete.incluye = { ...vista.paquete.incluye, sobre: false };
@@ -359,6 +359,17 @@ async function descargaRecuerdo(env, request, url, id, que) {
 }
 
 // ── Demo ──────────────────────────────────────────────────────────────
+const BANDERAS = new Set(['ad', 'ar', 'at', 'au', 'be', 'bo', 'br', 'ca', 'ch', 'cl', 'co', 'cr', 'cu', 'de', 'do', 'ec', 'es', 'fr', 'gb', 'gt', 'hn', 'ie', 'it', 'mx', 'ni', 'nl', 'nz', 'pa', 'pe', 'pr', 'pt', 'py', 'sv', 'us', 'uy', 've']);
+// README (ronda 179): idiomas y banderas del selector de las demos de la web
+function idiomasDemo(v, pais) {
+  const P = String(pais || '').toUpperCase(), c = v.slice(0, 2), europa = isEU(P) || EUROPA_OTROS.includes(P);
+  const l2 = c === 'en' ? (europa ? 'es-es' : 'es') : 'en', l3 = c === 'pt' ? 'fr' : 'pt';
+  const propia = BANDERAS.has(P.toLowerCase()) ? P.toLowerCase() : banderaDe(c, { variante: v });
+  const banderas = { en: europa ? 'gb' : 'us', es: 'es', pt: europa ? 'pt' : 'br', fr: 'fr' };
+  banderas[c] = propia;
+  return { lista: [v, l2, l3], banderas };
+}
+
 async function demo(env, url, request, idModelo) {
   const base = await modeloJSON(env, idModelo, url.origin);
   if (!base) return html('Modelo no encontrado', 404);
@@ -369,7 +380,13 @@ async function demo(env, url, request, idModelo) {
   // README (ronda 40): el país elegido en el selector de la web (cookie pais_sel) manda sobre el de la IP
   // README (ronda 42): y el idioma de la web que está mirando (inglés, portugués…) manda sobre el del país
   const pais = q.get('pais') || paisVisitante(request);
-  const v = VARIANTES.includes(q.get('idioma')) ? q.get('idioma') : q.get('pais') ? varianteDePais(pais) : varianteVisitante(request);
+  const vBase = VARIANTES.includes(q.get('idioma')) ? q.get('idioma') : q.get('pais') ? varianteDePais(pais) : varianteVisitante(request);
+  // README (ronda 179): las demos muestran el selector con 3 idiomas: el de la web, inglés (español si la web está en inglés) y
+  // portugués (francés si está en portugués). Banderas: la del país de la web; el inglés con la de Reino Unido (Europa) o la de
+  // Estados Unidos; el portugués con la de Portugal (Europa) o la de Brasil; el español y el francés con la de España y Francia.
+  const demoIdiomas = idiomasDemo(vBase, pais);
+  const pedido = String(q.get('lang') || '').slice(0, 2).toLowerCase();
+  const v = demoIdiomas.lista.find((x) => x.slice(0, 2) === pedido) || vBase;
   const rutas = { comun: '/comun', modelo: `/modelos/${idModelo}` };
   // README (ronda 166): los precios de la lista de regalos de la demo, en la moneda del país del visitante
   const moneda = currencyForCountry(String(pais || '').toUpperCase());
@@ -411,7 +428,7 @@ async function demo(env, url, request, idModelo) {
   if (invitado) ev.acceso = { ...(ev.acceso || {}), modo: 'codigo', lista: true };
   // README (ronda 88): &marca=no (muestrario de los profesionales): sin pie ni marca de Amo Invitar
   const sinMarca = q.get('marca') === 'no';
-  const r = await pagina(env, url, ev, { demo: true, sinSobre: limpia, invitado, ...(sinMarca ? { marca: { blanca: true, sinPie: true, sinPieAmo: true } } : {}) });
+  const r = await pagina(env, url, ev, { demo: true, demoIdiomas: limpia ? null : demoIdiomas, sinSobre: limpia, invitado, ...(sinMarca ? { marca: { blanca: true, sinPie: true, sinPieAmo: true } } : {}) });
   if (!limpia || !r.ok) return r;
   const texto = (await r.text()).replace('</head>', '<style>footer,.site-footer,.ai-flotante,#ai-flotante{display:none!important}</style></head>');
   return new Response(texto, { status: r.status, headers: r.headers });

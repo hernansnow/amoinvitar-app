@@ -96,13 +96,13 @@ function flotante(v, t) {
   </div>`;
   return `
 <link rel="stylesheet" href="${raiz}/css/flotante.css">
-<div class="ai-flotante${v.modelo?.flotante === 'abajo' ? ' abajo' : ''}" id="ai-flotante" data-idiomas="${esc(lista.join(','))}" data-actual="${esc(actual)}" hidden>
+<div class="ai-flotante${v.modelo?.flotante === 'abajo' ? ' abajo' : ''}" id="ai-flotante" data-idiomas="${esc(lista.join(','))}" data-actual="${esc(actual)}"${v.idiomas?.sinAuto ? ' data-sin-auto="1"' : ''} hidden>
   <button type="button" class="ai-f-btn ai-f-musica" aria-pressed="false" aria-label="${esc(t('musica.boton'))}" hidden>
     <svg class="ai-f-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
     <span class="ai-f-eq" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>${idiomas}
 </div>
-<script src="${raiz}/js/flotante.js" defer></script>`;
+<script src="${raiz}/js/flotante.js?v=179" defer></script>`;
 }
 
 // ── Pie con la marca de la empresa (marca blanca) ─────────────────────

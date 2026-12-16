@@ -38,7 +38,8 @@
     // Primera visita: la invitación se abre en el idioma del invitado (si lo tiene)
     // (no en la vista previa del panel, que va dentro de un iframe)
     var enPanel = false; try { enPanel = window.self !== window.top; } catch (_) { enPanel = true; }
-    if (!u.searchParams.has('lang') && !enPanel) {
+    // README (ronda 179): en las demos de la web no: abren en el idioma de la web que se está mirando
+    if (!u.searchParams.has('lang') && !enPanel && !caja.hasAttribute('data-sin-auto')) {
       var g = null; try { g = localStorage.getItem('ai-idioma'); } catch (_) {}
       var pref = [g].concat(navigator.languages || [navigator.language]).filter(Boolean).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
       for (var i = 0; i < pref.length; i++) {

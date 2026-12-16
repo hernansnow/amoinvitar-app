@@ -456,6 +456,18 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 179 · Ticket prolijo, «Mostrar número de mesa» e idiomas en las demos
+- **Ticket del invitado**: la forma es un SVG dibujado con la medida real (`aiTicket` en
+  `lista-de-invitados-universal_v2.0.js`, se redibuja con `ResizeObserver`): trazo limpio, sin las uniones de las máscaras.
+  Menos margen, nombre más chico y textos cortos: «Pases extras: 2», «Mesa: N° 6» (`lista.*` en todos los idiomas).
+- **Mostrar número de mesa** (casilla en la lista de invitados del panel, junto a familias y teléfonos; `acceso.verMesa`,
+  por defecto prendida). Apagada, la mesa no llega a la invitación (ni al ticket, ni al RSVP, ni al CSV). Con el pase de
+  entrada activo (`admin.checkin`), el pase muestra la mesa igual (ticket compacto y ventana del QR).
+- **Demos de la web con 3 idiomas** (`idiomasDemo` en `src/index.js`): el de la web, inglés (español si la web está en
+  inglés) y portugués (francés si está en portugués). Banderas: el principal con la del país de la carpeta; inglés con
+  Reino Unido (países de Europa) o Estados Unidos; portugués con Portugal (Europa) o Brasil; español y francés con España
+  y Francia. En las demos no se cambia solo el idioma por el del navegador (`data-sin-auto`).
+
 ### Ronda 178 · Ticket del invitado y fin de la cuenta regresiva
 - **Ticket del invitado** (`lista-de-invitados-universal_v2.0.js` → `window.aiTicket`, estilos `.ai-tk*` en `comun/css/modal.css`):
   el bloque con nombre, pases y mesa ya no usa el HTML de cada modelo (`data-bloque-invitado-inner`): es un ticket blanco
