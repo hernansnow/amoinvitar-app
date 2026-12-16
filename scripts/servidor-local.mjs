@@ -28,7 +28,7 @@ async function estatico(pathname) {
 const env = {
   SIN_CACHE: true, MODO_LOCAL: true, ADMIN_CLAVE: 'local', DEV_FAKE_PAYMENTS: '1', SIN_COTIZACION: process.env.COTIZAR ? '' : '1',
   TRANSFER_EUR: 'Titular: Amo Invitar (prueba) | IBAN: ES00 0000 0000 0000 0000 0000', TRANSFER_ARS: 'Alias: amoinvitar.prueba | CBU: 0000000000000000000000',
-  ADMINS: process.env.ADMINS || '', ULTIMOS_MAILS: [], WHATSAPP: '34621326549',
+  ADMINS: process.env.ADMINS || '', ULTIMOS_MAILS: [], MAILS_INVITADOS: process.env.MAILS_INVITADOS || '', SES_AVISOS_CLAVE: 'local', /* README (ronda 181) */ WHATSAPP: '34621326549',
   // Facturas de prueba (en producción, los datos reales se cargan en Cloudflare)
   INVOICE_NAME: 'Amo Invitar (prueba)', INVOICE_TAX_ID: '00000000T', INVOICE_ADDRESS: 'Calle de prueba 1\n28001 Madrid', INVOICE_SERIES: 'AI', SECRETO_ACCESO: 'local',
   DB: d1Local(process.env.BASE || ':memory:'), MEDIA: r2Local(),
@@ -138,6 +138,8 @@ http.createServer(async (req, res) => {
   // README (ronda 129): pase que vence en N días (para probar el aviso) y los mails de vencimiento del pase
   if (url.pathname === '/__pase') { await env.DB.prepare('UPDATE empresas_pro SET pase_vence = ? WHERE empresa_id = ?').bind(new Date(Date.now() + Number(url.searchParams.get('dias') || 0) * 86400000).toISOString(), url.searchParams.get('e')).run(); const { paseDuo } = await import('../src/pro/extras.js'); if (url.searchParams.get('duo')) await paseDuo(env, url.searchParams.get('e'), new Date(Date.now() + Number(url.searchParams.get('dias') || 0) * 86400000).toISOString()); res.writeHead(200); return res.end('ok'); }
   if (url.pathname === '/__avisos-pase') { const { avisosPase } = await import('../src/pro/avisos.js'); const r = await avisosPase(env); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(r)); }
+  // README (ronda 181): la cola de mails a los invitados (lo que hace la tarea de cada minuto)
+  if (url.pathname === '/__envios') { const esperar = []; await worker.scheduled({ cron: '* * * * *' }, env, { waitUntil: (p) => esperar.push(p) }); await Promise.all(esperar); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, mails: env.ULTIMOS_MAILS.length })); }
   if (url.pathname === '/__mails') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(env.ULTIMOS_MAILS)); }
   const request = new Request(url, { method: req.method, headers: req.headers, body: cuerpo, duplex: 'half' });
   // Como en Cloudflare (run_worker_first): todo pasa por el Worker, que sirve los archivos con ASSETS

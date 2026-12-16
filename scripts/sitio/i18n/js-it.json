@@ -2654,5 +2654,21 @@
  "2657": "Fatturazione:",
  "2658": "Mostra il numero del tavolo",
  "2659": "L’invitato può vedere il tavolo assegnato",
- "2660": "Portoghese (Brasile)"
+ "2660": "Portoghese (Brasile)",
+ "2661": "L’email non sembra valida",
+ "2662": "Facoltativo: per inviargli l’invito via email.",
+ "2663": "Invito (a chi ha un’email e non l’ha ancora ricevuto)",
+ "2664": "Promemoria (solo a chi non ha risposto)",
+ "2665": "Ringraziamento (a chi ha confermato)",
+ "2666": "Link all’album di foto (a chi ha confermato)",
+ "2667": "Messaggio personale (facoltativo). Se lo lasci vuoto, va il testo di sempre.",
+ "2668": "Incolla le email, separate da virgola o una per riga",
+ "2669": "{n} inviate",
+ "2670": "{n} in arrivo",
+ "2671": "{n} non consegnate",
+ "2672": "{n} email in arrivo. Partono poco a poco nei prossimi minuti.",
+ "2673": "Non c’è nessuno a cui inviare questa email.",
+ "2674": "Invia via email",
+ "2675": "Ogni invitato riceve il suo link personale. {n} invitati su {total} hanno un’email (si aggiungono in Invitati).",
+ "2676": "Tutti ricevono il link dell’invito. Le risposte a ogni email arrivano a te."
 }

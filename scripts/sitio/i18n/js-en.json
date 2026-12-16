@@ -2654,5 +2654,21 @@
  "2657": "Billing:",
  "2658": "Show table number",
  "2659": "Guests can see their assigned table",
- "2660": "Portuguese (Brazil)"
+ "2660": "Portuguese (Brazil)",
+ "2661": "The email does not look valid",
+ "2662": "Optional: to send them the invitation by email.",
+ "2663": "Invitation (to those with an email who have not received it yet)",
+ "2664": "Reminder (only to those who have not replied)",
+ "2665": "Thank-you note (to those who confirmed)",
+ "2666": "Photo album link (to those who confirmed)",
+ "2667": "Your own message (optional). If you leave it empty, the usual text is sent.",
+ "2668": "Paste the emails, separated by commas or one per line",
+ "2669": "{n} sent",
+ "2670": "{n} on the way",
+ "2671": "{n} not delivered",
+ "2672": "{n} emails on the way. They go out gradually over the next few minutes.",
+ "2673": "There is no one to send this email to.",
+ "2674": "Send by email",
+ "2675": "Each guest receives their personal link. {n} of {total} guests have an email (add them in Guests).",
+ "2676": "Everyone receives the invitation link. Replies to each email come to you."
 }

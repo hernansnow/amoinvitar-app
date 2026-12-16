@@ -38,6 +38,7 @@ import { estiloNombres, esMedida, conCorazon, nombrePropio } from './lib/estilo-
 import { mesaHTML, paseHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
+import { encolarEnvios, estadoEnvios, procesarEnvios, bajaInvitado, avisosSes, emailLimpio } from './envios.js'; // README (ronda 181)
 import { rutasMesas } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
@@ -295,7 +296,7 @@ async function bajaMails(env, url) {
 
 // ── Dominio propio (README ronda 38) ─────────────────────────────────
 const HOST_PROPIO = /^(www\.)?amoinvitar\.com$|^(app|panel)\.amoinvitar\.com$|^localhost$|^127\.|\.workers\.dev$/i;
-const PERMITIDO_EN_DOMINIO = /^\/(acceso|comun|modelos|media|mesa|puerta|std|propio)\//;
+const PERMITIDO_EN_DOMINIO = /^\/(acceso|comun|modelos|media|mesa|puerta|std|propio)\/|^\/baja-invitado$/; // README (ronda 181): la baja de los mails, también en el dominio del profesional
 const API_EN_DOMINIO = /^\/api\/(rsvp|invitados\.csv|mesa|puerta|regalos|canciones)(\/|$)/; // README (ronda 166): regalos · (ronda 169): canciones
 // README (ronda 164): dirección para links de mails y respuestas. Si el pedido llega por app.amoinvitar.com, www, panel o
 // workers.dev (webhooks de pago, pruebas), los links salen con el dominio principal. El dominio de un profesional y la
@@ -432,6 +433,27 @@ async function demo(env, url, request, idModelo) {
   if (!limpia || !r.ok) return r;
   const texto = (await r.text()).replace('</head>', '<style>footer,.site-footer,.ai-flotante,#ai-flotante{display:none!important}</style></head>');
   return new Response(texto, { status: r.status, headers: r.headers });
+}
+
+// README (ronda 181): lo que la cola de mails a los invitados necesita del resto de la app
+function ayudasEnvios(env) {
+  const almacen = almacenDe(env), base = new URL(String(env.SITE_URL || 'https://amoinvitar.com'));
+  return {
+    secreto: secretoDe(env),
+    evento: (id) => almacen.evento(id),
+    ruta: (ev) => rutaInv(ev) || '',
+    origen: (ev) => origenEvento(env, base, ev),
+    nombres: (ev) => nombresDe(ev.datos.nombres) || '',
+    // Logo y color del profesional en el mail; con marca blanca, nada de Amo Invitar!
+    marca: async (ev) => {
+      if (!ev.empresaId) return null;
+      const m = await marcaEfectiva(env, await almacen.empresa(ev.empresaId).catch(() => null)).catch(() => null);
+      return m ? { blanca: !!m.blanca, nombre: m.nombre || '', logo: m.logo ? new URL(m.logo, base).href : '', color: m.color || '' } : null;
+    },
+    // La respuesta del invitado le llega al anfitrión (titular de la invitación o el mail con el que la armó)
+    responderA: async (ev) => (await almacen.accesos(ev.id).catch(() => [])).find((a) => a.rol === 'cliente' && a.email)?.email
+      || (await contactoDe(env, ev.id).catch(() => null))?.email || null,
+  };
 }
 
 // ── Save The Date web ─────────────────────────────────────────────────
@@ -1477,6 +1499,7 @@ async function apiPanel(env, request, url, partes) {
         saldo: emp.rol && emp.rol !== 'lectura' || admin ? emp.extras?.saldo || {} : null,
         duo: emp.duo, duoPedido: emp.duoPedido, saldoDuo: emp.rol && emp.rol !== 'lectura' || admin ? parseInt(emp.extras?.duo?.saldo, 10) || 0 : null } : null, // README (ronda 122)
       ayuda: { whatsapp: String(env.WHATSAPP || '').replace(/\D/g, '') },
+      mailsInvitados: env.MAILS_INVITADOS === '1', // README (ronda 181): «Enviar por email» (Amazon SES)
     });
   }
   if (!accion && request.method === 'PUT') {
@@ -1760,6 +1783,7 @@ async function apiPanel(env, request, url, partes) {
         // Familia o grupo con un solo link: cada integrante confirma por separado
         integrantes: String(i.integrantes || '').split(/[,\n;]+/).map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 15).join(', ') || null,
         telefono: String(i.telefono || '').replace(/[^\d+]/g, '').slice(0, 20) || null,
+        email: emailLimpio(i.email) || null, // README (ronda 181): para mandarle la invitación por mail
         // Lo que no se edita a mano se conserva: aperturas del link y llegada
         abierto: viejo?.abierto ?? null, ultima: viejo?.ultima ?? null, visitas: viejo?.visitas || 0, llego: viejo?.llego ?? null, llegaron: viejo?.llegaron ?? null, enviado: viejo?.enviado ?? null, recordado: viejo?.recordado ?? null,
       };
@@ -1813,6 +1837,17 @@ async function apiPanel(env, request, url, partes) {
         url: `${base}/entrar?siguiente=${encodeURIComponent(`/panel/${ev.id}`)}` }) }).catch((e) => console.error('[acceso]', e));
       return json({ ok: true });
     }
+  }
+  // README (ronda 181): mails a los invitados (Amazon SES). Se prende con MAILS_INVITADOS = "1" (wrangler.jsonc).
+  if (accion === 'envios') {
+    if (env.MAILS_INVITADOS !== '1') return json({ error: 'El envío por mail todavía no está disponible.' }, 503);
+    if (request.method === 'GET') return json(await estadoEnvios(env, ev.id));
+    if (ev.estado !== 'publicado' || !['basic', 'premium', 'deluxe'].includes(ev.paquete)) return json({ error: 'Para enviar por mail, la invitación tiene que estar publicada.' }, 403);
+    const b = await request.json().catch(() => ({}));
+    try {
+      return json(await encolarEnvios(env, ev, { tipo: String(b.tipo || ''), codigos: Array.isArray(b.codigos) ? b.codigos.map(String) : null,
+        emails: usaLista(ev.datos) ? null : (Array.isArray(b.emails) ? b.emails : String(b.emails || '').split(/[\s,;]+/)), repetir: !!b.repetir, mensaje: b.mensaje }));
+    } catch (e) { return json({ error: e.message }, e.status || 500); }
   }
   if (accion === 'enviado' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
@@ -2178,7 +2213,7 @@ async function media(env, partes) {
 // ── Modo "Próximamente": con PREVIEW_KEY cargada, el público ve una página de espera ──
 // Se entra una vez por navegador con ?preview=CLAVE (queda 90 días). Salir: ?preview=salir.
 // Las invitaciones publicadas, las demos y los avisos de las pasarelas siguen funcionando.
-const SIEMPRE_ABIERTO = /^\/(baja$|empresa-demos\/|api\/(stripe|mp)\/webhook|api\/rsvp|api\/invitados\.csv|api\/agendar\.ics|api\/mesa|mesa\/|api\/puerta|puerta\/|acceso\/|factura\/|media\/|comun\/|modelos\/|demo\/|favicon)/;
+const SIEMPRE_ABIERTO = /^\/(baja$|baja-invitado$|api\/ses\/avisos$|empresa-demos\/|api\/(stripe|mp)\/webhook|api\/rsvp|api\/invitados\.csv|api\/agendar\.ics|api\/mesa|mesa\/|api\/puerta|puerta\/|acceso\/|factura\/|media\/|comun\/|modelos\/|demo\/|favicon)/;
 function proximamente(request, env, url) {
   // README (ronda 48): ABIERTO = '1' (wrangler.jsonc) abre todo al público: se pone el día de la mudanza
   if (String(env.ABIERTO || '') === '1') return null;
@@ -2258,6 +2293,8 @@ async function recursoAlbum(env, ctx, url, ruta, request) {
 export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(admin.tareas(controller, env).catch((e) => console.error('[tareas]', e)));
+    // README (ronda 181): la cola de mails a los invitados, de a lotes, cada minuto (solo con MAILS_INVITADOS = "1")
+    if (controller.cron === '* * * * *' && env.MAILS_INVITADOS === '1') ctx.waitUntil(procesarEnvios(env, ayudasEnvios(env)).catch((e) => console.error('[envios]', e)));
   },
 
   async fetch(request, env, ctx) {
@@ -2358,10 +2395,12 @@ export default {
         if (p1 === 'puerta') return await apiPuerta(env, request, url);
         if (p1 === 'panel' && partes[2]) return await apiPanel(env, request, url, partes);
         if (p1 === 'eventos' && request.method === 'POST') return await crearEvento(env, request, url);
+        if (p1 === 'ses' && partes[2] === 'avisos' && request.method === 'POST') return await avisosSes(env, request, url); // README (ronda 181): rebotes y quejas
         return json({ error: 'no encontrado' }, 404);
       }
       // README (ronda 82): baja de los mails de la consola (link firmado al pie de cada mail)
       if (p0 === 'baja' && partes.length === 1) return await bajaMails(env, url);
+      if (p0 === 'baja-invitado' && partes.length === 1) return await bajaInvitado(env, request, url, secretoDe(env)); // README (ronda 181)
       if (p0 === 'media') return await media(env, partes);
       if (p0 === 'recuerdo' && partes.length === 3 && ['pdf', 'web'].includes(partes[2])) return await descargaRecuerdo(env, request, url, partes[1], partes[2]);
       if (p0 === 'pagar' && partes.length === 2 && /^[a-z0-9]{6,20}$/i.test(p1)) return html(pagarHTML({ id: p1 }), 200, { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); // README (ronda 95): cobro adicional

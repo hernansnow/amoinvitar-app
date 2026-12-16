@@ -2654,5 +2654,21 @@
  "2657": "Facturatie:",
  "2658": "Tafelnummer tonen",
  "2659": "De gast ziet de tafel die hem is toegewezen",
- "2660": "Portugees (Brazilië)"
+ "2660": "Portugees (Brazilië)",
+ "2661": "Het e-mailadres lijkt niet geldig",
+ "2662": "Optioneel: om de uitnodiging per e-mail te sturen.",
+ "2663": "Uitnodiging (aan wie een e-mail heeft en hem nog niet ontving)",
+ "2664": "Herinnering (alleen aan wie nog niet antwoordde)",
+ "2665": "Bedankje (aan wie bevestigde)",
+ "2666": "Link naar het fotoalbum (aan wie bevestigde)",
+ "2667": "Eigen bericht (optioneel). Leeg wordt de gewone tekst verstuurd.",
+ "2668": "Plak de e-mailadressen, gescheiden door komma’s of één per regel",
+ "2669": "{n} verstuurd",
+ "2670": "{n} onderweg",
+ "2671": "{n} niet aangekomen",
+ "2672": "{n} e-mails onderweg. Ze gaan de komende minuten beetje bij beetje de deur uit.",
+ "2673": "Er is niemand om deze e-mail naar te sturen.",
+ "2674": "Per e-mail versturen",
+ "2675": "Elke gast krijgt een persoonlijke link. {n} van de {total} gasten hebben een e-mail (toe te voegen bij Gasten).",
+ "2676": "Iedereen krijgt de link van de uitnodiging. Antwoorden op elke e-mail komen bij jou."
 }

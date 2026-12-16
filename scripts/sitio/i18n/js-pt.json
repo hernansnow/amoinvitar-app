@@ -2654,5 +2654,21 @@
  "2657": "Faturamento:",
  "2658": "Mostrar número da mesa",
  "2659": "O convidado pode ver a mesa que lhe foi atribuída",
- "2660": "Português (Brasil)"
+ "2660": "Português (Brasil)",
+ "2661": "O e-mail não parece válido",
+ "2662": "Opcional: para enviar o convite por e-mail.",
+ "2663": "Convite (a quem tem e-mail e ainda não o recebeu)",
+ "2664": "Lembrete (só a quem não respondeu)",
+ "2665": "Agradecimento (a quem confirmou)",
+ "2666": "Link do álbum de fotos (a quem confirmou)",
+ "2667": "Mensagem própria (opcional). Se deixar vazio, vai o texto de sempre.",
+ "2668": "Cole os e-mails, separados por vírgula ou um por linha",
+ "2669": "{n} enviados",
+ "2670": "{n} a caminho",
+ "2671": "{n} não chegaram",
+ "2672": "{n} e-mails a caminho. Saem aos poucos nos próximos minutos.",
+ "2673": "Não há para quem enviar este e-mail.",
+ "2674": "Enviar por e-mail",
+ "2675": "Cada convidado recebe o seu link pessoal. {n} de {total} convidados têm e-mail (adicione em Convidados).",
+ "2676": "Todos recebem o link do convite. As respostas a cada e-mail chegam a você."
 }

@@ -1094,11 +1094,15 @@ function campoInvitados({ aviso: conAviso = false, titulo = 'Lista de invitados'
     const nombre = el('input', { type: 'text', value: item.nombre || '', maxlength: 80, autocomplete: 'off', placeholder: 'Nombre y apellido' });
     const tel = el('input', { type: 'tel', value: item.telefono || '', inputmode: 'tel', autocomplete: 'off', placeholder: `${prefijoEvento()?.cod || '+1'} 111 111 111` });
     const fam = el('input', { type: 'text', value: item.integrantes || '', placeholder: 'Solo si es familia: Juan, Ana…' });
+    // README (ronda 181): el mail del invitado, para mandarle la invitación por email (solo con el envío por mail activo)
+    const mail = el('input', { type: 'email', value: item.email || '', autocomplete: 'off', placeholder: 'nombre@ejemplo.com' });
     const pases = selPases(item.pases, (v) => { item.pases = v; }), mesa = selMesa(item.mesa, (v) => { item.mesa = v; });
     const fila = (et, c, ayudaTxt) => el('label', { class: 'inv-campo' }, el('span', {}, et), c, ayudaTxt ? el('small', { class: 'ayuda' }, ayudaTxt) : null);
     const aplicar = () => {
       const n = nombre.value.trim();
       if (!n) { nombre.focus(); aviso('Falta el nombre', true); return false; }
+      if (mail.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim())) { mail.focus(); aviso('El email no parece válido', true); return false; }
+      item.email = mail.value.trim().toLowerCase();
       Object.assign(item, { nombre: n, telefono: telInternacional(tel.value.trim()), integrantes: verFamilias || fam.value.trim() ? fam.value.trim() : item.integrantes || '' });
       if (item.telefono) verTel = true;
       if (item.integrantes) verFamilias = true;
@@ -1108,6 +1112,7 @@ function campoInvitados({ aviso: conAviso = false, titulo = 'Lista de invitados'
     };
     const { cerrar } = abrirDialogo(nuevo ? 'Cargar invitado' : 'Editar invitado', el('form', { class: 'inv-form', onsubmit: (e) => { e.preventDefault(); if (aplicar()) cerrar(); } },
       fila('Nombre', nombre), fila('WhatsApp', tel, 'Opcional: el envío sale directo a su número.'),
+      S.mailsInvitados ? fila('Email', mail, 'Opcional: para enviarle la invitación por email.') : null,
       verFamilias || item.integrantes ? fila('Integrantes (familia)', fam) : null,
       el('div', { class: 'inv-form-dos' }, fila('Pases extra', pases), fila('Mesa', mesa)),
       el('div', { class: 'ad-botones' }, el('button', { type: 'submit', class: 'btn' }, nuevo ? 'Agregar' : 'Guardar'),

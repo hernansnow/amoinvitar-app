@@ -2654,5 +2654,21 @@
  "2657": "Rechnung:",
  "2658": "Tischnummer anzeigen",
  "2659": "Der Gast sieht den ihm zugewiesenen Tisch",
- "2660": "Portugiesisch (Brasilien)"
+ "2660": "Portugiesisch (Brasilien)",
+ "2661": "Die E-Mail-Adresse scheint ungültig zu sein",
+ "2662": "Optional: um die Einladung per E-Mail zu schicken.",
+ "2663": "Einladung (an alle mit E-Mail, die sie noch nicht bekommen haben)",
+ "2664": "Erinnerung (nur an die, die noch nicht geantwortet haben)",
+ "2665": "Dankeschön (an die, die zugesagt haben)",
+ "2666": "Link zum Fotoalbum (an die, die zugesagt haben)",
+ "2667": "Eigene Nachricht (optional). Leer bleibt der übliche Text.",
+ "2668": "E-Mail-Adressen einfügen, durch Kommas getrennt oder eine pro Zeile",
+ "2669": "{n} gesendet",
+ "2670": "{n} unterwegs",
+ "2671": "{n} nicht zugestellt",
+ "2672": "{n} E-Mails unterwegs. Sie gehen in den nächsten Minuten nach und nach raus.",
+ "2673": "Niemand, an den diese E-Mail gehen kann.",
+ "2674": "Per E-Mail senden",
+ "2675": "Jeder Gast bekommt seinen persönlichen Link. {n} von {total} Gästen haben eine E-Mail (unter Gäste eintragen).",
+ "2676": "Alle bekommen den Link zur Einladung. Antworten auf jede E-Mail gehen an dich."
 }

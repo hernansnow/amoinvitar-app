@@ -10,6 +10,7 @@ const TITULOS = {
   mesa: /^(mesa|table|n.? de mesa)/,
   integrantes: /(integrante|miembro|quienes|quiénes|members)/,
   telefono: /(tel|cel|whats|movil|móvil|phone)/,
+  email: /(e-?mail|correo|^mail)/, // README (ronda 181)
 };
 
 export async function leerPlanilla(archivo) {
@@ -33,6 +34,7 @@ function aInvitados(filas) {
     mesa: idx.mesa >= 0 ? (f[idx.mesa] || '').slice(0, 20) : '',
     integrantes: idx.integrantes >= 0 ? (f[idx.integrantes] || '').slice(0, 400) : '',
     telefono: idx.telefono >= 0 ? (f[idx.telefono] || '').slice(0, 30) : '',
+    email: idx.email >= 0 ? (f[idx.email] || '').trim().toLowerCase().slice(0, 150) : '',
   })).filter((i) => i.nombre);
 }
 
@@ -49,11 +51,12 @@ export function leerVcf(texto) {
     return v.replace(/\\([,;\\])/g, '$1').trim();
   };
   for (const l of lineas) {
-    if (/^BEGIN:VCARD/i.test(l)) c = { nombre: '', telefono: '', n: '' };
-    else if (/^END:VCARD/i.test(l) && c) { const nombre = c.nombre || c.n; if (nombre) salida.push({ nombre: nombre.slice(0, 80), pases: 0, mesa: '', telefono: c.telefono }); c = null; }
+    if (/^BEGIN:VCARD/i.test(l)) c = { nombre: '', telefono: '', email: '', n: '' };
+    else if (/^END:VCARD/i.test(l) && c) { const nombre = c.nombre || c.n; if (nombre) salida.push({ nombre: nombre.slice(0, 80), pases: 0, mesa: '', telefono: c.telefono, email: c.email }); c = null; }
     else if (c && /^FN[:;]/i.test(l)) c.nombre = valor(l);
     else if (c && /^N[:;]/i.test(l)) { const [ap, nom] = valor(l).split(';'); c.n = [nom, ap].filter(Boolean).join(' ').trim(); }
     else if (c && /^(item\d+\.)?TEL[:;]/i.test(l) && !c.telefono) c.telefono = valor(l).replace(/[^\d+]/g, '');
+    else if (c && /^(item\d+\.)?EMAIL[:;]/i.test(l) && !c.email) c.email = valor(l).toLowerCase(); // README (ronda 181)
   }
   return salida;
 }

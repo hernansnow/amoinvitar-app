@@ -548,7 +548,47 @@ function vistaEnviar() {
   // todavía no esté publicada: se pagan y se generan aparte)
   const tjs = ctx.tarjetasEnviar?.({ sinStd: true }) || []; // README (ronda 172): la Save The Date va solo en el Resumen
   if (!publicada()) return [...tjs, ...[].concat(enviarSinPagar())].filter(Boolean);
-  return [...tjs, avisoGratis(), ...vistaEnviarPagada()].filter(Boolean);
+  return [...tjs, avisoGratis(), ...vistaEnviarPagada(), tarjetaMail()].filter(Boolean);
+}
+// README (ronda 181): enviar por email (Amazon SES). Solo aparece con el envío por mail activo (S.mailsInvitados).
+// Con lista: invitación, recordatorio (a quien no respondió), agradecimiento y álbum (a quien confirmó); sin lista, la
+// invitación a los mails que se pegan. Los mails salen de a poco (cada minuto) y nunca a quien se dio de baja.
+function tarjetaMail() {
+  if (!ctx.S.mailsInvitados) return null;
+  const lista = conLista();
+  const TIPOS = lista
+    ? [['invitacion', 'Invitación (a quienes tienen email y todavía no la recibieron)'], ['recordatorio', 'Recordatorio (solo a quienes no respondieron)'],
+      ['gracias', 'Agradecimiento (a quienes confirmaron)'], ['album', 'Link del álbum de fotos (a quienes confirmaron)']]
+    : [['invitacion', 'Invitación']];
+  const sel = ctx.el('select', { class: 'ad-select' }, TIPOS.map(([v, t]) => ctx.el('option', { value: v }, t)));
+  const texto = ctx.el('textarea', { rows: 3, maxlength: 1500, placeholder: 'Mensaje propio (opcional). Si lo dejas vacío, va el texto de siempre.' });
+  const ponerTexto = () => { texto.value = admin().textosMail?.[sel.value] || ''; };
+  sel.addEventListener('change', ponerTexto); ponerTexto();
+  const emails = lista ? null : ctx.el('textarea', { rows: 4, placeholder: 'Pega los emails, separados por coma o uno por línea' });
+  const estado = ctx.el('p', { class: 'ayuda' });
+  const conMail = lista ? estadisticas().lista.filter((i) => i.email).length : 0;
+  const pintarEstado = async () => {
+    try {
+      const r = await ctx.api('/envios');
+      const partes = Object.entries(r.resumen || {}).map(([t, e]) => `${(TIPOS.find((x) => x[0] === t) || [t, t])[1].split(' (')[0]}: ${tr('{n} enviados', { n: e.enviado || 0 })}${e.pendiente ? ` · ${tr('{n} en camino', { n: e.pendiente })}` : ''}${(e.rebote || 0) + (e.error || 0) ? ` · ${tr('{n} no llegaron', { n: (e.rebote || 0) + (e.error || 0) })}` : ''}`);
+      estado.textContent = partes.join(' · ');
+    } catch { /* todavía nada */ }
+  };
+  pintarEstado();
+  const enviar = async () => {
+    try {
+      const r = await ctx.api('/envios', { method: 'POST', body: JSON.stringify({ tipo: sel.value, mensaje: texto.value, ...(emails ? { emails: emails.value } : {}) }) });
+      ctx.datos.admin = { ...admin(), textosMail: { ...(admin().textosMail || {}), [sel.value]: texto.value.trim() } };
+      ctx.aviso(r.encolados ? tr('{n} mails en camino. Salen de a poco en los próximos minutos.', { n: r.encolados }) : 'No hay a quién enviarle este mail.', !r.encolados);
+      if (emails && r.encolados) emails.value = '';
+      pintarEstado();
+    } catch (e) { ctx.aviso(e.message, true); }
+  };
+  return tarjeta('Enviar por email',
+    ctx.el('p', { class: 'ayuda' }, lista
+      ? tr('Cada invitado recibe su link personal. Tienen email {n} de {total} invitados (se cargan en Invitados).', { n: conMail, total: estadisticas().lista.length })
+      : 'Todos reciben el link de la invitación. La respuesta a cada email te llega a ti.'),
+    sel, emails, texto, ctx.el('div', { class: 'ad-botones' }, boton('Enviar por email', enviar)), estado);
 }
 function vistaEnviarPagada() {
   if (conLista()) return vistaEnviarLista();

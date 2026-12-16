@@ -2654,5 +2654,21 @@
  "2657": "Facturation :",
  "2658": "Afficher le numéro de table",
  "2659": "L’invité peut voir la table qui lui est attribuée",
- "2660": "Portugais (Brésil)"
+ "2660": "Portugais (Brésil)",
+ "2661": "L’e-mail ne semble pas valide",
+ "2662": "Facultatif : pour lui envoyer l’invitation par e-mail.",
+ "2663": "Invitation (à ceux qui ont un e-mail et ne l’ont pas encore reçue)",
+ "2664": "Rappel (seulement à ceux qui n’ont pas répondu)",
+ "2665": "Remerciement (à ceux qui ont confirmé)",
+ "2666": "Lien de l’album photo (à ceux qui ont confirmé)",
+ "2667": "Message personnel (facultatif). Laissé vide, le texte habituel est envoyé.",
+ "2668": "Collez les e-mails, séparés par des virgules ou un par ligne",
+ "2669": "{n} envoyés",
+ "2670": "{n} en cours",
+ "2671": "{n} non remis",
+ "2672": "{n} e-mails en cours d’envoi. Ils partent petit à petit dans les prochaines minutes.",
+ "2673": "Personne à qui envoyer cet e-mail.",
+ "2674": "Envoyer par e-mail",
+ "2675": "Chaque invité reçoit son lien personnel. {n} invités sur {total} ont un e-mail (à ajouter dans Invités).",
+ "2676": "Tout le monde reçoit le lien de l’invitation. Les réponses à chaque e-mail vous parviennent."
 }

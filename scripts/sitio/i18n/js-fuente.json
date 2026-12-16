@@ -2654,5 +2654,21 @@
  "2657": "Facturación:",
  "2658": "Mostrar número de mesa",
  "2659": "El invitado puede ver la mesa que tiene asignada",
- "2660": "Portugués (Brasil)"
+ "2660": "Portugués (Brasil)",
+ "2661": "El email no parece válido",
+ "2662": "Opcional: para enviarle la invitación por email.",
+ "2663": "Invitación (a quienes tienen email y todavía no la recibieron)",
+ "2664": "Recordatorio (solo a quienes no respondieron)",
+ "2665": "Agradecimiento (a quienes confirmaron)",
+ "2666": "Link del álbum de fotos (a quienes confirmaron)",
+ "2667": "Mensaje propio (opcional). Si lo dejas vacío, va el texto de siempre.",
+ "2668": "Pega los emails, separados por coma o uno por línea",
+ "2669": "{n} enviados",
+ "2670": "{n} en camino",
+ "2671": "{n} no llegaron",
+ "2672": "{n} mails en camino. Salen de a poco en los próximos minutos.",
+ "2673": "No hay a quién enviarle este mail.",
+ "2674": "Enviar por email",
+ "2675": "Cada invitado recibe su link personal. Tienen email {n} de {total} invitados (se cargan en Invitados).",
+ "2676": "Todos reciben el link de la invitación. La respuesta a cada email te llega a ti."
 }

@@ -67,6 +67,10 @@
   // README (ronda 44): las variables que se carguen a mano en el panel de Cloudflare no se borran al publicar
   "keep_vars": true,
   "vars": {
+    // README (ronda 181): mails a los invitados con Amazon SES (docs/mails-invitados.md). "1" prende «Enviar por email» y la
+    // cola de cada minuto; antes hay que aplicar la migración 0012 y cargar los secretos SES_KEY_ID y SES_SECRET.
+    "MAILS_INVITADOS": "0", "SES_REGION": "eu-west-1", "SES_FROM": "invitaciones@envios.amoinvitar.com", "SES_CONFIG": "invitados",
+
     // Mientras convivan los dos sistemas: lo que no es del sistema nuevo se manda al sitio de siempre
     "ORIGEN_ANTIGUO": "https://amoinvitar.com",
     // Etapa 2 (docs/etapa-2-web.md): la web nueva (public/sitio) se sirve siempre; en app.amoinvitar.com queda oculta
