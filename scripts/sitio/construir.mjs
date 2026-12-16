@@ -334,7 +334,7 @@ function opinionesEn(l) {
 function faq(E, P, lista) {
   P.faq = lista || C.preguntas(E);
   return `<section class="seccion alt" id="faq"><div class="caja">${titulo('Dudas', '<em>Preguntas</em> frecuentes', 'Todo lo que necesitas saber antes de empezar.')}
-<div class="faq" data-faq>${P.faq.map(([q, a], i) => `<details id="p${i + 1}"><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</div>
+<div class="faq" data-faq>${P.faq.map(([q, a, o], i) => `<details id="p${i + 1}"${o?.ue ? ' data-solo-ue' : ''}><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</div>
 <button type="button" class="btn btn-borde faq-mas" hidden>Más preguntas</button></div></section>`;
 }
 
@@ -433,6 +433,7 @@ const RE_LINK = new RegExp(`href="/(?=(?:${SLUGS_WEB.join('|')})(?:[-?#"/]|$)|#|
 const prefijar = (h) => h.replace(RE_LINK, 'href="{{R}}/');
 // FAQ de los datos estructurados con las preguntas ya traducidas (se leen de la página)
 function faqDeLaPagina(h) {
+  // README (ronda 180): las preguntas solo para la UE (data-solo-ue) no van en los datos estructurados (el Worker las quita fuera de la UE)
   const items = [...h.matchAll(/<details id="p\d+"><summary>([\s\S]*?)<\/summary><div>([\s\S]*?)<\/div><\/details>/g)];
   if (!items.length) return h;
   const txt = (x) => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
@@ -874,6 +875,8 @@ function paginaProfesionales() {
     ['¿Vencen los créditos?', '<p>Sí: a los 12 meses de la compra, si no se usaron. Con Studio o Event Studio Duo, si renuevas el pase anual antes de que venzan, los créditos que sobran se acumulan para el año siguiente.</p>'],
     // README (ronda 122): los medios de pago del país (los mismos de la nota de los paquetes, los pone sitio.js)
     ['¿Cómo pago?', '<p><span data-medios-faq>Con los medios de pago de tu país.</span> Si necesitas algo especial, escríbenos desde el formulario.</p>'],
+    // README (ronda 180): solo en las carpetas de países de la Unión Europea (el Worker la quita en las demás: componer, src/sitio/nuevo.js)
+    ['¿Los precios incluyen IVA?', '<p>No. Los precios de esta página no incluyen IVA. Si tu empresa está en España, se suma el 21 % de IVA. Si está en otro país de la Unión Europea y tiene un número de IVA intracomunitario válido (VIES), la factura va sin IVA, por inversión del sujeto pasivo; si no lo tiene, se suma el IVA de tu país.</p>', { ue: true }],
   ];
   const rubros = [['planner', 'Wedding planner / organizador de eventos'], ['fotografia', 'Fotografía o video'], ['salon', 'Salón o espacio de eventos'], ['agencia', 'Agencia'], ['otro', 'Otro']];
   const form = `<section class="seccion" id="contacto"><div class="caja contacto"><div class="rev"><span class="sobre" style="font:600 13px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--verde);display:block;margin-bottom:12px">Pedir mi cuenta</span><h2 style="font-size:clamp(28px,4vw,42px)">Cuéntanos cómo trabajas</h2><p>Las cuentas profesionales se aprueban una por una. Con estos datos revisamos tu trabajo y te respondemos por email con los pasos para activarla.</p><div class="contacto-datos"><a href="${C.WHATSAPP}" target="_blank" rel="noopener"><span class="ic">${ic('wa')}</span>WhatsApp</a><a href="mailto:${C.EMAIL}?subject=${encodeURIComponent('Profesionales · Amo Invitar!')}"><span class="ic">${ic('mail')}</span>${C.EMAIL}</a></div></div>
@@ -969,10 +972,10 @@ const LEGALES = [
 // fijos en legales/<idioma>/textos.json). Llevan el aviso de que, ante cualquier diferencia, vale la versión en español.
 const DIR_LEG = join(dirname(fileURLToPath(import.meta.url)), 'legales');
 const legalHtml = (slug, titulo, sub, cuerpo, T) => `<section class="cabecera-simple"><div class="caja"><span class="etiqueta">${T.etiqueta}</span><h1>${titulo}</h1><p class="lead">${sub}</p></div></section>
-<section class="seccion"><div class="caja"><article class="legal-txt"><p class="legal-fecha">${T.actualizado} ${slug === 'terminos-y-condiciones' ? T.fecha6 : slug === 'politica-de-privacidad' ? (T.fechaPriv || T.fecha10) : T.fecha10}</p>${T.prevalece ? `\n<p class="legal-aviso"><em>${T.prevalece}</em></p>` : ''}
+<section class="seccion"><div class="caja"><article class="legal-txt"><p class="legal-fecha">${T.actualizado} ${slug === 'terminos-y-condiciones' ? T.fecha6 : slug === 'politica-de-privacidad' ? (T.fechaPriv || T.fecha10) : slug === 'rgpd' ? (T.fechaRgpd || T.fecha10) : T.fecha10}</p>${T.prevalece ? `\n<p class="legal-aviso"><em>${T.prevalece}</em></p>` : ''}
 ${cuerpo}
 <p class="legal-otros">${T.otros} ${LEGALES.map(([s2]) => `<a href="/info/${s2}">${T.corto[s2]}</a>`).join(' · ')}</p></article></div></section>`;
-const T_ES = { etiqueta: 'Información legal', actualizado: 'Última actualización:', fecha6: '11 de noviembre de 2026', fecha10: '10 de noviembre de 2026', fechaPriv: '14 de noviembre de 2026', otros: 'Otros textos legales:',
+const T_ES = { etiqueta: 'Información legal', actualizado: 'Última actualización:', fecha6: '11 de noviembre de 2026', fecha10: '10 de noviembre de 2026', fechaPriv: '16 de diciembre de 2026', fechaRgpd: '16 de diciembre de 2026', otros: 'Otros textos legales:',
   corto: { 'aviso-legal': 'Aviso legal', 'politica-de-privacidad': 'Privacidad', 'politica-de-cookies': 'Cookies', 'terminos-y-condiciones': 'Términos', 'politica-de-devoluciones': 'Devoluciones', rgpd: 'RGPD' } };
 for (const [slug, titulo, sub] of LEGALES) {
   const cuerpo = readFileSync(join(DIR_LEG, slug + '.html'), 'utf8');

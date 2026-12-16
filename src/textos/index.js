@@ -1,4 +1,5 @@
 import { textosCorporativos, CLAVES_NUEVAS } from './corporativo.js';
+import { aPortugal } from '../lib/portugal.js';
 // ════════════════════════════════════════════════════════════════════
 // TEXTOS DE LAS INVITACIONES
 //
@@ -563,11 +564,11 @@ const PAISES = {
   ES: 'es-es',
   US: 'es', MX: 'es', CO: 'es', CL: 'es', PE: 'es', BO: 'es', EC: 'es', VE: 'es', DO: 'es', PA: 'es', CU: 'es', PR: 'es',
   GB: 'en', IE: 'en', VC: 'en', HT: 'fr', AU: 'en', NZ: 'en', CA: 'en', ZA: 'en',
-  BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt', FR: 'fr', MC: 'fr', LU: 'fr', IT: 'it', SM: 'it', AD: 'ca',
+  BR: 'pt', PT: 'pt-pt', AO: 'pt-pt', MZ: 'pt-pt', // README (ronda 180): «pt» es el de Brasil; «pt-pt», el de Portugal FR: 'fr', MC: 'fr', LU: 'fr', IT: 'it', SM: 'it', AD: 'ca',
   DE: 'de', AT: 'de', LI: 'de', NL: 'nl', SR: 'nl',
 };
 
-export const VARIANTES = ['es', 'es-ar', 'es-cr', 'es-es', 'en', ...Object.keys(OTROS)];
+export const VARIANTES = ['es', 'es-ar', 'es-cr', 'es-es', 'en', ...Object.keys(OTROS), 'pt-pt'];
 export const TIPOS = Object.keys(EVENTOS);
 
 export function varianteDePais(pais) { return PAISES[(pais || '').toUpperCase()] || 'es'; }
@@ -583,7 +584,15 @@ const STD_OTROS = {
   nl: { base: { 'std.proximamente': 'Officiële uitnodiging volgt' }, boda: { 'std.mensaje': 'We kijken ernaar uit om onze bruiloft met je te vieren.' }, 15: { 'std.mensaje': 'Ik hoop dat je erbij bent op mijn grote avond.' } },
   ca: { base: { 'std.proximamente': 'Properament, la invitació formal' }, boda: { 'std.mensaje': 'T’esperem per celebrar el nostre casament.' }, 15: { 'std.mensaje': 'Espero que m’acompanyis en la meva gran nit.' } },
 };
+// README (ronda 180): portugués de Portugal = el de Brasil con las palabras y el «tu» de Portugal (src/lib/portugal.js)
+const CACHE_PT = new Map();
+// Lo que no sale bien con las reglas: «Curtir» (votar una canción) y el ejemplo de canción (es un título)
+const PT_FIJOS = { 'canciones.meGusta': 'Gosto', 'canciones.ejemplo': 'ex.: Meu Amor — João Silva' };
 export function diccionario(tipo, variante) {
+  if (variante === 'pt-pt') {
+    if (!CACHE_PT.has(tipo)) CACHE_PT.set(tipo, Object.fromEntries(Object.entries(diccionario(tipo, 'pt')).map(([k, x]) => [k, typeof x === 'string' ? aPortugal(x) : x])));
+    return { ...CACHE_PT.get(tipo), ...PT_FIJOS };
+  }
   const ev = EVENTOS[tipo] || EVENTOS.boda;
   const v = VARIANTES.includes(variante) ? variante : 'es';
   const otro = OTROS[v];

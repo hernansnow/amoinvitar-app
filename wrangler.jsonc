@@ -39,7 +39,7 @@
     { "binding": "DB", "database_name": "amoinvitar", "database_id": "6f1d6fa9-f4c4-4243-9a6d-cf8314076ada", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "amoinvitar-media" }
+    { "binding": "MEDIA", "bucket_name": "amoinvitar-media-eu", "jurisdiction": "eu" } // README (ronda 180): fotos y archivos en la UE (antes amoinvitar-media, en Norteamérica)
     // README (ronda 30) · Etapa 2: el sitio viejo completo (con las invitaciones del sistema anterior). Crear el bucket
     // (npx wrangler r2 bucket create amoinvitar-legado), subirlo (docs/etapa-2-web.md) y descomentar:
     , { "binding": "LEGADO", "bucket_name": "amoinvitar-legado" } // README (ronda 48): copia de Hostinger subida el 12/11/2026

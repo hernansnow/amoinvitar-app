@@ -233,7 +233,7 @@ async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invi
   // Idioma adicional: lo que el cliente tradujo pisa sus textos del idioma principal
   if (v !== idiomas[0]) {
     evento = structuredClone(evento);
-    for (const [ruta, val] of Object.entries(aplanar(evento.traducciones?.[v.slice(0, 2)] || {}))) if (typeof val === 'string' && val.trim()) escribirRuta(evento, ruta, val);
+    for (const [ruta, val] of Object.entries(aplanar(evento.traducciones?.[v] || evento.traducciones?.[v.slice(0, 2)] || {}))) /* README (ronda 180): pt-pt con su clave */ if (typeof val === 'string' && val.trim()) escribirRuta(evento, ruta, val);
   }
   const propios = textosPropios(evento.textos);
   if (evento.historia?.sinTitulo) propios['historia.titulo'] = ' '; // README (ronda 92): relato sin título (en cualquier diseño base)
@@ -242,7 +242,7 @@ async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invi
   // README (ronda 141): el lugar extra solo para un grupo lo ven: el dueño, la vista previa y quien abre el link del grupo (?g=)
   const conGrupo = !demo && (verGrupo || sinSobre || prueba || (!!evento.previo?.clave && url.searchParams.get('g') === evento.previo.clave));
   const vista = armarVista({ evento, modelo, t, variante: v, rutas, demo, invitado, marca, verGrupo: conGrupo });
-  vista.idiomas = { lista: demoIdiomas ? demoIdiomas.lista : idiomas, actual: v, banderas: demoIdiomas ? demoIdiomas.banderas : Object.fromEntries(idiomas.map((x) => [x.slice(0, 2), banderaDe(x.slice(0, 2), evento)])), sinAuto: !!demoIdiomas };
+  vista.idiomas = { lista: demoIdiomas ? demoIdiomas.lista : idiomas, actual: v, banderas: demoIdiomas ? demoIdiomas.banderas : Object.fromEntries(idiomas.map((x) => [x.slice(0, 2), banderaDe(x === 'pt-pt' ? x : x.slice(0, 2), evento)])), sinAuto: !!demoIdiomas };
   vista.prueba = prueba;
   if (sinSobre) { // la vista previa del panel abre directo (sin sobre ni ventana de bienvenida)
     vista.paquete.incluye = { ...vista.paquete.incluye, sobre: false };
@@ -266,7 +266,7 @@ async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invi
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
 // README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
 // hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
-const VERSION_RENDER = '179-1';
+const VERSION_RENDER = '180-1';
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });
@@ -363,7 +363,7 @@ const BANDERAS = new Set(['ad', 'ar', 'at', 'au', 'be', 'bo', 'br', 'ca', 'ch', 
 // README (ronda 179): idiomas y banderas del selector de las demos de la web
 function idiomasDemo(v, pais) {
   const P = String(pais || '').toUpperCase(), c = v.slice(0, 2), europa = isEU(P) || EUROPA_OTROS.includes(P);
-  const l2 = c === 'en' ? (europa ? 'es-es' : 'es') : 'en', l3 = c === 'pt' ? 'fr' : 'pt';
+  const l2 = c === 'en' ? (europa ? 'es-es' : 'es') : 'en', l3 = c === 'pt' ? 'fr' : europa ? 'pt-pt' : 'pt'; // README (ronda 180): portugués de Portugal en Europa
   const propia = BANDERAS.has(P.toLowerCase()) ? P.toLowerCase() : banderaDe(c, { variante: v });
   const banderas = { en: europa ? 'gb' : 'us', es: 'es', pt: europa ? 'pt' : 'br', fr: 'fr' };
   banderas[c] = propia;
@@ -1451,7 +1451,7 @@ async function apiPanel(env, request, url, partes) {
       cambios: await pedidosCambioDe(env, ev.id), // README (ronda 162)
       volvio: { dias: admin ? 0 : ausente, contacto: !!contacto?.email }, // README (ronda 83)
       // Textos de cada idioma adicional (para traducir en el panel)
-      textosIdiomas: Object.fromEntries(idiomasDe(ev.datos).slice(1).map((l) => [l.slice(0, 2), diccionario(ev.tipo, l)])),
+      textosIdiomas: Object.fromEntries(idiomasDe(ev.datos).slice(1).map((l) => [l === 'pt-pt' ? l : l.slice(0, 2), diccionario(ev.tipo, l)])),
       // README (ronda 40): cómo se escriben las horas y fechas en el país del evento (para las tarjetas y los textos del panel)
       formato: formatoPais(paisDeZona(ev.datos.zonaHoraria), idiomasDe(ev.datos)[0]),
       // Variante del español para los textos del panel: la elegida en el selector de la web o la del país de la visita
@@ -1537,7 +1537,7 @@ async function apiPanel(env, request, url, partes) {
       if (pl.aPagar?.extras?.length) { const r = await cubrirComplementos(env, ev, pl.aPagar.extras); if (r.cubiertos.length) { ev.datos.extras = [...(ev.datos.extras || []), ...r.cubiertos]; await almacen.guardarEvento(ev); } }
     }
     return json({ ok: true, datos: limpio, faltan: faltantes(nuevo, limpio), esquema: nuevo,
-      textosIdiomas: Object.fromEntries(idiomasDe(limpio).slice(1).map((l) => [l.slice(0, 2), diccionario(ev.tipo, l)])),
+      textosIdiomas: Object.fromEntries(idiomasDe(limpio).slice(1).map((l) => [l === 'pt-pt' ? l : l.slice(0, 2), diccionario(ev.tipo, l)])),
       formato: formatoPais(paisDeZona(limpio.zonaHoraria), idiomasDe(limpio)[0]),
       plan: await tienda.estadoPlan(env, request, ev, nuevo) });
   }

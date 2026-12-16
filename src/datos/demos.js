@@ -71,7 +71,7 @@ export function eventoDemo({ tipo, variante, paquete, modelo, rutas, pais, preci
   const cfg = POR_TIPO[tipo] || POR_TIPO.boda;
   const en = EN(variante);
   // README (ronda 44): en otros idiomas (pt, fr, it, de, nl, ca) la demo usa sus nombres, roles e itinerario
-  const idi = IDIOMAS_DEMO.includes(variante) ? variante : null;
+  const idi = IDIOMAS_DEMO.includes(variante) ? variante : variante === 'pt-pt' ? 'pt' : null; // README (ronda 180): Portugal con los datos en portugués
   const P_ = (k, es) => (idi ? PERSONAS[k][idi] : es);
   const fotosDe = `${rutas.modelo}/demo/${tipo}`;
   const comun = (p) => `${rutas.comun}/${p}`;

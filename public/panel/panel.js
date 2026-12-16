@@ -4,7 +4,7 @@
 import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
 import { leerPlanilla } from './planilla.js?v=177a';
 import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
-import { montarAdmin } from './admin.js?v=179';
+import { montarAdmin } from './admin.js?v=180';
 import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
@@ -1329,7 +1329,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       if (c.distintoDe) {
         // Idiomas adicionales: sin repetir el principal
         const principal = String(leer(datos, c.distintoDe) || 'es').slice(0, 2);
-        c = { ...c, valores: c.valores.filter((o) => o.v !== principal) };
+        c = { ...c, valores: c.valores.filter((o) => o.v.slice(0, 2) !== principal) }; // README (ronda 180): ni el otro portugués
       }
       if (c.tarjetasAcceso) {
         // ¿Quién puede entrar? Cuatro tarjetas con ícono, plan y lo que vive el invitado
@@ -1523,7 +1523,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
 // Primero el selector; con un idioma elegido, "Editar textos en …" despliega sus campos
 // y "Agregar otro idioma" suma el siguiente selector (hasta 3 idiomas adicionales).
 const uiIdiomas = { abiertos: new Set(), extra: 2 };
-const idiomaElegido = (n) => { const l = leer(datos, `idiomas.l${n}`); return l && l !== String(datos.variante || 'es').slice(0, 2) ? l : null; };
+const idiomaElegido = (n) => { const l = leer(datos, `idiomas.l${n}`); return l && l.slice(0, 2) !== String(datos.variante || 'es').slice(0, 2) ? l : null; };
 const slotsVisibles = () => Math.max(2, uiIdiomas.extra, ...[2, 3, 4].filter(idiomaElegido));
 function proximoIdioma() { return Math.min(4, slotsVisibles() + 1); }
 function visibleUi(c) {

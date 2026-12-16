@@ -32,5 +32,8 @@ export async function idiomaPara(env, email, { evento = null, variante = null, r
   if (!v && evento && env?.DB) v = await getState(env, `idiomacli:${evento}`).catch(() => null);
   // README (ronda 172): España se distingue (mismos textos en español con las palabras de allá)
   const x = String(v || variante || '').toLowerCase();
-  return /^es-es/.test(x) || (!v && /^es-es/.test(String(variante || '').toLowerCase())) ? 'es-es' : lenguaMail(x);
+  if (/^es-es/.test(x) || (!v && /^es-es/.test(String(variante || '').toLowerCase()))) return 'es-es';
+  // README (ronda 180): Portugal también (portugués de Portugal: mismos textos con las palabras y el «tu» de allá)
+  if (/^pt-pt/.test(x) || (!v && /^pt-pt/.test(String(variante || '').toLowerCase()))) return 'pt-pt';
+  return lenguaMail(x);
 }

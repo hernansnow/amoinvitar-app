@@ -12,7 +12,7 @@ import { cierreCanciones, cancionesCerradas, conBuscador } from '../lib/cancione
 import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
 import { nombrePropio } from '../lib/estilo-nombres.js'; // README (ronda 177)
 
-const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
+const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', 'pt-pt': 'pt-PT', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
 // Duración típica de la fiesta para el calendario de los invitados (ya no se pide la hora de fin)
 const DURACION = { boda: 8, 15: 8, cumple: 6, bautismo: 4, comunion: 4, infantil: 4, graduacion: 8, babyshower: 4, revelacion: 4, navidad: 6 };
 
@@ -399,7 +399,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     reglas: Number(e.reglas || 0), // README (ronda 169): qué versión de las reglas usa (render.js: datos bancarios con la tarjeta nueva)
     demo,
     rutas,
-    idioma: { variante, fechas: LOCALES[variante] || 'es-ES', html: variante.slice(0, 2) },
+    idioma: { variante, fechas: LOCALES[variante] || 'es-ES', html: variante === 'pt-pt' ? 'pt-PT' : variante.slice(0, 2) }, // README (ronda 180)
     paquete: { id: e.paquete, incluye },
     modelo: { id: modelo.id, sobre: modelo.sobre, flotante: modelo.flotante }, // README (ronda 157): posición del control flotante
     // Sobre de apertura (Premium y Deluxe, se puede apagar en Portada). Apagado: la ventana de bienvenida del diseño

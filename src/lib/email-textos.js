@@ -1,3 +1,4 @@
+import { aPortugal } from './portugal.js';
 // README (ronda 118) · Textos de los mails a clientes y profesionales en los idiomas de Amo Invitar! (es, en, pt, fr, it, de, nl).
 // {x} se reemplaza por los datos (ya escapados o en negrita desde src/lib/email.js). El español es impersonal: vale para todas
 // sus variantes (neutro, rioplatense, España). Los mails internos (avisos al equipo) siguen en español.
@@ -262,4 +263,8 @@ const aEspana = (x) => (typeof x === 'string' ? PALABRAS_ES.reduce((t, [r, n]) =
   : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, aEspana(v)])) : x);
 TEXTOS_MAIL['es-es'] = aEspana(TEXTOS_MAIL.es);
 FIJOS_MAIL['es-es'] = aEspana(FIJOS_MAIL.es);
+// README (ronda 180) · Clientes de Portugal: el portugués de los mails con las palabras y el «tu» de allá
+const aPt = (x) => (typeof x === 'string' ? aPortugal(x) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, aPt(v)])) : x);
+TEXTOS_MAIL['pt-pt'] = aPt(TEXTOS_MAIL.pt);
+FIJOS_MAIL['pt-pt'] = aPt(FIJOS_MAIL.pt);
 

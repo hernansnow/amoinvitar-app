@@ -97,7 +97,7 @@ export const LANG = Object.fromEntries(CLAVES.map((c) => [c, c === 'es' ? 'es' :
 // og:locale (es_ES, en_GB…)
 export const ogLocale = (lang) => (lang === 'es' ? 'es_LA' : lang.replace('-', '_'));
 // Idioma de las invitaciones (src/textos) para el panel y las demos de quien navega en otro idioma
-export const IDIOMA_INVITACION = { en: 'en', 'en-gb': 'en', 'pt-br': 'pt', 'pt-pt': 'pt', fr: 'fr', it: 'it', de: 'de', nl: 'nl' };
+export const IDIOMA_INVITACION = { en: 'en', 'en-gb': 'en', 'pt-br': 'pt', 'pt-pt': 'pt-pt', /* README (ronda 180) */ fr: 'fr', it: 'it', de: 'de', nl: 'nl' };
 // ¿En este país se dice «bautizo»? (en Argentina, Uruguay, Paraguay y Bolivia, «bautismo»; en lo neutro también)
 const BAUTISMO = new Set(['AR', 'UY', 'PY', 'BO']);
 export const diceBautizo = (pais) => { const s = sedeDePais(pais); return !!s && s.clave.startsWith('es') && !BAUTISMO.has(String(pais).toUpperCase()); };

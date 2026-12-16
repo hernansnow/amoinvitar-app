@@ -1,3 +1,4 @@
+import { isEU } from '../lib/fx.js';
 // README (ronda 30/31/42) · Etapa 2: la web nueva.
 // Cada página se ve en la raíz (versión neutra: /bodas) y en la carpeta de cada país (/es/bodas, /ar/bodas, /us/en/bodas…),
 // como en el sitio viejo. Los países, su idioma, su moneda y sus ciudades están en src/sitio/variantes.js.
@@ -134,7 +135,9 @@ function componer(html, sede, pagina, { legal = false, monedaRaiz = '' } = {}) {
     .replace('{{BANDERA}}', sede.pais ? sede.pais.toLowerCase() : 'globo')
     .replace('{{MONEDA}}', sede.moneda)
     .replace('<p class="pie-zona">{{ZONA}}</p>', pieZona ? `<p class="pie-zona">${esc(pieZona)}</p>` : '')
-    .replace('data-raiz="{{R}}/"', `data-raiz="${sede.carpeta}/"`);
+    .replace('data-raiz="{{R}}/"', `data-raiz="${sede.carpeta}/"`)
+    // README (ronda 180): preguntas solo para países de la Unión Europea (p. ej. el IVA en /profesionales)
+    .replace(/<details id="p\d+" data-solo-ue>[\s\S]*?<\/details>/g, (m) => (isEU(String(sede.pais || '').toUpperCase()) ? m.replace(' data-solo-ue', '') : ''));
 }
 
 // La carpeta que prefiere esta persona: la que eligió en el selector (cookie ai_elegida) o la del país de su IP. null: sin preferencia

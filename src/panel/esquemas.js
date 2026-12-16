@@ -28,7 +28,8 @@ const PLURAL = new Set(['boda']);
 
 // Idiomas de la invitación. El español tiene variantes (tú, vos, vosotros)
 export const IDIOMAS_BASE = [
-  { v: 'es', etiqueta: 'Español' }, { v: 'en', etiqueta: 'Inglés' }, { v: 'pt', etiqueta: 'Portugués' }, { v: 'fr', etiqueta: 'Francés' },
+  { v: 'es', etiqueta: 'Español' }, { v: 'en', etiqueta: 'Inglés' }, { v: 'pt-pt', etiqueta: 'Portugués' }, { v: 'pt', etiqueta: 'Portugués (Brasil)' }, // README (ronda 180): Portugal y Brasil por separado
+  { v: 'fr', etiqueta: 'Francés' },
   { v: 'it', etiqueta: 'Italiano' }, { v: 'ca', etiqueta: 'Catalán' }, { v: 'de', etiqueta: 'Alemán' }, { v: 'nl', etiqueta: 'Neerlandés' },
 ];
 export const VARIANTES_ES = [
@@ -42,7 +43,7 @@ const PAIS = { ar: 'Argentina', es: 'España', mx: 'México', co: 'Colombia', cl
   ch: 'Suiza', it: 'Italia', de: 'Alemania', at: 'Austria', nl: 'Países Bajos', 'es-ct': 'Cataluña', ad: 'Andorra' };
 const PAISES_IDIOMA = {
   es: ['es', 'ar', 'mx', 'co', 'cl', 'uy', 'py', 'pe', 've', 'ec', 'bo', 'cr', 'ni', 'gt', 'hn', 'sv', 'pa', 'do', 'cu', 'pr', 'us'],
-  en: ['gb', 'us', 'ca', 'au', 'ie', 'nz'], pt: ['br', 'pt'], fr: ['fr', 'be', 'ch', 'ca'], it: ['it', 'ch'], ca: ['es-ct', 'ad'], de: ['de', 'at', 'ch'], nl: ['nl', 'be'],
+  en: ['gb', 'us', 'ca', 'au', 'ie', 'nz'], pt: ['br'], 'pt-pt': ['pt'], fr: ['fr', 'be', 'ch', 'ca'], it: ['it', 'ch'], ca: ['es-ct', 'ad'], de: ['de', 'at', 'ch'], nl: ['nl', 'be'],
 };
 export const BANDERAS = Object.fromEntries(Object.entries(PAISES_IDIOMA).map(([l, ps]) => [l, ps.map((v) => ({ v, etiqueta: PAIS[v] }))]));
 // Bandera por defecto: la del país de la variante o del evento
@@ -700,7 +701,7 @@ export const DISENOS_GRACIAS = [
 // ── Complemento: idiomas adicionales, con todos los textos para personalizar en cada uno ──
 const NOMBRE_IDIOMA = Object.fromEntries(IDIOMAS_BASE.map((x) => [x.v, x.etiqueta]));
 function pasoIdiomaAdicional(base, datos) {
-  const principal = String(datos.variante || 'es').slice(0, 2);
+  const principal = String(datos.variante || 'es') === 'pt-pt' ? 'pt-pt' : String(datos.variante || 'es').slice(0, 2); // README (ronda 180)
   // Los textos que el cliente puede personalizar en el idioma principal, para cada idioma elegido
   const traducibles = base.filter((p) => !p.complemento).flatMap((p) => p.campos
     .filter((c) => ['texto', 'area'].includes(c.tipo) && (c.base || c.titulo || c.traducible) && !c.id.startsWith('nombres.'))
@@ -713,7 +714,7 @@ function pasoIdiomaAdicional(base, datos) {
       { id: 'nota.idiomas', tipo: 'nota', estilo: 'ayuda', texto: 'Cada idioma adicional: {precio:idioma}. Cada invitado ve la invitación en su idioma y puede cambiarlo desde el botón flotante. Los textos se traducen solos y se pueden ajustar. El precio es por cada idioma adicional que se agregue.' },
       ...[2, 3, 4].flatMap((n) => {
         const l = datos.idiomas?.[`l${n}`];
-        const ok = l && l !== principal;
+        const ok = l && l.slice(0, 2) !== principal.slice(0, 2);
         return [
           ...(n > 2 ? [{ id: `separador.idioma.${n}`, tipo: 'nota', estilo: 'linea', uiIdioma: n }] : []),
           { id: `idiomas.l${n}`, tipo: 'opciones', etiqueta: n === 2 ? 'Idioma adicional' : `Idioma adicional ${n - 1}`, valores: IDIOMAS_BASE, rearmar: true, distintoDe: 'variante', uiIdioma: n, quitable: n > 2 },

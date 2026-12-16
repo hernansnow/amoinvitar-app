@@ -1,3 +1,4 @@
+import { aPortugal } from '../lib/portugal.js';
 // README (ronda 44) · Textos fijos que algunos modelos traen escritos en español dentro del HTML (cuenta regresiva, «Redes
 // oficiales de la fiesta», «¡Gracias por acompañarme!», Travel…). En las invitaciones y demos en otro idioma se cambian por
 // su traducción (solo si el texto es exactamente ese: lo que escribe el cliente no se toca).
@@ -118,7 +119,8 @@ export const traducePrefijo = (pre, variante) => { const i = L.indexOf(String(va
 export function traducirFijo(texto, variante) {
   const m = MAPA[String(variante || '').slice(0, 2)];
   if (!m || String(variante).startsWith('es')) return texto;
-  return m.get(String(texto || '').replace(/\s+/g, ' ').trim()) || texto;
+  const tr = m.get(String(texto || '').replace(/\s+/g, ' ').trim());
+  return tr ? (variante === 'pt-pt' ? aPortugal(tr) : tr) : texto; // README (ronda 180)
 }
 
 // En el HTML ya armado: cada texto suelto que sea exactamente uno de la tabla, en el idioma de la invitación
@@ -132,6 +134,6 @@ export function traducirEstaticos(html, variante) {
     const [, ini, medio, fin] = /^((?:\s|&#160;|&nbsp;)*)([\s\S]*?)((?:\s|&#160;|&nbsp;)*)$/.exec(t);
     const k = medio.replace(/&#160;|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     const tr = k && m.get(k);
-    return tr ? sigue(`>${ini}${tr}${fin}`) : todo;
+    return tr ? sigue(`>${ini}${variante === 'pt-pt' ? aPortugal(tr) : tr}${fin}`) : todo;
   });
 }

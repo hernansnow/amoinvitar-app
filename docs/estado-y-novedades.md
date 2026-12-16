@@ -456,6 +456,30 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 180 · Datos en la UE, textos legales, portugués de Portugal e IVA para profesionales
+- **Fotos y archivos en la UE**: el bucket `amoinvitar-media` estaba en Norteamérica (ENAM). Se creó `amoinvitar-media-eu`
+  con **jurisdicción UE** (`wrangler r2 bucket create … --jurisdiction eu`), se copiaron los 2.021 archivos con su tipo y
+  caché (por la API de Cloudflare, `copiar.mjs` en el scratchpad de la sesión) y el binding `MEDIA` apunta al nuevo
+  (`"jurisdiction": "eu"` en `wrangler.jsonc`). El bucket viejo queda como respaldo hasta confirmar que no falta nada.
+  D1 (`amoinvitar` y `albunear`) corre en WEUR; `albunear-media` está en WEUR (sin jurisdicción); `amoinvitar-legado`
+  (sitio viejo) sigue en ENAM.
+- **Textos legales** (`scripts/sitio/legales/`, 7 idiomas): privacidad con proveedores por categoría (subencargados),
+  dónde se guardan los datos, sección «Inteligencia artificial» (no se entrena IA con contenidos de clientes ni invitados)
+  y «Eventos con menores» (el organizador es responsable, consentimiento de padres o tutores, borrado a pedido en un mes);
+  cifrado en la sección de seguridad. RGPD: pedido de borrado de padres o tutores. Fechas `fechaPriv`/`fechaRgpd`.
+- **Portugués de Portugal** (`pt-pt`) separado del de Brasil (`pt`): `src/lib/portugal.js` (`aPortugal`, la misma de la
+  web, ahora compartida) arma los textos de las invitaciones (`diccionario('…','pt-pt')`, con `PT_FIJOS`), los textos fijos
+  de los modelos y los mails a clientes de Portugal (`TEXTOS_MAIL['pt-pt']`). El panel ofrece «Portugués» (Portugal) y
+  «Portugués (Brasil)», también como idioma adicional (bandera de Portugal o de Brasil). Una invitación nueva desde la web
+  de Portugal nace en `pt-pt`; las demos de Europa usan `pt-pt`. `migrations/0012_portugues_portugal.sql` pasa a `pt-pt`
+  las invitaciones de Portugal (por zona horaria, bandera elegida o país de alta) y los idiomas adicionales en portugués con
+  bandera de Portugal o de eventos en Europa (con sus traducciones y su bandera).
+- **/profesionales**: «¿Los precios incluyen IVA?» solo en las carpetas de países de la UE (`data-solo-ue`, lo quita
+  `componer` en `src/sitio/nuevo.js`): sin IVA; España +21 %; otro país de la UE con IVA intracomunitario válido, sin IVA
+  (inversión del sujeto pasivo); sin número, el IVA de su país.
+- Panel: el ejemplo de lugar «Estancia La Soñada» con nombre propio en cada idioma; web: nombres de los ejemplos a medida
+  con «&» y «60 años en la cancha» traducido.
+
 ### Ronda 179 · Ticket prolijo, «Mostrar número de mesa» e idiomas en las demos
 - **Ticket del invitado**: la forma es un SVG dibujado con la medida real (`aiTicket` en
   `lista-de-invitados-universal_v2.0.js`, se redibuja con `ResizeObserver`): trazo limpio, sin las uniones de las máscaras.

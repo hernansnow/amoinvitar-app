@@ -849,7 +849,7 @@
  "860": "Cada conta é revisada manualmente. Preencha o formulário desta página com o link do seu site ou rede social, a sua área e uma descrição do seu trabalho, e a equipe responde por e-mail. Faz parte do cuidado com os preços de atacado.",
  "861": "Os créditos vencem?",
  "862": "Sim: 12 meses após a compra, se não forem usados. Com o Studio, se você renovar o passe anual antes de vencerem, os créditos que sobram se acumulam para o ano seguinte.",
- "863": "Os preços incluem impostos?",
+ "863": "Os preços incluem IVA?",
  "864": "Não. Os preços são sem impostos: na Espanha e na União Europeia soma-se o IVA correspondente (€25 + IVA, por exemplo).",
  "865": "Como pago?",
  "866": "Com os meios de pagamento do seu país, como no resto do site. Se precisar de algo especial, escreva para nós pelo formulário.",
@@ -1509,5 +1509,17 @@
  "1900": "Lista de presentes simbólica e de loja",
  "1901": "Organizem as mesas no painel e cada convidado encontra a sua no convite.",
  "1902": "Compartilhem seus dados bancários ou carteiras digitais e, no Deluxe, uma lista de presentes simbólica ou de uma loja.",
- "1903": "A música da festa no convite de vocês: os convidados ouvem e salvam com um toque."
+ "1903": "A música da festa no convite de vocês: os convidados ouvem e salvam com um toque.",
+ "1875": "Dana & Euge",
+ "1878": "Agus & Juli",
+ "1880": "Flor & Maxi",
+ "1883": "Mari & Ariel",
+ "1886": "Andrea & Juan",
+ "1881": "60 anos em campo",
+ "1904": "Convite sob medida, exemplo 12",
+ "1905": "Convite sob medida, exemplo 13",
+ "1906": "Convite sob medida, exemplo 14",
+ "1907": "Convite sob medida, exemplo 15",
+ "1908": "Convite sob medida, exemplo 16",
+ "1909": "Não. Os preços desta página não incluem IVA. Se a sua empresa está na Espanha, soma-se 21 % de IVA. Se está em outro país da União Europeia e tem um número de IVA intracomunitário válido (VIES), a fatura sai sem IVA, por autoliquidação; se não tiver, soma-se o IVA do seu país."
 }
