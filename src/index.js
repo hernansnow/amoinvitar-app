@@ -38,7 +38,7 @@ import { estiloNombres, esMedida, conCorazon, nombrePropio } from './lib/estilo-
 import { mesaHTML, paseHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
-import { purgarVencidas } from './purga.js'; // README (ronda 181)
+import { avisarYBorrar } from './purga.js'; // README (ronda 181/182)
 import { rutasMesas } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
@@ -2276,8 +2276,8 @@ export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(admin.tareas(controller, env).catch((e) => console.error('[tareas]', e)));
     // README (ronda 181): las invitaciones vencidas se borran enteras un día después de vencer (tarea diaria de las 4)
-    // README (ronda 182): pausado hasta tener los avisos por email antes del borrado
-    if (controller.cron === '0 4 * * *' && env.PURGA_VENCIDAS === '1') ctx.waitUntil(purgarVencidas(env).then((r) => r.borradas && console.log('[purga]', JSON.stringify(r))).catch((e) => console.error('[purga]', e)));
+    // README (ronda 182): con avisos por email 30, 15, 7 y 1 día antes (src/purga.js); nada se borra sin 30 días de aviso
+    if (controller.cron === '0 4 * * *') ctx.waitUntil(avisarYBorrar(env).then((r) => console.log('[purga]', JSON.stringify(r))).catch((e) => console.error('[purga]', e)));
   },
 
   async fetch(request, env, ctx) {

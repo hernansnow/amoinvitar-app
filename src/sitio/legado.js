@@ -142,7 +142,7 @@ async function contacto(env, request) {
 // README (ronda 172): invitaciones viejas que se mudaron al sistema nuevo. La página (y el panel viejo del cliente) llevan al
 // nuevo; los archivos quedan en el bucket sin tocar y se siguen viendo como respaldo en «<ruta>-respaldo» (para reponerla,
 // borrar la línea). sitio: amoinvitar.com (con ?inv=… y el resto de la dirección); panel: panel.amoinvitar.com.
-const MUDADAS = [
+export const MUDADAS = [
   { prefijo: '', viejo: '/boda/edgar-y-azahara', nuevo: '/azahara-y-edgar', conQuery: true },
   { prefijo: 'panel', viejo: '/es/boda/romantic/edgar-y-azahara', nuevo: 'https://amoinvitar.com/mi-cuenta' },
 ];

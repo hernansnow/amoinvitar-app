@@ -264,6 +264,22 @@ export const mailRecuerdoVence = (env, { nombres, dias, fecha, url, compradas = 
   };
 };
 
+// README (ronda 182): aviso de borrado automático (30, 15, 7 y 1 día antes), con las 3 formas de conservarla
+export const mailBorradoAviso = (env, { nombres, vence, borra, dias, ahora = Date.now(), url, compradas = [], idioma }) => {
+  const L = T(idioma).borradoAviso, R = T(idioma).recuerdoVence;
+  const op = (k) => poner(escapeHtml(R[k]), { t: b(R['t' + k]) }) + (compradas.includes(k) ? escapeHtml(R.ya) : '');
+  const vencida = Date.parse(vence) < ahora;
+  return {
+    subject: poner(dias <= 1 ? L.asunto1 : L.asunto, { x: nombres, d: dias }),
+    ...plantilla(env, {
+      titulo: poner(dias <= 1 ? L.titulo1 : L.titulo, { d: dias }),
+      lineas: [poner(escapeHtml(vencida ? L.vencida : L.online), { x: b(nombres), f: b(fechaDMY(vence)) }), poner(escapeHtml(L.borra), { g: b(fechaDMY(borra)) }),
+        escapeHtml(R.linea2), op('pdf'), op('web'), poner(escapeHtml(R.online), { t: b(R.tonline) }), escapeHtml(L.respuestas), escapeHtml(R.precios)],
+      boton: R.boton, url, pie: escapeHtml(R.pie), fijos: fijosDe(idioma),
+    }),
+  };
+};
+
 export const mailRecuerdoListo = (env, { url, producto, numero, idioma }) => {
   producto = productoEn(producto, lenguaMail(idioma)); // README (ronda 118)
   const L = T(idioma).recuerdoListo;

@@ -8,7 +8,6 @@ import { tareasDemo } from '../pro/demo.js'; // README (ronda 128)
 import { recordatoriosAutomaticos, limpiarCuponesSistema } from '../recordatorios.js';
 import { json, HttpError, escapeHtml, now } from '../lib/util.js';
 import { avisosCierre, resumenRespuestas } from '../avisos.js';
-import { avisosVencimiento } from '../recuerdo.js';
 import { avisosCreditos, avisosPase } from '../pro/avisos.js';
 import { usuarioActual } from '../lib/auth.js';
 import { sendEmail } from '../lib/email.js';
@@ -103,7 +102,7 @@ export async function tareas(controller, env) {
   await alertasOss(env);
   await borrarBorradoresViejos(env);
   await avisosCierre(env).catch((e) => console.error('[avisos]', e));
-  await avisosVencimiento(env).catch((e) => console.error('[recuerdo]', e));
+  // README (ronda 182): el aviso de vencimiento pasó a src/purga.js (avisa el borrado, también a los profesionales)
   await avisosCreditos(env).catch((e) => console.error('[creditos]', e));
   await avisosPase(env).catch((e) => console.error('[pase]', e)); // README (ronda 129)
   await resumenRespuestas(env).catch((e) => console.error('[resumen rsvp]', e));

@@ -456,6 +456,21 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 182 · Avisos antes del borrado automático
+- `src/purga.js` (`avisarYBorrar`, cron `0 4 * * *`): cada invitación publicada tiene su fecha de borrado en
+  `datos.recuerdo.borrado = { fecha, avisos }`: el día siguiente al vencimiento, pero **nunca antes de 30 días desde el
+  primer aviso** (las ya vencidas o que vencen pronto sin aviso se postergan). Mails 30, 15, 7 y 1 día antes
+  (`mailBorradoAviso`, textos `borradoAviso` en `email-textos.js`, 7 idiomas) con las 3 formas de conservarla (PDF,
+  página para descargar, permanencia ilimitada) y la recomendación de descargar las respuestas. Clientes: accesos y
+  pedidos del evento; profesionales: los dueños de la cuenta (nunca el cliente final). Si cambia la fecha o el plan y el
+  vencimiento se corre, vuelve a empezar. Reemplaza al aviso viejo «sale de línea» (`avisosVencimiento`, 30/7/1, solo
+  clientes), que ya no se llama.
+- No se tocan: permanencia ilimitada, borradores e invitaciones del sistema anterior mudadas (`MUDADAS` de
+  `src/sitio/legado.js`, `datos.sistemaAnterior` o `datos.albumPropioCliente`). Las del sitio viejo (bucket LEGADO)
+  no están en la base: el borrado no las ve.
+- Probar en la compu: `/__purga?dias=N` (adelanta el reloj N días) y `/__sql` (POST con SQL) en `servidor-local.mjs`.
+- El anexo de encargo de tratamiento y Términos §9 aplican a todas las cuentas profesionales (Pro, Studio y Event Studio Duo).
+
 ### Ronda 181 · Borrado automático al vencer, marca blanca hasta el vencimiento y anexo de encargo de tratamiento
 - **Borrado automático** (`src/purga.js`, cron diario `0 4 * * *`): las invitaciones publicadas cuyo vencimiento
   (`venceEvento`, según el plan) pasó hace más de un día se borran del todo con `almacen.eliminarEvento` (respuestas,
