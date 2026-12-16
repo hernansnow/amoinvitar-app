@@ -43,6 +43,53 @@
     tic(); setInterval(tic, 1000);
   }
 
+  // README (ronda 178): al terminar la cuenta regresiva (o si ya pasó al abrir la invitación), en todos los diseños se
+  // esconde el contador y su título («Faltan», «Despegamos en»…) y va un mensaje en su lugar, con la letra y el color
+  // del diseño, achicado hasta que entra en el lugar del contador
+  if (INV.cuenta && INV.textos && INV.textos.final) {
+    var finCuenta = new Date(INV.cuenta.replace(/\//g, '-').replace(' ', 'T')).getTime();
+    var ajustarFin = function () {
+      var m = document.querySelector('.ai-cuenta-fin');
+      if (!m || !m.offsetWidth) return;
+      var maxH = Math.max(+m.getAttribute('data-alto') || 0, 46), fs = Math.min(34, Math.max(22, maxH * 0.5));
+      m.style.fontSize = fs + 'px';
+      while ((m.scrollWidth > m.clientWidth + 1 || m.offsetHeight > maxH) && fs > 13) { fs *= 0.93; m.style.fontSize = fs + 'px'; }
+    };
+    var terminarCuenta = function () {
+      if (document.querySelector('.ai-cuenta-fin')) return;
+      var c = document.getElementById('clock-b') || document.querySelector('.flip-countdown');
+      var d = document.getElementById('days'), s = document.getElementById('seconds') || document.getElementById('minutes');
+      if (!c && d) { c = d; while (c.parentElement && s && !c.contains(s)) c = c.parentElement; }
+      if (!c || !c.parentNode) return;
+      var m = document.createElement('p');
+      m.className = 'ai-cuenta-fin';
+      m.textContent = INV.textos.final;
+      m.setAttribute('data-alto', c.offsetHeight || 0);
+      var marcados = [].slice.call(document.querySelectorAll('[data-ai-cuenta]'));
+      var titulos = marcados.filter(function (x) { return !x.contains(c) && !c.contains(x) && x.textContent.trim().length <= 40; });
+      // el color y la letra: los del título de la cuenta («Faltan»), que está sobre el mismo fondo; si no hay, los del contador
+      var muestra = titulos.filter(function (x) { return x.offsetWidth && x.textContent.trim(); })[0] || c;
+      var tw = document.createTreeWalker(muestra, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeValue.trim() ? 1 : 3; } }), tn = tw.nextNode();
+      var cs = getComputedStyle(tn && tn.parentElement ? tn.parentElement : muestra); // el del texto mismo (Travel: el título oscuro dentro de una caja blanca)
+      if (c.offsetWidth >= 300) m.style.padding = '0 7%'; // a lo ancho de la pantalla (Rockabilly: la cinta es más angosta)
+      m.style.color = cs.color; m.style.fontFamily = cs.fontFamily; m.style.textShadow = cs.textShadow;
+      c.parentNode.insertBefore(m, c);
+      c.style.display = 'none';
+      titulos.forEach(function (x) { x.style.display = 'none'; });
+      // el título suelto dentro de la caja de la cuenta (Minimal: «falta»)
+      marcados.forEach(function (x) { if (x.contains(c)) [].forEach.call(x.childNodes, function (n) { if (n.nodeType === 3 && n.nodeValue.trim().length <= 40) n.nodeValue = ''; }); });
+      if (!document.getElementById('ai-cuenta-fin-css')) document.head.insertAdjacentHTML('beforeend', '<style id="ai-cuenta-fin-css">.ai-cuenta-fin{display:block;width:100%;max-width:100%;margin:.35em auto;padding:0 .3em;box-sizing:border-box;color:inherit;font-weight:inherit;line-height:1.15;text-align:center;text-wrap:balance;overflow-wrap:normal;word-break:normal;hyphens:none}</style>');
+      ajustarFin();
+    };
+    var faltaFin = finCuenta - Date.now();
+    if (!(faltaFin > 0)) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', terminarCuenta); else terminarCuenta();
+    } else if (faltaFin < 2147483000) setTimeout(terminarCuenta, faltaFin + 1200);
+    addEventListener('load', ajustarFin);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarFin);
+    addEventListener('resize', function () { clearTimeout(ajustarFin.t); ajustarFin.t = setTimeout(ajustarFin, 200); });
+  }
+
   // Botones "Agendar": menú propio (Google, Apple, Outlook, .ics), sin librerías externas
   var tx2 = INV.textos || {};
   function isoGuiones(x) { return x.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'); }

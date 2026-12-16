@@ -242,6 +242,10 @@ function condiciones(doc, v) {
     if (!el.isConnected) continue;
     const si = el.getAttribute('data-si'), no = el.getAttribute('data-no');
     const ok = (si == null || lleno(valor(v, si))) && (no == null || !lleno(valor(v, no)));
+    // README (ronda 178): lo que es solo de la cuenta (su título, el contador) se esconde al terminar; no las frases del
+    // diseño (Disco: el subtítulo) ni flechas, links o fotos
+    if (ok && si === 'cuenta.activa' && !['data-t', 'data-campo', 'data-campo-html'].some((a) => (el.getAttribute(a) || 'cuenta.').indexOf('cuenta.') !== 0)
+      && !el.querySelector('a,img,svg,iframe,video,[data-t]:not([data-t^="cuenta."]),[data-campo],[data-campo-html]')) el.setAttribute('data-ai-cuenta', '');
     if (!ok) el.remove();
     else { el.removeAttribute('data-si'); el.removeAttribute('data-no'); }
   }
@@ -264,6 +268,7 @@ function textos(doc, v, t) {
     // (Compromiso tiene los nombres con data-campo de título: si alguna ruta es de nombres o portada, no es un título)
     if (rutas.some((r) => /\.titulo$/.test(r)) && !rutas.some((r) => /^(portada|nombres)\./.test(r))) el.setAttribute('data-ai-tit', '');
     else if (rutas.some((r) => /^nombres\./.test(r))) el.setAttribute('data-ai-nom', ''); // los nombres: la regla de Cinzel no los toca
+    if (rutas.some((r) => /^cuenta\./.test(r))) el.setAttribute('data-ai-cuenta', ''); // README (ronda 178): «Faltan», «Comienza en»
   }
   for (const el of todos(doc, '[data-campo]')) {
     const ruta = el.getAttribute('data-campo');
@@ -362,6 +367,7 @@ function cabecera(doc, v, origen) {
     cuenta: v.cuenta.activa ? v.cuenta.fecha : '',
     calendarios: v.calendarios,
     textos: {
+      final: v.cuenta.final || '', // README (ronda 178)
       dia: v.t('cuenta.dia'), dias: v.t('cuenta.dias'), horas: v.t('cuenta.horas'), min: v.t('cuenta.min'), seg: v.t('cuenta.seg'),
       google: v.t('agendar.google'), apple: v.t('agendar.apple'), outlook: v.t('agendar.outlook'), otro: v.t('agendar.otro'), cerrar: v.t('boton.cerrar'),
     },

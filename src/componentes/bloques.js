@@ -72,10 +72,10 @@ export function acceso({ t, v }) {
   };
   return `
 <script>window.INVITACION_CONFIG = ${json(cfg)};</script>
-<script src="${raiz}/js/lista-de-invitados-universal_v2.0.js"></script>
-<link rel="stylesheet" href="${raiz}/css/modal.css?v=173">
+<script src="${raiz}/js/lista-de-invitados-universal_v2.0.js?v=178"></script>
+<link rel="stylesheet" href="${raiz}/css/modal.css?v=178">
 <script src="${raiz}/js/modal.js"></script>
-<script src="${raiz}/js/rsvp-pasos.js?v=173"></script>${flotante(v, t)}`;
+<script src="${raiz}/js/rsvp-pasos.js?v=178"></script>${flotante(v, t)}`;
 }
 
 // ── Control flotante: música (play/pausa) e idioma con bandera ─────────
@@ -177,6 +177,7 @@ export function rsvpForm({ t, v, el }) {
     'data-text-personas': t('rsvp.form.personas'),
     'data-text-pase': t('rsvp.form.pase'),
     'data-text-pase-ayuda': t('rsvp.form.paseAyuda'),
+    'data-text-abrir-qr': t('rsvp.form.abrirQR'), // README (ronda 178): botón del pase en forma de ticket
     'data-text-volver': t('rsvp.form.volver'),
     'data-msg-respuesta-invalida': t('rsvp.form.msgInvalida'),
     'data-msg-campos-vacios': t('rsvp.form.msgVacios'),

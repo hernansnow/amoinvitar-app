@@ -1,6 +1,45 @@
-﻿console.log("Script universal cargado");
+console.log("Script universal cargado");
 const params = new URLSearchParams(window.location.search);
 const rawId  = (params.get("inv") || params.get("id") || "").trim();
+
+
+// README (ronda 178): el bloque del invitado (nombre, pases, mesa) y su pase se ven como un ticket, igual en todos los modelos
+// (fondo blanco y texto negro, para no depender de los colores de cada diseño). Se achica si solo va el nombre.
+window.aiTicket = function (o) {
+  var el = function (tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  var ICONOS = {
+    pases: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-40 12 12)"><path fill="currentColor" d="M1.5 7.5h21v3a1.6 1.6 0 0 0 0 3v3h-21v-3a1.6 1.6 0 0 0 0-3z"/><rect x="6.5" y="9.6" width="11" height="4.8" rx=".8" fill="none" stroke="#fff" stroke-width="1.4"/></g></svg>',
+    mesa: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="5.2"/><rect x="9.5" y="2" width="5" height="2.4" rx=".6"/><rect x="9.5" y="19.6" width="5" height="2.4" rx=".6"/><rect x="2" y="9.5" width="2.4" height="5" rx=".6"/><rect x="19.6" y="9.5" width="2.4" height="5" rx=".6"/></svg>',
+    qr: '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M3 13V3h10M35 3h10v10M45 35v10H35M13 45H3V35"/><rect x="11" y="11" width="10" height="10"/><rect x="27" y="11" width="10" height="10"/><rect x="11" y="27" width="10" height="10"/><path d="M27 28h4v4M35 27v4M27 37h4M35 33v4h2" /></svg>'
+  };
+  var capa = function (cls) { var c = el("div", "ai-tk-capa" + (cls ? " " + cls : "")); var f = el("div", "ai-tk-in"); c.appendChild(f); return [c, f]; };
+  var raiz = el("div", "ai-tk");
+  var atras = capa("ai-tk-atras");
+  raiz.appendChild(atras[0]);
+  var frente = capa("ai-tk-frente"), cont = frente[1];
+  raiz.appendChild(frente[0]);
+  if (o.pase) {
+    raiz.classList.add("ai-tk-pase");
+    var q = el("span", "ai-tk-qr"); q.innerHTML = ICONOS.qr;
+    var txt = el("span", "ai-tk-pase-txt");
+    txt.appendChild(el("strong", "", o.titulo));
+    txt.appendChild(el("span", "ai-tk-pase-nom", o.nombre));
+    txt.appendChild(el("span", "ai-tk-boton", o.boton));
+    cont.appendChild(q); cont.appendChild(txt);
+    return raiz;
+  }
+  var filas = (o.filas || []).filter(function (f) { return f && f.texto; });
+  raiz.classList.add(filas.length ? "ai-tk-datos" : "ai-tk-solo");
+  var nom = el("p", "ai-tk-nombre", o.nombre); nom.id = "nombre";
+  cont.appendChild(nom);
+  filas.forEach(function (f) {
+    var p = el("p", "ai-tk-fila"); if (f.id) p.id = f.id;
+    var i = el("span", "ai-tk-ico"); i.innerHTML = ICONOS[f.icono] || "";
+    p.appendChild(i); p.appendChild(el("span", "", f.texto));
+    cont.appendChild(p);
+  });
+  return raiz;
+};
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -14,6 +53,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const txtPasesExtras = config.txtPasesExtras || "pases extras reservados";
   const txtMesaPrefix  = config.txtMesaPrefix  || "Mesa asignada: N\u00b0";
   const txtPinError    = config.txtPinError    || "PIN incorrecto. Intent\u00e1 nuevamente.";
+
+  // README (ronda 178): arma el ticket del invitado dentro de #bloque-invitado
+  const mayus = (x) => String(x || "").charAt(0).toLocaleUpperCase() + String(x || "").slice(1);
+  function pintarTicket(bi, nombre, cantidad, mesa) {
+    if (!bi) return;
+    if (bi.querySelector(".rp-pase-tarjeta")) { bi.style.display = "block"; return; } // ya confirmó: su pase va en lugar del ticket
+    const filas = [];
+    if (cantidad > 0) filas.push({ id: "pases", icono: "pases", texto: mayus(cantidad === 1 ? txtPaseExtra : txtPasesExtras) + ": " + cantidad });
+    if (mesa) filas.push({ id: "mesa", icono: "mesa", texto: txtMesaPrefix + " " + mesa });
+    bi.replaceChildren(window.aiTicket({ nombre, filas }));
+    bi.style.display = "block";
+  }
 
   function esperarBloques(callback) {
     const bi = document.getElementById("bloque-invitado");
@@ -149,31 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const iv = config.invitado;
     const cantidad = parseInt(iv.pases, 10) || 0;
     const mesa = String(iv.mesa == null ? "" : iv.mesa).trim();
-    esperarBloques((bi) => {
-      const nombreEl = document.getElementById("nombre");
-      const pasesEl  = document.getElementById("pases");
-      const mesaEl   = document.getElementById("mesa");
-      if (nombreEl) nombreEl.innerText = iv.nombre;
-      if (pasesEl) {
-        if (cantidad > 0) {
-          pasesEl.innerHTML = "";
-          pasesEl.style.fontWeight = "normal";
-          if (txtPasesPrefix) pasesEl.appendChild(document.createTextNode(txtPasesPrefix + " "));
-          const b = document.createElement("span");
-          b.className = "font-weight-bolder";
-          b.innerHTML = '<i class="icon-ticket" aria-hidden="true" style="opacity:.65"></i> ';
-          b.appendChild(document.createTextNode(cantidad + " " + (cantidad === 1 ? txtPaseExtra : txtPasesExtras)));
-          pasesEl.appendChild(b);
-        } else pasesEl.remove();
-      }
-      if (mesaEl) {
-        if (mesa) {
-          mesaEl.innerHTML = '<i class="icon-event_seat" aria-hidden="true" style="opacity:.65"></i> ';
-          mesaEl.appendChild(document.createTextNode(txtMesaPrefix + " " + mesa));
-        } else mesaEl.remove();
-      }
-      if (bi) bi.style.display = "block";
-    });
+    esperarBloques((bi) => pintarTicket(bi, iv.nombre, cantidad, mesa));
     window.INVITADO_DATA = Object.assign({}, iv, { pases: cantidad, mesa: mesa });
     window.dispatchEvent(new Event("invitado-ready"));
     return;
@@ -244,40 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Revela al invitado en pantalla (separado del chequeo de PIN)
       function revelarInvitado(nombre, cantidad, mesaRaw) {
-        esperarBloques((bi, bg) => {
-          const nombreEl = document.getElementById("nombre");
-          const pasesEl  = document.getElementById("pases");
-          const mesaEl   = document.getElementById("mesa");
-
-          if (nombreEl) nombreEl.innerText = nombre;
-
-          if (pasesEl) {
-            if (cantidad > 0) {
-              pasesEl.innerHTML        = "";
-              pasesEl.style.fontWeight = "normal";
-              if (txtPasesPrefix) {
-                pasesEl.appendChild(document.createTextNode(txtPasesPrefix + " "));
-              }
-              const boldSpan     = document.createElement("span");
-              boldSpan.className = "font-weight-bolder";
-              boldSpan.innerHTML = `<i class="icon-ticket" aria-hidden="true" style="opacity:.65"></i> ${cantidad} ${cantidad === 1 ? txtPaseExtra : txtPasesExtras}`;
-              pasesEl.appendChild(boldSpan);
-            } else {
-              pasesEl.remove();
-            }
-          }
-
-          if (mesaEl) {
-            if (idxMesa >= 0 && mesaRaw !== "") {
-              mesaEl.innerHTML = `<i class="icon-event_seat" aria-hidden="true" style="opacity:.65"></i> ${txtMesaPrefix} ${mesaRaw}`;
-            } else {
-              mesaEl.remove();
-            }
-          }
-
-          // Mostrar invitado — bloqueGeneral NO se toca, siempre visible
-          if (bi) bi.style.display = "block";
-        });
+        esperarBloques((bi) => pintarTicket(bi, nombre, cantidad, idxMesa >= 0 ? mesaRaw : ""));
 
         window.INVITADO_DATA = { nombre, pases: cantidad, mesa: mesaRaw };
         window.dispatchEvent(new Event("invitado-ready"));

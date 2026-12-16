@@ -57,11 +57,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     var bi = document.getElementById('bloque-invitado');
     if (!bi || x.asiste !== 'Si' || !invitado.pase || !invitado.codigo || bi.querySelector('.rp-pase-tarjeta')) return;
-    bi.replaceChildren(h('button', { type: 'button', class: 'rp-pase-tarjeta', onclick: paseFlotante }, [
-      h('span', { class: 'rp-pase-icono', 'aria-hidden': 'true' }, '🎟️'),
-      h('span', { class: 'rp-pase-txt' }, [h('strong', {}, t('textPase', 'Mi pase de entrada')), h('span', {}, invitado.nombre)]),
-      h('span', { class: 'rp-pase-ver', 'aria-hidden': 'true' }, 'QR'),
-    ]));
+    // README (ronda 178): el pase es el ticket compacto (ícono QR, «Mi pase de entrada», nombre y «Abrir QR»)
+    var b = h('button', { type: 'button', class: 'rp-pase-tarjeta', onclick: paseFlotante });
+    if (window.aiTicket) b.appendChild(window.aiTicket({ pase: true, titulo: t('textPase', 'Mi pase de entrada'), nombre: invitado.nombre, boton: t('textAbrirQr', 'Abrir QR') }));
+    else b.textContent = '🎟️ ' + t('textPase', 'Mi pase de entrada') + ' · ' + invitado.nombre;
+    bi.replaceChildren(b);
     bi.style.display = 'block';
   }
   function qrEn(caja) {

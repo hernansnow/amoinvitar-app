@@ -34,7 +34,7 @@ const BASE = {
     'meta.titulo': 'Invitación ❤ {evento} | {nombres}',
     'meta.descripcion': '¡Te esperamos para celebrar juntos!',
 
-    'cuenta.faltan': 'Faltan', 'cuenta.dia': 'DÍA', 'cuenta.dias': 'DÍAS', 'cuenta.horas': 'HORAS', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEG',
+    'cuenta.faltan': 'Faltan', 'cuenta.finBoda': "Felizmente casados", 'cuenta.finMe': "Gracias por acompañarme", 'cuenta.finNos': "Gracias por acompañarnos", 'cuenta.dia': 'DÍA', 'cuenta.dias': 'DÍAS', 'cuenta.horas': 'HORAS', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEG',
     'musica.boton': 'Música',
 
     'lugar.diaHorario': 'DÍA Y HORARIO', 'lugar.lugar': 'LUGAR', 'lugar.dondeCuando': 'Dónde y cuándo', 'std.titulo': 'SAVE THE DATE', 'std.proximamente': 'Próximamente la invitación formal',
@@ -61,7 +61,7 @@ const BASE = {
     'rsvp.form.siAsiste': 'Sí, ahí estaré 😀', 'rsvp.form.noAsiste': 'No podré asistir 😭',
     'rsvp.form.msgNoAsiste': '😢 Una pena que no puedas asistir. ¡Gracias por avisar!',
     'rsvp.form.msgOk': '¡Gracias! 🎉 Tu confirmación fue registrada',
-    'rsvp.form.msgError': 'Error de conexión. Intenta de nuevo.', 'rsvp.form.quienes': '¿Quiénes van a asistir?', 'rsvp.form.va': 'Va', 'rsvp.form.noVa': 'No va', 'rsvp.form.yaRespondiste': 'Ya respondiste', 'rsvp.form.cambiar': 'Cambiar mi respuesta', 'rsvp.form.personas': 'personas', 'rsvp.form.pase': 'Mi pase de entrada', 'rsvp.form.paseAyuda': 'Muéstralo en la entrada del evento.', 'rsvp.form.volver': 'Volver', 'rsvp.form.msgAcceso': 'No pudimos validar tu acceso. Vuelve a abrir tu link personal e inténtalo otra vez.', 'rsvp.form.msgPrueba': 'Vista previa: esta respuesta no se guarda.',
+    'rsvp.form.msgError': 'Error de conexión. Intenta de nuevo.', 'rsvp.form.quienes': '¿Quiénes van a asistir?', 'rsvp.form.va': 'Va', 'rsvp.form.noVa': 'No va', 'rsvp.form.yaRespondiste': 'Ya respondiste', 'rsvp.form.cambiar': 'Cambiar mi respuesta', 'rsvp.form.personas': 'personas', 'rsvp.form.pase': 'Mi pase de entrada', 'rsvp.form.abrirQR': 'Abrir QR', 'rsvp.form.paseAyuda': 'Muéstralo en la entrada del evento.', 'rsvp.form.volver': 'Volver', 'rsvp.form.msgAcceso': 'No pudimos validar tu acceso. Vuelve a abrir tu link personal e inténtalo otra vez.', 'rsvp.form.msgPrueba': 'Vista previa: esta respuesta no se guarda.',
     'rsvp.form.msgInvalida': 'Respuesta inválida del servidor.',
     'rsvp.form.msgVacios': 'Por favor completa los datos.',
     'rsvp.form.comidaOpciones': 'No|Celíaco|Vegano|Vegetariano',
@@ -141,7 +141,7 @@ const BASE = {
     'general.si': 'Yes', 'general.no': 'No', 'previo.titulo': 'Title', 'rsvp.previo': 'Will you also attend “{lugar}”?', // README (ronda 141)
     'playlist.titulo': 'My playlist', 'playlist.texto': 'The songs that will play at the party.', 'playlist.resumen': '{n} songs · {min} min', 'playlist.verTodas': 'See all {n} songs', 'playlist.verMenos': 'See less', 'playlist.play': 'Play the playlist', 'playlist.pausa': 'Pause', 'playlist.abrir': 'Open in Spotify', 'galeria.ver': 'See photo', 'galeria.anterior': 'Previous', 'galeria.siguiente': 'Next',
     'meta.titulo': 'Invitation ❤ {evento} | {nombres}', 'meta.descripcion': 'We look forward to celebrating with you!',
-    'cuenta.faltan': 'Countdown', 'cuenta.dia': 'DAY', 'cuenta.dias': 'DAYS', 'cuenta.horas': 'HOURS', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEC',
+    'cuenta.faltan': 'Countdown', 'cuenta.finBoda': "Happily married", 'cuenta.finMe': "Thank you for joining me", 'cuenta.finNos': "Thank you for joining us", 'cuenta.dia': 'DAY', 'cuenta.dias': 'DAYS', 'cuenta.horas': 'HOURS', 'cuenta.min': 'MIN', 'cuenta.seg': 'SEC',
     'musica.boton': 'Music',
     'lugar.diaHorario': 'DATE AND TIME', 'lugar.lugar': 'VENUE', 'lugar.dondeCuando': 'Where and when', 'std.titulo': 'SAVE THE DATE', 'std.proximamente': 'Formal invitation to follow',
     'ceremonia.religiosa': 'Ceremony', 'ceremonia.civil': 'Civil ceremony', 'ceremonia.simbolica': 'Ceremony',
@@ -164,7 +164,7 @@ const BASE = {
     'rsvp.form.siAsiste': 'Yes, I will be there 😀', 'rsvp.form.noAsiste': 'I cannot make it 😭',
     'rsvp.form.msgNoAsiste': '😢 Sorry you cannot make it. Thank you for letting us know!',
     'rsvp.form.msgOk': 'Thank you! 🎉 Your RSVP has been received',
-    'rsvp.form.msgError': 'Connection error. Please try again.', 'rsvp.form.quienes': 'Who will attend?', 'rsvp.form.va': 'Attending', 'rsvp.form.noVa': 'Not attending', 'rsvp.form.yaRespondiste': 'You already replied', 'rsvp.form.cambiar': 'Change my reply', 'rsvp.form.personas': 'people', 'rsvp.form.pase': 'My entry pass', 'rsvp.form.paseAyuda': 'Show it at the event entrance.', 'rsvp.form.volver': 'Back', 'rsvp.form.msgAcceso': 'We couldn’t verify your access. Open your personal link again and retry.', 'rsvp.form.msgPrueba': 'Preview: this reply is not saved.', 'rsvp.form.msgInvalida': 'Invalid server response.',
+    'rsvp.form.msgError': 'Connection error. Please try again.', 'rsvp.form.quienes': 'Who will attend?', 'rsvp.form.va': 'Attending', 'rsvp.form.noVa': 'Not attending', 'rsvp.form.yaRespondiste': 'You already replied', 'rsvp.form.cambiar': 'Change my reply', 'rsvp.form.personas': 'people', 'rsvp.form.pase': 'My entry pass', 'rsvp.form.abrirQR': 'Open QR', 'rsvp.form.paseAyuda': 'Show it at the event entrance.', 'rsvp.form.volver': 'Back', 'rsvp.form.msgAcceso': 'We couldn’t verify your access. Open your personal link again and retry.', 'rsvp.form.msgPrueba': 'Preview: this reply is not saved.', 'rsvp.form.msgInvalida': 'Invalid server response.',
     'rsvp.form.msgVacios': 'Please fill in your details.', 'rsvp.form.comidaOpciones': 'No|Gluten-free|Vegan|Vegetarian',
     'dress.titulo': 'Dress Code', 'dress.boton': 'Inspiration', 'dress.modal': 'Style inspiration', 'dress.evitar': 'Colors to avoid',
     'rsvp.form.comidaAcomp': 'Does any of your guests have a different restriction? (optional)',

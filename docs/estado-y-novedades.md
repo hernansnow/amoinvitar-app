@@ -456,6 +456,24 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 178 · Ticket del invitado y fin de la cuenta regresiva
+- **Ticket del invitado** (`lista-de-invitados-universal_v2.0.js` → `window.aiTicket`, estilos `.ai-tk*` en `comun/css/modal.css`):
+  el bloque con nombre, pases y mesa ya no usa el HTML de cada modelo (`data-bloque-invitado-inner`): es un ticket blanco
+  con borde y texto negros, igual en todos los diseños (letra Jost local). Con pases o mesa lleva muescas a los costados y
+  una fila por dato; solo con el nombre es más bajo; los nombres largos pasan a dos renglones. La forma son dos capas con
+  máscaras (`mask-composite`). Textos: «Pases extras reservados: 2» (`lista.pasesExtras` con mayúscula + número) y
+  `lista.mesa`.
+- **Pase**: si confirmó y el anfitrión activó el pase, el ticket pasa a la versión compacta (ícono QR, «Mi pase de
+  entrada», nombre y botón «Abrir QR», texto nuevo `rsvp.form.abrirQR`). El botón no lleva borde, fondo ni sombra del
+  diseño. `pintarTicket` no pisa el pase si ya está.
+- **Fin de la cuenta regresiva** (`comun/js/invitacion.js`): al llegar a cero, o si ya pasó al abrir la invitación, se
+  esconde el contador (`#clock-b`, `.flip-countdown` o la caja de `#days`…`#seconds`) y su título, y va un mensaje con el
+  color y la letra del título: bodas «Felizmente casados» (`cuenta.finBoda`), el resto «Gracias por acompañarme»
+  (`cuenta.finMe`) o «…acompañarnos» con dos nombres o en empresariales (`cuenta.finNos`). Se achica hasta que entra
+  (como mucho 2 renglones en el alto del contador). Lo que se esconde lo marca el servidor con `data-ai-cuenta`
+  (`data-t="cuenta.*"` y los `data-si="cuenta.activa"` sin frases, links ni fotos); el «falta» suelto de Minimal también.
+- `VERSION_RENDER` `'178-1'`; `modal.css`, `rsvp-pasos.js` y la lista con `?v=178`.
+
 ### Ronda 177 · Títulos de secciones con letras manuscritas
 - Con Dantina, Amsterdam Four, Great Vibes, Sacramento, Fleur De Leah, Passions Conflict, Ruthie o Montez (la del modelo o la
   que se le cambie), los títulos de las secciones van «tipo título» escriba como escriba el cliente: mayúscula en cada

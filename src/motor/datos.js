@@ -432,6 +432,8 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       fecha: principal ? `${principal.a}/${principal.m}/${principal.d} ${principal.hh ?? '00'}:${principal.mm ?? '00'}:00` : '',
       // README (ronda 97): el instante exacto en la zona horaria que eligió el cliente (ceremonia si hay; si no, la fiesta)
       fin: principal ? msUTC(`${principal.a}-${principal.m}-${principal.d}T${principal.hh ?? '00'}:${principal.mm ?? '00'}`, zona) : null,
+      // README (ronda 178): al terminar, la cuenta se cambia por un mensaje (bodas: «Felizmente casados»; el resto, gracias)
+      final: t(e.tipo === 'boda' ? 'cuenta.finBoda' : plural || e.tipo === 'empresarial' ? 'cuenta.finNos' : 'cuenta.finMe'),
     },
     // La sección "Música de fondo" se puede apagar (sin la marca, prendida como antes)
     // Save The Date web: "Próximamente la invitación formal" (se prende y apaga)

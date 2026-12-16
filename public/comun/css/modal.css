@@ -69,13 +69,57 @@
 .rp-pase .rp-atras { display: inline-block; margin-top: 8px; }
 .rp-listo .rp-datos { font-size: .78rem; margin-bottom: 8px; }
 /* README (ronda 78): la tarjeta del invitado se vuelve su pase (confirmó y el anfitrión activó el pase) */
-.rp-pase-tarjeta { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 340px; margin: 0 auto; padding: 12px 16px; background: #fff; color: #222; border: 2px dashed rgba(0, 0, 0, .28); border-radius: 16px; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .08); transition: transform .15s, box-shadow .15s; }
-.rp-pase-tarjeta:hover, .rp-pase-tarjeta:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .14); outline: none; }
-.rp-pase-icono { font-size: 1.8rem; line-height: 1; }
-.rp-pase-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.rp-pase-txt strong { font-size: 1rem; }
-.rp-pase-txt span { font-size: .85rem; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-pase-ver { flex: none; font-size: .72rem; font-weight: 700; letter-spacing: .08em; padding: 6px 9px; border-radius: 8px; background: #222; color: #fff; }
+/* README (ronda 178): la tarjeta del invitado (nombre, pases, mesa) y su pase tienen forma de ticket, igual en todos los
+   modelos: blanco con borde y texto negros. Cada ticket son dos capas con la misma forma recortada (la negra hace de borde). */
+@font-face { font-family: 'AI Ticket'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(../fonts/google/files/jost-35841fe7.woff2) format('woff2'); }
+.ai-tk { --g: 2.5px; --r: 15px; --n: 6px; --s: 0px; --p: 36px; position: relative; width: calc(100% - 28px); max-width: 340px; margin: 6px auto; padding-top: 38px; box-sizing: border-box; color: #111; text-align: left; font-family: 'AI Ticket', 'Jost', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-style: normal; letter-spacing: normal; text-transform: none; line-height: 1.25; }
+.ai-tk-datos { --s: 11px; }
+.ai-tk-capa { position: relative; background: #111; padding: var(--g); }
+.ai-tk-in { position: relative; background: #fff; height: 100%; }
+.ai-tk-capa, .ai-tk-in {
+  --x: 0px; --e: 0px;
+  -webkit-mask: radial-gradient(circle at var(--x) var(--x), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at calc(100% - var(--x)) var(--x), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at var(--x) calc(100% - var(--x)), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at calc(100% - var(--x)) calc(100% - var(--x)), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at calc(var(--p) + var(--x)) var(--x), #0000 calc(var(--n) + var(--e)), #000 calc(var(--n) + var(--e) + .5px)),
+    radial-gradient(circle at calc(var(--p) + var(--x)) calc(100% - var(--x)), #0000 calc(var(--n) + var(--e)), #000 calc(var(--n) + var(--e) + .5px)),
+    radial-gradient(circle at var(--x) 50%, #0000 calc(var(--s) + var(--e)), #000 calc(var(--s) + var(--e) + .5px)),
+    radial-gradient(circle at calc(100% - var(--x)) 50%, #0000 calc(var(--s) + var(--e)), #000 calc(var(--s) + var(--e) + .5px));
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at var(--x) var(--x), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at calc(100% - var(--x)) var(--x), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at var(--x) calc(100% - var(--x)), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at calc(100% - var(--x)) calc(100% - var(--x)), #0000 calc(var(--r) + var(--e)), #000 calc(var(--r) + var(--e) + .5px)),
+    radial-gradient(circle at calc(var(--p) + var(--x)) var(--x), #0000 calc(var(--n) + var(--e)), #000 calc(var(--n) + var(--e) + .5px)),
+    radial-gradient(circle at calc(var(--p) + var(--x)) calc(100% - var(--x)), #0000 calc(var(--n) + var(--e)), #000 calc(var(--n) + var(--e) + .5px)),
+    radial-gradient(circle at var(--x) 50%, #0000 calc(var(--s) + var(--e)), #000 calc(var(--s) + var(--e) + .5px)),
+    radial-gradient(circle at calc(100% - var(--x)) 50%, #0000 calc(var(--s) + var(--e)), #000 calc(var(--s) + var(--e) + .5px));
+  mask-composite: intersect;
+}
+/* la capa blanca va corrida el grosor del borde: sus recortes tienen el mismo centro y son más grandes */
+.ai-tk-in { --x: calc(-1 * var(--g)); --e: var(--g); }
+.ai-tk-atras { position: absolute; left: 9%; right: 8%; top: 38px; bottom: 0; transform: rotate(-7deg); transform-origin: 0 100%; --s: 0px; }
+.ai-tk-frente > .ai-tk-in { display: flex; flex-direction: column; justify-content: center; padding: 14px 14px 14px calc(var(--p) + 12px); min-height: 64px; }
+.ai-tk-datos .ai-tk-frente > .ai-tk-in::before, .ai-tk-solo .ai-tk-frente > .ai-tk-in::before { content: ''; position: absolute; left: calc(var(--p) - var(--g) - 1.25px); top: calc(var(--n) + 3px); bottom: calc(var(--n) + 3px); border-left: 2.5px dashed #111; }
+.ai-tk p { margin: 0; color: #111; font-family: inherit; text-align: left; text-transform: none; letter-spacing: normal; }
+.ai-tk .ai-tk-nombre { padding: 9px 2px; border-top: 1.5px solid #111; border-bottom: 1.5px solid #111; font-size: 1rem; font-weight: 600; line-height: 1.2; text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.ai-tk .ai-tk-fila { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: .9rem; font-weight: 500; line-height: 1.2; }
+.ai-tk .ai-tk-nombre + .ai-tk-fila { margin-top: 12px; }
+.ai-tk-ico { flex: none; display: inline-flex; width: 22px; height: 22px; }
+.ai-tk-ico svg { width: 100%; height: 100%; }
+/* El pase: compacto, con el ícono del QR y el botón */
+.ai-tk-pase .ai-tk-frente > .ai-tk-in { flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px 16px 20px; }
+.ai-tk-qr { flex: none; width: 54px; height: 54px; color: #222; }
+.ai-tk-qr svg { width: 100%; height: 100%; }
+.ai-tk-pase-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 2px; }
+.ai-tk-pase-txt strong { font-size: 1.08rem; font-weight: 600; }
+.ai-tk-pase-nom { font-size: .98rem; font-weight: 400; overflow-wrap: anywhere; }
+.ai-tk-boton { margin-top: 8px; padding: 6px 18px; border-radius: 9px; background: #111; color: #fff; font-size: .86rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+/* README (ronda 178): el botón del pase es solo el ticket: sin el borde, fondo ni sombra que los diseños ponen a los botones */
+.rp-pase-tarjeta, .rp-pase-tarjeta:hover, .rp-pase-tarjeta:focus, .rp-pase-tarjeta:active { display: block !important; width: 100% !important; max-width: none !important; margin: 0 auto !important; padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; font: inherit; cursor: pointer; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+.rp-pase-tarjeta:hover, .rp-pase-tarjeta:focus-visible { transform: translateY(-2px); }
+.rp-pase-tarjeta:focus-visible .ai-tk-boton { box-shadow: 0 0 0 3px rgba(0, 0, 0, .25); }
 .rp-pase-capa { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .6); }
 .rp-pase-caja { position: relative; width: 100%; max-width: 360px; padding: 26px 20px 20px; background: #fff; color: #222; border-radius: 20px; text-align: center; }
 .rp-pase-cerrar { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: #555; }
