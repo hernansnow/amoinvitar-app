@@ -240,6 +240,8 @@
       // En la computadora, la fracción propia del diseño (data-ajustar-pc: el marco es más angosto que la sección)
       var fr = (innerWidth >= 768 && h.getAttribute('data-ajustar-pc')) || h.getAttribute('data-ajustar');
       var disponible = Math.floor(base * (parseFloat(fr) || 0.9));
+      // README (ronda 179): nunca más ancho que la caja donde está (Estilo y Oro: el marco del cierre es más angosto que la sección)
+      if (!propia && h.parentElement) { var ps = getComputedStyle(h.parentElement), interior = h.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight); if (interior > 60) disponible = Math.min(disponible, Math.floor(interior)); }
       h.style.maxWidth = disponible + 'px';
       // Respeta la alineación del diseño (Armonía y B&N a la izquierda, Beach a la derecha, el resto al centro).
       // Se mide dónde queda el texto en el diseño (la primera vez, antes de tocar nada): el text-align solo no

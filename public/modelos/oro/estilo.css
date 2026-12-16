@@ -4942,3 +4942,7 @@ audio::-webkit-media-controls-play-button:hover {
 /* ALL animation types called */
 .invert { filter: invert(100%); }
 
+
+/* README (ronda 179): sección inclinada justo antes del cierre (sin las del medio): el hueco que deja el corte se rellena
+   con el color del cierre, por debajo de la sección inclinada (antes se veía el fondo negro de la página) */
+section[style*="skewY"] + #cierre { box-shadow: 0 -80px 0 0 #9c916b; }
