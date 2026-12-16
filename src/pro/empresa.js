@@ -95,7 +95,10 @@ export async function renovarPase(env, empresaId, meses = 12) {
 // ── Marca efectiva de una empresa en sus invitaciones ──────────────────
 // Studio con pase vigente y marca blanca activada → reemplaza el pie de Amo Invitar (blanca: true).
 // Pro (o Studio sin pase): su logo/texto va junto al pie de Amo Invitar (coBrand). Empresa suspendida: nada.
-export async function marcaEfectiva(env, empresa) {
+// README (ronda 181): ev (opcional): una invitación publicada con el pase Studio vigente conserva la marca blanca hasta
+// que vence, aunque el pase no se renueve (queda marcada en datos.empresa.marcaBlanca; ver marcarBlanca en src/index.js)
+export const blancaDeEvento = (ev) => !!ev?.datos?.empresa?.marcaBlanca;
+export async function marcaEfectiva(env, empresa, ev = null) {
   if (!empresa) return null;
   const m = empresa.marca || {};
   const pro = await proDe(env, empresa.id);
@@ -103,7 +106,7 @@ export async function marcaEfectiva(env, empresa) {
   if (!pro) return m.blanca ? { ...m, sinPieAmo: true } : null;
   if (pro.estado !== 'activa') return null;
   // README (ronda 87): con Studio (pase vigente) siempre es marca blanca: ni la invitación ni el panel llevan el logo de Amo Invitar
-  if (paseVigente(pro)) return { ...m, blanca: true, sinPieAmo: true };
+  if (paseVigente(pro) || blancaDeEvento(ev)) return { ...m, blanca: true, sinPieAmo: true };
   // README (ronda 88): en Pro el pie de Amo Invitar del modelo se reemplaza por el del profesional con «Powered by» chico
   if (m.logo || m.pie || m.nombre) return { ...m, blanca: false, sinPie: false, coBrand: true, sinPieAmo: true };
   return null;

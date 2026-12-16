@@ -81,7 +81,7 @@ import * as profesionales from './rutas/profesionales.js';
 import * as sa from './rutas/superadmin.js';
 import * as empresaApi from './rutas/empresa.js';
 import { paginaMuestrario, apiMuestrario } from './pro/muestrario.js';
-import { marcaEfectiva, rolEnEmpresa, proDe, paseVigente, usarCredito, devolverCredito } from './pro/empresa.js';
+import { marcaEfectiva, rolEnEmpresa, proDe, paseVigente, usarCredito, devolverCredito, blancaDeEvento } from './pro/empresa.js';
 import { extrasDe, cubrirComplementos, COMPLEMENTO_DE_CREDITO, usarDuo, sumarDuo, usarDuoDemo } from './pro/extras.js';
 import { getCookie, hmacHex } from './lib/util.js';
 import { resolverMapa } from './lib/mapas.js';
@@ -305,7 +305,7 @@ const origenPublico = (env, url) => (/^(app|www|panel)\.amoinvitar\.com$|\.worke
 // (Studio, sin DEMO) o, si no tiene, el de siempre
 async function origenEvento(env, url, ev) {
   if (ev?.empresaId) {
-    try { const x = await extrasDe(env, ev.empresaId); if (!x.demo && paseVigente(await proDe(env, ev.empresaId))) { const d = await dominioDe(env, ev.empresaId).catch(() => null); if (d?.estado === 'activo' && d.host) return `https://${d.host}`; } } catch { /* el de siempre */ }
+    try { const x = await extrasDe(env, ev.empresaId); if (!x.demo && (paseVigente(await proDe(env, ev.empresaId)) || blancaDeEvento(ev))) { const d = await dominioDe(env, ev.empresaId).catch(() => null); if (d?.estado === 'activo' && d.host) return `https://${d.host}`; } } catch { /* el de siempre */ }
   }
   return origenPublico(env, url);
 }
@@ -475,8 +475,8 @@ async function publicada(env, url, request, tipo, slug, ctx = null) {
   if (vencido(ev)) return html(paginaVencida(nombresDe(ev.datos.nombres)), 410, { 'x-robots-tag': 'noindex' });
   const empresa = ev.empresaId ? await almacen.empresa(ev.empresaId) : null;
   // README (ronda 88): invitación de una cuenta profesional suspendida: no se muestra
-  if (empresa) { const pro = await proDe(env, empresa.id); if (pro && pro.estado !== 'activa') return html(paginaNoDisponible(), 503, { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); }
-  const marca = await marcaEfectiva(env, empresa);
+  if (empresa) { const pro = await proDe(env, empresa.id); if (pro && pro.estado !== 'activa') return html(paginaNoDisponible(), 503, { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); await marcarBlanca(env, ev, pro); }
+  const marca = await marcaEfectiva(env, empresa, ev); // README (ronda 181): con la marca blanca guardada en la invitación
   const acc = await revisarAcceso({ ev, request, url, almacen, secreto: secretoDe(env) });
   if (!acc.ok) {
     // README (ronda 98): en el idioma elegido con el selector, el del panel o el de la invitación
@@ -698,7 +698,7 @@ async function paginaMesa(env, url, id, request) {
   const t = traductor(ev.tipo, v, v === vi ? ev.datos.textos : {});
   const empresa = ev.empresaId ? await almacenDe(env).empresa(ev.empresaId) : null;
   const neM = await nombresEstiloDe(env, ev, url); // README (ronda 151): con Dantina, ❤ en lugar de &
-  return html(mesaHTML({ t, id: ev.id, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, activa: !!(await eventoConMesas(env, id)), nombresEstilo: neM, marca: await marcaEfectiva(env, empresa), selector: selectorIdioma(corto) }), 200,
+  return html(mesaHTML({ t, id: ev.id, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, activa: !!(await eventoConMesas(env, id)), nombresEstilo: neM, marca: await marcaEfectiva(env, empresa, ev), selector: selectorIdioma(corto) }), 200,
     { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
 }
 // README (ronda 173): pase de entrada de quien confirmó sin lista de invitados. El QR es este mismo link; la recepción lo lee
@@ -818,7 +818,7 @@ async function paginaPuerta(env, url, id, request) {
   if (!ev) return html('<p style="font-family:sans-serif;text-align:center;padding:40px">Link no válido. Pedir uno nuevo a los anfitriones.</p>', 403);
   const empresa = ev.empresaId ? await almacenDe(env).empresa(ev.empresaId) : null;
   // README (ronda 98): en el idioma elegido con el selector, el del panel o el de la invitación
-  return html(checkinHTML({ id: ev.id, t: url.searchParams.get('t'), nombres: nombresDe(ev.datos.nombres), marca: await marcaEfectiva(env, empresa), idioma: idiomaPagina(request, url, variante(ev.datos.variante)) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
+  return html(checkinHTML({ id: ev.id, t: url.searchParams.get('t'), nombres: nombresDe(ev.datos.nombres), marca: await marcaEfectiva(env, empresa, ev), idioma: idiomaPagina(request, url, variante(ev.datos.variante)) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
 }
 async function apiPuerta(env, request, url) {
   if (request.method === 'POST') {
@@ -948,7 +948,7 @@ const albumConectado = (ev) => deluxePagada(ev) || eventoDuo(ev);
 // Marca del slideshow del álbum: la de Amo Invitar!; con Studio (marca blanca), ninguna
 async function marcaAlbumDe(env, ev) {
   if (!ev.empresaId) return 'amoinvitar';
-  return paseVigente(await proDe(env, ev.empresaId)) ? 'none' : 'amoinvitar';
+  return paseVigente(await proDe(env, ev.empresaId)) || blancaDeEvento(ev) ? 'none' : 'amoinvitar'; // README (ronda 181)
 }
 // README (ronda 126): con marca blanca el link de los invitados (y el del QR) va al dominio propio activo del profesional,
 // o a amoinvitar.com si no tiene: /a/<slug> lo sirve este Worker (paginaAlbum) con la página de Albunear sin su marca.
@@ -1056,11 +1056,13 @@ async function empresaContexto(env, ev, usuario, admin) {
   if (!empresa) return null;
   const pro = await proDe(env, ev.empresaId);
   const rol = usuario ? await rolEnEmpresa(env, ev.empresaId, usuario.id) : null;
-  const studio = paseVigente(pro);
+  await marcarBlanca(env, ev, pro); // README (ronda 181)
+  // README (ronda 181): la invitación publicada con el pase vigente sigue con marca blanca (panel del cliente y dominio) hasta que vence
+  const studio = paseVigente(pro) || blancaDeEvento(ev);
   const marca = empresa.marca || {};
   return {
     empresa, pro, rol, studio, nombre: marca.nombre || empresa.nombre, logo: marca.logo || null, pie: marca.pie || null,
-    marcaEfectiva: await marcaEfectiva(env, empresa),
+    marcaEfectiva: await marcaEfectiva(env, empresa, ev),
     // Sin la marca de Amo Invitar: el cliente final del profesional y, con Studio, también su equipo
     // README (ronda 131): el profesional y su equipo ven el panel completo (con manual); el cliente final, el limpio
     limpio: !admin && (!rol || studio),
@@ -1073,6 +1075,18 @@ async function empresaContexto(env, ev, usuario, admin) {
   };
 }
 // Publicar un evento de empresa: gasta un crédito (una sola vez por evento). Devuelve una respuesta de error o null.
+// README (ronda 181): la invitación publicada con el pase Studio vigente (sin DEMO) queda con marca blanca hasta que vence,
+// aunque el profesional no renueve el pase. Se marca al publicar y, en las publicadas antes de este cambio, la primera vez
+// que se abren (la invitación o su panel) con el pase todavía vigente.
+async function marcarBlanca(env, ev, pro = undefined) {
+  if (!ev?.empresaId || ev.estado !== 'publicado' || blancaDeEvento(ev) || ev.datos?.empresa?.demo) return;
+  try {
+    const p = pro === undefined ? await proDe(env, ev.empresaId) : pro;
+    if (!paseVigente(p) || p.estado !== 'activa' || (await extrasDe(env, ev.empresaId)).demo) return;
+    ev.datos.empresa = { ...(ev.datos.empresa || {}), marcaBlanca: true };
+    await almacenDe(env).guardarEvento(ev);
+  } catch (e) { console.error('[marca blanca]', e); }
+}
 async function publicarConCredito(env, request, ev, esquema, emp) {
   const aviso = (propio, ajeno) => (emp.rol ? propio : ajeno); // README (ronda 87): el equipo (también con Studio) ve el mensaje para el profesional
   if (!emp.puedePublicar) return json({ error: 'Esta invitación la publica quien organiza el evento. Pídele que lo haga.' }, 403);
@@ -1109,6 +1123,8 @@ async function publicarConCredito(env, request, ev, esquema, emp) {
   }
   const orden = ['basic', 'premium', 'deluxe'];
   if (orden.indexOf(nivel) > orden.indexOf(ev.paquete)) ev.paquete = nivel;
+  // README (ronda 181): publicada con el pase Studio vigente (no DEMO): conserva la marca blanca hasta que vence
+  if (paseVigente(emp.pro) && emp.pro?.estado === 'activa' && !emp.extras?.demo && !ev.datos.empresa?.demo) ev.datos.empresa = { ...(ev.datos.empresa || {}), marcaBlanca: true };
   await almacenDe(env).guardarEvento(ev);
   return null;
 }
@@ -1255,7 +1271,7 @@ async function adminPedidosCambio(env, request, url, id) {
   await env.DB.prepare('UPDATE pedidos_cambio SET estado = ?, nota = ?, resuelto = ? WHERE id = ?').bind(aplicar ? 'aplicado' : 'rechazado', nota || null, new Date().toISOString(), r.id).run();
   await sa.registrar(env, u, aplicar ? 'cambio.aplicar' : 'cambio.rechazar', ev.id, { cambios: pedido.cambios, nota });
   // Marca blanca de un profesional: el mail sería de Amo Invitar!, así que el cliente lo ve solo en el panel
-  const blanca = ev.empresaId ? !!(await marcaEfectiva(env, await almacen.empresa(ev.empresaId).catch(() => null)).catch(() => null))?.blanca : false;
+  const blanca = ev.empresaId ? !!(await marcaEfectiva(env, await almacen.empresa(ev.empresaId).catch(() => null), ev).catch(() => null))?.blanca : false;
   if (r.email && b.avisar !== false && !blanca) {
     try {
       const idioma = await idiomaPara(env, r.email, { evento: ev.id, variante: ev.datos?.variante });
@@ -2094,7 +2110,7 @@ async function vistaPrevia(env, url, request, id) {
     invitado = lista[0] || { codigo: 'ejemplo', nombre: EJEMPLO[String(ev.datos.variante || 'es').slice(0, 2)] || EJEMPLO.es, pases: 1, mesa: '1' };
   }
   // README (ronda 147): ?sobre=1 (al prenderlo en el panel): esa vez se ve el sobre de apertura
-  const r = await pagina(env, url, evento, { marca: await marcaEfectiva(env, empresa), sinSobre: url.searchParams.get('sobre') !== '1', prueba: true, invitado, forzarPropio, avisoDemo: !!ev.empresaId && !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
+  const r = await pagina(env, url, evento, { marca: await marcaEfectiva(env, empresa, ev), sinSobre: url.searchParams.get('sobre') !== '1', prueba: true, invitado, forzarPropio, avisoDemo: !!ev.empresaId && !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
   // README (ronda 85): abierta fuera del panel y sin activar: un aviso de que solo la ve el cliente hasta pagar
   if (ev.empresaId) return r;
   if (ev.estado !== 'publicado') return conAvisoDueno(r, ev, 'sinPagar', `/panel/${ev.id}?k=${ev.clave}`, true);

@@ -338,6 +338,14 @@ Tablas: `solicitudes_pro`, `empresas_pro`, `creditos_lotes`, `compras_pro`, `con
 - **Velocidad**: `public/_headers` con caché de navegador para /comun y /modelos (10 min + stale-while-revalidate; fuentes 30
   días). Antes iban con max-age=0 y cada recarga de la vista previa revalidaba ~60 archivos.
 
+## 14g. Ronda 181 · Marca blanca hasta que vence la invitación
+- Una invitación publicada con el pase Studio / Event Studio Duo vigente (no DEMO) conserva la marca blanca hasta que vence,
+  aunque el pase no se renueve: `datos.empresa.marcaBlanca` (se marca en `publicarConCredito` y, en las publicadas antes, con
+  `marcarBlanca` la primera vez que se abre la invitación o su panel con el pase vigente). Lo leen `marcaEfectiva(env, empresa, ev)`
+  (pie, PIN, mesas, recepción, regalos), `empresaContexto` (panel limpio del cliente y dominio propio), `marcaAlbumDe` (álbum y
+  slideshow) y `origenEvento` (links en el dominio propio). Las invitaciones nuevas, sin pase, salen con «Powered by». Una cuenta
+  suspendida sigue sin mostrarse.
+
 ## 15. Pendiente
 
 Dominio propio por empresa (Studio). Ya están el cobro online (tarjeta, PayPal, Mercado Pago) y el aviso de vencimiento de créditos

@@ -33,7 +33,7 @@ async function cuentas(env, eventoId) {
 async function blanca(env, ev) {
   if (!ev.empresaId) return false;
   const emp = await almacenD1(env).empresa(ev.empresaId).catch(() => null);
-  return !!(await marcaEfectiva(env, emp).catch(() => null))?.blanca;
+  return !!(await marcaEfectiva(env, emp, ev).catch(() => null))?.blanca; // README (ronda 181)
 }
 
 // Invitados
