@@ -243,12 +243,8 @@ async function borrarEvento(env, c, id) {
   exigir(c.puedeEditar);
   const ev = await eventoDeEmpresa(env, c, id);
   if (ev.estado === 'publicado' || ev.datos.empresa?.credito) throw new HttpError(409, 'No se puede borrar una invitación publicada ni una que ya usó un crédito');
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM invitados WHERE evento_id = ?').bind(ev.id),
-    env.DB.prepare('DELETE FROM respuestas WHERE evento_id = ?').bind(ev.id),
-    env.DB.prepare('DELETE FROM accesos_evento WHERE evento_id = ?').bind(ev.id),
-    env.DB.prepare('DELETE FROM eventos WHERE id = ? AND empresa_id = ?').bind(ev.id, c.e.id),
-  ]);
+  // README (ronda 181): el borrado completo (fotos, archivos y todo lo del evento), el mismo de siempre
+  await almacenD1(env).eliminarEvento(ev.id);
   return json({ ok: true });
 }
 

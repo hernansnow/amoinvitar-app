@@ -456,6 +456,18 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 181 · Borrado automático al vencer, marca blanca hasta el vencimiento y anexo de encargo de tratamiento
+- **Borrado automático** (`src/purga.js`, cron diario `0 4 * * *`): las invitaciones publicadas cuyo vencimiento
+  (`venceEvento`, según el plan) pasó hace más de un día se borran del todo con `almacen.eliminarEvento` (respuestas,
+  invitados, regalos, votos, pedidos de cambio, links viejos, envíos, claves de `app_state` y los archivos de R2 en
+  `eventos/<id>/`, `propio/<id>/` y `propio/<id>std/`). Para clientes y profesionales por igual; las de permanencia
+  ilimitada (2099) y los borradores no se tocan. Hasta 200 por día; cada una queda en `admin_log`
+  (`evento.vencido.borrado`, admin «automático»). El borrado del tablero Pro y de las demos usa la misma función.
+- **Marca blanca por invitación** (`datos.empresa.marcaBlanca`, ver `docs/empresas.md` §14g): si el profesional no
+  renueva, las invitaciones publicadas con el pase vigente la conservan hasta vencer.
+- **Anexo legal «Encargo de tratamiento»** (`/info/encargo-de-tratamiento`, 7 idiomas): el acuerdo con los profesionales
+  (art. 28 RGPD), con Amazon SES (UE, Irlanda) como proveedor de los mails a invitados; enlazado desde Términos §9.
+
 ### Ronda 180 · Datos en la UE, textos legales, portugués de Portugal e IVA para profesionales
 - **Fotos y archivos en la UE**: el bucket `amoinvitar-media` estaba en Norteamérica (ENAM). Se creó `amoinvitar-media-eu`
   con **jurisdicción UE** (`wrangler r2 bucket create … --jurisdiction eu`), se copiaron los 2.021 archivos con su tipo y

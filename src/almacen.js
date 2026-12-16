@@ -157,14 +157,27 @@ export function almacenD1(env) {
         db.prepare('DELETE FROM accesos_evento WHERE evento_id = ?').bind(id),
         db.prepare('DELETE FROM eventos WHERE id = ?').bind(id),
       ]);
+      // README (ronda 181): todo lo demás del evento (regalos avisados, votos de canciones, pedidos de cambio, links viejos,
+      // mails a los invitados y sus datos sueltos en app_state). Cada uno aparte: una tabla que todavía no existe no frena el resto.
+      for (const sql of ['DELETE FROM regalos_hechos WHERE evento_id = ?', 'DELETE FROM canciones_votos WHERE evento_id = ?',
+        'DELETE FROM pedidos_cambio WHERE evento_id = ?', 'DELETE FROM links_viejos WHERE evento_id = ?', 'DELETE FROM envios WHERE evento_id = ?']) {
+        try { await db.prepare(sql).bind(id).run(); } catch { /* tabla sin crear */ }
+      }
       try {
-        let cursor;
-        do {
-          const l = await env.MEDIA.list({ prefix: `eventos/${id}/`, cursor });
-          if (l.objects.length) await env.MEDIA.delete(l.objects.map((o) => o.key));
-          cursor = l.truncated ? l.cursor : null;
-        } while (cursor);
-      } catch { /* sin archivos o sin listado (local) */ }
+        await db.prepare('DELETE FROM app_state WHERE key IN (?, ?, ?, ?, ?, ?)')
+          .bind(`contacto:${id}`, `idiomacli:${id}`, `mailborrador:${id}`, `ingreso:${id}`, `mesa:${id}`, `mesas:${id}`).run();
+      } catch { /* nada */ }
+      // Archivos: las fotos del evento y su diseño propio (también el de su Save The Date web a medida)
+      for (const prefix of [`eventos/${id}/`, `propio/${id}/`, `propio/${id}std/`]) {
+        try {
+          let cursor;
+          do {
+            const l = await env.MEDIA.list({ prefix, cursor });
+            if (l.objects.length) await env.MEDIA.delete(l.objects.map((o) => o.key));
+            cursor = l.truncated ? l.cursor : null;
+          } while (cursor);
+        } catch { /* sin archivos o sin listado (local) */ }
+      }
     },
     async rolDe(eventoId, usuarioId) {
       return (await db.prepare('SELECT rol FROM accesos_evento WHERE evento_id = ? AND usuario_id = ?').bind(eventoId, usuarioId).first())?.rol || null;

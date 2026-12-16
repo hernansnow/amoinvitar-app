@@ -7,6 +7,7 @@
 //   · Durante la demo no se compran packs Studio (piden el pase pagado); sí el pase Studio o el Event Studio Duo.
 // Lo de la cuenta está en «pro-extra:<empresa>» (demo, demoHasta, demoFin, previo, duo.demo); lo de cada invitación en
 // datos.empresa (demo, demoHasta, demoFin).
+import { almacenD1 } from '../almacen.js'; // README (ronda 181)
 import { extrasDe, cambiarExtras, paseDuo } from './extras.js';
 
 export const DEMO_DIAS = 7;
@@ -72,13 +73,9 @@ export async function desactivarEventoDemo(env, fila) {
   }
 }
 
+// README (ronda 181): el borrado completo (fotos, archivos y todo lo del evento)
 async function borrarEventoDemo(env, id) {
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM invitados WHERE evento_id = ?').bind(id),
-    env.DB.prepare('DELETE FROM respuestas WHERE evento_id = ?').bind(id),
-    env.DB.prepare('DELETE FROM accesos_evento WHERE evento_id = ?').bind(id),
-    env.DB.prepare('DELETE FROM eventos WHERE id = ?').bind(id),
-  ]);
+  await almacenD1(env).eliminarEvento(id);
 }
 
 // Tarea automática (cada hora): cuentas demo vencidas → Pro; invitaciones demo vencidas → borrador; 30 días sin crédito → se borran
