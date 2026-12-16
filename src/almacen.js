@@ -12,10 +12,33 @@ function tipoReal(tipo, modelo) {
   const grupo = TIPOS_EVENTO.find((t) => t.id === tipo)?.grupo || tipo;
   return TIPOS_EVENTO.find((t) => (t.id === grupo || t.grupo === grupo) && m.eventos.includes(t.id))?.id || tipo;
 }
+// README (ronda 180): portugués de Portugal («pt-pt») separado del de Brasil («pt»). Las invitaciones creadas antes, que solo
+// podían elegir «pt», se leen con la variante correcta según su país (sin tocar la base: al guardarlas queda «ptRevisado» y
+// desde ahí manda lo que elija el cliente).
+//   · Idioma principal: Portugal si el evento es en Portugal (zona), si se eligió la bandera de Portugal o, sin zona, si se creó desde Portugal.
+//   · Idioma adicional: Portugal si se eligió la bandera de Portugal o, sin bandera, si el evento es en Europa (sus traducciones y bandera van a «pt-pt»).
+const ZONA_PT = ['Europe/Lisbon', 'Atlantic/Azores', 'Atlantic/Madeira'];
+const UE_PT = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'CH', 'AD'];
+export function portuguesCorrecto(d, creado) {
+  if (!d || d.ptRevisado || String(creado || '') >= '2026-12-17') return d;
+  const usa = d.variante === 'pt' || [2, 3, 4].some((n) => d.idiomas?.[`l${n}`] === 'pt');
+  if (!usa) return d;
+  const zona = d.zonaHoraria || '', bandera = d.idiomas?.banderas?.pt;
+  if (d.variante === 'pt' && (ZONA_PT.includes(zona) || bandera === 'pt' || (!zona && d.paisAlta === 'PT'))) d.variante = 'pt-pt';
+  const europa = /^Europe\//.test(zona) || ['Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary'].includes(zona) || (!zona && UE_PT.includes(d.paisAlta));
+  for (const n of [2, 3, 4]) {
+    if (d.idiomas?.[`l${n}`] !== 'pt' || !(bandera === 'pt' || (!bandera && europa))) continue;
+    d.idiomas[`l${n}`] = 'pt-pt';
+    d.idiomas.banderas = { ...(d.idiomas.banderas || {}), 'pt-pt': 'pt' };
+    if (d.traducciones?.pt && !d.traducciones['pt-pt']) d.traducciones['pt-pt'] = d.traducciones.pt;
+  }
+  d.ptRevisado = true;
+  return d;
+}
 const fila = (r) => r && {
   id: r.id, producto: r.producto, tipo: r.estado === 'publicado' ? r.tipo : tipoReal(r.tipo, r.modelo), slug: r.slug, modelo: r.modelo, paquete: r.paquete,
   aMedida: r.a_medida, estado: r.estado, clave: r.clave_panel, empresaId: r.empresa_id,
-  datos: JSON.parse(r.datos || '{}'), vence: r.vence,
+  datos: portuguesCorrecto(JSON.parse(r.datos || '{}'), r.creado), vence: r.vence,
 };
 
 export function almacenD1(env) {

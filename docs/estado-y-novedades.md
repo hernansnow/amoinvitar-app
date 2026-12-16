@@ -471,9 +471,10 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   web, ahora compartida) arma los textos de las invitaciones (`diccionario('…','pt-pt')`, con `PT_FIJOS`), los textos fijos
   de los modelos y los mails a clientes de Portugal (`TEXTOS_MAIL['pt-pt']`). El panel ofrece «Portugués» (Portugal) y
   «Portugués (Brasil)», también como idioma adicional (bandera de Portugal o de Brasil). Una invitación nueva desde la web
-  de Portugal nace en `pt-pt`; las demos de Europa usan `pt-pt`. `migrations/0012_portugues_portugal.sql` pasa a `pt-pt`
-  las invitaciones de Portugal (por zona horaria, bandera elegida o país de alta) y los idiomas adicionales en portugués con
-  bandera de Portugal o de eventos en Europa (con sus traducciones y su bandera).
+  de Portugal nace en `pt-pt`; las demos de Europa usan `pt-pt`. Las invitaciones creadas antes del 17/12/2026 se leen con
+  la variante correcta (`portuguesCorrecto` en `src/almacen.js`, sin tocar la base): Portugal por zona horaria, bandera
+  elegida o país de alta; idiomas adicionales en portugués con bandera de Portugal o de eventos en Europa (con sus
+  traducciones y su bandera). Al guardarse quedan con `ptRevisado` y desde ahí manda lo que elija el cliente.
 - **/profesionales**: «¿Los precios incluyen IVA?» solo en las carpetas de países de la UE (`data-solo-ue`, lo quita
   `componer` en `src/sitio/nuevo.js`): sin IVA; España +21 %; otro país de la UE con IVA intracomunitario válido, sin IVA
   (inversión del sujeto pasivo); sin número, el IVA de su país.
