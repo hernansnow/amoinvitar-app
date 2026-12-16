@@ -12,11 +12,43 @@ window.aiTicket = function (o) {
     mesa: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="5.2"/><rect x="9.5" y="2" width="5" height="2.4" rx=".6"/><rect x="9.5" y="19.6" width="5" height="2.4" rx=".6"/><rect x="2" y="9.5" width="2.4" height="5" rx=".6"/><rect x="19.6" y="9.5" width="2.4" height="5" rx=".6"/></svg>',
     qr: '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M3 13V3h10M35 3h10v10M45 35v10H35M13 45H3V35"/><rect x="11" y="11" width="10" height="10"/><rect x="27" y="11" width="10" height="10"/><rect x="11" y="27" width="10" height="10"/><path d="M27 28h4v4M35 27v4M27 37h4M35 33v4h2" /></svg>'
   };
-  var capa = function (cls) { var c = el("div", "ai-tk-capa" + (cls ? " " + cls : "")); var f = el("div", "ai-tk-in"); c.appendChild(f); return [c, f]; };
+  // README (ronda 179): la forma se dibuja en SVG con el tamaño real (trazo limpio, sin las uniones que dejaban las máscaras)
+  var SVG = "http://www.w3.org/2000/svg";
+  var forma = function (w, h, g, m) {
+    var i = g / 2, x0 = i, y0 = i, x1 = w - i, y1 = h - i, ym = h / 2, r = m.r, n = m.n, p = m.p, s = m.s;
+    var A = function (rad, x, y) { return " A" + rad + " " + rad + " 0 0 0 " + x + " " + y; };
+    var d = "M" + (x0 + r) + " " + y0;
+    if (p) d += " L" + (x0 + p - n) + " " + y0 + A(n, x0 + p + n, y0);
+    d += " L" + (x1 - r) + " " + y0 + A(r, x1, y0 + r);
+    if (s) d += " L" + x1 + " " + (ym - s) + A(s, x1, ym + s);
+    d += " L" + x1 + " " + (y1 - r) + A(r, x1 - r, y1);
+    if (p) d += " L" + (x0 + p + n) + " " + y1 + A(n, x0 + p - n, y1);
+    d += " L" + (x0 + r) + " " + y1 + A(r, x0, y1 - r);
+    if (s) d += " L" + x0 + " " + (ym + s) + A(s, x0, ym - s);
+    return d + " L" + x0 + " " + (y0 + r) + A(r, x0 + r, y0) + " Z";
+  };
+  var capa = function (cls, medidas, corte) {
+    var c = el("div", "ai-tk-capa" + (cls ? " " + cls : ""));
+    var sv = document.createElementNS(SVG, "svg"); sv.setAttribute("class", "ai-tk-svg"); sv.setAttribute("aria-hidden", "true");
+    var ruta = document.createElementNS(SVG, "path"); sv.appendChild(ruta);
+    var linea = corte ? document.createElementNS(SVG, "path") : null; if (linea) { linea.setAttribute("class", "ai-tk-corte"); sv.appendChild(linea); }
+    var dibujar = function () {
+      var w = c.offsetWidth, h = c.offsetHeight, g = 2.5; if (!w || !h) return;
+      sv.setAttribute("viewBox", "0 0 " + w + " " + h);
+      ruta.setAttribute("d", forma(w, h, g, medidas));
+      if (linea) linea.setAttribute("d", "M" + medidas.p + " " + (medidas.n + 6) + " V" + (h - medidas.n - 6));
+    };
+    c.appendChild(sv);
+    var f = el("div", "ai-tk-in"); c.appendChild(f);
+    if (window.ResizeObserver) new ResizeObserver(dibujar).observe(c);
+    else { window.addEventListener("resize", dibujar); setTimeout(dibujar, 0); }
+    return [c, f];
+  };
   var raiz = el("div", "ai-tk");
-  var atras = capa("ai-tk-atras");
+  var conDatos = !o.pase && (o.filas || []).some(function (f) { return f && f.texto; });
+  var atras = capa("ai-tk-atras", { r: 13, n: 5, p: 30, s: 0 });
   raiz.appendChild(atras[0]);
-  var frente = capa("ai-tk-frente"), cont = frente[1];
+  var frente = capa("ai-tk-frente", { r: 14, n: 6, p: o.pase ? 30 : 34, s: conDatos ? 10 : 0 }, !o.pase), cont = frente[1];
   raiz.appendChild(frente[0]);
   if (o.pase) {
     raiz.classList.add("ai-tk-pase");
@@ -24,6 +56,7 @@ window.aiTicket = function (o) {
     var txt = el("span", "ai-tk-pase-txt");
     txt.appendChild(el("strong", "", o.titulo));
     txt.appendChild(el("span", "ai-tk-pase-nom", o.nombre));
+    if (o.mesa) txt.appendChild(el("span", "ai-tk-pase-mesa", o.mesa)); // README (ronda 179): en el pase la mesa va siempre
     txt.appendChild(el("span", "ai-tk-boton", o.boton));
     cont.appendChild(q); cont.appendChild(txt);
     return raiz;
@@ -49,9 +82,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const txtFaltaCSV    = config.txtFaltaCSV    || "Falta configurar CSV";
   const txtErrorCSV    = config.txtErrorCSV    || "Error cargando datos. Actualizar la p\u00e1gina";
   const txtPasesPrefix = config.txtPasesPrefix || "";
-  const txtPaseExtra   = config.txtPaseExtra   || "pase extra reservado";
-  const txtPasesExtras = config.txtPasesExtras || "pases extras reservados";
-  const txtMesaPrefix  = config.txtMesaPrefix  || "Mesa asignada: N\u00b0";
+  const txtPaseExtra   = config.txtPaseExtra   || "Pase extra";
+  const txtPasesExtras = config.txtPasesExtras || "Pases extras";
+  const txtMesaPrefix  = config.txtMesaPrefix  || "Mesa: N\u00b0";
   const txtPinError    = config.txtPinError    || "PIN incorrecto. Intent\u00e1 nuevamente.";
 
   // README (ronda 178): arma el ticket del invitado dentro de #bloque-invitado
@@ -200,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const iv = config.invitado;
     const cantidad = parseInt(iv.pases, 10) || 0;
     const mesa = String(iv.mesa == null ? "" : iv.mesa).trim();
-    esperarBloques((bi) => pintarTicket(bi, iv.nombre, cantidad, mesa));
+    esperarBloques((bi) => pintarTicket(bi, iv.nombre, cantidad, iv.verMesa === false ? "" : mesa)); // README (ronda 179): mesa oculta hasta el pase
     window.INVITADO_DATA = Object.assign({}, iv, { pases: cantidad, mesa: mesa });
     window.dispatchEvent(new Event("invitado-ready"));
     return;

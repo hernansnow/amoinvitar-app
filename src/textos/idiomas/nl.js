@@ -64,7 +64,7 @@ export default {
     'acceso.pinError': 'De pincode is niet juist.',
     'agendar.google': 'Google Agenda', 'agendar.apple': 'Apple (iPhone, Mac)', 'agendar.outlook': 'Outlook', 'agendar.otro': 'Andere agenda (.ics)',
     'lista.faltaCSV': 'De gastenlijst is nog niet ingesteld', 'lista.errorCSV': 'Fout bij het laden. Vernieuw de pagina',
-    'lista.paseExtra': 'extra plaats gereserveerd', 'lista.pasesExtras': 'extra plaatsen gereserveerd', 'lista.mesa': 'Tafel nr.',
+    'lista.paseExtra': 'Extra plaats', 'lista.pasesExtras': 'Extra plaatsen', 'lista.mesa': 'Tafel: nr.',
   },
   eventos: {
     boda: {

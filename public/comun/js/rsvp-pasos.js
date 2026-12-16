@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!bi || x.asiste !== 'Si' || !invitado.pase || !invitado.codigo || bi.querySelector('.rp-pase-tarjeta')) return;
     // README (ronda 178): el pase es el ticket compacto (ícono QR, «Mi pase de entrada», nombre y «Abrir QR»)
     var b = h('button', { type: 'button', class: 'rp-pase-tarjeta', onclick: paseFlotante });
-    if (window.aiTicket) b.appendChild(window.aiTicket({ pase: true, titulo: t('textPase', 'Mi pase de entrada'), nombre: invitado.nombre, boton: t('textAbrirQr', 'Abrir QR') }));
+    if (window.aiTicket) b.appendChild(window.aiTicket({ pase: true, titulo: t('textPase', 'Mi pase de entrada'), nombre: invitado.nombre, mesa: invitado.mesa ? ((window.INVITACION_CONFIG || {}).txtMesaPrefix || 'Mesa:') + ' ' + invitado.mesa : '', boton: t('textAbrirQr', 'Abrir QR') }));
     else b.textContent = '🎟️ ' + t('textPase', 'Mi pase de entrada') + ' · ' + invitado.nombre;
     bi.replaceChildren(b);
     bi.style.display = 'block';
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
     capa = h('div', { class: 'rp-pase-capa', role: 'dialog', 'aria-modal': 'true', onclick: function (e) { if (e.target === capa) cerrar(); } }, [
       h('div', { class: 'rp-pase-caja rp-pase' }, [
         h('button', { type: 'button', class: 'rp-pase-cerrar', 'aria-label': t('textVolver', 'Volver'), onclick: cerrar }, '×'),
-        h('p', { class: 'rp-pregunta' }, t('textPase', 'Mi pase de entrada')), h('p', { class: 'rp-hola' }, invitado.nombre), datosInvitado(), caja,
+        h('p', { class: 'rp-pregunta' }, t('textPase', 'Mi pase de entrada')), h('p', { class: 'rp-hola' }, invitado.nombre), datosInvitado(true), caja,
         h('p', { class: 'rp-ayuda' }, t('textPaseAyuda')),
       ]),
     ]);
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // Pase de entrada: el QR de su link personal, para que lo escaneen en la puerta
   function mostrarPase() {
     var caja = h('div', { class: 'rp-qr' }, '…');
-    form.replaceChildren(h('div', { class: 'rp-listo rp-pase' }, [h('p', { class: 'rp-pregunta' }, t('textPase', 'Mi pase de entrada')), h('p', { class: 'rp-hola' }, invitado.nombre), datosInvitado(), caja,
+    form.replaceChildren(h('div', { class: 'rp-listo rp-pase' }, [h('p', { class: 'rp-pregunta' }, t('textPase', 'Mi pase de entrada')), h('p', { class: 'rp-hola' }, invitado.nombre), datosInvitado(true), caja,
       h('p', { class: 'rp-ayuda' }, t('textPaseAyuda')), h('button', { type: 'button', class: 'rp-atras', onclick: reiniciar }, '← ' + t('textVolver', 'Volver'))]));
     qrEn(caja);
   }
@@ -210,12 +210,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function error(msg) { var e = caja.querySelector('.rp-error'); if (e) { e.textContent = msg; e.hidden = !msg; } }
 
   // Con link personal: sus pases y su mesa, debajo del nombre
-  function datosInvitado() {
+  // README (ronda 179): la mesa se ve si el anfitrión la muestra o en el pase de entrada (enPase)
+  function datosInvitado(enPase) {
     if (!invitado || !invitado.nombre) return null;
     var c = window.INVITACION_CONFIG || {}, partes = [];
     var pases = parseInt(invitado.pases, 10) || 0;
-    if (pases > 0) partes.push(pases + ' ' + (pases === 1 ? (c.txtPaseExtra || 'pase extra') : (c.txtPasesExtras || 'pases extras')));
-    if (invitado.mesa) partes.push((c.txtMesaPrefix || 'Mesa') + ' ' + invitado.mesa);
+    if (pases > 0) partes.push((pases === 1 ? (c.txtPaseExtra || 'Pase extra') : (c.txtPasesExtras || 'Pases extras')) + ': ' + pases);
+    if (invitado.mesa && (enPase || invitado.verMesa !== false)) partes.push((c.txtMesaPrefix || 'Mesa') + ' ' + invitado.mesa);
     return partes.length ? h('p', { class: 'rp-datos' }, partes.map(function (x) { return h('span', {}, x); })) : null;
   }
 

@@ -546,7 +546,9 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     acceso: { lista: !!(e.acceso?.lista || e.acceso?.modo === 'codigo' || (e.acceso?.modo === 'pin' && e.acceso?.pinPorInvitado)), inv: invitado?.codigo || '',
       // Su fila (nombre, pases, mesa) va directo en la página: no hace falta pedir la lista
       invitado: invitado ? {
-        codigo: invitado.codigo || '', nombre: invitado.nombre || '', pases: Number(invitado.pases) || 0, mesa: invitado.mesa ?? '',
+        // README (ronda 179): con «Mostrar número de mesa» apagado, la mesa no llega a la invitación; con el pase de entrada activo sí (va en el pase)
+        codigo: invitado.codigo || '', nombre: invitado.nombre || '', pases: Number(invitado.pases) || 0,
+        mesa: e.acceso?.verMesa !== false || (invitado.pase && invitado.codigo) ? invitado.mesa ?? '' : '', verMesa: e.acceso?.verMesa !== false,
         integrantes: String(invitado.integrantes || '').split(',').map((x) => x.trim()).filter(Boolean),
         respuesta: respuestaPrevia(invitado.respuesta),
         pase: !!invitado.pase && !!invitado.codigo,

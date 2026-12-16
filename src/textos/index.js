@@ -103,7 +103,7 @@ const BASE = {
     'mesa.titulo': 'Busca tu mesa', 'mesa.placeholder': 'Escribe tu nombre o apellido', 'mesa.ayuda': 'Escribe al menos 3 letras.', 'mesa.mesa': 'Mesa', 'mesa.ninguno': 'No encontramos ese nombre. Prueba con tu apellido o consulta en la entrada.', 'mesa.sinMesa': 'Todavía sin mesa asignada', 'mesa.cerrada': 'Esta página no está disponible.',
     'agendar.google': 'Google Calendar', 'agendar.apple': 'Apple (iPhone, Mac)', 'agendar.outlook': 'Outlook', 'agendar.otro': 'Otro calendario (.ics)',
     'lista.faltaCSV': 'Falta configurar lista de invitados', 'lista.errorCSV': 'Error cargando datos. Actualizar la página',
-    'lista.paseExtra': 'pase extra reservado', 'lista.pasesExtras': 'pases extras reservados', 'lista.mesa': 'Mesa asignada: N°',
+    'lista.paseExtra': 'Pase extra', 'lista.pasesExtras': 'Pases extras', 'lista.mesa': 'Mesa: N°',
   },
 
   // Voseo rioplatense (Argentina, Uruguay, Paraguay)
@@ -202,7 +202,7 @@ const BASE = {
     'mesa.titulo': 'Find your table', 'mesa.placeholder': 'Type your first or last name', 'mesa.ayuda': 'Type at least 3 letters.', 'mesa.mesa': 'Table', 'mesa.ninguno': 'We couldn’t find that name. Try your last name or ask at the entrance.', 'mesa.sinMesa': 'No table assigned yet', 'mesa.cerrada': 'This page is not available.',
     'agendar.google': 'Google Calendar', 'agendar.apple': 'Apple (iPhone, Mac)', 'agendar.outlook': 'Outlook', 'agendar.otro': 'Other calendar (.ics)',
     'lista.faltaCSV': 'Guest list not set up yet', 'lista.errorCSV': 'Error loading data. Please refresh the page',
-    'lista.paseExtra': 'extra pass reserved', 'lista.pasesExtras': 'extra passes reserved', 'lista.mesa': 'Table: No.',
+    'lista.paseExtra': 'Extra pass', 'lista.pasesExtras': 'Extra passes', 'lista.mesa': 'Table: No.',
   },
 };
 

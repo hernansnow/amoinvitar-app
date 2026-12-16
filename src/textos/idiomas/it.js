@@ -64,7 +64,7 @@ export default {
     'acceso.pinError': 'Il PIN non è corretto.',
     'agendar.google': 'Google Calendar', 'agendar.apple': 'Apple (iPhone, Mac)', 'agendar.outlook': 'Outlook', 'agendar.otro': 'Altro calendario (.ics)',
     'lista.faltaCSV': 'La lista degli invitati non è ancora configurata', 'lista.errorCSV': 'Errore nel caricamento dei dati. Aggiorna la pagina',
-    'lista.paseExtra': 'posto extra riservato', 'lista.pasesExtras': 'posti extra riservati', 'lista.mesa': 'Tavolo n°',
+    'lista.paseExtra': 'Posto extra', 'lista.pasesExtras': 'Posti extra', 'lista.mesa': 'Tavolo: n°',
   },
   eventos: {
     boda: {

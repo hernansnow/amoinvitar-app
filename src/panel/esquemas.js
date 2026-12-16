@@ -1497,6 +1497,8 @@ export function limpiarDatos(esquema, datos, previos = {}) {
   }
   // README (ronda 146): marca de la Save The Date que se prendió sola con lo Premium (para apagarla si deja de haberlo)
   if (typeof leer(datos, 'std.auto') === 'boolean') escribir(salida, 'std.auto', leer(datos, 'std.auto'));
+  // README (ronda 179): «Mostrar número de mesa» (casilla de la lista de invitados)
+  if (typeof leer(datos, 'acceso.verMesa') === 'boolean') escribir(salida, 'acceso.verMesa', leer(datos, 'acceso.verMesa'));
   // Fecha y hora van en campos separados; el resto del sistema (calendarios, cuenta
   // regresiva, vencimiento del plan gratis) lee "inicio" = AAAA-MM-DDTHH:MM
   for (const p of ['ceremonia', 'celebracion']) {

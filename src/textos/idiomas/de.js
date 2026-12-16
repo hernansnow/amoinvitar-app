@@ -64,7 +64,7 @@ export default {
     'acceso.pinError': 'Die PIN ist nicht korrekt.',
     'agendar.google': 'Google Kalender', 'agendar.apple': 'Apple (iPhone, Mac)', 'agendar.outlook': 'Outlook', 'agendar.otro': 'Anderer Kalender (.ics)',
     'lista.faltaCSV': 'Die Gästeliste ist noch nicht eingerichtet', 'lista.errorCSV': 'Fehler beim Laden. Bitte Seite neu laden',
-    'lista.paseExtra': 'zusätzlicher Platz reserviert', 'lista.pasesExtras': 'zusätzliche Plätze reserviert', 'lista.mesa': 'Tisch Nr.',
+    'lista.paseExtra': 'Zusätzlicher Platz', 'lista.pasesExtras': 'Zusätzliche Plätze', 'lista.mesa': 'Tisch: Nr.',
   },
   eventos: {
     boda: {

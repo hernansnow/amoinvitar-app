@@ -266,7 +266,7 @@ async function pagina(env, url, evento, { demo = false, invitado = null, marca =
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
 // README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
 // hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
-const VERSION_RENDER = '178-1';
+const VERSION_RENDER = '179-1';
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });
@@ -637,7 +637,8 @@ async function invitadosCSV(env, request, url) {
   const i = await almacen.invitado(id, inv);
   if (!i) return vacio;
   const celda = (x) => { const s = String(x ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  return new Response(`${cabecera}\n${[i.codigo, i.nombre, i.pases, i.mesa].map(celda).join(',')}\n`, { headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store' } });
+  const mesa = ev.datos.acceso?.verMesa !== false || ev.datos.admin?.checkin ? i.mesa : ''; // README (ronda 179)
+  return new Response(`${cabecera}\n${[i.codigo, i.nombre, i.pases, mesa].map(celda).join(',')}\n`, { headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 // Tipografía y colores del modelo para las páginas sueltas (acceso, Buscá tu mesa): sus fuentes y su

@@ -4,7 +4,7 @@
 import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
 import { leerPlanilla } from './planilla.js?v=177a';
 import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
-import { montarAdmin } from './admin.js?v=177a';
+import { montarAdmin } from './admin.js?v=179';
 import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
@@ -1147,7 +1147,9 @@ function campoInvitados({ aviso: conAviso = false, titulo = 'Lista de invitados'
       conAviso ? el('p', { class: 'ayuda inv-aviso' }, 'Si aún no tienes la lista, la puedes cargar y editar luego con la invitación publicada.') : null,
       el('div', { class: 'inv-casillas' },
         casilla(verFamilias, 'Incluir familias', 'Un link para toda la familia; cada integrante confirma por separado', (v) => { verFamilias = v; dibujar(); }),
-        casilla(verTel, 'Incluir teléfonos', 'El envío por WhatsApp sale directo a su número', (v) => { verTel = v; dibujar(); })),
+        casilla(verTel, 'Incluir teléfonos', 'El envío por WhatsApp sale directo a su número', (v) => { verTel = v; dibujar(); }),
+        // README (ronda 179): apagado, se asignan mesas sin que los invitados las vean (con el pase de entrada activo, la ven en su pase)
+        casilla(leer(datos, 'acceso.verMesa') !== false, 'Mostrar número de mesa', 'El invitado puede ver la mesa que tiene asignada', (v) => cambio('acceso.verMesa', v))),
       el('div', { class: 'inv-acciones' }, el('button', { type: 'button', class: 'btn inv-agregar', onclick: () => editar() }, el('span', { 'aria-hidden': 'true' }, '＋ '), 'Agregar invitado'), total),
       el('div', { class: 'inv-acciones inv-cargas' },
         el('label', { class: 'btn btn-sec btn-chico' }, archivo, el('span', { class: 'ad-ico', html: icono('subir', 15) }), 'Subir Excel, CSV o contactos (.vcf)'),
