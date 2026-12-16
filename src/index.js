@@ -2276,7 +2276,8 @@ export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(admin.tareas(controller, env).catch((e) => console.error('[tareas]', e)));
     // README (ronda 181): las invitaciones vencidas se borran enteras un día después de vencer (tarea diaria de las 4)
-    if (controller.cron === '0 4 * * *') ctx.waitUntil(purgarVencidas(env).then((r) => r.borradas && console.log('[purga]', JSON.stringify(r))).catch((e) => console.error('[purga]', e)));
+    // README (ronda 182): pausado hasta tener los avisos por email antes del borrado
+    if (controller.cron === '0 4 * * *' && env.PURGA_VENCIDAS === '1') ctx.waitUntil(purgarVencidas(env).then((r) => r.borradas && console.log('[purga]', JSON.stringify(r))).catch((e) => console.error('[purga]', e)));
   },
 
   async fetch(request, env, ctx) {
