@@ -425,8 +425,8 @@ function vistaInvitados() {
       el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: desdeAgenda }, ico('invitados', 15), tr('Elegir de mis contactos')),
       el('a', { class: 'btn-link inv-link', href: '/panel/plantilla-invitados.xlsx', download: 'invitados.xlsx' }, ico('descargar', 15), tr('Descargar planilla modelo')),
       el('button', { type: 'button', class: 'btn-link inv-link', onclick: guia }, tr('Ayuda')),
-      el('button', { type: 'button', class: 'btn-link inv-link', onclick: () => descargarCSV('invitados.csv', [['Nombre', 'Pases', 'Mesa', 'Integrantes', 'Teléfono'], ...lista().map((i) => [i.nombre, i.pases || 0, i.mesa || '', i.integrantes || '', i.telefono || ''])]) }, ico('excel', 15), tr('Descargar la lista (Excel)'))),
-    lista().length > 6 ? buscar : null,
+      el('button', { type: 'button', class: 'btn-link inv-link', onclick: () => descargarCSV('invitados.csv', [['Nombre', 'Pases', 'Mesa', 'Integrantes', 'Teléfono'], ...lista().map((i) => [i.nombre, i.pases || 0, i.mesa || '', i.integrantes || '', i.telefono || ''])]) }, ico('descargar', 15), tr('Descargar la lista (Excel)'))),
+    ...(lista().length > 6 ? [buscar] : []), // README (ronda 185): append(null) escribía «null»
     cuerpo);
   return [tarjeta(null, caja)];
 }
@@ -551,7 +551,7 @@ function encuadreFoto(e, alCambiar, alQuitar) {
   const zoom = el('input', { type: 'range', min: 1, max: 3, step: 0.05, value: Number(e.fotoZoom) || 1, 'aria-label': tr('Zoom') });
   zoom.addEventListener('input', () => { e.fotoZoom = Number(zoom.value); pintar(); });
   zoom.addEventListener('change', alCambiar);
-  const formas = el('div', { class: 'modo-vista' }, [['circulo', 'Redonda'], ['banner', 'A todo el ancho']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(forma === v), onclick: () => { e.forma = v; alCambiar(); marco.replaceWith(encuadreFoto(e, alCambiar, alQuitar)); } }, tr(t))));
+  const formas = el('div', { class: 'mp-formas' }, [['circulo', 'Redonda'], ['banner', 'A todo el ancho']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(forma === v), onclick: () => { e.forma = v; alCambiar(); marco.replaceWith(encuadreFoto(e, alCambiar, alQuitar)); } }, tr(t))));
   return el('div', { class: 'mp-encuadre-caja' }, marco,
     el('div', { class: 'mp-encuadre-controles' }, el('p', { class: 'ayuda' }, tr('Arrastra la foto para elegir qué parte se ve.')),
       el('label', { class: 'mp-zoom' }, el('span', { html: icono('menos', 14) }), zoom, el('span', { html: icono('mas', 14) })),
@@ -823,7 +823,7 @@ function vistaControl() {
     el('div', { class: 'ad-botones' }, enlace('Abrir el control de acceso', D.links.recepcion, 'btn', 'control'), boton('Copiar link', () => copiar(D.links.recepcion, 'Link copiado'), 'btn btn-sec', 'copiar'),
       enlace('Enviar por WhatsApp', wa(`${tr('Link para el control de acceso de {nombres} (lista y lector de QR):', { nombres: titulo() })}\n${D.links.recepcion}`), 'btn btn-wa', 'whatsapp'),
       boton('Descargar QR', () => pngDeSvg(qrSvg(D.links.recepcion, 260), 1000).then((u) => bajar(u, 'control-de-acceso-qr.png')), 'btn btn-sec', 'descargar'))))),
-  tarjeta('En vivo', cifras, el('div', { class: 'ad-barra' }, chips, el('div', { class: 'ad-barra-der' }, buscar, boton('Actualizar', cargar, 'btn btn-sec btn-chico', 'actualizar'), boton('Excel de llegadas', excel, 'btn btn-sec btn-chico', 'excel'))), vivo)];
+  tarjeta('En vivo', cifras, el('div', { class: 'ad-barra' }, chips, el('div', { class: 'ad-barra-der' }, buscar, boton('Actualizar', cargar, 'btn btn-sec btn-chico', 'actualizar'), boton('Excel de llegadas', excel, 'btn btn-sec btn-chico', 'descargar'))), vivo)];
 }
 
 // ── Permisos (idéntico al panel de las invitaciones) ──

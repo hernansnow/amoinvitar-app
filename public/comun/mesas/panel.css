@@ -126,3 +126,16 @@ body.mp .barra .titulo #estado-guardado { white-space: nowrap; overflow: hidden;
 .mp-pedir-activar { text-align: center; max-width: 380px; margin: 0 auto; }
 .mp-pedir-activar .mp-activar-ico { display: inline-flex; margin: 4px auto 6px; }
 .mp-pedir-activar p { margin: 0 0 14px; line-height: 1.5; }
+
+/* README (ronda 185): los desplegables de pases y mesa, como en el panel de las invitaciones (sin borde propio y con flecha) */
+.mp .inv-chip select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236b706c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center / 11px; padding: 6px 26px 6px 4px; color: inherit; }
+/* Forma de la foto: dos opciones con su nombre completo */
+.mp-formas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: color-mix(in srgb, var(--acento) 12%, #fff); border-radius: 999px; padding: 4px; }
+.mp-formas button { border: 0; background: none; border-radius: 999px; padding: 8px 10px; font: inherit; font-size: .9rem; color: var(--texto); cursor: pointer; }
+.mp-formas button[aria-pressed="true"] { background: #1f2421; color: #fff; }
+/* QR en el celular: nada se sale de la pantalla (también con letra grande) */
+.mp-qr, .mp-qr > *, .mp-qr-botones .btn { min-width: 0; }
+.mp-qr-botones .btn { white-space: normal; text-align: center; }
+.mp-tarjeta-qr img { max-width: 100%; height: auto; }
+@media (max-width: 560px) { .mp-qr-botones { grid-template-columns: minmax(0, 1fr); } }
+.mp .ad-contenido, .mp .ad-tarjeta { min-width: 0; max-width: 100%; }

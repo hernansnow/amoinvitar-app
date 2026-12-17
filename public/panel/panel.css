@@ -1972,3 +1972,5 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   .ad-qr-acceso { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   .ad-qr-acceso-der .ad-botones { justify-content: center; }
 }
+.ad-qr-acceso-der .ayuda { margin-bottom: 16px; } /* README (ronda 185): aire antes de los botones */
+@media (max-width: 700px) { .ad-barra-der { justify-content: stretch; } .ad-barra-der .ad-buscar { flex: 1 1 100%; } .ad-barra-der .btn { flex: 1 1 0; justify-content: center; } }

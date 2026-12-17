@@ -69,6 +69,9 @@ export function checkinHTML({ id, t, nombres, marca = null, idioma = { corto: 'e
   .vacio { text-align: center; color: var(--suave); padding: 30px 0; }
   .abajo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: #fff; border-top: 1px solid var(--borde); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
   .abajo .btn.sec { justify-self: center; padding: 8px 16px; font-size: .92rem; }
+  /* README (ronda 185): «Actualizar» con ícono y el Excel solo con el ícono de descarga */
+  .abajo .con-ico { display: inline-flex; align-items: center; gap: 6px; }
+  .abajo .solo-ico { width: 46px; height: 46px; padding: 0 !important; border-radius: 50%; display: inline-grid; place-items: center; }
   .qr-grande { width: 76px; height: 76px; margin-top: -40px; border-radius: 50%; border: 0; background: var(--acento); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
   .qr-grande svg { width: 40px; height: 40px; }
   dialog { border: 0; border-radius: 18px; padding: 0; width: min(92vw, 420px); }
@@ -92,9 +95,9 @@ export function checkinHTML({ id, t, nombres, marca = null, idioma = { corto: 'e
   </div>
 </div>
 <main><ul id="lista"></ul><p class="vacio" id="vacio" hidden>No hay invitados con ese nombre.</p></main>
-<nav class="abajo"><button class="btn sec" type="button" id="actualizar">Actualizar</button>
+<nav class="abajo"><button class="btn sec con-ico" type="button" id="actualizar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Actualizar</span></button>
   <button class="qr-grande" type="button" id="escanear-2" aria-label="Escanear QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h4M21 8V4h-4M3 16v4h4M21 16v4h-4"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4M15 15h.01"/></svg></button>
-  <button class="btn sec" type="button" id="excel">Excel de llegadas</button></nav>
+  <button class="btn sec solo-ico" type="button" id="excel" aria-label="Excel de llegadas" title="Excel de llegadas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button></nav>
 <dialog id="lector"><div class="camara"><video id="video" playsinline muted></video></div>
   <div class="pie"><p id="lector-txt">Apuntar al QR del invitado (su pase de entrada o el link de su invitación).</p><button class="btn sec" type="button" id="cerrar-lector">Cerrar</button></div></dialog>
 <dialog id="ficha"><div class="pie" id="ficha-cuerpo"></div></dialog>
