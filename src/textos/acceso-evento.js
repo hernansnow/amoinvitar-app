@@ -10,6 +10,7 @@ const FRASES = {
   it: { boda: 'Matrimonio di', 15: 'Festa dei 15 anni di', bautismo: 'Battesimo di', comunion: 'Prima Comunione di', cumple: 'Compleanno di', infantil: 'Compleanno di', graduacion: 'Laurea di', babyshower: 'Baby shower di', revelacion: 'Gender reveal di', navidad: 'Natale con' },
   de: { boda: 'Hochzeit von', 15: 'Quinceañera von', bautismo: 'Taufe von', comunion: 'Erstkommunion von', cumple: 'Geburtstag von', infantil: 'Geburtstag von', graduacion: 'Abschlussfeier von', babyshower: 'Babyparty von', revelacion: 'Gender Reveal von', navidad: 'Weihnachten mit' },
   nl: { boda: 'Bruiloft van', 15: 'Quinceañera van', bautismo: 'Doop van', comunion: 'Eerste communie van', cumple: 'Verjaardag van', infantil: 'Verjaardag van', graduacion: 'Diploma-uitreiking van', babyshower: 'Babyshower van', revelacion: 'Gender reveal van', navidad: 'Kerst met' },
+  zh: { boda: '婚礼：', 15: '十五岁派对：', bautismo: '洗礼：', comunion: '初领圣体：', cumple: '生日：', infantil: '生日：', graduacion: '毕业典礼：', babyshower: '宝宝派对：', revelacion: '性别揭晓：', navidad: '圣诞节：' }, // README (ronda 185)
   ca: { boda: 'Casament de', 15: 'Festa dels 15 de', bautismo: 'Bateig de', comunion: 'Primera Comunió de', cumple: 'Aniversari de', infantil: 'Aniversari de', graduacion: 'Graduació de', babyshower: 'Baby shower de', revelacion: 'Revelació de gènere de', navidad: 'Nadal amb' },
 };
 

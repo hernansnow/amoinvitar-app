@@ -457,7 +457,7 @@ function vistaDiseno() {
     pendiente ? el('p', { class: 'mp-pendiente' }, tr('Cambio pedido · Pendiente de revisión')) : null,
     ...(D.cambios || []).filter((c) => c.estado !== 'abierto').slice(0, 2).map((c) => el('p', { class: 'ayuda' }, `${c.estado === 'aplicado' ? '✓ ' + tr('Cambio aplicado') : '✗ ' + tr('Cambio rechazado')}${c.nota ? ` · ${c.nota}` : ''}`)));
   // Ajustes: idioma de la página y link
-  const NOMBRES_IDIOMA = { es: 'Español neutro', 'es-ar': 'Español (vos)', 'es-es': 'Español de España', en: 'English', 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch', nl: 'Nederlands', ca: 'Català' };
+  const NOMBRES_IDIOMA = { es: 'Español neutro', 'es-ar': 'Español (vos)', 'es-es': 'Español de España', en: 'English', 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch', nl: 'Nederlands', ca: 'Català', zh: '中文（简体）' };
   const idioma = el('select', {}, D.idiomas.map((x) => el('option', { value: x, selected: x === m.idioma }, NOMBRES_IDIOMA[x] || x)));
   idioma.addEventListener('change', () => guardarAjustes({ idioma: idioma.value }).then(recargarPrevia));
   const slug = el('input', { type: 'text', value: m.slug, maxlength: 40, autocomplete: 'off', class: 'mp-slug-input' });

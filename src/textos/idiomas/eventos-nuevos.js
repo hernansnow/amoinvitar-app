@@ -43,4 +43,12 @@ export default {
     revelacion: { 'testigos.titulo': 'Cirkel van liefde', 'evento.nombre': 'Gender reveal', 'evento.descripcion': 'Ontdek met ons of het een jongen of een meisje wordt', 'portada.subtitulo': 'BABY SHOWER', 'portada.detalle': 'Vier met ons de onthulling van het geslacht', 'historia.titulo': 'Binnenkort', 'bienvenida.texto': 'Kom ontdekken of het een jongen of een meisje wordt!' },
     navidad: { 'testigos.titulo': 'Jullie gastheren', 'evento.nombre': 'Kerstmis', 'evento.descripcion': 'Vier Kerstmis met ons', 'portada.subtitulo': 'KERSTFEEST', 'historia.titulo': 'Vrolijk kerstfeest', 'bienvenida.texto': 'We nodigen je graag uit voor ons kerstfeest!', 'historia.texto': 'Moge de magie van de feestdagen ons samenbrengen, aan tafel, met knuffels en de beste wensen voor het nieuwe jaar.' },
   },
+  // README (ronda 185): chino simplificado
+  zh: {
+    infantil: { 'testigos.titulo': '爸爸妈妈', 'evento.nombre': '生日', 'evento.descripcion': '快来庆祝我的生日吧！', 'portada.subtitulo': '我的生日！', 'portada.detalle': '2 岁', 'bienvenida.texto': '快来参加我的派对吧！', 'historia.texto': '一年中最好玩的一天到啦！有游戏、音乐、蛋糕和很多惊喜。千万不要错过！' },
+    graduacion: { 'testigos.titulo': '我的导师', 'evento.nombre': '毕业典礼', 'evento.descripcion': '快来庆祝我的毕业', 'portada.subtitulo': '毕业派对', 'portada.detalle': '2027 届', 'bienvenida.texto': '诚挚邀请你参加我的毕业派对！', 'historia.texto': '经过多年的努力、无数个不眠之夜和许多欢乐，终于到了庆祝的时刻。感谢一路陪伴我的每一个人。' },
+    babyshower: { 'testigos.titulo': '爱的守护圈', 'evento.nombre': '宝宝派对', 'evento.descripcion': '快来庆祝宝宝的到来', 'portada.subtitulo': '宝宝派对', 'historia.titulo': '即将到来', 'bienvenida.texto': '诚挚邀请你参加我们的宝宝派对！', 'historia.texto': '我们数着日子期待与你见面，也想和最爱的人一起分享这段甜蜜的等待。' },
+    revelacion: { 'testigos.titulo': '爱的守护圈', 'evento.nombre': '性别揭晓派对', 'evento.descripcion': '和我们一起揭晓是男孩还是女孩', 'portada.subtitulo': '宝宝派对', 'portada.detalle': '和我们一起庆祝宝宝的性别揭晓', 'historia.titulo': '即将到来', 'bienvenida.texto': '快来揭晓是男孩还是女孩吧！' },
+    navidad: { 'testigos.titulo': '主人', 'evento.nombre': '圣诞节', 'evento.descripcion': '和我们一起庆祝圣诞节', 'portada.subtitulo': '圣诞派对', 'historia.titulo': '圣诞快乐', 'bienvenida.texto': '诚挚邀请你参加我们的圣诞派对！', 'historia.texto': '愿节日的魔力让我们相聚一堂，分享美食、拥抱，以及对新的一年最美好的祝愿。' },
+  },
 };

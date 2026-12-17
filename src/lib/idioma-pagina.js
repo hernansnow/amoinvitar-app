@@ -3,7 +3,7 @@
 // el idioma principal de la invitación.
 import { VARIANTES } from '../textos/index.js';
 
-export const IDIOMAS_PAGINA = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['it', 'Italiano'], ['de', 'Deutsch'], ['nl', 'Nederlands']];
+export const IDIOMAS_PAGINA = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['it', 'Italiano'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['zh', '中文']]; // README (ronda 185): + chino
 
 // → { variante: la de los textos de la invitación (src/textos), corto: 'de', regional: la clave de /comun/js/regional.js }
 export function idiomaPagina(request, url, varInv = 'es') {
@@ -17,7 +17,8 @@ export function idiomaPagina(request, url, varInv = 'es') {
     else if (VARIANTES.includes(base)) variante = base;
   }
   const corto = variante.slice(0, 2);
-  const regional = corto === 'es' ? variante : corto === 'pt' ? (pedido === 'pt-pt' ? 'pt-pt' : 'pt-br') : corto === 'en' ? (pedido === 'en-gb' ? 'en-gb' : 'en') : corto;
+  // README (ronda 185): en chino, los textos del panel (control de acceso) van en inglés: el diccionario del panel no tiene chino
+  const regional = corto === 'zh' ? 'en' : corto === 'es' ? variante : corto === 'pt' ? (pedido === 'pt-pt' ? 'pt-pt' : 'pt-br') : corto === 'en' ? (pedido === 'en-gb' ? 'en-gb' : 'en') : corto;
   return { variante, corto, regional };
 }
 

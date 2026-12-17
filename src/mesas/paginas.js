@@ -79,7 +79,7 @@ ${origen ? `<meta property="og:title" content="${esc(t('mesa.titulo'))} · ${esc
   li i { display: block; font-style: normal; font-weight: 600; }
   li small { display: block; color: var(--suave); }
   @keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-</style></head>
+</style>${lang === 'zh' ? '<link rel="stylesheet" href="/comun/fonts/zh/zh.css?v=185"><script src="/comun/js/fuentes-zh.js?v=185" defer></script>' : ''}</head>
 <body><main>
   ${foto || (m.estilo?.icono === false ? '' : iconoMesa(p))}
   ${m.subtitulo ? `<p class="evento">${esc(m.subtitulo)}</p>` : ''}
@@ -111,7 +111,7 @@ ${activa ? `<script>
   q.addEventListener('input', function () {
     clearTimeout(t);
     var v = q.value.trim();
-    if (v.length < 3) { res.replaceChildren(); ayuda.textContent = tx.ayuda; return; }
+    if (v.length < (/[\\u3400-\\u9fff]/.test(v) ? 2 : 3)) { res.replaceChildren(); ayuda.textContent = tx.ayuda; return; }
     t = setTimeout(function () {
       ultimo = v;
       fetch('/api/mesas/buscar?s=${encodeURIComponent(m.slug)}${k ? `&k=${encodeURIComponent(k)}` : ''}&q=' + encodeURIComponent(v)).then(function (r) { return r.json(); })
@@ -144,7 +144,7 @@ export function paginaPase({ m, t, lang = 'es', invitado, mesaNombre = '', url }
   #qr { display: block; width: 230px; max-width: 80%; margin: 1.2rem auto .6rem; background: #fff; padding: 10px; border-radius: 16px; }
   #qr svg { display: block; width: 100%; height: auto; }
   .ayuda { font-size: .92rem; color: var(--suave); margin: 0; }
-</style></head>
+</style>${lang === 'zh' ? '<link rel="stylesheet" href="/comun/fonts/zh/zh.css?v=185"><script src="/comun/js/fuentes-zh.js?v=185" defer></script>' : ''}</head>
 <body><main>
   ${m.subtitulo ? `<p class="evento">${esc(m.subtitulo)}</p>` : ''}
   <p class="de">${esc(m.titulo)}</p>

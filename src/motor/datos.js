@@ -12,7 +12,7 @@ import { cierreCanciones, cancionesCerradas, conBuscador } from '../lib/cancione
 import { traducirFijo } from '../textos/estaticos.js'; // README (ronda 141)
 import { nombrePropio } from '../lib/estilo-nombres.js'; // README (ronda 177)
 
-const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', 'pt-pt': 'pt-PT', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL' };
+const LOCALES = { es: 'es-MX', 'es-ar': 'es-AR', 'es-cr': 'es-CR', 'es-es': 'es-ES', en: 'en-GB', pt: 'pt-BR', 'pt-pt': 'pt-PT', fr: 'fr-FR', it: 'it-IT', ca: 'ca-ES', de: 'de-DE', nl: 'nl-NL', zh: 'zh-CN' };
 // Duración típica de la fiesta para el calendario de los invitados (ya no se pide la hora de fin)
 const DURACION = { boda: 8, 15: 8, cumple: 6, bautismo: 4, comunion: 4, infantil: 4, graduacion: 8, babyshower: 4, revelacion: 4, navidad: 6 };
 
@@ -66,7 +66,7 @@ function piezas(fh, variante, fmt) {
 }
 
 // "12 de septiembre de 2027 a las 20:00" (la fecha larga que usan muchos diseños), en el idioma de la invitación
-const A_LAS = { es: 'a las', en: 'at', pt: 'às', fr: 'à', it: 'alle', ca: 'a les', de: 'um', nl: 'om' };
+const A_LAS = { es: 'a las', en: 'at', pt: 'às', fr: 'à', it: 'alle', ca: 'a les', de: 'um', nl: 'om', zh: '' };
 function fechaLarga(fh, variante, fmt) {
   const p = partes(fh);
   if (!p) return '';

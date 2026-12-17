@@ -31,6 +31,7 @@ export const IDIOMAS_BASE = [
   { v: 'es', etiqueta: 'Español' }, { v: 'en', etiqueta: 'Inglés' }, { v: 'pt-pt', etiqueta: 'Portugués' }, { v: 'pt', etiqueta: 'Portugués (Brasil)' }, // README (ronda 180): Portugal y Brasil por separado
   { v: 'fr', etiqueta: 'Francés' },
   { v: 'it', etiqueta: 'Italiano' }, { v: 'ca', etiqueta: 'Catalán' }, { v: 'de', etiqueta: 'Alemán' }, { v: 'nl', etiqueta: 'Neerlandés' },
+  { v: 'zh', etiqueta: 'Chino simplificado' }, // README (ronda 185)
 ];
 export const VARIANTES_ES = [
   { v: 'es', etiqueta: 'Español neutro (tú)' }, { v: 'es-es', etiqueta: 'Español de España (tú / vosotros)' },
@@ -40,10 +41,10 @@ export const VARIANTES_ES = [
 const PAIS = { ar: 'Argentina', es: 'España', mx: 'México', co: 'Colombia', cl: 'Chile', uy: 'Uruguay', py: 'Paraguay', pe: 'Perú', ve: 'Venezuela', ec: 'Ecuador',
   bo: 'Bolivia', cr: 'Costa Rica', ni: 'Nicaragua', gt: 'Guatemala', hn: 'Honduras', sv: 'El Salvador', pa: 'Panamá', do: 'Rep. Dominicana', cu: 'Cuba', pr: 'Puerto Rico',
   us: 'Estados Unidos', gb: 'Reino Unido', ca: 'Canadá', au: 'Australia', ie: 'Irlanda', nz: 'Nueva Zelanda', br: 'Brasil', pt: 'Portugal', fr: 'Francia', be: 'Bélgica',
-  ch: 'Suiza', it: 'Italia', de: 'Alemania', at: 'Austria', nl: 'Países Bajos', 'es-ct': 'Cataluña', ad: 'Andorra' };
+  ch: 'Suiza', it: 'Italia', de: 'Alemania', at: 'Austria', nl: 'Países Bajos', 'es-ct': 'Cataluña', ad: 'Andorra', cn: 'China', sg: 'Singapur' };
 const PAISES_IDIOMA = {
   es: ['es', 'ar', 'mx', 'co', 'cl', 'uy', 'py', 'pe', 've', 'ec', 'bo', 'cr', 'ni', 'gt', 'hn', 'sv', 'pa', 'do', 'cu', 'pr', 'us'],
-  en: ['gb', 'us', 'ca', 'au', 'ie', 'nz'], pt: ['br'], 'pt-pt': ['pt'], fr: ['fr', 'be', 'ch', 'ca'], it: ['it', 'ch'], ca: ['es-ct', 'ad'], de: ['de', 'at', 'ch'], nl: ['nl', 'be'],
+  en: ['gb', 'us', 'ca', 'au', 'ie', 'nz'], pt: ['br'], 'pt-pt': ['pt'], fr: ['fr', 'be', 'ch', 'ca'], it: ['it', 'ch'], ca: ['es-ct', 'ad'], de: ['de', 'at', 'ch'], nl: ['nl', 'be'], zh: ['cn', 'sg'],
 };
 export const BANDERAS = Object.fromEntries(Object.entries(PAISES_IDIOMA).map(([l, ps]) => [l, ps.map((v) => ({ v, etiqueta: PAIS[v] }))]));
 // Bandera por defecto: la del país de la variante o del evento

@@ -3,7 +3,7 @@ import { aPortugal } from '../lib/portugal.js';
 // oficiales de la fiesta», «¡Gracias por acompañarme!», Travel…). En las invitaciones y demos en otro idioma se cambian por
 // su traducción (solo si el texto es exactamente ese: lo que escribe el cliente no se toca).
 // [en, pt, fr, it, de, nl, ca]
-const L = ['en', 'pt', 'fr', 'it', 'de', 'nl', 'ca'];
+const L = ['en', 'pt', 'fr', 'it', 'de', 'nl', 'ca', 'zh']; // README (ronda 185): + chino simplificado (ZH, abajo)
 const regalo = (dia) => [
   `The best gift is having you with me on ${dia[0]}, but if you'd like to give me something, here are the details.`,
   `O melhor presente é você estar comigo ${dia[1]}, mas se quiser me dar um presente, aqui estão os dados.`,
@@ -109,8 +109,34 @@ const TABLA = {
   'MEJOR AMIGA DE LA PAREJA': ["COUPLE'S BEST FRIEND", 'MELHOR AMIGA DO CASAL', 'MEILLEURE AMIE DU COUPLE', 'MIGLIORE AMICA DELLA COPPIA', 'BESTE FREUNDIN DES PAARES', 'BESTE VRIENDIN VAN HET STEL', 'MILLOR AMIGA DE LA PARELLA'],
   'MEJOR AMIGO DEL NOVIO': ["GROOM'S BEST FRIEND", 'MELHOR AMIGO DO NOIVO', 'MEILLEUR AMI DU MARIÉ', 'MIGLIORE AMICO DELLO SPOSO', 'BESTER FREUND DES BRÄUTIGAMS', 'BESTE VRIEND VAN DE BRUIDEGOM', 'MILLOR AMIC DEL NUVI'],
 };
+// README (ronda 185): chino simplificado (la 8.ª columna de cada fila)
+const ZH = {
+  'días': '天', 'Días': '天', Horas: '小时', horas: '小时', Minutos: '分钟', minutos: '分钟', Segundos: '秒', segundos: '秒',
+  'LA FIESTA COMIENZA EN': '派对倒计时', 'Celebración': '庆祝宴会', Ceremonia: '仪式', Fiesta: '派对', FECHA: '日期', Embarque: '登机',
+  'Círculo de amor': '爱的守护圈', 'BILLETE / FACTURACIÓN': '机票 / 值机柜台', 'CHECK-IN': '值机', 'ENTRETENIMIENTO A BORDO': '机上娱乐',
+  'NORMAS DURANTE EL VUELO': '飞行须知', 'DESPEGAMOS EN': '起飞倒计时', 'PRIMERA ESCALA': '第一站', 'SEGUNDA ESCALA': '第二站', DESTINO: '目的地', Destino: '目的地',
+  Salida: '出发', 'Plan de Vuelo': '飞行计划', 'Nuestro Viaje': '我们的旅程', 'Nuestra Boda': '我们的婚礼', 'Mi Fiesta': '我的派对',
+  'La boda del año': '年度婚礼', 'La fiesta del año': '年度派对', 'Los Papás': '爸爸妈妈', 'Los Anfitriones': '主人', Regalos: '礼物',
+  'Agenda la fecha': '记下日期', '¿Cómo llegar?': '如何到达？', 'Reserva tu lugar en el formulario de confirmación.': '请在确认表中预留你的座位。',
+  '¡Es el momento del año más lindo para regalar! Trae tu regalo que habrá lugar bajo el árbol.': '一年中最适合送礼的时刻到啦！带上你的礼物，圣诞树下会有它的位置。',
+  'El mejor regalo es que nos acompañes para celebrar juntos, pero si deseas hacer un regalo, habrá un cofre en la fiesta o aquí te dejo los datos bancarios.': '最好的礼物是与我们一起庆祝；如果你想送礼，派对上会设有礼金箱，或使用以下银行账户信息。',
+  'El mejor regalo es que me acompañes en este día tan importante, pero si deseas hacerme un regalo aquí te dejo los datos.': '你在这重要的日子里陪伴我就是最好的礼物，如果你想送我礼物，这里有相关信息。',
+  'El mejor regalo es que me acompañes en este hermoso día, pero si deseas hacerme un regalo aquí te dejo los datos.': '你在这美好的日子里陪伴我就是最好的礼物，如果你想送我礼物，这里有相关信息。',
+  'El mejor regalo es que me acompañes en mi gran día, pero si deseas hacerme un regalo aquí te dejo los datos.': '你在我重要的日子里陪伴我就是最好的礼物，如果你想送我礼物，这里有相关信息。',
+  'El mejor regalo es que me acompañes en mi gran día, pero si deseas hacerme un regalo aquí te dejo los datos': '你在我重要的日子里陪伴我就是最好的礼物，如果你想送我礼物，这里有相关信息',
+  'Nuestro mejor regalo es que nos acompañes, pero si lo deseas, puedes colaborar con nuestra luna de miel 😉': '你的到来就是给我们最好的礼物，如果你愿意，也可以为我们的蜜月旅行出一份心意 😉',
+  'Nuestro mejor regalo es que nos acompañes, pero si lo deseas, puedes colaborar con nuestra luna de miel.': '你的到来就是给我们最好的礼物，如果你愿意，也可以为我们的蜜月旅行出一份心意。',
+  'Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a mi álbum colaborativo, al instante, sin descargar ninguna app.': '点击按钮，把你在派对上拍的所有照片和视频即时上传到我的共享相册，无需下载任何应用。',
+  'Haz clic en el botón y sube todas las fotos y videos que tomes durante la fiesta a nuestro álbum colaborativo, al instante, sin descargar ninguna app.': '点击按钮，把你在派对上拍的所有照片和视频即时上传到我们的共享相册，无需下载任何应用。',
+  'Gracias por acompañarme': '感谢你的陪伴', '¡Gracias por acompañarme!': '感谢你的陪伴！', 'Gracias por acompañarnos': '感谢你的陪伴', '¡Gracias por acompañarnos!': '感谢你的陪伴！',
+  'Prepárate para mi fiesta!': '为我的派对做好准备吧！', '¡Prepárate para mi fiesta!': '为我的派对做好准备吧！', '¡Prepárate para nuestra boda!': '为我们的婚礼做好准备吧！', '¡Prepárate para nuestro casamiento!': '为我们的婚礼做好准备吧！',
+  'Redes oficiales del evento': '活动官方社交账号', 'Redes oficiales de la fiesta': '派对官方社交账号', 'Redes oficiales de la boda': '婚礼官方社交账号',
+  'Tarjeta de embarque a la Boda': '婚礼登机牌', 'Tarjeta de embarque a la Fiesta': '派对登机牌',
+  'HERMANO DEL NOVIO': '新郎的兄弟', 'MEJOR AMIGA DE LA NOVIA': '新娘的闺蜜', 'MEJOR AMIGA DE LA PAREJA': '新人的好友', 'MEJOR AMIGO DEL NOVIO': '新郎的好友',
+};
+for (const [k, v] of Object.entries(ZH)) if (TABLA[k]) TABLA[k] = [...TABLA[k].slice(0, 7), v];
 // Prefijo de Travel («Tripulación – Testigos»)
-export const PREFIJOS = { 'Tripulación – ': ['Crew – ', 'Tripulação – ', 'Équipage – ', 'Equipaggio – ', 'Crew – ', 'Bemanning – ', 'Tripulació – '] };
+export const PREFIJOS = { 'Tripulación – ': ['Crew – ', 'Tripulação – ', 'Équipage – ', 'Equipaggio – ', 'Crew – ', 'Bemanning – ', 'Tripulació – ', '机组 – '] };
 
 const MAPA = Object.fromEntries(L.map((l, i) => [l, new Map(Object.entries(TABLA).map(([k, v]) => [k.replace(/\s+/g, ' '), v[i]]))]));
 export const traducePrefijo = (pre, variante) => { const i = L.indexOf(String(variante).slice(0, 2)); return i < 0 || !PREFIJOS[pre] ? pre : PREFIJOS[pre][i]; };

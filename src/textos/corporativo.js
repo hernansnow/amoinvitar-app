@@ -114,6 +114,21 @@ const CORP = {
     'pie.titulo': 'We verwachten je!', 'pie.texto': 'Het is ons een genoegen je erbij te hebben.',
     'perdiste.ubicacion': 'Locatie', 'perdiste.galeria': 'Galerij', 'perdiste.historia': 'Ons verhaal', 'cuenta.comienza': 'Begint over',
   },
+  // README (ronda 185): chino simplificado
+  zh: {
+    'provisorio.aviso': '临时预览：你的设计尚未完成。这里可以看到你填写的内容如何排列。',
+    'historia.titulo': '我们的故事',
+    'historia.texto': '每一次成功的背后，都有让它成为可能的人。今年，我们因团队、客户和合作伙伴而成长，想与这段旅程中的每一个人一起庆祝。',
+    'bienvenida.texto': '诚挚邀请你参加我们的活动！', 'rsvp.texto': '期待你的到来。', 'dresscode.texto': '正式优雅。',
+    'hashtag.texto': '一起分享活动的照片和视频吧。<br>在 Instagram 上加上我们的话题标签。',
+    'album.texto': '为活动做好准备吧！<br>点击按钮，把你在活动中拍的所有照片和视频即时上传到共享相册，无需下载任何应用。',
+    'canciones.texto': '哪些歌一定要有？<br>帮我们一起选音乐吧。',
+    'playlist.titulo': '活动歌单', 'playlist.texto': '活动上将会播放的歌曲。',
+    'redes.titulo': '活动官方社交账号', 'std.mensaje': '期待你参加我们的活动。',
+    'bus.destinoTexto': '活动现场！', 'celebracion.titulo': '活动', 'celebracion.sola': '活动',
+    'pie.titulo': '期待你的到来！', 'pie.texto': '能有你的参与是我们的荣幸。',
+    'perdiste.ubicacion': '地点', 'perdiste.galeria': '相册', 'perdiste.historia': '我们的故事', 'cuenta.comienza': '倒计时',
+  },
   ca: {
     'provisorio.aviso': 'Vista prèvia provisional: el teu disseny encara no està llest. Aquí veus com s’ordena el que completes.',
     'historia.titulo': 'Història',

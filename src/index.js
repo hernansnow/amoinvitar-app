@@ -210,7 +210,7 @@ function conIconoPro(h, icono) {
   return sin.replace(/<\/head>/i, `<link rel="icon" href="${href}"><link rel="apple-touch-icon" href="${href}">\n</head>`);
 }
 // README (ronda 128): cartel flotante de las invitaciones publicadas con la demo Event Studio Duo
-const TXT_DEMO = { es: 'Invitación en modo Demo', en: 'Invitation in Demo mode', pt: 'Convite em modo Demo', fr: 'Invitation en mode Démo', it: 'Invito in modalità Demo', de: 'Einladung im Demo-Modus', nl: 'Uitnodiging in demomodus', ca: 'Invitació en mode Demo' };
+const TXT_DEMO = { es: 'Invitación en modo Demo', en: 'Invitation in Demo mode', pt: 'Convite em modo Demo', fr: 'Invitation en mode Démo', it: 'Invito in modalità Demo', de: 'Einladung im Demo-Modus', nl: 'Uitnodiging in demomodus', ca: 'Invitació en mode Demo', zh: '演示模式邀请函' };
 const avisoDemoHTML = (v) => `<div id="ai-demo-aviso" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;background:rgba(17,17,17,.9);color:#fff;font:600 13px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap">${TXT_DEMO[String(v || 'es').slice(0, 2)] || TXT_DEMO.es}</div>`;
 async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invitado = null, marca = null, sinSobre = false, prueba = false, forzarPropio = false, idPropio = null, avisoDemo = false, verGrupo = false } = {}) {
   // README (ronda 57): diseño propio (carpeta de la invitación sobre la del modelo base). En a medida/corporativo,
@@ -267,7 +267,7 @@ async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invi
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
 // README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
 // hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
-const VERSION_RENDER = '185-1'; // README (ronda 185): preguntas por momento
+const VERSION_RENDER = '185-2'; // README (ronda 185): preguntas por momento
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });
@@ -360,7 +360,7 @@ async function descargaRecuerdo(env, request, url, id, que) {
 }
 
 // ── Demo ──────────────────────────────────────────────────────────────
-const BANDERAS = new Set(['ad', 'ar', 'at', 'au', 'be', 'bo', 'br', 'ca', 'ch', 'cl', 'co', 'cr', 'cu', 'de', 'do', 'ec', 'es', 'fr', 'gb', 'gt', 'hn', 'ie', 'it', 'mx', 'ni', 'nl', 'nz', 'pa', 'pe', 'pr', 'pt', 'py', 'sv', 'us', 'uy', 've']);
+const BANDERAS = new Set(['ad', 'ar', 'at', 'au', 'be', 'bo', 'br', 'ca', 'ch', 'cl', 'co', 'cr', 'cu', 'de', 'do', 'ec', 'es', 'fr', 'gb', 'gt', 'hn', 'ie', 'it', 'mx', 'ni', 'nl', 'nz', 'pa', 'cn', 'sg', 'pe', 'pr', 'pt', 'py', 'sv', 'us', 'uy', 've']);
 // README (ronda 179): idiomas y banderas del selector de las demos de la web
 function idiomasDemo(v, pais) {
   const P = String(pais || '').toUpperCase(), c = v.slice(0, 2), europa = isEU(P) || EUROPA_OTROS.includes(P);
@@ -423,7 +423,7 @@ async function demo(env, url, request, idModelo) {
   // README (ronda 40): &invitado=familia muestra la confirmación con lista de invitados (como el link personal de un invitado), para el video de la portada
   // README (ronda 170): las demos Premium y Deluxe se ven como el link personal de un invitado (lista de invitados): su nombre,
   // 2 pases y, en Deluxe (organizador de mesas), la mesa 6. El formulario ya no pide el nombre. Las miniaturas (limpia) no.
-  const NOMBRE_DEMO = { es: 'Lucía Martínez', en: 'Emma Johnson', pt: 'Ana Silva', fr: 'Camille Martin', it: 'Giulia Rossi', de: 'Anna Müller', nl: 'Emma de Vries', ca: 'Laia Puig' };
+  const NOMBRE_DEMO = { es: 'Lucía Martínez', en: 'Emma Johnson', pt: 'Ana Silva', fr: 'Camille Martin', it: 'Giulia Rossi', de: 'Anna Müller', nl: 'Emma de Vries', ca: 'Laia Puig', zh: '李雨桐' };
   const invitado = q.get('invitado') === 'familia' ? { codigo: 'demo', nombre: 'Familia Ríos', pases: 4, integrantes: 'Carla Ríos,Diego Ríos,Lucas Ríos,Sofía Ríos' }
     : !limpia && ['premium', 'deluxe'].includes(paquete) && q.get('invitado') !== 'no' ? { codigo: 'demo', nombre: NOMBRE_DEMO[String(v).slice(0, 2)] || NOMBRE_DEMO.es, pases: 2, mesa: paquete === 'deluxe' ? '6' : '' } : null;
   if (invitado) ev.acceso = { ...(ev.acceso || {}), modo: 'codigo', lista: true };
@@ -718,10 +718,12 @@ async function paginaPase(env, url, id, codigo, request) {
   return html(paseHTML({ t, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, nombresEstilo: neM,
     invitado: String(d.nombre || ''), gente, mesa: d.mesa || '', link: url.origin + url.pathname, selector: selectorIdioma(corto) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
 }
+const CJK = /[\u3400-\u9fff\uf900-\ufaff]/; // README (ronda 185): caracteres chinos
 async function buscarMesa(env, request, url) {
   const ev = await eventoConMesas(env, url.searchParams.get('e'));
   const q = sinTildes(url.searchParams.get('q')).trim();
-  if (!ev || q.length < 3) return json({ resultados: [] }, ev ? 200 : 404);
+  // README (ronda 185): en chino, con 2 caracteres alcanza (los nombres son cortos) y se busca dentro del nombre
+  if (!ev || q.length < (CJK.test(q) ? 2 : 3)) return json({ resultados: [] }, ev ? 200 : 404);
   if (env.LIMITE_PIN) {
     const { success } = await env.LIMITE_PIN.limit({ key: `mesa:${ev.id}:${request.headers.get('cf-connecting-ip') || ''}` });
     if (!success) return json({ resultados: [] }, 429);
@@ -735,7 +737,7 @@ async function buscarMesa(env, request, url) {
     acomp.set(r.datos.inv, r.datos.asiste === 'Si' && r.datos.acompanantes && !/^no$/i.test(r.datos.acompanantes) ? String(r.datos.acompanantes).split(',').map((x) => x.trim()).filter(Boolean) : []);
   }
   const palabras = q.split(/\s+/);
-  const coincide = (nombre) => { const p = sinTildes(nombre).split(/[\s-]+/); return palabras.every((w) => p.some((x) => x.startsWith(w))); };
+  const coincide = (nombre) => { const p = sinTildes(nombre).split(/[\s-]+/); return palabras.every((w) => p.some((x) => x.startsWith(w) || (CJK.test(w) && x.includes(w)))); };
   const resultados = [];
   // README (ronda 173): sin lista de invitados, se busca entre los confirmados y sus acompañantes
   if (!lista.length) {
@@ -2119,7 +2121,7 @@ async function vistaPrevia(env, url, request, id) {
   if (usaLista(ev.datos)) {
     const lista = await almacenDe(env).invitados(ev.id).catch(() => []);
     // README (ronda 117): el invitado de ejemplo, en el idioma de la invitación
-    const EJEMPLO = { es: 'Nombre del invitado', en: 'Guest name', pt: 'Nome do convidado', fr: 'Nom de l’invité', it: 'Nome dell’invitato', de: 'Name des Gastes', nl: 'Naam van de gast', ca: 'Nom del convidat' };
+    const EJEMPLO = { es: 'Nombre del invitado', en: 'Guest name', pt: 'Nome do convidado', fr: 'Nom de l’invité', it: 'Nome dell’invitato', de: 'Name des Gastes', nl: 'Naam van de gast', ca: 'Nom del convidat', zh: '宾客姓名' };
     invitado = lista[0] || { codigo: 'ejemplo', nombre: EJEMPLO[String(ev.datos.variante || 'es').slice(0, 2)] || EJEMPLO.es, pases: 1, mesa: '1' };
   }
   // README (ronda 147): ?sobre=1 (al prenderlo en el panel): esa vez se ve el sobre de apertura

@@ -45,7 +45,7 @@ ${nombresEstilo ? `<link rel="stylesheet" href="${esc(nombresEstilo.css)}">` : '
   li span { display: block; font-weight: 800; font-size: 1.5rem; }
   li small { display: block; opacity: .65; }
   footer { margin-top: 40px; }
-</style></head>
+</style>${lang === 'zh' ? '<link rel="stylesheet" href="/comun/fonts/zh/zh.css?v=185"><script src="/comun/js/fuentes-zh.js?v=185" defer></script>' : ''}</head>
 <body>${selector /* README (ronda 98): selector de idioma */}<main>
   ${ICONO_MESA}
   ${evento ? `<p class="evento">${esc(evento)}</p>` : ''}
@@ -76,7 +76,7 @@ ${activa ? `<script>
   q.addEventListener('input', function () {
     clearTimeout(t);
     var v = q.value.trim();
-    if (v.length < 3) { res.replaceChildren(); ayuda.textContent = tx.ayuda; return; }
+    if (v.length < (/[\\u3400-\\u9fff]/.test(v) ? 2 : 3)) { res.replaceChildren(); ayuda.textContent = tx.ayuda; return; }
     t = setTimeout(function () {
       ultimo = v;
       fetch('/api/mesa?e=${encodeURIComponent(id)}&q=' + encodeURIComponent(v)).then(function (r) { return r.json(); })
@@ -110,7 +110,7 @@ ${nombresEstilo ? `<link rel="stylesheet" href="${esc(nombresEstilo.css)}">` : '
   #qr { margin: 1.2rem auto .6rem; width: 220px; height: 220px; }
   #qr svg { width: 100%; height: 100%; }
   .ayuda { font-size: .85rem; opacity: .65; margin: 0; }
-</style></head>
+</style>${lang === 'zh' ? '<link rel="stylesheet" href="/comun/fonts/zh/zh.css?v=185"><script src="/comun/js/fuentes-zh.js?v=185" defer></script>' : ''}</head>
 <body>${selector}<main>
   ${evento ? `<p class="evento">${esc(evento)}</p>` : ''}
   <p class="de">${esc(nombres)}</p>

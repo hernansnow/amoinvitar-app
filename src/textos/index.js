@@ -24,8 +24,9 @@ import it from './idiomas/it.js';
 import ca from './idiomas/ca.js';
 import de from './idiomas/de.js';
 import nl from './idiomas/nl.js';
+import zh from './idiomas/zh.js'; // README (ronda 185): chino simplificado
 
-const OTROS = { pt, fr, it, ca, de, nl };
+const OTROS = { pt, fr, it, ca, de, nl, zh };
 import NUEVOS from './idiomas/eventos-nuevos.js';
 
 const BASE = {
@@ -583,6 +584,7 @@ const STD_OTROS = {
   de: { base: { 'std.proximamente': 'Offizielle Einladung folgt' }, boda: { 'std.mensaje': 'Wir freuen uns, unsere Hochzeit mit dir zu feiern.' }, 15: { 'std.mensaje': 'Ich hoffe, du feierst mit mir meinen großen Abend.' } },
   nl: { base: { 'std.proximamente': 'Officiële uitnodiging volgt' }, boda: { 'std.mensaje': 'We kijken ernaar uit om onze bruiloft met je te vieren.' }, 15: { 'std.mensaje': 'Ik hoop dat je erbij bent op mijn grote avond.' } },
   ca: { base: { 'std.proximamente': 'Properament, la invitació formal' }, boda: { 'std.mensaje': 'T’esperem per celebrar el nostre casament.' }, 15: { 'std.mensaje': 'Espero que m’acompanyis en la meva gran nit.' } },
+  zh: { base: { 'std.proximamente': '正式邀请函即将发出' }, boda: { 'std.mensaje': '诚邀你和我们一起庆祝婚礼。' }, 15: { 'std.mensaje': '期待你来参加我的十五岁庆祝。' } }, // README (ronda 185)
 };
 // README (ronda 180): portugués de Portugal = el de Brasil con las palabras y el «tu» de Portugal (src/lib/portugal.js)
 const CACHE_PT = new Map();
@@ -611,4 +613,5 @@ const CORPORATIVO = {
   pt: { 'meta.titulo': 'Convite | {nombres}', 'evento.nombre': 'Evento' }, fr: { 'meta.titulo': 'Invitation | {nombres}', 'evento.nombre': 'Événement' },
   it: { 'meta.titulo': 'Invito | {nombres}', 'evento.nombre': 'Evento' }, de: { 'meta.titulo': 'Einladung | {nombres}', 'evento.nombre': 'Veranstaltung' },
   nl: { 'meta.titulo': 'Uitnodiging | {nombres}', 'evento.nombre': 'Evenement' }, ca: { 'meta.titulo': 'Invitació | {nombres}', 'evento.nombre': 'Esdeveniment' },
+  zh: { 'meta.titulo': '邀请函 | {nombres}', 'evento.nombre': '活动' }, // README (ronda 185)
 };

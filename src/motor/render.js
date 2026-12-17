@@ -378,6 +378,11 @@ function cabecera(doc, v, origen) {
   const local = 'if(INV.cuentaFin){var d=new Date(INV.cuentaFin),z=function(n){return(n<10?"0":"")+n};INV.cuenta=d.getFullYear()+"/"+z(d.getMonth()+1)+"/"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}';
   doc.head.insertAdjacentHTML('beforeend', `<script>window.INV = ${JSON.stringify(inv).replace(/</g, '\\u003c')};${local}</script>`);
   if (inv.videoPortada) doc.body.insertAdjacentHTML('beforeend', `<script src="${v.rutas.comun}/js/video-portada.js" defer></script>`);
+  // README (ronda 185): en chino, letras chinas de respaldo para las de énfasis (caligrafía y serif), solo en estas invitaciones
+  if (v.idioma.html === 'zh') {
+    doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${v.rutas.comun}/fonts/zh/zh.css?v=185">`);
+    doc.body.insertAdjacentHTML('beforeend', `<script src="${v.rutas.comun}/js/fuentes-zh.js?v=185" defer></script>`);
+  }
   // README (ronda 177): con letras manuscritas (Dantina, Amsterdam Four, Great Vibes, Sacramento, Fleur De Leah,
   // Passions Conflict, Ruthie, Montez), los títulos de las secciones van «tipo título»: mayúscula en la primera letra de
   // cada palabra principal y minúscula en los conectores (y, de, en, tus, and, of…), escriba como escriba el cliente

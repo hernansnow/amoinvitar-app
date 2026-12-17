@@ -22,7 +22,7 @@ import { PALETAS, FUENTES, TIPOS } from './estilos.js';
 import { paginaBuscar, paginaPase, paginaPanel, paginaNuevo, paginaAviso } from './paginas.js';
 
 export const RESERVADOS_MESAS = ['nuevo', 'panel', 'api', 'demo', 'admin', 'precios', 'organizador'];
-export const IDIOMAS_MESAS = ['es', 'es-ar', 'es-es', 'en', 'pt-br', 'pt-pt', 'fr', 'it', 'de', 'nl', 'ca'];
+export const IDIOMAS_MESAS = ['es', 'es-ar', 'es-es', 'en', 'pt-br', 'pt-pt', 'fr', 'it', 'de', 'nl', 'ca', 'zh']; // README (ronda 185): + chino
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
 const html = (cuerpo, status = 200, extra = {}) => new Response(cuerpo, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', ...extra } });
 const sinTildes = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -219,7 +219,7 @@ async function buscar(env, request, url, alm) {
   const q = sinTildes(url.searchParams.get('q')).trim();
   if (!ev) return json({ resultados: [] }, 404);
   const k = url.searchParams.get('k') || '';
-  if ((ev.estado !== 'publicado' && !(k && igual(k, ev.clave))) || q.length < 3) return json({ resultados: [] });
+  if ((ev.estado !== 'publicado' && !(k && igual(k, ev.clave))) || q.length < (/[\u3400-\u9fff]/.test(q) ? 2 : 3)) return json({ resultados: [] }); // README (ronda 185): en chino, 2 caracteres
   if (env.LIMITE_PIN) {
     const { success } = await env.LIMITE_PIN.limit({ key: `mesas:${ev.id}:${request.headers.get('cf-connecting-ip') || ''}` });
     if (!success) return json({ resultados: [] }, 429);
@@ -227,7 +227,7 @@ async function buscar(env, request, url, alm) {
   normalizar(ev);
   const m = ev.datos.mesas, nombres = nombresDeMesas(m);
   const palabras = q.split(/\s+/);
-  const coincide = (nombre) => { const p = sinTildes(nombre).split(/[\s-]+/); return palabras.every((w) => p.some((x) => x.startsWith(w))); };
+  const coincide = (nombre) => { const p = sinTildes(nombre).split(/[\s-]+/); return palabras.every((w) => p.some((x) => x.startsWith(w) || (/[\u3400-\u9fff]/.test(w) && x.includes(w)))); };
   const resultados = [];
   // Los anfitriones (los novios, el agasajado) también encuentran su mesa
   for (const [k2, nombre] of [['a', ev.datos.nombres?.a], ['b', ev.datos.nombres?.b]]) {

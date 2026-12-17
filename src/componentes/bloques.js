@@ -82,7 +82,7 @@ export function acceso({ t, v }) {
 // Uno solo, chico, arriba a la izquierda (README ronda 157: abajo a la izquierda si el modelo trae "flotante": "abajo",
 // para los que tienen texto o el marco del diseño en esa esquina). La música aparece si la invitación
 // tiene canción (lo resuelve flotante.js); el idioma, si hay más de uno.
-const NOMBRE_IDIOMA = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', ca: 'Català', de: 'Deutsch', nl: 'Nederlands' };
+const NOMBRE_IDIOMA = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', ca: 'Català', de: 'Deutsch', nl: 'Nederlands', zh: '中文' };
 function flotante(v, t) {
   const raiz = v.rutas.comun;
   const lista = (v.idiomas?.lista || []).map((x) => x.slice(0, 2));

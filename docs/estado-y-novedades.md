@@ -456,6 +456,18 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 185 (2) · Preguntas por momento y chino simplificado
+- **Confirmación**: switch «Preguntar a qué momentos del evento asistirá» (`rsvp.preguntas.momentos`, apagado; se ve con la
+  ceremonia en otro lugar o con el lugar libre). Una pregunta Sí/No por lugar con su título (`rsvp.momento`), en el orden
+  de la invitación; el lugar libre solo a quienes lo ven. Campos fijos `momento_previo/ceremonia/celebracion` (mismas
+  columnas en Respuestas para todos). Con el switch prendido no se repite la pregunta automática del lugar libre (ronda 141).
+- **Chino simplificado (`zh`)** como idioma adicional: `src/textos/idiomas/zh.js`, `eventos-nuevos.js`, corporativo,
+  acceso, textos fijos de los modelos (`estaticos.js`, columna 8 = `ZH`), fechas `zh-CN`, banderas `cn`/`sg`.
+  Fuentes: `public/comun/fonts/zh/` (Ma Shan Zheng y Noto Serif SC en trozos por rango, OFL) + `public/comun/js/fuentes-zh.js`,
+  que a cada texto con caracteres chinos le suma la de respaldo (caligrafía para las manuscritas, serif para las de títulos);
+  solo se cargan en invitaciones vistas en chino (y «Busca tu mesa»/pase en chino). Las letras latinas siguen con la letra del diseño.
+  «Busca tu mesa»: en chino alcanza con 2 caracteres y se busca dentro del nombre. Las demos de la web no tienen chino.
+
 ### Ronda 185 · Organizador de mesas en la web, bloqueado hasta pagar, y el mismo plano en las invitaciones
 - **Web**: tarjeta «Organizador de mesas» en la pestaña «Adicional» de todos los eventos (`crear-invitacion.js`, imagen
   `img/ci/p_mesas.webp`): «Personalizar» y «Probar» abren el mismo cuadro (tipo, nombres, fecha). Página nueva
