@@ -500,9 +500,14 @@ function vistaDiseno() {
       el('small', {}, tr(p.nombre)));
     return b;
   }));
-  const fuente = el('select', {}, D.fuentes.map((f) => el('option', { value: f.id, selected: f.id === e.fuente, style: `font-family:'${f.id}'` }, f.nombre)));
-  const muestra = el('p', { class: 'mp-fuente-muestra', style: `font-family:'${e.fuente}'` }, titulo());
-  fuente.addEventListener('change', () => { e.fuente = fuente.value; muestra.style.fontFamily = `'${e.fuente}'`; guardarEstilo(); });
+  // README (ronda 185): cada tipografía se ve con los nombres del evento (tarjetas, como los colores), no en una lista
+  const fuente = el('div', { class: 'mp-fuentes', role: 'radiogroup', 'aria-label': tr('Tipografía del nombre') }, D.fuentes.map((f) => {
+    const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(f.id === (e.fuente || D.fuentes[0].id)), class: `mp-fuente${f.id === (e.fuente || D.fuentes[0].id) ? ' activa' : ''}`,
+      onclick: () => { e.fuente = f.id; fuente.querySelectorAll('.mp-fuente').forEach((x) => { x.classList.toggle('activa', x === b); x.setAttribute('aria-checked', String(x === b)); }); guardarEstilo(); } },
+    el('span', { class: 'mp-fuente-texto', style: `font-family:'${f.id}'`, 'data-sin-regional': '' }, titulo()), el('small', {}, f.nombre.replace(/\s*\(.*\)$/, '')));
+    return b;
+  }));
+  const muestra = null;
   const icn = el('input', { type: 'checkbox', checked: e.icono !== false });
   icn.addEventListener('change', () => { e.icono = icn.checked; guardarEstilo(); });
   const estilo = tarjeta('Estilo',
@@ -531,6 +536,35 @@ function achicar(archivo, max) {
   });
 }
 // Encuadre: se arrastra la foto dentro del marco (redondo o ancho) y se acerca con el zoom
+// Arrastrar con el mouse al instante; con el dedo, después de mantener apretado (copia de arrastrable() de /panel/panel.js)
+function arrastrar(elemento, { alEmpezar, alMover, alSoltar }) {
+  const punto = (e) => ({ x: e.clientX, y: e.clientY, objetivo: e.target });
+  elemento.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button > 0) return;
+    e.preventDefault();
+    elemento.setPointerCapture(e.pointerId);
+    alEmpezar(punto(e));
+    const mover = (ev) => alMover(punto(ev));
+    const soltar = () => { elemento.removeEventListener('pointermove', mover); elemento.removeEventListener('pointerup', soltar); elemento.removeEventListener('pointercancel', soltar); alSoltar(); };
+    elemento.addEventListener('pointermove', mover); elemento.addEventListener('pointerup', soltar); elemento.addEventListener('pointercancel', soltar);
+  });
+  let toque = null;
+  elemento.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) { toque = null; return; }
+    const t = e.touches[0];
+    toque = { x: t.clientX, y: t.clientY, activo: false };
+    toque.timer = setTimeout(() => { if (!toque) return; toque.activo = true; elemento.classList.add('activo'); navigator.vibrate?.(12); alEmpezar({ x: toque.x, y: toque.y }); }, 230);
+  }, { passive: true });
+  elemento.addEventListener('touchmove', (e) => {
+    if (!toque) return;
+    const t = e.touches[0];
+    if (!toque.activo) { if (Math.hypot(t.clientX - toque.x, t.clientY - toque.y) > 10) { clearTimeout(toque.timer); toque = null; } return; }
+    e.preventDefault();
+    alMover({ x: t.clientX, y: t.clientY });
+  }, { passive: false });
+  const fin = () => { if (!toque) return; clearTimeout(toque.timer); if (toque.activo) { elemento.classList.remove('activo'); alSoltar(); } toque = null; };
+  elemento.addEventListener('touchend', fin); elemento.addEventListener('touchcancel', fin);
+}
 function encuadreFoto(e, alCambiar, alQuitar) {
   const forma = e.forma === 'banner' ? 'banner' : 'circulo';
   const img = el('img', { src: e.foto, alt: '', draggable: 'false' });
@@ -538,22 +572,25 @@ function encuadreFoto(e, alCambiar, alQuitar) {
   const leer = () => (e.fotoPos || '50% 50%').split(' ').map((x) => parseFloat(x) || 50);
   const pintar = () => { const z = Number(e.fotoZoom) || 1; img.style.objectPosition = e.fotoPos || '50% 50%'; img.style.transform = z > 1 ? `scale(${z})` : ''; img.style.transformOrigin = e.fotoPos || '50% 50%'; };
   pintar();
+  // README (ronda 185): el mismo sistema que las fotos del panel de las invitaciones: con el mouse se arrastra directo; en el
+  // celular, se mantiene apretado un instante para mover la foto (deslizar de una mueve la página, no la foto)
   let ini = null;
-  marco.addEventListener('pointerdown', (ev) => { ev.preventDefault(); marco.setPointerCapture(ev.pointerId); ini = { x: ev.clientX, y: ev.clientY, p: leer() }; marco.classList.add('moviendo'); });
-  marco.addEventListener('pointermove', (ev) => {
-    if (!ini) return;
-    const r = marco.getBoundingClientRect(), z = Number(e.fotoZoom) || 1;
-    const px = Math.max(0, Math.min(100, ini.p[0] - ((ev.clientX - ini.x) / r.width) * 100 / z)), py = Math.max(0, Math.min(100, ini.p[1] - ((ev.clientY - ini.y) / r.height) * 100 / z));
-    e.fotoPos = `${px.toFixed(1)}% ${py.toFixed(1)}%`; pintar();
+  arrastrar(marco, {
+    alEmpezar: (pt) => { ini = { x: pt.x, y: pt.y, p: leer() }; marco.classList.add('moviendo'); },
+    alMover: (pt) => {
+      if (!ini) return;
+      const r = marco.getBoundingClientRect(), z = Number(e.fotoZoom) || 1;
+      const px = Math.max(0, Math.min(100, ini.p[0] - ((pt.x - ini.x) / r.width) * 100 / z)), py = Math.max(0, Math.min(100, ini.p[1] - ((pt.y - ini.y) / r.height) * 100 / z));
+      e.fotoPos = `${px.toFixed(1)}% ${py.toFixed(1)}%`; pintar();
+    },
+    alSoltar: () => { if (!ini) return; ini = null; marco.classList.remove('moviendo'); alCambiar(); },
   });
-  const fin = () => { if (!ini) return; ini = null; marco.classList.remove('moviendo'); alCambiar(); };
-  marco.addEventListener('pointerup', fin); marco.addEventListener('pointercancel', fin);
   const zoom = el('input', { type: 'range', min: 1, max: 3, step: 0.05, value: Number(e.fotoZoom) || 1, 'aria-label': tr('Zoom') });
   zoom.addEventListener('input', () => { e.fotoZoom = Number(zoom.value); pintar(); });
   zoom.addEventListener('change', alCambiar);
   const formas = el('div', { class: 'mp-formas' }, [['circulo', 'Redonda'], ['banner', 'A todo el ancho']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(forma === v), onclick: () => { e.forma = v; alCambiar(); marco.replaceWith(encuadreFoto(e, alCambiar, alQuitar)); } }, tr(t))));
   return el('div', { class: 'mp-encuadre-caja' }, marco,
-    el('div', { class: 'mp-encuadre-controles' }, el('p', { class: 'ayuda' }, tr('Arrastra la foto para elegir qué parte se ve.')),
+    el('div', { class: 'mp-encuadre-controles' }, el('p', { class: 'ayuda' }, tr(matchMedia('(pointer: coarse)').matches ? 'Mantén apretada la foto y muévela para elegir qué parte se ve.' : 'Arrastra la foto para elegir qué parte se ve.')),
       el('label', { class: 'mp-zoom' }, el('span', { html: icono('menos', 14) }), zoom, el('span', { html: icono('mas', 14) })),
       formas, el('div', { class: 'ad-botones' }, boton('Centrar', () => { e.fotoPos = '50% 50%'; e.fotoZoom = 1; zoom.value = 1; pintar(); alCambiar(); }, 'btn btn-sec btn-chico'), boton('Quitar foto', alQuitar, 'btn btn-sec btn-chico', 'quitar'))));
 }
