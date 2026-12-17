@@ -456,6 +456,16 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 183 · Consola: filtro de vencimiento y email libre
+- Invitaciones: filtro «Vencimiento» (vencen en 7/15/30/60/90 días, ya vencidas, con borrado programado) y orden
+  «Vencimiento». La columna Vence muestra «Ilimitada» y, en rojo, «se borra dd/mm» con los avisos enviados.
+- Consultas: «✉ Escribir un email» (a cualquier dirección) y «✉ Responder con la plantilla» en cada consulta
+  (`ventanaLibre` en `public/admin/index.html`; `GET/POST /api/admin/mail-libre`, `mailLibreAdmin` en `superadmin.js`).
+  Idioma de la plantilla (10 variantes, propone el de la consulta por su página o país), para, asunto, título, mensaje
+  con barra de formato (`formatoLibre` en `src/lib/email.js`: **negrita**, *cursiva*, links, imágenes, colores,
+  subtítulos, listas), botón con link, su mensaje al pie, vista previa, prueba a mi mail. Al enviar, la consulta queda
+  respondida y el envío en el Registro.
+
 ### Ronda 182 · Avisos antes del borrado automático
 - `src/purga.js` (`avisarYBorrar`, cron `0 4 * * *`): cada invitación publicada tiene su fecha de borrado en
   `datos.recuerdo.borrado = { fecha, avisos }`: el día siguiente al vencimiento, pero **nunca antes de 30 días desde el

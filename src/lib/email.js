@@ -280,6 +280,36 @@ export const mailBorradoAviso = (env, { nombres, vence, borra, dias, ahora = Dat
   };
 };
 
+// README (ronda 183): email libre desde la consola (Consultas). Formato simple en el texto:
+// **negrita** · *cursiva* · [texto](https://link) · links sueltos · ![](https://imagen) · {verde}…{/verde} (también oscuro,
+// dorado, rojo, gris) · «## » subtítulo · líneas que empiezan con «- » = lista. Párrafos separados con una línea en blanco.
+const COLORES_LIBRE = { verde: '#4e9c87', oscuro: '#2f6f5f', dorado: '#b8862f', rojo: '#b3261e', gris: '#6b706c' };
+export function formatoLibre(texto) {
+  const enLinea = (t) => escapeHtml(t)
+    .replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;height:auto;border:0;border-radius:12px;display:block;margin:4px 0">')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2">$2</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, '$1<i>$2</i>')
+    .replace(/\{(verde|oscuro|dorado|rojo|gris)\}([\s\S]*?)\{\/\1\}/g, (m, c, x) => `<span style="color:${COLORES_LIBRE[c]}">${x}</span>`)
+    .replace(/\n/g, '<br>');
+  return String(texto || '').replace(/\r/g, '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).map((p) => {
+    const lineas = p.split('\n');
+    if (lineas.every((l) => /^[-•]\s+/.test(l))) return `<ul style="margin:0;padding-left:20px">${lineas.map((l) => `<li style="margin-bottom:4px">${enLinea(l.replace(/^[-•]\s+/, ''))}</li>`).join('')}</ul>`;
+    if (/^##\s+/.test(p)) return `<span style="font-size:18px;font-weight:bold;color:#2f6f5f">${enLinea(p.replace(/^##\s+/, ''))}</span>`;
+    return enLinea(p);
+  });
+}
+export const textosLibre = (idioma) => T(idioma).libre;
+export const mailLibre = (env, { idioma, asunto, titulo, cuerpo, boton, url, citado }) => {
+  const L = T(idioma).libre;
+  return {
+    subject: asunto,
+    ...plantilla(env, { titulo: titulo || asunto, lineas: formatoLibre(cuerpo), boton: url ? boton || url : null, url,
+      pie: citado ? `${escapeHtml(L.citado)}<br><i>«${escapeHtml(String(citado).slice(0, 1500)).replace(/\n/g, '<br>')}»</i>` : null, fijos: fijosDe(idioma) }),
+  };
+};
+
 export const mailRecuerdoListo = (env, { url, producto, numero, idioma }) => {
   producto = productoEn(producto, lenguaMail(idioma)); // README (ronda 118)
   const L = T(idioma).recuerdoListo;

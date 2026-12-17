@@ -43,6 +43,11 @@
   #aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 12px 18px; border-radius: 8px; z-index: 30; max-width: 90vw; }
   #aviso.error { background: var(--rojo); }
   dialog { border: 0; border-radius: 16px; padding: 22px; max-width: 460px; width: calc(100vw - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  dialog.ancho { max-width: 760px; } /* README (ronda 183): email libre */
+  .ml-barra { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 -2px; }
+  .ml-barra button { border: 1px solid #d8e3df; background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 14px; }
+  .ml-barra button:hover { background: #eef6f3; }
+  .ml-prev { width: 100%; height: 560px; border: 1px solid #e3ebe8; border-radius: 12px; background: #f1efe9; }
   dialog::backdrop { background: rgba(30, 42, 38, .5); }
   dialog h2 { margin: 0 0 12px; font-size: 20px; font-weight: 500; }
   dialog form { display: grid; gap: 12px; }
@@ -509,7 +514,7 @@
     return v;
   }
   // README (ronda 118): columnas País y Último ingreso; orden con un desplegable; marcas de los recordatorios
-  var ORDENES = [['actualizado', 'Recientes (última modificación)'], ['creado', 'Fecha de creación'], ['pago', 'Fecha de pago'], ['ingreso', 'Último ingreso'], ['estado', 'Estado'], ['pais', 'País'], ['segundo', 'Listas para el 2.º mail']];
+  var ORDENES = [['actualizado', 'Recientes (última modificación)'], ['creado', 'Fecha de creación'], ['pago', 'Fecha de pago'], ['ingreso', 'Último ingreso'], ['estado', 'Estado'], ['pais', 'País'], ['segundo', 'Listas para el 2.º mail'], ['vence', 'Vencimiento (las más próximas primero)']];
   var bandera = function (cc) { return cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint.apply(null, cc.split('').map(function (x) { return 127397 + x.charCodeAt(0); })) + ' ' + cc : '—'; };
   function marcasRecordatorio(e) {
     var r = e.recordatorios || {}, out = [];
@@ -524,7 +529,7 @@
     if (!f.orden) f.orden = 'actualizado';
     v.append(el('h2', {}, 'Invitaciones'));
     v.append(tarjetaAuto());
-    v.append(buscador(f, [{ n: 'q', l: 'Buscar', ph: 'nombres, mail del cliente, link o código', ancho: true }, { n: 'estado', l: 'Estado', op: [['', 'Todos'], ['publicado', 'Publicadas'], ['borrador', 'Borradores'], ['en-diseno', 'En diseño']] }, { n: 'paquete', l: 'Plan', op: [['', 'Todos'], ['gratis', 'Gratis'], ['basic', 'Basic'], ['premium', 'Premium'], ['deluxe', 'Deluxe'], ['borrador', 'Sin plan']] }, { n: 'orden', l: 'Ordenar por', op: ORDENES }],
+    v.append(buscador(f, [{ n: 'q', l: 'Buscar', ph: 'nombres, mail del cliente, link o código', ancho: true }, { n: 'estado', l: 'Estado', op: [['', 'Todos'], ['publicado', 'Publicadas'], ['borrador', 'Borradores'], ['en-diseno', 'En diseño']] }, { n: 'paquete', l: 'Plan', op: [['', 'Todos'], ['gratis', 'Gratis'], ['basic', 'Basic'], ['premium', 'Premium'], ['deluxe', 'Deluxe'], ['borrador', 'Sin plan']] }, { n: 'vence', l: 'Vencimiento', op: [['', 'Todas'], ['7', 'Vencen en 7 días'], ['15', 'Vencen en 15 días'], ['30', 'Vencen en 30 días'], ['60', 'Vencen en 60 días'], ['90', 'Vencen en 90 días'], ['vencidas', 'Ya vencidas'], ['borrar', 'Con borrado programado']] }, { n: 'orden', l: 'Ordenar por', op: ORDENES }],
       function (r) { FILTROS.eventos = r; PAG.eventos = 0; VISTAS.eventos = null; pinta(); }));
     // El desplegable de orden se aplica solo, sin tocar «Buscar»
     var selOrden = v.querySelector('select[name=orden]'); if (selOrden) selOrden.onchange = function () { FILTROS.eventos = Object.assign({}, FILTROS.eventos, { orden: selOrden.value }); PAG.eventos = 0; VISTAS.eventos = null; pinta(); };
@@ -540,7 +545,8 @@
         el('span', { title: e.paisEstimado ? 'Estimado por la zona horaria' : '' }, bandera(e.pais) + (e.paisEstimado && e.pais ? ' ~' : '')),
         el('span', { title: 'Última vez que el cliente entró a su panel (sin contar al administrador)' }, fechaHora(e.ingreso)),
         tag(e.paquete, e.paquete === 'borrador' ? 'aviso' : ''), tag(e.estado, e.estado === 'publicado' ? '' : 'aviso'), marcasRecordatorio(e),
-        e.fecha ? el('div', {}, [fecha(e.vence), el('div', { class: 'chico' }, 'evento ' + fecha(e.fecha))]) : fecha(e.vence),
+        el('div', {}, [e.vence && e.vence >= '2090' ? 'Ilimitada' : fecha(e.vence), e.fecha ? el('div', { class: 'chico' }, 'evento ' + fecha(e.fecha)) : null, // README (ronda 183)
+          e.borrado ? el('div', { class: 'chico', style: 'color:#b3261e', title: 'Avisos enviados: ' + ((e.borrado.avisos || []).join(', ') || '—') + ' días antes' }, 'se borra ' + fecha(e.borrado.fecha)) : null]),
         el('div', { class: 'acciones' }, [btn('Editar', '', function () { fichaEvento(e, d.extrasDisponibles); }), el('a', { class: 'b sec', href: '/panel/' + e.id + '?admin=1', target: '_blank', rel: 'noopener' }, 'Panel'),
           sinTerminar && conMail && r.segundo && r.segundo.listo ? btn('✉ 2.º mail', '', function () { ventanaMail(e, 'r2'); }) : null,
           sinTerminar && conMail && !(r.segundo && r.segundo.listo) ? btn('✉ Mail', 'sec', function () { ventanaMail(e, r.primero && !r.descuento ? 'r2' : 'r1'); }) : null])];
@@ -574,9 +580,60 @@
     return v;
   }
 
+  // ══ Email libre (README ronda 183) ══ asunto, título, texto con formato, botón, idioma de la plantilla y vista previa
+  function ventanaLibre(c) {
+    var caja = el('div', { style: 'display:grid;gap:8px' }), est = { idioma: null, tocado: false };
+    var i = {}, campo = function (n, l, filas, ph) { var x = filas ? el('textarea', { rows: filas, placeholder: ph || '' }) : el('input', { placeholder: ph || '' }); i[n] = x; return el('label', {}, [l, x]); };
+    var selIdioma = el('select', { style: 'width:auto' });
+    var prev = el('iframe', { class: 'ml-prev', hidden: true, title: 'Vista previa' });
+    var citar = el('input', { type: 'checkbox', checked: true });
+    var envolver = function (antes, despues, ejemplo) {
+      var t = i.cuerpo, a = t.selectionStart, b = t.selectionEnd, sel = t.value.slice(a, b) || ejemplo || '';
+      t.setRangeText(antes + sel + despues, a, b, 'end'); t.focus(); est.tocado = true;
+    };
+    var barra = el('div', { class: 'ml-barra' }, [
+      el('button', { type: 'button', title: 'Negrita', onclick: function () { envolver('**', '**', 'texto'); } }, el('b', {}, 'B')),
+      el('button', { type: 'button', title: 'Cursiva', onclick: function () { envolver('*', '*', 'texto'); } }, el('i', {}, 'I')),
+      el('button', { type: 'button', title: 'Link', onclick: function () { var u = prompt('Link (https://…)', 'https://'); if (u) envolver('[', '](' + u + ')', 'texto del link'); } }, '🔗 Link'),
+      el('button', { type: 'button', title: 'Imagen (link https a la imagen)', onclick: function () { var u = prompt('Link de la imagen (https://…)', 'https://'); if (u) envolver('\n\n![', '](' + u + ')\n\n', ''); } }, '🖼 Imagen'),
+      el('button', { type: 'button', title: 'Subtítulo', onclick: function () { envolver('\n\n## ', '\n\n', 'Subtítulo'); } }, 'Subtítulo'),
+      el('button', { type: 'button', title: 'Lista', onclick: function () { envolver('\n\n- ', '\n- \n\n', 'primer punto'); } }, '• Lista')
+    ].concat([['verde', '#4e9c87'], ['oscuro', '#2f6f5f'], ['dorado', '#b8862f'], ['rojo', '#b3261e'], ['gris', '#6b706c']].map(function (x) {
+      return el('button', { type: 'button', title: 'Color ' + x[0], style: 'color:' + x[1] + ';font-weight:bold', onclick: function () { envolver('{' + x[0] + '}', '{/' + x[0] + '}', 'texto'); } }, '● ' + x[0]);
+    })));
+    var datos = function (extra) { var o = { idioma: selIdioma.value, consulta: c ? c.id : null, citar: c ? citar.checked : false }; Object.keys(i).forEach(function (k) { o[k] = i[k].value; }); return Object.assign(o, extra || {}); };
+    var verPrevia = function (b) { if (b) b.disabled = true; return api('/api/admin/mail-libre', datos({ preview: true })).then(function (r) { prev.hidden = false; prev.srcdoc = r.html; prev.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }).catch(function (e) { aviso(e.message, true); }).then(function () { if (b) b.disabled = false; }); };
+    var cargar = function (idioma) {
+      return api('/api/admin/mail-libre?' + q({ idioma: idioma || '', consulta: c ? c.id : '' })).then(function (r) {
+        if (!selIdioma.options.length) r.idiomas.forEach(function (x) { selIdioma.append(el('option', { value: x[0] }, x[1])); });
+        selIdioma.value = r.idioma;
+        if (!est.tocado || confirm('¿Cambiar el saludo y el cierre al idioma nuevo? Se pierde lo escrito en el mensaje.')) { i.cuerpo.value = r.cuerpo; est.tocado = false; }
+        if (!i.para.value) i.para.value = r.para || '';
+      });
+    };
+    caja.append(
+      el('div', { class: 'fila', style: 'margin:0;gap:8px;flex-wrap:wrap;align-items:end' }, [el('label', {}, ['Idioma de la plantilla', selIdioma]), el('p', { class: 'chico', style: 'margin:0' }, 'Cambia el saludo, el cierre y los textos fijos del diseño (firma, «si el botón no funciona…»).')]),
+      campo('para', 'Para (email)', 0, 'nombre@ejemplo.com'), campo('asunto', 'Asunto'), campo('titulo', 'Título (grande, arriba del texto; vacío = el asunto)'),
+      el('div', {}, [el('span', { class: 'meta' }, 'Mensaje'), barra]), campo('cuerpo', '', 12),
+      el('p', { class: 'chico', style: 'margin:0' }, 'Párrafos separados con una línea en blanco. **negrita** · *cursiva* · [texto](https://link) · {verde}texto{/verde} · «## » subtítulo · «- » lista. Los links sueltos (https://…) quedan clicables. El logo de Amo Invitar! va arriba siempre.'),
+      el('div', { class: 'dos' }, [campo('boton', 'Botón (texto, opcional)'), campo('url', 'Link del botón', 0, 'https://…')]),
+      c ? el('label', { style: 'display:flex;gap:8px;align-items:center' }, [citar, 'Incluir su mensaje al pie']) : null,
+      el('div', { class: 'fila' }, [
+        btn('Vista previa', 'sec', function (b) { verPrevia(b); }),
+        btn('Enviarme una prueba', 'sec', function (b) { accion(b, '/api/admin/mail-libre', datos({ prueba: true }), 'Prueba enviada a tu mail', function () { return Promise.resolve(); }); }),
+        btn('Enviar', '', function (b) { if (!i.para.value) return aviso('Falta el email', true); if (confirm('¿Enviar el email a ' + i.para.value + '?')) accion(b, '/api/admin/mail-libre', datos(), 'Email enviado ✓', function () { $('#dlg').close(); VISTAS.consultas = null; return Promise.resolve().then(pinta); }); })
+      ]),
+      prev);
+    i.cuerpo.addEventListener('input', function () { est.tocado = true; });
+    selIdioma.onchange = function () { cargar(selIdioma.value); };
+    ventana(c ? 'Responder a ' + (c.nombre || c.email) : 'Email libre', caja);
+    var dlg = $('#dlg'); dlg.classList.add('ancho'); var antes = dlg.onclose; dlg.onclose = function () { dlg.classList.remove('ancho'); if (antes) antes(); };
+    cargar('').catch(function (e) { aviso(e.message, true); });
+  }
+
   // ══ Consultas ══
   function vistaConsultas() {
-    var v = el('div', {}, [el('h2', {}, 'Consultas del formulario de contacto')]), d = VISTAS.consultas;
+    var v = el('div', {}, [el('div', { class: 'fila', style: 'justify-content:space-between;align-items:center' }, [el('h2', {}, 'Consultas del formulario de contacto'), btn('✉ Escribir un email', '', function () { ventanaLibre(null); })])]), d = VISTAS.consultas;
     if (!d) { cargaVista('consultas', '/api/admin/consultas'); return append(v, vacio('Cargando…')); }
     if (!d.consultas.length) return append(v, vacio('Todavía no llegaron consultas.'));
     var rec = function () { VISTAS.consultas = null; return Promise.resolve().then(pinta); };
@@ -584,7 +641,7 @@
       v.append(el('div', { class: 'tarjeta' }, [el('h3', {}, [c.nombre || '—', ' ', tag(c.estado, c.estado === 'nueva' ? 'aviso' : '')]),
         el('div', { class: 'meta' }, [el('a', { href: 'mailto:' + c.email + '?subject=' + encodeURIComponent('Sobre tu consulta en Amo Invitar!') }, c.email), (c.telefono ? ' · ' + c.telefono : '') + (c.evento ? ' · ' + c.evento : '') + (c.pais ? ' · ' + c.pais : '') + ' · ' + fecha(c.creado)]),
         el('div', { class: 'desc', style: 'white-space:pre-wrap;background:#f6f9f8;border-radius:10px;padding:10px 12px;margin:10px 0' }, c.mensaje),
-        el('div', { class: 'fila', style: 'margin:0' }, [el('a', { class: 'b', href: 'mailto:' + c.email + '?subject=' + encodeURIComponent('Sobre tu consulta en Amo Invitar!') }, 'Responder por mail'), c.telefono ? el('a', { class: 'b sec', href: 'https://wa.me/' + c.telefono.replace(/\D/g, ''), target: '_blank', rel: 'noopener' }, 'WhatsApp') : null,
+        el('div', { class: 'fila', style: 'margin:0' }, [btn('✉ Responder con la plantilla', '', function () { ventanaLibre(c); }), el('a', { class: 'b sec', href: 'mailto:' + c.email + '?subject=' + encodeURIComponent('Sobre tu consulta en Amo Invitar!') }, 'Responder por mail'), c.telefono ? el('a', { class: 'b sec', href: 'https://wa.me/' + c.telefono.replace(/\D/g, ''), target: '_blank', rel: 'noopener' }, 'WhatsApp') : null,
           c.estado !== 'respondida' ? btn('Marcar respondida', 'sec', function (b) { accion(b, '/api/admin/consultas/' + c.id + '/estado', { estado: 'respondida' }, 'Marcada', rec); }) : null, c.estado !== 'archivada' ? btn('Archivar', 'sec', function (b) { accion(b, '/api/admin/consultas/' + c.id + '/estado', { estado: 'archivada' }, 'Archivada', rec); }) : null])]));
     });
     return v;

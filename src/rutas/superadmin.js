@@ -16,7 +16,7 @@ import { crearUsuario } from '../lib/auth.js';
 import { getRates, DESCUENTO_PAIS, COUNTRY_CURRENCY, CURRENCIES, CONFIG, cargarConfig, olvidarConfig, PLANES_PROMO, PROMO_ITEMS, fijosVigentes } from '../lib/fx.js';
 import { getState, setState } from '../lib/verifactu.js';
 import { EXTRAS, PAQUETES, listaPrecios, clavesFijas, PRECIOS_ORIGINALES } from '../catalogo.js';
-import { sendEmail, mailFactura, mailPedidoListo } from '../lib/email.js';
+import { sendEmail, mailFactura, mailPedidoListo, mailLibre, textosLibre } from '../lib/email.js';
 import { contactoDe, linkBaja } from '../borradores.js';
 import { estadoRecordatorios, historial, textosRecordatorio, IDIOMAS_MAIL, claveMail, idiomaClienteDe, pluralDe, enviarRecordatorio, configRecordatorios, guardarConfigRecordatorios, recordatoriosAutomaticos, ES_SISTEMA, PORCENTAJE, DIAS_CUPON } from '../recordatorios.js';
 import { paisDeZona } from '../textos/regional.js';
@@ -248,13 +248,26 @@ export async function eventos(request, env) {
       link: e.estado === 'publicado' && e.slug ? rutaDeFila(e) : null, actualizado: e.actualizado, creado: e.creado,
       pais, paisEstimado: !valido(d.paisAlta) && !valido(e.pais_pedido) && !valido(e.pais_cliente), pagado: e.pagado ? new Date(e.pagado * 1000).toISOString() : null,
       idioma: claveMail(e.idioma_cli || d.variante),
-      ingreso: e.ingreso || null, mails, contacto,
+      ingreso: e.ingreso || null, mails, contacto, borrado: d.recuerdo?.borrado || null, /* README (ronda 183) */
       recordatorios: estadoRecordatorios({ hist: mails, ingreso: e.ingreso, estado: e.estado, paquete: e.paquete, ahora }),
       diseno: d.diseno ? { paleta: d.diseno.paleta?.modo === 'cambiar', tipografia: d.diseno.tipografia?.modo === 'cambiar', enviado: d.diseno.enviado || null, abierta: !!d.diseno.abierta, pagado: (d.extras || []).some((x) => ['diseno', 'paleta', 'tipografia'].includes(x)) } : null };
   });
   const fechaDe = (x) => Date.parse(x || '') || 0;
+  // README (ronda 183): filtro por vencimiento (publicadas que vencen en N días, ya vencidas o con el borrado programado)
+  const vf = str(url.searchParams.get('vence'), 12);
+  let lista = todos;
+  if (vf) {
+    lista = todos.filter((x) => {
+      if (x.estado !== 'publicado' || !x.vence || x.vence >= '2090') return false;
+      const dias = (fechaDe(x.vence) - ahora) / 86400000;
+      if (vf === 'vencidas') return dias < 0;
+      if (vf === 'borrar') return !!x.borrado;
+      return dias >= 0 && dias <= (Number(vf) || 30);
+    });
+  }
   const ORDEN = {
     actualizado: (a, b) => fechaDe(b.actualizado) - fechaDe(a.actualizado),
+    vence: (a, b) => (fechaDe(a.vence) || 9e15) - (fechaDe(b.vence) || 9e15), // README (ronda 183): las que vencen antes, primero
     creado: (a, b) => fechaDe(b.creado) - fechaDe(a.creado),
     pago: (a, b) => fechaDe(b.pagado) - fechaDe(a.pagado) || fechaDe(b.actualizado) - fechaDe(a.actualizado),
     ingreso: (a, b) => fechaDe(b.ingreso) - fechaDe(a.ingreso),
@@ -266,10 +279,10 @@ export async function eventos(request, env) {
       return n(a) - n(b) || fechaDe(a.recordatorios.segundo?.desde) - fechaDe(b.recordatorios.segundo?.desde) || fechaDe(b.actualizado) - fechaDe(a.actualizado);
     },
   };
-  todos.sort(ORDEN[orden] || ORDEN.actualizado);
-  const out = todos.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA);
+  lista.sort(ORDEN[vf && orden === 'actualizado' ? 'vence' : orden] || ORDEN.actualizado);
+  const out = lista.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA);
   const listas = todos.filter((x) => x.recordatorios.segundo?.listo).length;
-  return json({ eventos: out, pagina: pag, hayMas: todos.length > (pag + 1) * POR_PAGINA, total: todos.length, listasSegundo: listas, extrasDisponibles: Object.entries(EXTRAS).map(([k, v]) => ({ id: k, nombre: v.nombre })) });
+  return json({ eventos: out, pagina: pag, hayMas: lista.length > (pag + 1) * POR_PAGINA, total: lista.length, listasSegundo: listas, extrasDisponibles: Object.entries(EXTRAS).map(([k, v]) => ({ id: k, nombre: v.nombre })) });
 }
 
 export async function accionEvento(request, env, id, accion) {
@@ -440,6 +453,45 @@ export async function usuarios(request, env, id) {
       (SELECT COUNT(*) FROM pedidos p WHERE (p.usuario_id = u.id OR p.email = u.email) AND p.estado = 'pagado') AS pedidos
     FROM usuarios u ${t ? "WHERE u.email LIKE ? ESCAPE '\\' OR u.nombre LIKE ? ESCAPE '\\'" : ''} ORDER BY u.creado DESC LIMIT ? OFFSET ?`, ...(t ? [LIKE(t), LIKE(t)] : []), POR_PAGINA + 1, pag * POR_PAGINA);
   return json({ usuarios: rows.slice(0, POR_PAGINA), pagina: pag, hayMas: rows.length > POR_PAGINA });
+}
+
+// ── Email libre (README ronda 183) ────────────────────────────────────
+// GET  /api/admin/mail-libre?idioma=&consulta=  → idiomas, idioma propuesto, para, saludo y cierre en ese idioma, la consulta
+// POST /api/admin/mail-libre { idioma, para, asunto, titulo, cuerpo, boton, url, consulta, citar, preview, prueba }
+const IDIOMA_PAIS = { ES: 'es-es', AR: 'es-vos', UY: 'es-vos', PY: 'es-vos', CR: 'es-vos', BR: 'pt-br', PT: 'pt-pt', FR: 'fr', BE: 'fr', LU: 'fr', IT: 'it', DE: 'de', AT: 'de', CH: 'de', NL: 'nl', US: 'en', GB: 'en', IE: 'en', CA: 'en', AU: 'en' };
+function idiomaConsulta(c) {
+  const p = String(c?.pagina || '');
+  const m = p.match(/amoinvitar\.com\/(?:[a-z]{2}\/)?(en|pt|fr|it|de|nl)(?:\/|$)/i);
+  if (m) return claveMail(m[1] === 'pt' && /\/pt\//.test(p) && String(c.pais).toUpperCase() !== 'BR' ? 'pt-pt' : m[1]);
+  return IDIOMA_PAIS[String(c?.pais || '').toUpperCase()] || (/^[A-Z]{2}$/i.test(c?.pais || '') ? 'es' : 'es');
+}
+export async function mailLibreAdmin(request, env) {
+  const u = await entrar(request, env);
+  const url = new URL(request.url);
+  if (request.method === 'GET') {
+    const c = url.searchParams.get('consulta') ? (await consulta(env)('SELECT * FROM consultas WHERE id = ?', str(url.searchParams.get('consulta'), 40)))[0] : null;
+    const idioma = url.searchParams.get('idioma') ? claveMail(url.searchParams.get('idioma')) : c ? idiomaConsulta(c) : 'es';
+    const L = textosLibre(idioma), nombre = String(c?.nombre || '').trim().split(/\s+/)[0] || '';
+    return json({ idiomas: IDIOMAS_MAIL, idioma, para: c?.email || '', original: c?.mensaje || null,
+      cuerpo: [L.hola.replace('{n}', nombre ? (/^(es|pt)/.test(idioma) ? ', ' : ' ') + nombre : ''), '…', L.cierre].join('\n\n') });
+  }
+  const b = await readJson(request);
+  const idioma = claveMail(b.idioma || 'es');
+  const c = b.consulta ? (await consulta(env)('SELECT * FROM consultas WHERE id = ?', str(b.consulta, 40)))[0] : null;
+  const asunto = str(b.asunto, 160), cuerpo = str(b.cuerpo, 12000), link = str(b.url, 500);
+  if (!asunto) throw new HttpError(400, 'Escribe el asunto');
+  if (!cuerpo) throw new HttpError(400, 'Escribe el mensaje');
+  if (link && !/^https?:\/\//i.test(link)) throw new HttpError(400, 'El link del botón tiene que empezar con https://');
+  const mail = mailLibre(env, { idioma, asunto, titulo: str(b.titulo, 140), cuerpo, boton: str(b.boton, 60), url: link || null, citado: b.citar && c ? c.mensaje : null });
+  if (b.preview) return json({ html: mail.html });
+  const para = b.prueba ? String(u?.email || env.SUPPORT_EMAIL || '').toLowerCase() : str(b.para, 160).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) throw new HttpError(400, b.prueba ? 'No hay un mail de administrador para la prueba' : 'Revisa el email');
+  await sendEmail(env, { to: para, ...mail, replyTo: env.SUPPORT_EMAIL || undefined });
+  if (!b.prueba) {
+    if (c) await env.DB.prepare("UPDATE consultas SET estado = 'respondida' WHERE id = ?").bind(c.id).run();
+    await registrar(env, u, 'mail.libre', para, { asunto, idioma, consulta: c?.id || null });
+  }
+  return json({ ok: true, para });
 }
 
 // ── Consultas del formulario de contacto ───────────────────────────────

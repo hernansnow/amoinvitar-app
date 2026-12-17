@@ -2358,6 +2358,7 @@ export default {
         if (p1 === 'admin' && partes[2] === 'eventos' && partes[3] && partes[4]) return await sa.accionEvento(request, env, partes[3], partes[4]);
         if (p1 === 'admin' && partes[2] === 'usuarios') return await sa.usuarios(request, env, partes[3]);
         if (p1 === 'admin' && partes[2] === 'consultas') return await sa.consultas(request, env, partes[3], partes[4]);
+        if (p1 === 'admin' && partes[2] === 'mail-libre') return await sa.mailLibreAdmin(request, env); // README (ronda 183)
         if (p1 === 'admin' && partes[2] === 'registro') return await sa.registro(request, env);
         if (p1 === 'admin' && partes[2] === 'precios') return await sa.precios(request, env);
         if (p1 === 'admin' && partes[2] === 'limpieza') return await sa.limpieza(request, env); // README (ronda 48)
