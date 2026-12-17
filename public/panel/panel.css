@@ -1962,3 +1962,13 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 #modal-cuerpo { grid-template-columns: minmax(0, 1fr); }
 #modal-cuerpo > * { max-width: 100%; min-width: 0; }
 #modal-cuerpo select { max-width: 100%; }
+
+/* README (ronda 185): Control de acceso: el QR del link a la vista (escritorio: a la izquierda; celular: arriba, botones centrados) */
+.ad-qr-acceso { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
+.ad-qr-acceso-qr { width: 190px; height: 190px; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; background: #fff; }
+.ad-qr-acceso-qr svg { display: block; width: 100%; height: 100%; }
+.ad-qr-acceso-der .ayuda { margin-top: 0; }
+@media (max-width: 700px) {
+  .ad-qr-acceso { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .ad-qr-acceso-der .ad-botones { justify-content: center; }
+}

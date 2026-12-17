@@ -35,7 +35,7 @@ function igual(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-const tipoValido = (t) => (TIPOS.some(([v]) => v === t) ? t : 'boda');
+const tipoValido = (t) => { if (t === 'revelacion') return 'babyshower'; return TIPOS.some(([v]) => v === t) ? t : t ? 'otro' : 'boda'; }; // README (ronda 185)
 // En bodas (y otros eventos de pareja) van dos nombres; en los demás, uno (el agasajado o el evento)
 export const esPareja = (tipo) => tipo === 'boda';
 export const tituloDe = (d) => [d.nombres?.a, d.nombres?.b].filter(Boolean).join(' & ') || d.mesas?.titulo || '';
@@ -141,7 +141,7 @@ async function datosPanel(env, ev, alm, origen, secreto, a, h) {
 // El plano: mesas (redonda, larga, principal, cuadrada, imperial) y elementos del salón, con su lugar y su giro
 const FORMAS = ['redonda', 'larga', 'principal', 'cuadrada', 'imperial', 'ovalada'];
 const ELEMENTOS = ['pista', 'dj', 'escenario', 'barra', 'buffet', 'torta', 'entrada', 'banos', 'photobooth', 'regalos', 'cabina', 'planta', 'columna', 'pared', 'texto'];
-function limpiarPlano(p, previo = {}) {
+export function limpiarPlano(p, previo = {}) { // README (ronda 185): también para el plano de las invitaciones
   const usados = new Set();
   const mesas = (Array.isArray(p?.mesas) ? p.mesas : []).slice(0, 300).map((x) => {
     let n = corto(x?.n, 10) || String(usados.size + 1);

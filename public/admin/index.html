@@ -393,12 +393,17 @@
     c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Recuerdo (regalar sin cobrar)'), el('div', { class: 'marcas' }, marcasRec), el('div', { class: 'fila', style: 'margin:0' }, btn('Guardar recuerdo', 'sec', function (b) { accion(b, '/api/admin/eventos/' + e.id + '/recuerdo', { opciones: marcasRec.map(function (l) { return l.firstChild; }).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }) }, 'Recuerdo guardado', rec); }))]));
     // README (ronda 172): la lista de regalos (Deluxe) también se puede incluir sin cobrar
     var marcaLista = el('label', {}, [el('input', { type: 'checkbox', checked: !!e.listaRegalo }), 'Lista de regalos (simbólica o de tienda, con la sección Regalos)']);
-    c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Complementos incluidos (sin cobrar)'), el('div', { class: 'marcas' }, marcas.concat([marcaLista])), el('div', { class: 'fila', style: 'margin:0' }, btn('Guardar complementos', 'sec', function (b) {
-      var lista = marcaLista.firstChild.checked;
+    // README (ronda 185): el organizador de mesas y el control de acceso (Deluxe) también de regalo
+    var marcaMesas = el('label', {}, [el('input', { type: 'checkbox', checked: !!e.mesasRegalo }), 'Organizador de mesas y control de acceso (plano, «Busca tu mesa», pases con QR)']);
+    c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Complementos incluidos (sin cobrar)'), el('div', { class: 'marcas' }, marcas.concat([marcaLista, marcaMesas])), el('div', { class: 'fila', style: 'margin:0' }, btn('Guardar complementos', 'sec', function (b) {
+      var lista = marcaLista.firstChild.checked, mesas = marcaMesas.firstChild.checked;
       var extras = marcas.map(function (l) { return l.firstChild; }).filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
-      if (lista === !!e.listaRegalo) return accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: extras }, 'Complementos guardados', rec);
+      var pasos = [];
+      if (lista !== !!e.listaRegalo) pasos.push(function () { return api('/api/admin/eventos/' + e.id + '/lista-regalos', { activo: lista }).then(function () { e.listaRegalo = lista; }); });
+      if (mesas !== !!e.mesasRegalo) pasos.push(function () { return api('/api/admin/eventos/' + e.id + '/mesas-regalo', { activo: mesas }).then(function () { e.mesasRegalo = mesas; }); });
+      if (!pasos.length) return accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: extras }, 'Complementos guardados', rec);
       b.disabled = true;
-      api('/api/admin/eventos/' + e.id + '/lista-regalos', { activo: lista }).then(function () { e.listaRegalo = lista; b.disabled = false; accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: extras }, 'Complementos guardados', rec); }).catch(function (er) { aviso(er.message, true); b.disabled = false; });
+      pasos.reduce(function (p, f) { return p.then(f); }, Promise.resolve()).then(function () { b.disabled = false; accion(b, '/api/admin/eventos/' + e.id + '/extras', { extras: extras }, 'Complementos guardados', rec); }).catch(function (er) { aviso(er.message, true); b.disabled = false; });
     }))]));
     var slug = el('input', { value: e.slug || '', placeholder: 'link-de-la-invitacion' });
     c.append(el('div', { class: 'grupo' }, [el('h3', {}, 'Link de la invitación'), el('div', { class: 'fila', style: 'margin:0' }, [slug, btn('Cambiar link', 'sec', function (b) { accion(b, '/api/admin/eventos/' + e.id + '/slug', { slug: slug.value }, 'Link cambiado', rec); })])]));

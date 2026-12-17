@@ -4,7 +4,7 @@
 import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
 import { leerPlanilla } from './planilla.js?v=177a';
 import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
-import { montarAdmin } from './admin.js?v=180';
+import { montarAdmin } from './admin.js?v=185';
 import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
@@ -2625,8 +2625,8 @@ const MANUAL = [
   ['Invitados y acceso', 'Una sola pregunta: ¿quién puede entrar? Abierta (cualquiera con el link), Con PIN (uno para todos), Lista de invitados (cada uno con su link personal; solo entran los de la lista) o Lista + PIN (además, cada uno con su PIN). Los dueños la ven siempre con "Ver la invitación" desde Administración; lo que confirmen ahí queda como prueba y se puede borrar.'],
   ['Obtener mi link', 'Al tocar "Obtener mi link" se ve el resumen con lo elegido y el total. Después del pago, la invitación queda online en su link (no se envía nada a los invitados: el link se comparte cuando se quiera) y se puede seguir editando. Después, el botón dice "Guardar cambios".'],
   ['Lista de invitados', 'En "Invitados y acceso" se elige quién puede entrar: Abierta, Con PIN, Lista de invitados o Lista + PIN. Con lista, cada invitado recibe su link personal. Para familias: un solo link y cada integrante confirma por separado. Con el teléfono, el WhatsApp sale directo a su número; los contactos se suman desde la agenda (Android) o con el archivo .vcf (iPhone). Si el invitado vuelve a abrir su link, ve lo que respondió y puede cambiarlo. "Enviar a todos" (en Enviar) y "Recordar a todos" (en Respuestas) abren WhatsApp con el mensaje de cada uno, uno tras otro.'],
-  ['Recepción', 'El día del evento: cada invitado muestra su pase de entrada (QR) y quien recibe lo escanea con el link de la recepción, o lo busca por nombre. En Administración → Recepción se ve en vivo quién llegó.'], // README (ronda 98): ex Llegadas
-  ['Administración', 'Resumen con la cuenta regresiva; Enviar (WhatsApp, link, QR o los links personales); Respuestas con filtros, recordatorios y descarga en Excel o PDF (casilla "Solo confirmados"); Mensajes; Canciones (pasarlas a una playlist de Spotify); Mesas (arrastrar invitados entre mesas, croquis y el QR "Buscá tu mesa" para la entrada); Recepción; Álbum de fotos; Accesos (la pareja y hasta 3 administradores, cada uno con su mail). En Enviar se ve quién abrió su link y quién no.'],
+  ['Control de acceso', 'El día del evento: cada invitado muestra su pase de entrada (QR) y quien recibe lo escanea con el link del control de acceso, o lo busca por nombre. En Administración → Control de acceso se ve en vivo quién llegó.'], // README (ronda 98): ex Llegadas · (ronda 185): ex Recepción
+  ['Administración', 'Resumen con la cuenta regresiva; Enviar (WhatsApp, link, QR o los links personales); Respuestas con filtros, recordatorios y descarga en Excel o PDF (casilla "Solo confirmados"); Mensajes; Canciones (pasarlas a una playlist de Spotify); Mesas (plano del salón con mesas de todas las formas, arrastrar a los invitados, imprimir y el QR "Busca tu mesa" para la entrada); Control de acceso; Álbum de fotos; Accesos (la pareja y hasta 3 administradores, cada uno con su mail). En Enviar se ve quién abrió su link y quién no.'],
 ];
 function mostrarManual() {
   const wa = whatsapp();

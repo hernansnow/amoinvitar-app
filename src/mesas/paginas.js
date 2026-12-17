@@ -190,8 +190,9 @@ export function paginaPanel({ id, k = '' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=184">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=184">
+<link rel="stylesheet" href="/panel/panel.css?v=185">
+<link rel="stylesheet" href="/comun/mesas/plano.css?v=185">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=185">
 </head><body class="modo-admin mp">
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -212,7 +213,7 @@ export function paginaPanel({ id, k = '' }) {
 <script src="/comun/js/regional.js" defer></script>
 <script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script src="/panel/qrcode.js"></script>
-<script type="module" src="/comun/mesas/panel.js?v=184"></script>
+<script type="module" src="/comun/mesas/panel.js?v=185"></script>
 </body></html>`;
 }
 
@@ -222,7 +223,8 @@ export function paginaNuevo({ tipos }) {
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/panel.css?v=184">
+<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=185">
 </head><body class="mp-alta">
 <header class="mp-alta-barra"><a href="https://amoinvitar.com/"><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="130"></a></header>
 <main class="mp-alta-caja">

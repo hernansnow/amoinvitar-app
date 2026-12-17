@@ -602,7 +602,7 @@ export function crearPlano(ctx) {
       el('button', { type: 'button', class: 'btn-icono', title: ctx.tr('Acercar'), html: icono('mas', 18), onclick: () => zoom(1.2) }),
       el('button', { type: 'button', class: 'btn-icono', title: ctx.tr('Ver todo el plano'), html: icono('encuadrar', 18), onclick: encuadrar })),
     el('button', { type: 'button', class: 'btn btn-sec btn-chico solo-lista', onclick: ubicar }, el('span', { class: 'ad-ico', html: icono('magia', 15) }), ctx.tr('Ubicar automáticamente')),
-    el('button', { type: 'button', class: 'btn btn-sec btn-chico pl-imprimir', onclick: imprimirMenu }, el('span', { class: 'ad-ico', html: icono('imprimir', 15) }), ctx.tr('Imprimir / PDF')));
+    el('button', { type: 'button', class: 'btn btn-sec btn-chico pl-imprimir', 'data-pago': '', onclick: imprimirMenu }, el('span', { class: 'ad-ico', html: icono('imprimir', 15) }), ctx.tr('Imprimir / PDF')));
   // Celular: barra de abajo con íconos (mesa, elemento, invitados, varias, más)
   const sinMesaN = () => lista().filter((i) => !String(i.mesa || '').trim()).length + anfitriones().filter((a) => !a.mesa).length;
   const badge = el('span', { class: 'pl-badge' });

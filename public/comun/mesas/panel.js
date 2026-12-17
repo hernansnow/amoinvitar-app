@@ -3,7 +3,8 @@
 // Resumen · Invitados · Mesas (plano.js) · Diseño y ajustes · QR («Busca tu mesa») · Enviar pases · Control de acceso · Permisos.
 // Sin activar (sin pagar) se arma todo; la página, los pases y el control de acceso funcionan al activarlo («Activar»).
 import { leerPlanilla } from '/panel/planilla.js';
-import { crearPlano } from './plano.js?v=184';
+import { crearPlano } from './plano.js?v=185';
+import { icono } from './iconos.js?v=185'; // README (ronda 185): compartidos con el panel de las invitaciones
 
 const { id: ID, k: K } = JSON.parse(document.getElementById('mesas-datos').textContent);
 const API = `/api/mesas/${ID}`;
@@ -38,7 +39,20 @@ function aviso(texto, error = false) {
   clearTimeout(avisoT); avisoT = setTimeout(() => { a.hidden = true; }, error ? 5000 : 2400);
 }
 function estado(t) { const e = $('#estado-guardado'); if (e) e.textContent = tr(t); }
-const copiar = (t, msg = 'Copiado') => (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => aviso(msg), () => prompt(tr('Copiar:'), t));
+// README (ronda 185): sin pagar se puede armar y ver todo, pero no copiar links, enviar, descargar ni imprimir
+function pedirActivar() {
+  const d = abrirDialogo('Se habilita al activar', el('div', { class: 'mp-pedir-activar' },
+    el('span', { class: 'mp-activar-ico', html: icono('candado', 26) }),
+    el('p', {}, tr('Puedes armar y probar todo gratis. Para compartir los links, enviar los pases, descargar o imprimir el QR, las mesas y el plano, activa el organizador.')),
+    el('div', { class: 'ad-botones ad-centro' }, el('button', { type: 'button', class: 'btn', onclick: () => { d.cerrar(); abrirPago(); } }, tr('Activar')))));
+  return false;
+}
+const sinPagar = () => !D?.evento?.activo && (pedirActivar(), true);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('.ad-contenido a[href^="https://wa.me"], .modal a[href^="https://wa.me"], [data-pago]');
+  if (a && D && !D.evento?.activo) { e.preventDefault(); e.stopImmediatePropagation(); pedirActivar(); }
+}, true);
+const copiar = (t, msg = 'Copiado') => sinPagar() || (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => aviso(msg), () => prompt(tr('Copiar:'), t));
 function abrirModal(titulo, ...contenido) {
   const m = $('#modal');
   $('#modal-cuerpo').replaceChildren(el('div', { class: 'modal-cabeza' }, el('h2', { id: 'modal-titulo' }, tr(titulo)), el('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Cerrar', onclick: cerrarModal }, '✕')), ...contenido.filter(Boolean));
@@ -58,6 +72,7 @@ function abrirDialogo(titulo, cuerpo) {
 }
 const wa = (texto, tel = '') => `https://wa.me/${String(tel || '').replace(/\D/g, '')}?text=${encodeURIComponent(texto)}`;
 function imprimirHTML(titulo, cuerpo, css = '') {
+  if (sinPagar()) return;
   const w = window.open('', '_blank');
   if (!w) { aviso('El navegador bloqueó la ventana: permitir ventanas emergentes', true); return; }
   w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title>
@@ -68,6 +83,7 @@ function imprimirHTML(titulo, cuerpo, css = '') {
   w.document.close();
 }
 function descargarCSV(nombre, filas) {
+  if (sinPagar()) return;
   const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const blob = new Blob([`﻿${filas.map((f) => f.map(celda).join(';')).join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const a = el('a', { href: URL.createObjectURL(blob), download: nombre }); document.body.append(a); a.click(); a.remove();
@@ -91,51 +107,14 @@ const pngDeSvg = (svg, tam) => new Promise((res) => {
   img.onload = () => { const cv = Object.assign(document.createElement('canvas'), { width: tam, height: tam }); cv.getContext('2d').drawImage(img, 0, 0, tam, tam); res(cv.toDataURL('image/png')); };
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 });
-const bajar = (url, nombre) => { const a = el('a', { href: url, download: nombre }); document.body.append(a); a.click(); a.remove(); };
+const bajar = (url, nombre) => { if (sinPagar()) return; const a = el('a', { href: url, download: nombre }); document.body.append(a); a.click(); a.remove(); };
 
 // ── Íconos (el mismo trazo del panel de las invitaciones) ─────────────
-const TRAZOS = {
-  resumen: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  invitados: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
-  mesas: '<circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/>',
-  diseno: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.3-1.6-1.3-3s1.3-2 3-2h1.6c2 0 3.7-1.4 3.7-3.5C21 6 17 3 12 3Z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="6.8" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
-  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
-  pases: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
-  control: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M3 12h11M10 8l4 4-4 4"/>',
-  permisos: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  editar: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M14 6l4 4"/>',
-  quitar: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-  subir: '<path d="M12 20V8M7 12.5l5-5 5 5M5 4h14"/>',
-  descargar: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
-  copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
-  compartir: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
-  imprimir: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
-  ojo: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  mas: '<path d="M12 5v14M5 12h14"/>',
-  menos: '<path d="M5 12h14"/>',
-  cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
-  rotar: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
-  encuadrar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
-  magia: '<path d="M5 19l9-9M14 6l1-3 1 3 3 1-3 1-1 3-1-3-3-1zM19 13l.5-1.5L21 11l-1.5-.5L19 9l-.5 1.5L17 11l1.5.5z"/>',
-  lista: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
-  elemento: '<rect x="3" y="6" width="18" height="12" rx="2" stroke-dasharray="3 2"/><path d="M12 9v6M9 12h6"/>',
-  corazon: '<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
-  mover: '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>',
-  candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  idioma: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 3 2.7 15 0 18M12 3c-2.7 3-2.7 15 0 18"/>',
-  enviar: '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
-  excel: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/>',
-  actualizar: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
-};
-const icono = (n, tam = 18) => (TRAZOS[n] ? `<svg class="ico" viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n]}</svg>` : '');
 const ICONO_WA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.3-.2Z"/></svg>';
 const ico = (n, tam = 16) => el('span', { class: 'ad-ico', html: n === 'whatsapp' ? ICONO_WA : icono(n, tam) });
-const boton = (texto, onclick, clase = 'btn', icn = '') => el('button', { type: 'button', class: clase, onclick: (e) => onclick(e.currentTarget) }, icn ? ico(icn) : null, tr(texto));
+// README (ronda 185): los botones que copian, envían, descargan o imprimen llevan candado mientras no esté activo
+const DE_PAGO = /copiar\(|imprimir[A-Z]|bajar\(|enviarEnTanda|navigator\.share|descargarCSV/;
+const boton = (texto, onclick, clase = 'btn', icn = '') => el('button', { type: 'button', class: clase, 'data-pago': DE_PAGO.test(String(onclick)) ? '' : null, onclick: (e) => onclick(e.currentTarget) }, icn ? ico(icn) : null, tr(texto));
 const enlace = (texto, href, clase = 'btn btn-sec', icn = '') => el('a', { class: clase, href, target: '_blank', rel: 'noopener' }, icn ? ico(icn) : null, tr(texto));
 const tarjeta = (titulo, ...hijos) => el('section', { class: 'ad-tarjeta' }, titulo ? el('h2', {}, tr(titulo)) : null, ...hijos);
 const ayuda = (t) => el('p', { class: 'ayuda' }, tr(t));
@@ -226,6 +205,7 @@ function dibujar() {
     if (a) { b.setAttribute('aria-current', 'page'); if (b.classList.contains('ad-tab')) b.parentElement.scrollTo?.({ left: b.offsetLeft - 8, behavior: 'smooth' }); } else b.removeAttribute('aria-current');
   });
   document.body.classList.toggle('mp-en-mesas', seccion === 'mesas');
+  document.body.classList.toggle('mp-sin-pago', !activo()); // README (ronda 185)
   const nombreSec = TITULO[seccion] || (SECCIONES.find(([x]) => x === seccion) || [])[1] || '';
   const tituloSec = el('h2', { class: 'ad-titulo-sec' }, el('span', { class: 'ico-titulo', html: icono(ICONO_SEC[seccion], 22) }), tr(nombreSec));
   const vista = (VISTAS[seccion] || VISTAS.resumen)();
@@ -275,7 +255,7 @@ function vistaResumen() {
     el('div', { class: 'mp-progreso', style: `--avance:${(hechos / pasos.length) * 100}%` }),
     el('ol', { class: 'mp-pasos' }, pasos.map(([k, t, ir], i) => el('li', { class: hecho[k] ? 'hecho' : '' },
       el('span', { class: 'mp-check', html: hecho[k] ? icono('check', 15) : String(i + 1) }), el('span', { class: 'mp-paso-txt' }, tr(t)),
-      hecho[k] && k !== 'activar' ? null : boton(k === 'activar' ? 'Activar' : 'Ir', () => (ir ? irA(ir) : abrirPago()), k === 'activar' ? 'btn btn-chico' : 'btn btn-sec btn-chico')))));
+      hecho[k] ? null : boton(k === 'activar' ? 'Activar' : 'Ir', () => (ir ? irA(ir) : abrirPago()), k === 'activar' ? 'btn btn-chico' : 'btn btn-sec btn-chico')))));
   // Compartir: «Busca tu mesa» y control de acceso
   const msgBusca = `${tr('Encuentra tu mesa para {nombres}:', { nombres: titulo() })}\n${D.links.publico}`;
   const busca = caja('mp-compartir-caja', tit('Busca tu mesa'), el('div', { class: 'mp-mini-qr', html: qrSvg(D.links.publico, 140) }),
@@ -671,7 +651,7 @@ function vistaQR() {
   const msg = el('textarea', { class: 'mp-msg', rows: 4 });
   msg.value = `${tr('Encuentra tu mesa para {nombres}:', { nombres: titulo() })}\n${D.links.publico}`;
   const compartir = async () => {
-    if (!blob) return;
+    if (sinPagar() || !blob) return;
     const f = new File([blob], archivo, { type: 'image/png' });
     if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], text: msg.value }); return; } catch { return; } }
     if (navigator.share) { try { await navigator.share({ text: msg.value }); } catch { /* cancelado */ } return; }
@@ -682,7 +662,7 @@ function vistaQR() {
     el('div', { class: 'aq-linkbox mp-linkbox' }, el('code', {}, D.links.publico), boton('Copiar', () => copiar(D.links.publico, 'Link copiado'), 'btn btn-sec btn-chico', 'copiar')),
     el('label', { class: 'aq-etiqueta' }, tr('Mensaje para WhatsApp')), msg,
     el('div', { class: 'mp-qr-botones' },
-      el('button', { type: 'button', class: 'btn btn-wa', onclick: () => window.open(wa(msg.value), '_blank', 'noopener') }, ico('whatsapp'), tr('Enviar por WhatsApp')),
+      el('button', { type: 'button', class: 'btn btn-wa', 'data-pago': '', onclick: () => sinPagar() || window.open(wa(msg.value), '_blank', 'noopener') }, ico('whatsapp'), tr('Enviar por WhatsApp')),
       boton('Compartir…', compartir, 'btn btn-sec', 'compartir'),
       boton('Copiar mensaje', () => copiar(msg.value, 'Mensaje copiado'), 'btn btn-sec', 'copiar'),
       boton('Descargar imagen', () => png && bajar(png, archivo), 'btn btn-sec', 'descargar'),
@@ -694,6 +674,7 @@ function vistaQR() {
 }
 // Imprimir una imagen en el tamaño de hoja elegido (como la Save The Date y el QR del álbum): se elige y se abre la hoja
 function imprimirImagen(src, nombre) {
+  if (sinPagar()) return;
   const TAM = [['10 × 15 cm', '100mm 150mm', 1, 1], ['A5', '148mm 210mm', 1, 1], ['A4', '210mm 297mm', 1, 1], [tr('2 por hoja (A4)'), '297mm 210mm', 2, 1], [tr('4 por hoja (A4)'), '210mm 297mm', 2, 2], [tr('Carta (EE. UU.)'), '8.5in 11in', 1, 1]];
   const abrir = ([t, tam, cols, filas]) => imprimirHTML(`${tr(nombre)} · ${t}`, `<div class="hoja">${Array.from({ length: cols * filas }, () => `<div><img src="${src}"></div>`).join('')}</div>`,
     `@page{size:${tam};margin:0}body{margin:0}.no-imprimir{position:fixed;top:8px;left:8px}.hoja{display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${filas},1fr);height:100vh}
@@ -707,6 +688,7 @@ const TEXTO_PASE = () => tr('¡Hola {invitado}! Este es tu pase de entrada para 
 const textoPase = (i) => (M().textoPase || TEXTO_PASE()).replace(/\{invitado\}/g, i.nombre).replace(/\{nombres\}/g, titulo()).replace(/\{mesa\}/g, i.mesa ? textoMesa(i.mesa) : '').replace(/\{link\}/g, linkPase(i));
 function marcarEnviado(i) { i.enviado = new Date().toISOString(); api('/enviado', { method: 'POST', body: JSON.stringify({ codigo: i.codigo }) }).catch(() => {}); }
 function enviarEnTanda(lista2) {
+  if (sinPagar()) return;
   if (!lista2.length) { aviso('Ya se les envió a todos'); return; }
   let n = 0, hechos = 0;
   const caja = el('div', { class: 'ad-tanda' });
@@ -731,6 +713,7 @@ function enviarEnTanda(lista2) {
 }
 // Imprimir los pases en planchas (varios por hoja) o uno por hoja de 10 × 15
 function imprimirPases(elegidos = null) {
+  if (sinPagar()) return;
   const gente = (elegidos || lista()).filter((i) => i.codigo);
   if (!gente.length) { aviso('Todavía no hay invitados en la lista', true); return; }
   const p = D.paletas[M().estilo?.paleta] || D.paletas.blanco, fuente = D.fuentes.find((f) => f.id === M().estilo?.fuente) || D.fuentes[0];
@@ -834,11 +817,12 @@ function vistaControl() {
   relojControl = setInterval(() => { if (!document.body.contains(vivo)) { clearInterval(relojControl); return; } if (!document.hidden) cargar(); }, 15000);
   buscar.addEventListener('input', pintar);
   const excel = () => descargarCSV('llegadas.csv', [['Invitado', 'Mesa', 'Personas', 'Llegaron', 'Hora'], ...datos.map((i) => [i.nombre, i.mesa || '', i.esperan, i.llegaron || 0, i.llego ? fechaHora(i.llego) : ''])]);
-  return [tarjeta(null,
-    ayuda('Quien recibe a los invitados abre este link en su celular: escanea el QR del pase (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
+  // README (ronda 185): el QR del link a la vista, para que el asistente lo escanee con su celular (escritorio: QR a la izquierda; celular: arriba)
+  return [tarjeta(null, el('div', { class: 'ad-qr-acceso' }, el('div', { class: 'ad-qr-acceso-qr', html: qrSvg(D.links.recepcion, 190) }), el('div', { class: 'ad-qr-acceso-der' },
+    ayuda('Quien recibe a los invitados escanea este QR (o abre el link) en su celular: escanea el QR del pase de cada invitado (o lo busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
     el('div', { class: 'ad-botones' }, enlace('Abrir el control de acceso', D.links.recepcion, 'btn', 'control'), boton('Copiar link', () => copiar(D.links.recepcion, 'Link copiado'), 'btn btn-sec', 'copiar'),
       enlace('Enviar por WhatsApp', wa(`${tr('Link para el control de acceso de {nombres} (lista y lector de QR):', { nombres: titulo() })}\n${D.links.recepcion}`), 'btn btn-wa', 'whatsapp'),
-      boton('QR del link', () => mostrarQR(D.links.recepcion, 'Control de acceso'), 'btn btn-sec', 'qr'))),
+      boton('Descargar QR', () => pngDeSvg(qrSvg(D.links.recepcion, 260), 1000).then((u) => bajar(u, 'control-de-acceso-qr.png')), 'btn btn-sec', 'descargar'))))),
   tarjeta('En vivo', cifras, el('div', { class: 'ad-barra' }, chips, el('div', { class: 'ad-barra-der' }, buscar, boton('Actualizar', cargar, 'btn btn-sec btn-chico', 'actualizar'), boton('Excel de llegadas', excel, 'btn btn-sec btn-chico', 'excel'))), vivo)];
 }
 

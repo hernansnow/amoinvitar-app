@@ -183,6 +183,9 @@
       var gr = mg.length ? mg.map(function (x) { return IMG + x.f; }) : (t === 'boda' ? serie('gracias-tarjeta', 8) : serie('gracias-15-tarjeta', 8));
       adic.push({ id: 'agradecimiento', nombre: 'Tarjeta', etiqueta: 'Agradecimiento', imgs: [IMG + 'col-gracias-' + t + '.jpg', gr[0]], galeria: gr, link: { producto: 'agradecimiento', diseno: 'g1', evento: t }, precio: precioProducto(c, 'agradecimiento'), fijo: true });
     }
+    // README (ronda 185): el organizador de mesas y accesos, en todos los eventos. Sin «Ver diseños»: «Probar» abre el mismo cuadro
+    adic.push({ id: 'mesas', nombre: 'Organizador de mesas', etiqueta: 'Mesas y accesos', imgs: [IMG + 'p_mesas.webp', IMG + 'p_mesas.png'],
+      link: { producto: 'mesas', evento: t === 'revelacion' ? 'babyshower' : t }, dos: t === 'boda', precio: precioProducto(c, 'mesas'), fijo: true, probar: true });
     if (adic.length) tabs.push({ id: 'adicional', nombre: 'Adicional', items: adic });
     return tabs;
   }
@@ -269,7 +272,8 @@
       : dos ? [campo('a', 'Nombre 1', 'Lau'), campo('b', 'Nombre 2', 'Pablo')]
       : ev.tipo === 'babyshower' && it.link.evento === 'revelacion' ? [campo('a', 'Nombres', 'Dani & Marce')]
       : [campo('a', 'Nombre', 'Sofi')];
-    var nota = it.medida
+    var nota = it.probar ? 'Arma tus mesas y pruébalo todo gratis. Pagas solo para activarlo y compartirlo con tus invitados.'
+      : it.medida
       // README (ronda 133): sin el precio «(desde …)»; la idea ya no se completa en el panel sino paso a paso
       ? 'Completa tu idea paso a paso y envíala al equipo de diseño. Pagas al enviar tu proyecto a producción.'
       : it.gratis ? 'Después puedes cambiar todo en el panel. Este modelo es gratis: tienes tu link sin pagar nada.'
@@ -280,7 +284,7 @@
       personalizar(Object.assign({}, it, { link: Object.assign({}, it.link, { evento: nuevo.tipo }) }), nuevo, Object.assign({}, op, { fecha: fecha }));
     } }, EVENTOS.filter(function (e) { return e.tipo !== 'infantil'; }).map(function (e) { return el('option', { value: e.slug, selected: e.tipo === ev.tipo, text: e.nombre }); })) : null;
     var f = el('form', { class: 'ci-form-caja', method: 'dialog' },
-      el('h3', {}, op.titulo ? op.titulo : ['Personalizar ', el('strong', { text: it.etiqueta && !it.demo ? it.etiqueta + ' · ' + it.nombre : it.nombre })]),
+      el('h3', {}, op.titulo ? op.titulo : ['Personalizar ', el('strong', { text: it.etiqueta && !it.demo && !it.probar ? it.etiqueta + ' · ' + it.nombre : it.nombre })]),
       selTipo ? el('label', { class: 'ci-campo' }, el('span', { text: 'Tipo de evento' }), selTipo) : null,
       el('div', { class: 'ci-fila' + (nombres.length > 1 ? ' ci-dos' : '') }, nombres),
       el('label', { class: 'ci-campo ci-fecha' }, el('span', { text: 'Fecha del evento' }), el('input', { type: 'date', name: 'fecha', value: op.fecha || '' })),
@@ -317,6 +321,8 @@
   window.AmoCrear = { medida: function (slug, titulo, producto) {
     cargarCatalogo().then(function (c) {
       var fijo = slug ? evento(slug) : null, ev = fijo || evento('boda');
+      // README (ronda 185): el organizador de mesas y accesos (página /organizador-de-mesas): mismo cuadro, con el tipo de evento a elegir
+      if (producto === 'mesas') return personalizar({ id: 'mesas', nombre: 'Organizador de mesas', probar: true, link: { producto: 'mesas', evento: ev.tipo }, precio: precioProducto(c, 'mesas') }, ev, { selector: !fijo, titulo: titulo || 'Organizador de mesas y accesos' });
       personalizar({ id: producto || 'a-medida', nombre: 'Diseño a medida', medida: true, link: { producto: producto || 'a-medida', evento: ev.tipo }, precio: producto ? precioProducto(c, producto) : c.aMedida && c.aMedida.texto }, ev, { selector: !fijo, titulo: titulo || (fijo ? 'Invitación a medida' : 'Invitación a medida') });
     }).catch(function () { location.href = RAIZ + 'contacto'; });
   } };
@@ -336,9 +342,9 @@
   function tarjeta(it, lista, i, ev) {
     var precioTxt = it.desde ? 'desde ' + it.desde : (it.precio ? (it.fijo || it.medida ? it.precio : 'desde ' + it.precio) : '');
     var promo = precioTxt ? promoDe(it) : null;
-    var ver = function () { if (it.medida) { if (it.galeria) verDiseno(lista, i, ev); else if (it.ejemplos) location.href = it.ejemplos; else personalizar(it, ev); } else verDiseno(lista, i, ev); };
+    var ver = function () { if (it.probar) { personalizar(it, ev); return; } if (it.medida) { if (it.galeria) verDiseno(lista, i, ev); else if (it.ejemplos) location.href = it.ejemplos; else personalizar(it, ev); } else verDiseno(lista, i, ev); };
     return el('div', { class: 'ci-item' + (it.medida ? ' ci-medida' : '') },
-      el('button', { type: 'button', class: 'ci-mini', 'aria-label': (it.medida ? 'Ver ejemplos de ' : 'Ver diseño ') + it.nombre, onclick: ver },
+      el('button', { type: 'button', class: 'ci-mini', 'aria-label': (it.probar ? 'Probar ' : it.medida ? 'Ver ejemplos de ' : 'Ver diseño ') + it.nombre, onclick: ver },
         imagen(it.imgs, it.nombre), it.gratis ? el('span', { class: 'ci-gratis', text: 'Gratis' }) : null,
         // README (ronda 49): el descuento va arriba a la derecha de la miniatura, como «Gratis»
         promo ? el('span', { class: 'ci-gratis ci-promo-mini', text: '−' + promo.p.porcentaje + ' %' }) : null),
@@ -347,7 +353,7 @@
       promo ? (function () { var p = el('p', { class: 'ci-precio' }); p.innerHTML = (/^desde /.test(precioTxt) ? tr('desde') + ' ' : '') + '<s class="tachado">' + (window.aiSoloNumero ? window.aiSoloNumero(promo.x.antes) : promo.x.antes) + '</s> <span class="promo-precio">' + promo.x.texto + '</span>'; return p; })()
         : precioTxt ? el('p', { class: 'ci-precio', text: precioTxt }) : null,
       el('button', { type: 'button', class: 'ci-btn ci-btn-borde', onclick: function () { personalizar(it, ev); } }, it.medida ? 'Comenzar' : 'Personalizar'),
-      it.medida && !it.ejemplos && !it.galeria ? null : el('button', { type: 'button', class: 'ci-btn ci-btn-verde', onclick: ver }, it.medida ? 'Ver ejemplos' : (it.galeria ? 'Ver diseños' : 'Ver diseño')));
+      it.medida && !it.ejemplos && !it.galeria ? null : el('button', { type: 'button', class: 'ci-btn ci-btn-verde', onclick: ver }, it.probar ? 'Probar' : it.medida ? 'Ver ejemplos' : (it.galeria ? 'Ver diseños' : 'Ver diseño')));
   }
 
   function montar(caja) {

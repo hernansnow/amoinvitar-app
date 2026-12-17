@@ -456,6 +456,22 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 185 · Organizador de mesas en la web, bloqueado hasta pagar, y el mismo plano en las invitaciones
+- **Web**: tarjeta «Organizador de mesas» en la pestaña «Adicional» de todos los eventos (`crear-invitacion.js`, imagen
+  `img/ci/p_mesas.webp`): «Personalizar» y «Probar» abren el mismo cuadro (tipo, nombres, fecha). Página nueva
+  `/organizador-de-mesas` (`paginaMesas()` en `construir.mjs`; capturas en `web/img/mesas/`), con nombre en cada idioma
+  (`src/sitio/slugs.js`) y link en el pie («Recursos»). `AmoCrear.medida(slug, titulo, 'mesas')` abre el cuadro del organizador.
+- **Sin pagar**: se arma y se ve todo, pero copiar links, WhatsApp, compartir, descargar e imprimir piden activar (candado
+  ocre y ventana «Se habilita al activar»; `sinPagar()`/`data-pago` en `public/comun/mesas/panel.js`). Las páginas públicas,
+  los pases y `/puerta` del organizador no abren sin pagar. El paso «Activar» del Resumen ya hecho queda sin botón.
+- **Invitaciones**: la pestaña Mesas usa el mismo plano (`public/comun/mesas/plano.js` + `plano.css` + `iconos.js`), guardado en
+  `datos.admin.plano/anfitriones/vistaPlano` (servidor: `limpiarPlano`). «Recepción» pasa a «Control de acceso», con el diseño
+  del organizador (cifras, filtros, buscador, Excel) y el QR del link a la vista (también en el organizador).
+- **Consola**: «Organizador de mesas y control de acceso» como complemento de regalo (`datos.mesasRegalo`, acción
+  `mesas-regalo`): habilita Mesas y Control de acceso sin Deluxe. El precio (29 €) se edita en Precios y promos.
+- Control de acceso: logo más chico; en Pro/Studio (barra blanca) el botón de ayuda se ve. Tipos nuevos del organizador:
+  infantil, baby shower y Navidad.
+
 ### Ronda 184 · «Organizador de mesas y accesos» (producto independiente, a la venta)
 - **Compra**: `/mesas/nuevo` (o `POST /api/tienda/empezar` con `producto: 'mesas'`): tipo de evento, nombres (dos en
   bodas) y fecha, como las invitaciones. Nace en borrador (`producto: 'mesas'`, `paquete: 'borrador'`); se arma todo y se

@@ -30,9 +30,10 @@ export function checkinHTML({ id, t, nombres, marca = null, idioma = { corto: 'e
   body { margin: 0; font-family: Jost, system-ui, sans-serif; background: #f4f3f0; color: #1f2421; }
   .cab { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--borde); }
   .barra { display: flex; align-items: center; gap: 10px; background: var(--acento); padding: 10px 14px; min-height: 64px; }
-  .barra .logo { height: 40px; width: auto; max-width: 60%; object-fit: contain; }
+  .barra .logo { height: 24px; width: auto; max-width: 45%; object-fit: contain; } /* README (ronda 185): más chico */
   .barra.pro { background: #fff; border-bottom: 1px solid var(--borde); }
-  .barra .logo-pro { height: 42px; } .barra .logo-nombre { font-size: 1.1rem; }
+  .barra .logo-pro { height: 34px; max-width: 50%; }
+  .barra.pro .ayuda-btn { border-color: var(--borde); background: #fff; color: var(--acento); } /* README (ronda 185): en Pro y Studio la barra es blanca */ .barra .logo-nombre { font-size: 1.1rem; }
   .barra .powered { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: var(--suave); }
   .barra .powered img { height: 10px; width: auto; }
   .barra .der { margin-left: auto; display: flex; align-items: center; gap: 10px; }

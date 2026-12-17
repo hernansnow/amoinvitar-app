@@ -3,6 +3,9 @@
 // el panel abre aquí primero. Los textos de los mensajes de WhatsApp y los asientos por mesa se
 // guardan en el evento (datos.admin) con POST /admin.
 
+import { crearPlano } from '/comun/mesas/plano.js?v=185'; // README (ronda 185): el plano del organizador de mesas
+import { icono as iconoMesas } from '/comun/mesas/iconos.js?v=185';
+
 let ctx = null;           // { S, datos, api, el, aviso, guardarInvitados }
 let respuestas = null;    // las del servidor (más nuevas primero)
 let regalosRecibidos = null; // README (ronda 166): avisos de «Ya hice mi regalo»
@@ -17,7 +20,7 @@ const idiomaPanel = () => { const c = window.AI_REGIONAL?.clave?.() || 'es'; ret
 
 const SECCIONES = [
   ['resumen', 'Resumen'], ['invitados', 'Invitados'], ['enviar', 'Enviar'], ['respuestas', 'Respuestas'], ['recordatorios', 'Recordatorios'], ['mensajes', 'Mensajes'], ['regalos', 'Regalos recibidos'],
-  ['canciones', 'Canciones'], ['mesas', 'Mesas'], ['llegadas', 'Recepción'], ['album', 'Álbum QR'], ['accesos', 'Permisos'], ['recuerdo', 'Recuerdo'], // README (ronda 172): Recordatorios aparte; Accesos → Permisos
+  ['canciones', 'Canciones'], ['mesas', 'Mesas'], ['llegadas', 'Control de acceso'], ['album', 'Álbum QR'], ['accesos', 'Permisos'], ['recuerdo', 'Recuerdo'], // README (ronda 172): Recordatorios aparte; Accesos → Permisos
 ];
 // README (ronda 174): en el menú lateral, el nombre largo; y el título de adentro de «Invitados»
 const LARGO = { enviar: 'Enviar invitación' };
@@ -431,7 +434,7 @@ function vistaResumen() {
   const bloqLleg = bloqueo('llegadas') && !bloqueo('llegadas').apagada ? bloqueo('llegadas').nivel : null;
   const llegaron = conLista() ? st.lista.reduce((s, i) => s + (Number(i.llegaron) || 0), 0) : st.van.reduce((s, x) => s + (Number(x.datos.llegaron) || 0), 0);
   const esperados = c.asisten || c.invitados || 0;
-  const recepcion = chica('rs-recepcion', 'Recepción', ctx.el('div', { class: 'rs-dos' }, dato('Llegaron', llegaron), dato('Faltan', Math.max(0, esperados - llegaron))), 'llegadas', bloqLleg);
+  const recepcion = chica('rs-recepcion', 'Control de acceso', ctx.el('div', { class: 'rs-dos' }, dato('Llegaron', llegaron), dato('Faltan', Math.max(0, esperados - llegaron))), 'llegadas', bloqLleg);
   // README (ronda 174): accesos rápidos (Ver la invitación ya no está fijo arriba)
   const rapidos = ctx.el('div', { class: 'rs-rapidos' },
     publicada() ? enlace('Ver la invitación', linkDueno(), 'btn btn-sec rs-ver')
@@ -925,85 +928,75 @@ function datosMesas() {
 }
 // Personas que todavía no tienen mesa (Resumen)
 const personasSinMesa = () => { const m = datosMesas(); return m.lista.filter((i) => !String(i.mesa || '').trim()).reduce((n, i) => n + m.personasDe(i).length, 0); };
+// README (ronda 185): el mismo plano del organizador de mesas (plano o lista, mesas de todas las formas, elementos del salón,
+// arrastrar a los invitados, novios o agasajado sentados). Con lista: los invitados (los que no respondieron, como posibles;
+// los que no van, afuera). Sin lista: cada confirmación con sus acompañantes (su mesa se guarda en la respuesta).
+let planoInv = null;
+function imprimirHoja(titulo, cuerpo, css = '') {
+  const w = window.open('', '_blank');
+  if (!w) { ctx.aviso('El navegador bloqueó la ventana: permitir ventanas emergentes', true); return; }
+  w.document.write(`<!doctype html><html lang="${idiomaPanel()}"><head><meta charset="utf-8"><title>${esc(tr(titulo))}</title>
+<link rel="stylesheet" href="${location.origin}/comun/fonts/google/abril-fatface+great-vibes+jost.css">
+<style>body{font:13px/1.45 Jost,system-ui,sans-serif;color:#1f2421;margin:18px}@media print{.no-imprimir{display:none}}${css}</style></head>
+<body><p class="no-imprimir"><button onclick="print()">${esc(tr('Imprimir o guardar en PDF'))}</button></p>${cuerpo}
+<script>Promise.all([...document.images].map(function(i){return i.decode().catch(function(){})})).then(function(){return document.fonts&&document.fonts.ready}).then(function(){setTimeout(function(){print()},400)})<\/script></body></html>`);
+  w.document.close();
+}
 function vistaMesas() {
   const md = datosMesas();
-  const { st, estadoDe, personasDe } = md;
-  if (!md.lista.length) return [tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, md.sinLista
-    ? 'Cuando lleguen las confirmaciones, aquí se arman las mesas con los confirmados y sus acompañantes, con un croquis para ver e imprimir.'
-    : 'Con la lista de invitados (y la mesa de cada uno) aquí se arma la distribución de las mesas y un croquis para ver e imprimir.'))];
-  const noVan = md.lista.filter((i) => estadoDe(i) === 'no');
-  const asientos = Number(admin().asientos) || 10;
-  const mesas = new Map();
-  for (const i of md.lista.filter((x) => estadoDe(x) !== 'no')) { const k = String(i.mesa || '').trim() || 'Sin mesa'; if (!mesas.has(k)) mesas.set(k, []); mesas.get(k).push(i); }
-  const claves = [...mesas.keys()].sort((a, b) => (a === 'Sin mesa') - (b === 'Sin mesa') || a.localeCompare(b, 'es', { numeric: true }));
-  const cambiarMesa = async (i, mesa) => {
-    if (String(i.mesa || '') === String(mesa || '')) return;
-    try { await md.cambiar(i, mesa); } catch (e) { ctx.aviso(e.message, true); }
-    ctx.redibujar();
-  };
-  const listado = ctx.el('div', { class: 'ad-mesas' }, claves.map((k) => {
-    const gente = mesas.get(k).flatMap(personasDe);
-    return ctx.el('div', { class: `ad-mesa${gente.length > asientos && k !== 'Sin mesa' ? ' llena' : ''}`, 'data-mesa': k === 'Sin mesa' ? '' : k },
-      ctx.el('h3', {}, k === 'Sin mesa' ? k : tr('Mesa {n}', { n: k }), ctx.el('small', {}, ` ${gente.length}${k !== 'Sin mesa' ? `/${asientos}` : ''}`)),
-      ctx.el('ul', {}, mesas.get(k).map((i) => {
-        const sel = ctx.el('input', { type: 'text', value: i.mesa || '', class: 'ad-mesa-num', 'aria-label': tr('Mesa de {nombre}', { nombre: i.nombre }), placeholder: '—' });
-        sel.addEventListener('change', () => cambiarMesa(i, sel.value.trim()));
-        const e = estadoDe(i);
-        const li = ctx.el('li', { class: e === 'si' ? '' : `ad-mesa-${e}` }, ctx.el('span', { class: 'ad-arrastrar', title: 'Arrastrar a otra mesa', 'aria-hidden': 'true' }, '⠿'),
-          ctx.el('span', {}, i.nombre, personasDe(i).length > 1 ? ctx.el('small', {}, ` +${personasDe(i).length - 1}`) : null,
-            e === 'pend' ? ctx.el('small', { class: 'ad-mesa-etq' }, 'sin responder') : e === 'vencido' ? ctx.el('small', { class: 'ad-mesa-etq' }, 'no respondió') : null), sel);
-        arrastrable(li, li.firstChild, (mesa) => cambiarMesa(i, mesa === '+' ? siguienteMesa() : mesa));
-        return li;
-      })));
-  }), ctx.el('div', { class: 'ad-mesa ad-mesa-nueva', 'data-mesa': '+' }, ctx.el('h3', {}, '+ Mesa nueva'), ctx.el('p', { class: 'ayuda' }, 'Soltar aquí para abrir otra mesa')));
-  const siguienteMesa = () => String(Math.max(0, ...claves.map(Number).filter(Number.isFinite)) + 1);
-  // En el celular, 2 mesas por fila (entra en el ancho); al imprimir, 3
-  const croquis = (porFila = innerWidth < 700 ? 2 : 4) => {
-    const ms = claves.filter((k) => k !== 'Sin mesa');
-    const cols = Math.min(porFila, Math.max(1, ms.length)), R = 70, celda = 260;
-    const filas = Math.ceil(ms.length / cols);
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 0 ${cols * celda + 120} ${filas * celda}" font-family="Jost, system-ui, sans-serif">`;
-    ms.forEach((k, n) => {
-      const cx = (n % cols) * celda + celda / 2, cy = Math.floor(n / cols) * celda + celda / 2;
-      const gente = mesas.get(k).flatMap(personasDe);
-      const lugares = Math.max(asientos, gente.length);
-      svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef4f2" stroke="#4e9c87" stroke-width="2"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2421">${esc(tr('Mesa {n}', { n: k }))}</text>`;
-      for (let a = 0; a < lugares; a++) {
-        const ang = (a / lugares) * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(ang) * (R + 16), y = cy + Math.sin(ang) * (R + 16);
-        const tx = cx + Math.cos(ang) * (R + 34), ty = cy + Math.sin(ang) * (R + 34);
-        const g = String(gente[a] || ''), extra = / (\+\d+)\u200b?$/.exec(g), nombre = g ? g.split(' ')[0] + (extra ? ` ${extra[1]}` : '') : '';
-        svg += `<circle cx="${x}" cy="${y}" r="9" fill="${!gente[a] ? '#fff' : g.endsWith('\u200b') ? '#cfe3dc' : '#4e9c87'}" stroke="#4e9c87"/>`;
-        if (nombre) svg += `<text x="${tx}" y="${ty + 4}" text-anchor="${Math.cos(ang) > 0.3 ? 'start' : Math.cos(ang) < -0.3 ? 'end' : 'middle'}" font-size="11" fill="#1f2421">${esc(nombre)}</text>`;
-      }
-    });
-    return `${svg}</svg>`;
-  };
-  const vista = ctx.el('div', { class: 'ad-croquis', html: croquis() });
-  const cant = ctx.el('input', { type: 'number', min: 2, max: 30, value: asientos, class: 'ad-mesa-num', 'aria-label': 'Asientos por mesa' });
-  cant.addEventListener('change', async () => { await guardarAdmin({ asientos: Number(cant.value) || 10 }); ctx.redibujar(); });
   const linkMesa = `${ctx.S.empresa?.host ? `https://${ctx.S.empresa.host}` : location.origin}/mesa/${ctx.S.evento.id}`; // README (ronda 174): con el dominio propio
   const busca = ctx.el('input', { type: 'checkbox', checked: !!admin().buscaMesa });
   busca.addEventListener('change', async () => { await guardarAdmin({ buscaMesa: busca.checked }); ctx.redibujar(); });
+  const tarjetaBusca = tarjeta('Busca tu mesa (QR para la entrada)',
+    ctx.el('p', { class: 'ayuda' }, 'Una página donde cada invitado escribe su nombre y ve su número de mesa. Se imprime el QR y se pone en la entrada del salón.'),
+    ctx.el('label', { class: 'ad-check' }, busca, ' Activar la página "Busca tu mesa"'),
+    admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Busca tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico')) : null);
+  const vivos = md.lista.filter((i) => md.estadoDe(i) !== 'no');
+  const noVan = md.sinLista ? [] : md.lista.filter((i) => md.estadoDe(i) === 'no');
+  const ad = admin();
+  const D = {
+    mesas: { tipo: ctx.S.evento.tipo === 'boda' ? 'boda' : ctx.S.evento.tipo, plano: { mesas: [...(ad.plano?.mesas || [])], elementos: [...(ad.plano?.elementos || [])], migrado: true },
+      anfitriones: { ...(ad.anfitriones || {}) }, asientos: ad.asientos || 10, vistaPlano: ad.vistaPlano || 'plano' },
+    invitados: vivos, nombres: ctx.datos.nombres || {},
+  };
+  // Mesas que ya tenían número (de la lista vieja) y no están en el plano: el plano las agrega solo
+  const previo = new Map(vivos.map((i) => [i, String(i.mesa || '')]));
+  const guardarLista = async () => {
+    const cambiados = vivos.filter((i) => previo.get(i) !== String(i.mesa || ''));
+    cambiados.forEach((i) => previo.set(i, String(i.mesa || '')));
+    if (!cambiados.length) return;
+    try {
+      if (md.sinLista) for (const i of cambiados) await md.cambiar(i, i.mesa || '');
+      else await ctx.guardarInvitados();
+    } catch (e) { ctx.aviso(e.message, true); }
+  };
+  const guardarAjustes = async (c) => {
+    const x = {};
+    if (c.plano) x.plano = c.plano;
+    if (c.anfitriones) x.anfitriones = c.anfitriones;
+    if (c.vistaPlano) x.vistaPlano = c.vistaPlano;
+    if (Object.keys(x).length) await guardarAdmin(x);
+  };
+  planoInv = crearPlano({ D, el: ctx.el, icono: iconoMesas, aviso: ctx.aviso, tr, estado: () => {}, guardarAjustes, guardarLista,
+    abrirModal: (t, ...c) => ctx.abrirModal(tr(t), ...c), cerrarModal: () => document.querySelector('#modal')?.close?.(),
+    personasDe: (i) => md.personasDe(i).length,
+    editarInvitado: () => (md.sinLista ? ctx.aviso('Sin lista de invitados, las mesas se arman con los que confirmaron.') : editarLista()),
+    titulo: () => nombres(), imprimirHTML: imprimirHoja });
+  const ayudaMesas = ctx.el('p', { class: 'ayuda' }, md.sinLista
+    ? 'Sin lista de invitados, las mesas se arman con los que confirmaron: cada uno con sus acompañantes.'
+    : vencioPlazo()
+      ? 'Ya pasó la fecha límite para confirmar: los que no respondieron no cuentan. Conviene quitarlos o reorganizar esas mesas.'
+      : tr('Los que todavía no respondieron cuentan como posibles (con sus pases) hasta {plazo}; después dejan de contar. Los que avisaron que no van salen de las mesas.', { plazo: plazoTexto() }));
   return [
-    // README (ronda 172): «Buscá tu mesa» primero
-    tarjeta('Buscá tu mesa (QR para la entrada)',
-      ctx.el('p', { class: 'ayuda' }, 'Una página donde cada invitado escribe su nombre y ve su número de mesa. Se imprime el QR y se pone en la entrada del salón.'),
-      ctx.el('label', { class: 'ad-check' }, busca, ' Activar la página "Buscá tu mesa"'),
-      admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Buscá tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico'))
-        : ctx.el('p', { class: 'ayuda' }, 'Apagada: nadie puede buscar en la lista.')),
-    tarjeta('Mesas', ctx.el('p', { class: 'ayuda' }, md.sinLista
-      ? 'Sin lista de invitados, las mesas se arman con los que confirmaron: cada uno con sus acompañantes. Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número.'
-      : 'Para cambiar a alguien de mesa: arrastrarlo (⠿) a otra mesa, o escribir el número. Se guarda en la lista de invitados. Cuentan el invitado y sus acompañantes confirmados.'),
-      md.sinLista ? null : ctx.el('p', { class: 'ayuda' }, vencioPlazo()
-        ? 'Ya pasó la fecha límite para confirmar: los que no respondieron quedan en rojo y no cuentan. Conviene quitarlos o reorganizar esas mesas.'
-        : tr('Los que todavía no respondieron cuentan como posibles (con sus pases) hasta {plazo}; después quedan en rojo y dejan de contar. Los que avisaron que no van salen de las mesas.', { plazo: plazoTexto() })),
-      ctx.el('div', { class: 'ad-botones' }, ctx.el('label', { class: 'ad-asientos' }, 'Asientos por mesa ', cant), md.sinLista ? null : boton('Editar lista de invitados', editarLista, 'btn btn-sec btn-chico')), listado,
-      noVan.length ? ctx.el('details', { class: 'ad-no-van' }, ctx.el('summary', {}, `${tr('No asisten')} (${noVan.length})`),
-        ctx.el('p', { class: 'ayuda' }, 'Avisaron que no van: ya no ocupan lugar en las mesas.'),
-        ctx.el('ul', {}, noVan.map((i) => ctx.el('li', {}, i.nombre, i.mesa ? ctx.el('small', {}, ` · ${tr('tenía mesa {n}', { n: i.mesa })}`) : null)))) : null),
-    tarjeta('Croquis', vista, ctx.el('div', { class: 'ad-botones' },
-      boton('Imprimir o guardar en PDF', () => imprimir('Distribución de mesas', `${croquis(3)}<h2 style="font-size:16px;margin-top:24px">${tr('Por mesa')}</h2>${claves.map((k) => `<p><b>${k === 'Sin mesa' ? tr(k) : esc(tr('Mesa {n}', { n: k }))}:</b> ${esc(mesas.get(k).flatMap(personasDe).join(', '))}</p>`).join('')}`), 'btn btn-sec btn-chico'),
-      boton('Excel por mesa', () => descargarCSV('mesas.csv', ['Mesa', 'Invitado', 'Personas'], claves.flatMap((k) => mesas.get(k).map((i) => [k === 'Sin mesa' ? tr(k) : k, i.nombre, personasDe(i).join(', ')]))), 'btn btn-sec btn-chico'))),
+    md.lista.length ? null : tarjeta(null, ctx.el('p', { class: 'ayuda' }, md.sinLista
+      ? 'Cuando lleguen las confirmaciones, aparecen aquí para sentarlas. Mientras tanto ya puedes armar el plano del salón.'
+      : 'Carga la lista de invitados para sentarlos. Mientras tanto ya puedes armar el plano del salón.'),
+      md.sinLista ? null : ctx.el('div', { class: 'ad-botones' }, boton('Editar lista de invitados', editarLista, 'btn btn-sec btn-chico'))),
+    md.lista.length ? ayudaMesas : null,
+    planoInv.raiz,
+    noVan.length ? tarjeta(tr('No van ({n})', { n: noVan.length }), ctx.el('p', { class: 'ayuda' }, 'Avisaron que no van: ya no ocupan lugar en las mesas.'),
+      ctx.el('ul', {}, noVan.map((i) => ctx.el('li', {}, i.nombre, i.mesa ? ctx.el('small', {}, ` · ${tr('tenía mesa {n}', { n: i.mesa })}`) : null)))) : null,
+    tarjetaBusca,
   ];
 }
 
@@ -1104,44 +1097,70 @@ function vistaAlbum() {
 // La persona que recibe usa el link de la puerta (sin acceso al panel); aquí se ve en vivo.
 let relojLlegadas = null;
 function vistaLlegadas() {
-  // README (ronda 173): sin lista de invitados, la recepción se arma con los confirmados (se buscan por nombre)
+  // README (ronda 173): sin lista de invitados, el control se arma con los confirmados (se buscan por nombre)
+  // README (ronda 185): el mismo diseño del «Control de acceso» del organizador de mesas (cifras, filtros, buscador, Excel)
   const sinLista = !conLista();
   const activo = ctx.el('input', { type: 'checkbox', checked: !!admin().checkin });
   activo.addEventListener('change', async () => { await guardarAdmin({ checkin: activo.checked }); ctx.redibujar(); });
   const cifras = ctx.el('div', { class: 'ad-numeros' });
-  const lista = ctx.el('div', { class: 'envolver-tabla' });
+  const vivo = ctx.el('div', { class: 'ad-links-lista' });
   const acciones = ctx.el('div', { class: 'ad-botones' });
-  const cargar = async () => {
-    let d; try { d = await ctx.api('/puerta'); } catch (e) { lista.replaceChildren(ctx.el('p', { class: 'ayuda' }, e.message)); return; }
-    // README (ronda 78): se esperan solo los confirmados (con sus acompañantes); los que no respondieron, aparte
-    const llegaron = d.invitados.reduce((s, i) => s + (i.llegaron || 0), 0), esperan = d.invitados.reduce((s, i) => s + i.esperan, 0);
-    const llegaronConf = d.invitados.reduce((s, i) => s + (i.esperan ? Math.min(i.llegaron || 0, i.esperan) : 0), 0);
-    const sinResp = d.invitados.filter((i) => !i.respondio);
-    cifras.replaceChildren(...[numero(llegaron, 'llegaron', 'si'), numero(esperan, 'se esperan (confirmados)'), numero(Math.max(0, esperan - llegaronConf), 'faltan', 'pend'),
-      sinResp.length ? numero(sinResp.length, tr('sin responder ({n} personas)', { n: sinResp.reduce((s, i) => s + (i.posibles || 1), 0) })) : null].filter(Boolean));
-    acciones.replaceChildren(enlace('Abrir la recepción', d.link, 'btn'), boton('Copiar link', () => copiar(d.link, 'Link copiado'), 'btn btn-sec'),
-      enlace('Enviar por WhatsApp', wa(`${tr('Link para recibir a los invitados de {nombres} (lista y lector de QR):', { nombres: nombres() })}\n${d.link}`), 'btn btn-wa'),
-      boton('QR del link', () => mostrarQR(d.link, 'Recepción de invitados'), 'btn btn-sec'));
-    const orden = [...d.invitados].sort((a, b) => String(b.llego).localeCompare(String(a.llego)) || a.nombre.localeCompare(b.nombre, 'es'));
-    lista.replaceChildren(ctx.el('table', { class: 'ad-tabla' }, ctx.el('tbody', {}, orden.map((i) => ctx.el('tr', { class: i.llegaron ? 'fila-si' : '' },
-      ctx.el('td', {}, ctx.el('strong', {}, i.nombre), ctx.el('small', {}, [i.mesa ? tr('Mesa {n}', { n: i.mesa }) : tr('Sin mesa'), i.respondio === 'No' ? tr('avisó que no va') : !i.respondio ? `${tr('sin responder')} · ${(i.posibles || 1) === 1 ? tr('1 persona') : tr('{n} personas', { n: i.posibles })}` : (i.esperan === 1 ? tr('1 persona') : tr('{n} personas', { n: i.esperan }))].join(' · '))),
-      ctx.el('td', {}, i.llegaron ? ctx.el('span', { class: 'ad-estado si' }, i.llegaron > 1 ? `${tr('Llegó')} (${i.llegaron})` : 'Llegó') : ctx.el('span', { class: 'ad-estado pend' }, 'Todavía no')),
-      ctx.el('td', {}, i.llego ? fechaHora(i.llego) : '', i.pase ? boton('Copiar pase', () => copiar(i.pase, 'Link copiado'), 'btn btn-sec btn-chico') : null))))));
+  const qrCaja = ctx.el('div', { class: 'ad-qr-acceso-qr' });
+  let filtro = 'todos', datos = [], linkPuerta = '';
+  const buscar = ctx.el('input', { type: 'search', placeholder: tr('Buscar por nombre o mesa…'), class: 'ad-buscar', autocomplete: 'off' });
+  const chips = ctx.el('div', { class: 'ad-filtros' }, [['todos', 'Todos'], ['faltan', 'Faltan'], ['llegaron', 'Llegaron'], ['sinResp', 'Sin responder']].map(([k, t]) => {
+    const b = ctx.el('button', { type: 'button', class: `ad-chip${k === filtro ? ' activo' : ''}`, onclick: () => { filtro = k; chips.querySelectorAll('.ad-chip').forEach((x) => x.classList.toggle('activo', x === b)); pintar(); } }, tr(t));
+    return b;
+  }));
+  const pasa = (i) => (filtro === 'todos' ? true : filtro === 'llegaron' ? !!i.llegaron : filtro === 'faltan' ? !i.llegaron && i.respondio !== 'No' : !i.respondio);
+  const pintar = () => {
+    const q = buscar.value.trim().toLowerCase();
+    const vis = datos.filter((i) => pasa(i) && (!q || `${i.nombre} ${(i.acompanantes || []).join(' ')} mesa ${i.mesa || ''}`.toLowerCase().includes(q)))
+      .sort((a, b) => String(b.llego || '').localeCompare(String(a.llego || '')) || a.nombre.localeCompare(b.nombre, 'es'));
+    vivo.replaceChildren(...(vis.length ? vis.map((i) => ctx.el('div', { class: `ad-link-fila${i.llegaron ? ' fila-si' : ''}` },
+      ctx.el('div', { class: 'ad-link-quien' }, ctx.el('strong', {}, i.nombre), ctx.el('small', {}, [i.mesa ? tr('Mesa {n}', { n: i.mesa }) : tr('Sin mesa'),
+        i.respondio === 'No' ? tr('avisó que no va') : !i.respondio ? `${tr('sin responder')} · ${(i.posibles || 1) === 1 ? tr('1 persona') : tr('{n} personas', { n: i.posibles })}` : (i.esperan === 1 ? tr('1 persona') : tr('{n} personas', { n: i.esperan }))].join(' · '))),
+      ctx.el('div', { class: 'ad-link-estado' }, i.llegaron ? ctx.el('span', { class: 'ad-estado si' }, i.llegaron > 1 ? `${tr('Llegó')} (${i.llegaron})` : tr('Llegó')) : ctx.el('span', { class: 'ad-estado pend' }, tr('Todavía no'))),
+      ctx.el('div', { class: 'ad-acciones' }, i.llego ? ctx.el('small', {}, fechaHora(i.llego)) : null, i.pase ? boton('Copiar pase', () => copiar(i.pase, 'Link copiado'), 'btn btn-sec btn-chico') : null)))
+      : [ctx.el('p', { class: 'ayuda' }, datos.length ? 'No hay invitados con ese filtro.' : sinLista ? 'Todavía no hay confirmaciones.' : 'Todavía no hay invitados en la lista.')]));
   };
+  const numero = (n, t, cl) => ctx.el('div', { class: `ad-numero ${cl}` }, ctx.el('strong', {}, String(n)), ctx.el('span', {}, tr(t)));
+  const cargar = async () => {
+    let d; try { d = await ctx.api('/puerta'); } catch (e) { vivo.replaceChildren(ctx.el('p', { class: 'ayuda' }, e.message)); return; }
+    datos = d.invitados || [];
+    // README (ronda 78): se esperan solo los confirmados (con sus acompañantes); los que no respondieron, aparte
+    const llegaron = datos.reduce((s, i) => s + (i.llegaron || 0), 0), esperan = datos.reduce((s, i) => s + i.esperan, 0);
+    const llegaronConf = datos.reduce((s, i) => s + (i.esperan ? Math.min(i.llegaron || 0, i.esperan) : 0), 0);
+    const sinResp = datos.filter((i) => !i.respondio);
+    cifras.replaceChildren(...[numero(llegaron, 'llegaron', 'si'), numero(esperan, 'se esperan', 'total'), numero(Math.max(0, esperan - llegaronConf), 'faltan', 'pend'),
+      sinResp.length ? numero(sinResp.length, tr('sin responder ({n} personas)', { n: sinResp.reduce((s, i) => s + (i.posibles || 1), 0) }), 'total') : null].filter(Boolean));
+    if (d.link !== linkPuerta) {
+      linkPuerta = d.link;
+      qrCaja.innerHTML = qrSvg(d.link, 190);
+      acciones.replaceChildren(enlace('Abrir el control de acceso', d.link, 'btn'), boton('Copiar link', () => copiar(d.link, 'Link copiado'), 'btn btn-sec'),
+        enlace('Enviar por WhatsApp', wa(`${tr('Link para el control de acceso de {nombres} (lista y lector de QR):', { nombres: nombres() })}\n${d.link}`), 'btn btn-wa'),
+        boton('Ver QR grande', () => mostrarQR(d.link, 'Control de acceso'), 'btn btn-sec'));
+    }
+    pintar();
+  };
+  buscar.addEventListener('input', pintar);
   cargar();
   clearInterval(relojLlegadas);
-  relojLlegadas = setInterval(() => { if (!document.body.contains(lista)) { clearInterval(relojLlegadas); return; } if (!document.hidden) cargar(); }, 15000);
+  relojLlegadas = setInterval(() => { if (!document.body.contains(vivo)) { clearInterval(relojLlegadas); return; } if (!document.hidden) cargar(); }, 15000);
+  const excel = () => descargarCSV('llegadas.csv', ['Invitado', 'Mesa', 'Personas', 'Llegaron', 'Hora'], datos.map((i) => [i.nombre, i.mesa || '', i.esperan, i.llegaron || 0, i.llego ? fechaHora(i.llego) : '']));
   return [
+    // README (ronda 185): el QR del link a la vista (escritorio: a la izquierda con los botones a la derecha; celular: arriba)
+    tarjeta(null, ctx.el('div', { class: 'ad-qr-acceso' }, qrCaja, ctx.el('div', { class: 'ad-qr-acceso-der' },
+      ctx.el('p', { class: 'ayuda' }, sinLista
+        ? 'Quien recibe a los invitados abre este link en su celular: escanea el QR del pase de entrada (o busca por nombre, también el de quien acompaña) y marca la llegada. Sin lista de invitados, se usan los que confirmaron con sus acompañantes. Pueden usarlo varias personas a la vez.'
+        : 'Quien recibe a los invitados abre este link en su celular: escanea el QR (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
+      acciones))),
+    tarjeta('En vivo', cifras, ctx.el('div', { class: 'ad-barra' }, chips, ctx.el('div', { class: 'ad-barra-der' }, buscar, boton('Actualizar', cargar, 'btn btn-sec btn-chico'), boton('Excel de llegadas', excel, 'btn btn-sec btn-chico'))), vivo),
     tarjeta('Pase de entrada',
       ctx.el('p', { class: 'ayuda' }, sinLista
         ? 'Activado, quien confirma su asistencia recibe su pase de entrada: un link con un QR para mostrar en la puerta (queda guardado en su celular, en el botón de confirmar). Solo para las confirmaciones que lleguen con el pase activado.'
         : 'Activado, cada invitado que confirmó ve el botón "Mi pase de entrada" en su invitación: un QR para mostrar en la puerta. También sirve el QR de su link personal.'),
       ctx.el('label', { class: 'ad-check' }, activo, ' Mostrar el pase de entrada a los invitados')),
-    tarjeta('Recepción en la puerta',
-      ctx.el('p', { class: 'ayuda' }, sinLista
-        ? 'Quien recibe a los invitados abre este link en su celular: escanea el QR del pase de entrada (o busca por nombre, también el de quien acompaña) y marca la llegada. Sin lista de invitados, se usan los que confirmaron con sus acompañantes. Pueden usarlo varias personas a la vez.'
-        : 'Quien recibe a los invitados abre este link en su celular: escanea el QR (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
-      acciones, cifras, ctx.el('h3', { class: 'ad-subtitulo' }, 'En vivo'), lista),
   ];
 }
 
@@ -1314,6 +1333,7 @@ function dibujar(caja) {
       ctx.el('div', { class: 'ad-barra-movil' }, abrirMenu, ctx.el('div', { class: 'ad-menu-caja' }, menu, mas)), ctx.el('div', { class: 'ad-contenido' })));
     requestAnimationFrame(flecha);
   }
+  document.body.classList.toggle('mp-en-mesas', seccion === 'mesas'); // README (ronda 185): el plano a lo ancho (y su barra en el celular)
   caja.querySelectorAll('.ad-tab, .ad-lado').forEach((b) => {
     const activo = b.dataset.id === seccion;
     b.classList.toggle('activo', activo);
@@ -1349,7 +1369,7 @@ const FUNCIONES = {
   mesas: { nivel: 'deluxe', titulo: 'Organizador de mesas', activar: 'Ver secciones Deluxe',
     texto: 'Arma la distribución de mesas en minutos, sin planillas ni papeles.',
     puntos: ['Arrastras a los invitados confirmados a cada mesa, desde la computadora o el celular.', 'Croquis del salón para imprimir o compartir con el lugar del evento.', 'La página "Busca tu mesa": en la entrada, cada invitado escanea un QR y ve en qué mesa está. Sin filas ni carteles.'] },
-  llegadas: { nivel: 'deluxe', titulo: 'Control de llegadas', activar: 'Ver secciones Deluxe',
+  llegadas: { nivel: 'deluxe', titulo: 'Control de acceso', activar: 'Ver secciones Deluxe',
     texto: 'El día del evento, sabes en vivo quién llegó y quién falta.',
     puntos: ['Cada invitado tiene su pase de entrada con QR en la invitación.', 'En la recepción se escanea con el celular o se busca por nombre.', 'Ideal para listas cerradas, eventos con control de acceso o salones con aforo.'] },
 };
@@ -1366,6 +1386,7 @@ const disponible = (id) => {
 const bloqueo = (id) => {
   const f = FUNCIONES[id];
   if (!f || esSimple()) return null;
+  if ((id === 'mesas' || id === 'llegadas') && ctx.datos.mesasRegalo === true) return null; // README (ronda 185): de regalo desde la consola
   if (!alcanza(f.nivel)) return f;
   if (f.seccion && ctx.datos.secciones?.[f.seccion] === false) return { ...f, apagada: true };
   return null;

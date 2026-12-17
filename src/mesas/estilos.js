@@ -30,4 +30,5 @@ export const fuenteDe = (id) => FUENTES.find((f) => f.id === id) || FUENTES[0];
 
 // Tipos de evento (solo cambia el texto chico de arriba, que el cliente puede reemplazar)
 export const TIPOS = [['boda', 'Boda'], ['15', 'Fiesta de 15'], ['cumple', 'Cumpleaños'], ['bautismo', 'Bautismo'], ['comunion', 'Comunión'],
-  ['graduacion', 'Graduación'], ['empresarial', 'Evento empresarial'], ['otro', 'Otro']];
+  ['graduacion', 'Graduación'], ['infantil', 'Cumpleaños infantil'], ['babyshower', 'Baby shower'], ['navidad', 'Navidad'], // README (ronda 185): todos los eventos de la web
+  ['empresarial', 'Evento empresarial'], ['otro', 'Otro']];

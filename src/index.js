@@ -39,7 +39,7 @@ import { mesaHTML, paseHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
 import { avisarYBorrar } from './purga.js'; // README (ronda 181/182)
-import { rutasMesas } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
+import { rutasMesas, limpiarPlano } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
@@ -780,6 +780,7 @@ function personasPosibles(i) {
 async function eventoPuerta(env, id, t) {
   const ev = id && await almacenDe(env).evento(id);
   if (!ev || !t) return null;
+  if (ev.producto === 'mesas' && ev.estado !== 'publicado') return null; // README (ronda 185): el organizador sin pagar no tiene control de acceso
   return igual(t, await tokenPuerta(ev, secretoDe(env))) ? ev : null;
 }
 // README (ronda 173): sin lista de invitados, Mesas, Buscá tu mesa y Recepción usan las confirmaciones: cada «Sí» es un
@@ -820,7 +821,7 @@ async function paginaPuerta(env, url, id, request) {
   if (!ev) return html('<p style="font-family:sans-serif;text-align:center;padding:40px">Link no válido. Pedir uno nuevo a los anfitriones.</p>', 403);
   const empresa = ev.empresaId ? await almacenDe(env).empresa(ev.empresaId) : null;
   // README (ronda 98): en el idioma elegido con el selector, el del panel o el de la invitación
-  return html(checkinHTML({ id: ev.id, t: url.searchParams.get('t'), nombres: nombresDe(ev.datos.nombres), marca: await marcaEfectiva(env, empresa, ev), idioma: idiomaPagina(request, url, variante(ev.datos.variante)) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
+  return html(checkinHTML({ id: ev.id, t: url.searchParams.get('t'), nombres: nombresDe(ev.datos.nombres), marca: await marcaEfectiva(env, empresa, ev), idioma: idiomaPagina(request, url, variante(ev.producto === 'mesas' ? String(ev.datos.mesas?.idioma || 'es').replace('pt-br', 'pt') : ev.datos.variante)) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' }); // README (ronda 185): el organizador, en su idioma
 }
 async function apiPuerta(env, request, url) {
   if (request.method === 'POST') {
@@ -1521,7 +1522,8 @@ async function apiPanel(env, request, url, partes) {
     if (ev.datos.vinculo) limpio.vinculo = ev.datos.vinculo; // README (ronda 52): de qué álbum de Albunear viene
     if (ev.datos.albunear) limpio.albunear = ev.datos.albunear; // README (ronda 52): el álbum Classic creado desde acá
     if (ev.datos.albumPropioCliente) limpio.albumPropioCliente = ev.datos.albumPropioCliente; // README (ronda 172)
-    if (ev.datos.regaloLista) limpio.regaloLista = true; // README (ronda 172): lista de regalos incluida desde la consola
+    if (ev.datos.regaloLista) limpio.regaloLista = true; else delete limpio.regaloLista; // README (ronda 172): lista de regalos incluida desde la consola (solo la consola la pone)
+    if (ev.datos.mesasRegalo) limpio.mesasRegalo = true; else delete limpio.mesasRegalo; // README (ronda 185): mesas y control de acceso de regalo
     if (ev.datos.propio) limpio.propio = ev.datos.propio; // README (ronda 57): el diseño propio lo maneja el administrador
     if ('linkCorto' in ev.datos) limpio.linkCorto = ev.datos.linkCorto; // README (ronda 161): con qué link se publicó
     // README (ronda 166): cada regalo de la lista simbólica con un id fijo (para «Regalado» y los avisos, aunque se reordenen)
@@ -2005,11 +2007,18 @@ async function apiPanel(env, request, url, partes) {
     const b = await request.json().catch(() => ({}));
     const texto = (x) => (typeof x === 'string' ? x.slice(0, 1500) : undefined);
     // Mesas ("Buscá tu mesa") y llegadas con pase: Deluxe (el pagado o el que piden las secciones elegidas)
-    const deluxe = admin || ev.paquete === 'deluxe' || planNecesario(esquema, ev.datos) === 'deluxe';
+    const adAnterior = ev.datos.admin || {};
+    const deluxe = admin || ev.paquete === 'deluxe' || planNecesario(esquema, ev.datos) === 'deluxe' || ev.datos.mesasRegalo === true; // README (ronda 185): de regalo
     ev.datos.admin = { textoWa: texto(b.textoWa), textoWaLista: texto(b.textoWaLista), textoRecordatorio: texto(b.textoRecordatorio),
       asientos: Number.isFinite(Number(b.asientos)) ? Math.min(30, Math.max(2, Number(b.asientos))) : undefined, buscaMesa: b.buscaMesa === true && deluxe, checkin: b.checkin === true && deluxe, avisosMail: b.avisosMail !== false,
       // Aviso de respuestas nuevas por mail: no (solo en el panel) · cada (una por respuesta, hasta 20 por día) · diario (un resumen)
       avisoRespuestas: ['cada', 'diario'].includes(b.avisoRespuestas) ? b.avisoRespuestas : 'no' };
+    // README (ronda 185): el plano de mesas (el mismo editor del organizador de mesas), los anfitriones sentados y la vista elegida
+    if (b.plano && typeof b.plano === 'object') ev.datos.admin.plano = limpiarPlano(b.plano); else if (adAnterior.plano) ev.datos.admin.plano = adAnterior.plano;
+    const anf = b.anfitriones && typeof b.anfitriones === 'object' ? b.anfitriones : adAnterior.anfitriones;
+    if (anf) ev.datos.admin.anfitriones = { a: String(anf.a || '').slice(0, 10), b: String(anf.b || '').slice(0, 10) };
+    const vp = ['plano', 'lista'].includes(b.vistaPlano) ? b.vistaPlano : adAnterior.vistaPlano;
+    if (vp) ev.datos.admin.vistaPlano = vp;
     await almacen.guardarEvento(ev);
     return json({ ok: true });
   }
