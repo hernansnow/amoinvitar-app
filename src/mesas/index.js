@@ -17,6 +17,7 @@ import { usuarioActual, crearUsuario } from '../lib/auth.js';
 import { nuevoCodigo, tokenPuerta } from '../acceso.js';
 import { sendEmail, mailNuevoAcceso } from '../lib/email.js';
 import { idiomaPara } from '../lib/idioma-mail.js';
+import { claveVisitante } from '../sitio/visitante.js'; // README (ronda 185)
 import { PALETAS, FUENTES, TIPOS } from './estilos.js';
 import { paginaBuscar, paginaPase, paginaPanel, paginaNuevo, paginaAviso } from './paginas.js';
 
@@ -345,7 +346,7 @@ export async function rutasMesas(env, request, url, partes, h) {
   const [, p1, p2] = partes;
   if (M !== 'GET') return null;
   if (!p1) return Response.redirect(`${origen}/mesas/nuevo`, 302);
-  if (p1 === 'nuevo') return html(paginaNuevo({ tipos: TIPOS }));
+  if (p1 === 'nuevo') return html(paginaNuevo({ tipos: TIPOS, clave: claveVisitante(request) }));
   if (p1 === 'panel' && p2) {
     const a = await conAcceso(env, request, url, p2, alm);
     if (!a) {
@@ -353,7 +354,7 @@ export async function rutasMesas(env, request, url, partes, h) {
       if (!u) return Response.redirect(`${origen}/entrar?siguiente=${encodeURIComponent(url.pathname)}`, 302);
       return html(paginaAviso('Esta cuenta no tiene acceso a este organizador.'), 403);
     }
-    return html(paginaPanel({ id: a.ev.id, k: url.searchParams.get('k') || '' }));
+    return html(paginaPanel({ id: a.ev.id, k: url.searchParams.get('k') || '', clave: claveVisitante(request) }));
   }
   const id = await porSlug(env, p1);
   const ev = id && await alm.evento(id);

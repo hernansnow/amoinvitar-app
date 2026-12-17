@@ -184,9 +184,9 @@ p{max-width:420px;font-size:1.1rem;line-height:1.5}img{opacity:.45;${p.oscura ? 
 
 // Página del panel (README ronda 184): la misma barra verde, el menú lateral y las pestañas del panel de las invitaciones
 // (/panel/panel.css). El armado lo hace public/comun/mesas/panel.js
-export function paginaPanel({ id, k = '' }) {
+export function paginaPanel({ id, k = '', clave = 'es' }) {
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="${esc(String(clave).slice(0, 2))}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
@@ -211,6 +211,7 @@ export function paginaPanel({ id, k = '' }) {
 <script type="application/json" id="mesas-datos">${json({ id, k })}</script>
 <script src="/comun/js/paises-fact.js?v=176" defer></script>
 <script src="/comun/js/regional.js" defer></script>
+<script>/* README (ronda 185): el idioma elegido en el selector (cookie «idioma»), como el panel de las invitaciones */document.addEventListener('DOMContentLoaded',function(){window.AI_REGIONAL&&window.AI_REGIONAL.activar(${JSON.stringify(clave)})});</script>
 <script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script src="/panel/qrcode.js"></script>
 <script type="module" src="/comun/mesas/panel.js?v=185"></script>
@@ -218,9 +219,9 @@ export function paginaPanel({ id, k = '' }) {
 }
 
 // README (ronda 184): crear un organizador, como en las invitaciones: tipo de evento, nombres (dos en bodas) y fecha
-export function paginaNuevo({ tipos }) {
+export function paginaNuevo({ tipos, clave = 'es' }) {
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${esc(String(clave).slice(0, 2))}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185">
@@ -239,6 +240,8 @@ export function paginaNuevo({ tipos }) {
     <p class="mp-alta-error" id="err" hidden></p>
   </form>
 </main>
+<script src="/comun/js/regional.js" defer></script>
+<script>/* README (ronda 185): en el idioma del visitante */document.addEventListener('DOMContentLoaded',function(){window.AI_REGIONAL&&window.AI_REGIONAL.activar(${JSON.stringify(clave)})});</script>
 <script>
 (function () {
   var f = document.getElementById('f'), tipo = document.getElementById('tipo'), nombres = document.getElementById('nombres');
