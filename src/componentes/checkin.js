@@ -20,62 +20,84 @@ function logoCabecera(marca) {
 export function checkinHTML({ id, t, nombres, marca = null, idioma = { corto: 'es', regional: 'es' } }) {
   return `<!DOCTYPE html>
 <html lang="${esc(idioma.corto)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Recepción · ${esc(nombres)}</title>
+<meta name="robots" content="noindex, nofollow"><title>Control de acceso · ${esc(nombres)}</title>
 <link rel="stylesheet" href="/comun/fonts/google/great-vibes+jost.css">
 <style>
-  :root { --acento: #4e9c87; --borde: #e2e0dc; --suave: #6b706c; }
+  /* README (ronda 184): diseño del dueño: barra verde con el logo, el idioma y la ayuda; tres cifras; buscador con «Escanear QR»;
+     filtros; la lista; abajo, «Actualizar», el botón grande del QR y «Excel de llegadas» */
+  :root { --acento: #4e9c87; --borde: #e2e0dc; --suave: #6b706c; --naranja: #d9731a; --verde: #2f9a6a; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Jost, system-ui, sans-serif; background: #f6f5f3; color: #1f2421; }
-  header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--borde); padding: 12px 16px; }
-  h1 { margin: 0; font-size: 1.1rem; text-align: center; } h1 small { display: block; color: var(--suave); font-weight: 400; font-size: .9rem; }
-  .marca { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 6px; }
-  .marca .logo { height: 34px; width: auto; max-width: 70%; object-fit: contain; } .marca .logo-pro { height: 40px; }
-  .marca .logo-nombre { font-size: 1.05rem; }
-  .marca .powered { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: var(--suave); opacity: .7; letter-spacing: .03em; }
-  .marca .powered img { height: 10px; width: auto; }
-  .cifras { display: flex; gap: 8px; margin: 10px 0; }
-  .cifras div { flex: 1; background: #f6f5f3; border-radius: 12px; padding: 8px; text-align: center; }
-  .cifras strong { display: block; font-size: 1.4rem; } .cifras span { font-size: .75rem; color: var(--suave); }
-  .barra { display: flex; gap: 8px; }
-  input[type=search] { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 14px; border: 1px solid var(--borde); border-radius: 999px; }
+  body { margin: 0; font-family: Jost, system-ui, sans-serif; background: #f4f3f0; color: #1f2421; }
+  .cab { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--borde); }
+  .barra { display: flex; align-items: center; gap: 10px; background: var(--acento); padding: 10px 14px; min-height: 64px; }
+  .barra .logo { height: 40px; width: auto; max-width: 60%; object-fit: contain; }
+  .barra.pro { background: #fff; border-bottom: 1px solid var(--borde); }
+  .barra .logo-pro { height: 42px; } .barra .logo-nombre { font-size: 1.1rem; }
+  .barra .powered { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: var(--suave); }
+  .barra .powered img { height: 10px; width: auto; }
+  .barra .der { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .barra .sel-idioma { position: static !important; box-shadow: none; }
+  .ayuda-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.12); color: #fff; font: 700 1.1rem Jost, sans-serif; cursor: pointer; }
+  .barra.pro .ayuda-btn { color: var(--acento); border-color: var(--acento); background: #fff; }
+  .info { padding: 12px 16px 10px; max-width: 720px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 1.3rem; text-align: center; } h1 small { display: block; color: #1f2421; font-weight: 400; font-size: 1.15rem; margin-top: 2px; }
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .cifras div { background: #f4f3f0; border-radius: 14px; padding: 10px 6px; text-align: center; }
+  .cifras strong { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .cifras span { font-size: .85rem; color: var(--suave); }
+  #c-llegaron { color: var(--verde); } #c-faltan { color: var(--naranja); }
+  .buscador { display: flex; gap: 10px; }
+  input[type=search] { flex: 1; min-width: 0; font: inherit; font-size: 1.02rem; padding: 11px 16px; border: 1px solid var(--borde); border-radius: 999px; background: #fff; }
   button { font: inherit; cursor: pointer; }
-  .btn { border: 1px solid var(--acento); background: var(--acento); color: #fff; border-radius: 999px; padding: 9px 16px; font-weight: 600; white-space: nowrap; }
+  .btn { border: 1px solid var(--acento); background: var(--acento); color: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 700; white-space: nowrap; }
   .btn.sec { background: #fff; color: var(--acento); }
-  .filtros { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
-  .filtros button { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: .85rem; white-space: nowrap; }
+  .filtros { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; }
+  .filtros button { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 6px 16px; font-size: .95rem; white-space: nowrap; }
   .filtros button.activo { background: #1f2421; color: #fff; border-color: #1f2421; }
-  main { padding: 12px 16px 80px; max-width: 720px; margin: 0 auto; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  li { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+  main { padding: 14px 16px 120px; max-width: 720px; margin: 0 auto; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 14px 14px 14px 16px; display: flex; align-items: center; gap: 10px; }
   li.llego { border-color: var(--acento); background: #f1f8f5; }
   li.foco { outline: 3px solid #e0a100; }
-  .datos { flex: 1; min-width: 0; } .datos b { display: block; } .datos small { color: var(--suave); display: block; }
+  .datos { flex: 1; min-width: 0; } .datos b { display: block; font-size: 1.08rem; } .datos small { color: var(--suave); display: block; font-size: .92rem; }
   .no { color: #b3261e; }
   .contador { display: flex; align-items: center; gap: 6px; }
-  .contador button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--borde); background: #fff; font-size: 1.1rem; }
+  .contador button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--borde); background: #fff; font-size: 1.1rem; }
   .contador span { min-width: 22px; text-align: center; font-weight: 700; }
+  li .btn { padding: 11px 22px; font-size: 1rem; }
   .vacio { text-align: center; color: var(--suave); padding: 30px 0; }
+  .abajo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: #fff; border-top: 1px solid var(--borde); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .abajo .btn.sec { justify-self: center; padding: 8px 16px; font-size: .92rem; }
+  .qr-grande { width: 76px; height: 76px; margin-top: -40px; border-radius: 50%; border: 0; background: var(--acento); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+  .qr-grande svg { width: 40px; height: 40px; }
   dialog { border: 0; border-radius: 18px; padding: 0; width: min(92vw, 420px); }
   dialog::backdrop { background: rgba(0,0,0,.55); }
   .camara { position: relative; background: #000; aspect-ratio: 1; }
   .camara video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .camara::after { content: ''; position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.85); border-radius: 18px; }
-  .pie { padding: 14px; text-align: center; } .pie p { margin: 0 0 10px; }
-  .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f2421; color: #fff; padding: 10px 18px; border-radius: 999px; z-index: 50; max-width: 90vw; text-align: center; }
+  .pie { padding: 16px; text-align: center; } .pie p { margin: 0 0 10px; } .pie h2 { margin: 0 0 8px; }
+  .pie ol { text-align: left; margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
+  .aviso { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: #1f2421; color: #fff; padding: 10px 18px; border-radius: 999px; z-index: 50; max-width: 90vw; text-align: center; }
 </style></head>
 <body>
-${selectorIdioma(idioma.corto)}
-<header>
-  <div class="marca">${logoCabecera(marca)}</div>
-  <h1>Recepción de invitados<small>${esc(nombres)}</small></h1>
-  <div class="cifras"><div><strong id="c-llegaron">0</strong><span>llegaron</span></div><div><strong id="c-esperan">0</strong><span>se esperan</span></div><div><strong id="c-faltan">0</strong><span>faltan</span></div></div>
-  <div class="barra"><input id="q" type="search" placeholder="Buscar por nombre o mesa…" autocomplete="off"><button class="btn" id="escanear" type="button">Escanear QR</button></div>
-  <div class="filtros" id="filtros"><button type="button" data-f="todos" class="activo">Todos</button><button type="button" data-f="faltan">Faltan</button><button type="button" data-f="llegaron">Llegaron</button></div>
-</header>
+<div class="cab">
+  <div class="barra${marca && (marca.logo || marca.nombre) ? ' pro' : ''}">${marca && (marca.logo || marca.nombre) ? logoCabecera(marca) : marca?.blanca ? '' : '<img class="logo" src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!">'}
+    <div class="der">${selectorIdioma(idioma.corto)}<button type="button" class="ayuda-btn" id="ayuda" aria-label="Ayuda">?</button></div></div>
+  <div class="info">
+    <h1>Control de acceso<small>${esc(nombres)}</small></h1>
+    <div class="cifras"><div><strong id="c-llegaron">0</strong><span>llegaron</span></div><div><strong id="c-esperan">0</strong><span>se esperan</span></div><div><strong id="c-faltan">0</strong><span>faltan</span></div></div>
+    <div class="buscador"><input id="q" type="search" placeholder="Buscar por nombre o mesa…" autocomplete="off"><button class="btn" id="escanear" type="button">Escanear QR</button></div>
+    <div class="filtros" id="filtros"><button type="button" data-f="todos" class="activo">Todos</button><button type="button" data-f="faltan">Faltan</button><button type="button" data-f="llegaron">Llegaron</button></div>
+  </div>
+</div>
 <main><ul id="lista"></ul><p class="vacio" id="vacio" hidden>No hay invitados con ese nombre.</p></main>
+<nav class="abajo"><button class="btn sec" type="button" id="actualizar">Actualizar</button>
+  <button class="qr-grande" type="button" id="escanear-2" aria-label="Escanear QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h4M21 8V4h-4M3 16v4h4M21 16v4h-4"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4M15 15h.01"/></svg></button>
+  <button class="btn sec" type="button" id="excel">Excel de llegadas</button></nav>
 <dialog id="lector"><div class="camara"><video id="video" playsinline muted></video></div>
   <div class="pie"><p id="lector-txt">Apuntar al QR del invitado (su pase de entrada o el link de su invitación).</p><button class="btn sec" type="button" id="cerrar-lector">Cerrar</button></div></dialog>
 <dialog id="ficha"><div class="pie" id="ficha-cuerpo"></div></dialog>
+<dialog id="dlg-ayuda"><div class="pie"><h2>Cómo usarlo</h2><ol><li>Toca el botón del QR y apunta al pase del invitado (o búscalo por nombre o mesa).</li><li>Confirma la llegada: queda marcada para todos los que usan este link.</li><li>Si llegan menos o más personas, ajusta el número con − y +.</li><li>«Excel de llegadas» descarga la lista con la hora de cada llegada.</li></ol><button class="btn" type="button" onclick="this.closest('dialog').close()">Entendido</button></div></dialog>
 ${idioma.corto !== 'es' ? '<script src="/comun/js/regional.js"></script>' : ''}
 <script>
 (function () {
@@ -188,6 +210,15 @@ ${idioma.corto !== 'es' ? '<script src="/comun/js/regional.js"></script>' : ''}
   }
   function cerrarLector() { corriendo = false; if (flujo) flujo.getTracks().forEach(function (x) { x.stop(); }); flujo = null; if ($('#lector').open) $('#lector').close(); }
   $('#escanear').onclick = abrirLector;
+  $('#escanear-2').onclick = abrirLector;
+  $('#ayuda').onclick = function () { $('#dlg-ayuda').showModal(); };
+  $('#actualizar').onclick = function () { cargar().then(function () { aviso(tr('Actualizado')); }); };
+  // README (ronda 184): Excel de llegadas (CSV que abre Excel), con la hora de cada una
+  $('#excel').onclick = function () {
+    var filas = [[tr('Invitado'), tr('Mesa'), tr('Personas'), tr('Llegaron'), tr('Hora')]].concat(gente.map(function (i) { return [i.nombre, i.mesa || '', i.esperan || i.posibles || 1, i.llegaron || 0, i.llego ? new Date(i.llego).toLocaleString() : '']; }));
+    var csv = '\ufeff' + filas.map(function (f) { return f.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'llegadas.csv'; document.body.append(a); a.click(); a.remove();
+  };
   $('#cerrar-lector').onclick = cerrarLector;
   $('#lector').addEventListener('close', function () { corriendo = false; if (flujo) cerrarLector(); });
   $('#q').addEventListener('input', pintar);

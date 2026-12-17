@@ -49,6 +49,7 @@ export const PRODUCTOS = {
   'std-foto': { precio: 18, nombre: 'Save The Date · foto' },
   'std-tarjeta-medida': { precio: 50, nombre: 'Save The Date · tarjeta con diseño personalizado' },
   agradecimiento: { precio: 18, nombre: 'Tarjeta de agradecimiento' },
+  mesas: { precio: 29, nombre: 'Organizador de mesas y accesos' }, // README (ronda 184): producto independiente
 };
 
 // ── Extras de la invitación ─────────────────────────────────────────────

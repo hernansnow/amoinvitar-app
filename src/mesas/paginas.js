@@ -34,7 +34,8 @@ function cssBase(m) {
   body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; padding: 40px 20px; font-family: Jost, system-ui, sans-serif; background: var(--fondo); color: var(--texto); text-align: center; line-height: 1.5; }
   main { max-width: 400px; width: 100%; }
   .icono { display: block; width: 200px; max-width: 70%; height: auto; margin: 0 auto 1rem; }
-  .foto { display: block; margin: 0 auto 1.2rem; object-fit: cover; }
+  .foto { display: block; margin: 0 auto 1.2rem; overflow: hidden; }
+  .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .foto.circulo { width: 160px; height: 160px; border-radius: 50%; border: 3px solid var(--tarjeta); box-shadow: 0 0 0 1px var(--borde); }
   .foto.banner { width: calc(100% + 40px); max-width: none; margin: -40px -20px 1.4rem; height: 230px; border-radius: 0 0 28px 28px; }
   .evento { margin: 0 0 .2rem; font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--suave); }
@@ -46,11 +47,18 @@ function cssBase(m) {
   footer img { opacity: .45; ${p.oscura ? '' : 'filter: invert(1);'} }`;
 }
 
-export function paginaBuscar({ m, t, lang = 'es', origen = '' }) {
+// README (ronda 184): la foto con su encuadre (posición) y su zoom, como en las invitaciones
+export function fotoHTML(m) {
+  const e = m.estilo || {};
+  if (!e.foto) return '';
+  const z = Number(e.fotoZoom) || 1, pos = esc(e.fotoPos || '50% 50%');
+  return `<div class="foto ${e.forma === 'banner' ? 'banner' : 'circulo'}"><img src="${esc(e.foto)}" alt="" style="object-position:${pos};${z > 1 ? `transform:scale(${z});transform-origin:${pos};` : ''}"></div>`;
+}
+export function paginaBuscar({ m, t, lang = 'es', origen = '', k = '' }) {
   const p = paletaDe(m.estilo?.paleta);
   const tx = { mesa: t('mesa.mesa'), ninguno: t('mesa.ninguno'), sinMesa: t('mesa.sinMesa'), ayuda: t('mesa.ayuda') };
-  const foto = m.estilo?.foto ? `<img class="foto ${m.estilo.forma === 'banner' ? 'banner' : 'circulo'}" src="${esc(m.estilo.foto)}" alt="">` : '';
-  const activa = m.activa !== false;
+  const foto = fotoHTML(m);
+  const activa = true; // README (ronda 184): siempre activa (es la base del servicio)
   return `<!DOCTYPE html>
 <html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="${p.fondo}"><title>${esc(t('mesa.titulo'))} · ${esc(m.titulo)}</title>
@@ -82,7 +90,6 @@ ${origen ? `<meta property="og:title" content="${esc(t('mesa.titulo'))} · ${esc
   ${activa ? `<input id="q" type="search" autocomplete="off" placeholder="${esc(t('mesa.placeholder'))}" aria-label="${esc(t('mesa.placeholder'))}">
   <p class="ayuda" id="ayuda">${esc(tx.ayuda)}</p>
   <ul id="res" aria-live="polite"></ul>` : `<p>${esc(t('mesa.cerrada'))}</p>`}
-  ${m.mensaje ? `<p class="mensaje">${esc(m.mensaje)}</p>` : ''}
   <footer><img src="/comun/img/amoinvitar-line.svg" alt="Amo Invitar!" width="110"></footer>
 </main>
 ${activa ? `<script>
@@ -107,7 +114,7 @@ ${activa ? `<script>
     if (v.length < 3) { res.replaceChildren(); ayuda.textContent = tx.ayuda; return; }
     t = setTimeout(function () {
       ultimo = v;
-      fetch('/api/mesas/buscar?s=${encodeURIComponent(m.slug)}&q=' + encodeURIComponent(v)).then(function (r) { return r.json(); })
+      fetch('/api/mesas/buscar?s=${encodeURIComponent(m.slug)}${k ? `&k=${encodeURIComponent(k)}` : ''}&q=' + encodeURIComponent(v)).then(function (r) { return r.json(); })
         .then(function (d) { if (v === ultimo) pintar(d.resultados || []); }).catch(function () {});
     }, 250);
   });
@@ -165,48 +172,90 @@ export function paginaPase({ m, t, lang = 'es', invitado, mesaNombre = '', url }
 </body></html>`;
 }
 
-// Página del panel: el armado lo hace public/comun/mesas/panel.js
+// README (ronda 184) · Aviso simple (sin activar, no encontrado) con la paleta del organizador si la hay
+export function paginaAviso(texto, m = null) {
+  const p = paletaDe(m?.estilo?.paleta);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>${esc(m?.titulo || 'Amo Invitar!')}</title><link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:30px;font-family:Jost,system-ui,sans-serif;background:${p.fondo};color:${p.texto};text-align:center}
+p{max-width:420px;font-size:1.1rem;line-height:1.5}img{opacity:.45;${p.oscura ? '' : 'filter:invert(1);'}margin-top:30px}</style></head>
+<body><main>${m?.titulo ? `<h1 style="font-weight:400">${esc(m.titulo)}</h1>` : ''}<p>${esc(texto)}</p><img src="/comun/img/amoinvitar-line.svg" alt="Amo Invitar!" width="110"></main></body></html>`;
+}
+
+// Página del panel (README ronda 184): la misma barra verde, el menú lateral y las pestañas del panel de las invitaciones
+// (/panel/panel.css). El armado lo hace public/comun/mesas/panel.js
 export function paginaPanel({ id, k = '' }) {
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas · Amo Invitar!</title>
-<link rel="icon" href="/favicon.svg">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=172">
-</head><body>
-<div id="app"><p class="cargando">Cargando…</p></div>
+<link rel="stylesheet" href="/panel/panel.css?v=184">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=184">
+</head><body class="modo-admin mp">
+<header class="barra">
+  <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="marca" href="https://amoinvitar.com/" id="marca"><img class="logo-largo" src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="110"><img class="logo-corto" src="/comun/img/amoinvitar-isotipo-blanco.png" alt="Amo Invitar!" width="36" height="38"></a>
+  <div class="titulo"><strong id="titulo-evento">Cargando…</strong><span id="estado-guardado" aria-live="polite">Organizador de mesas y accesos</span><a class="btn-link solo-movil link-cuenta" href="/mi-cuenta">Mi cuenta</a></div>
+  <div class="acciones">
+    <div data-selector-pais></div>
+    <a class="btn btn-sec btn-ayuda" id="btn-ayuda" target="_blank" rel="noopener" hidden></a>
+    <button type="button" class="btn-redondo" id="btn-manual" title="Ayuda y manual de uso" aria-label="Ayuda y manual de uso"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.4-1.5 1.2-1.5 2.2v.6M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" class="btn" id="btn-publicar" hidden>Activar</button>
+  </div>
+</header>
+<section class="admin" id="admin" aria-label="Organizador"><p class="ayuda" style="padding:20px">Cargando…</p></section>
+<dialog class="modal" id="modal" aria-labelledby="modal-titulo"><div class="modal-cuerpo" id="modal-cuerpo"></div></dialog>
+<div class="aviso" id="aviso" role="status" hidden></div>
 <script type="application/json" id="mesas-datos">${json({ id, k })}</script>
+<script src="/comun/js/paises-fact.js?v=176" defer></script>
+<script src="/comun/js/regional.js" defer></script>
+<script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script src="/panel/qrcode.js"></script>
-<script type="module" src="/comun/mesas/panel.js?v=172"></script>
+<script type="module" src="/comun/mesas/panel.js?v=184"></script>
 </body></html>`;
 }
 
-// Alta de prueba (solo el equipo, mientras el producto no está a la venta)
+// README (ronda 184): crear un organizador, como en las invitaciones: tipo de evento, nombres (dos en bodas) y fecha
 export function paginaNuevo({ tipos }) {
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Nuevo organizador de mesas</title>
-<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/panel.css?v=172">
-</head><body><div id="app"><main class="mp-nuevo">
-  <h1>Nuevo organizador de mesas</h1>
-  <p class="ayuda">Organizador de mesas y control de acceso con QR, independiente de las invitaciones. (Alta de prueba: solo el equipo.)</p>
-  <form id="f" class="mp-tarjeta">
-    <label class="mp-campo">Nombre del evento<input name="titulo" required maxlength="60" placeholder="Lucía &amp; Martín"></label>
-    <label class="mp-campo">Tipo de evento<select name="tipo">${tipos.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
-    <label class="mp-campo">Fecha<input name="fecha" type="date"></label>
-    <label class="mp-campo">Mail del cliente (opcional: queda como dueño)<input name="email" type="email" placeholder="cliente@ejemplo.com"></label>
-    <button class="btn" type="submit">Crear</button>
-    <p class="mp-error" id="err" hidden></p>
+<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/panel.css?v=184">
+</head><body class="mp-alta">
+<header class="mp-alta-barra"><a href="https://amoinvitar.com/"><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="130"></a></header>
+<main class="mp-alta-caja">
+  <form id="f" class="mp-alta-form">
+    <h1>Organizador de mesas y accesos</h1>
+    <p class="mp-alta-sub">Plano de mesas, «Busca tu mesa» con QR, pases de entrada y control de acceso el día del evento.</p>
+    <label class="mp-alta-campo"><span>Tipo de evento</span><select name="tipo" id="tipo">${tipos.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
+    <div class="mp-alta-fila" id="nombres"></div>
+    <label class="mp-alta-campo"><span>Fecha del evento</span><input name="fecha" type="date"></label>
+    <p class="mp-alta-nota">Después puedes armar todo en el panel. No pagas nada hasta activarlo.</p>
+    <button class="mp-alta-btn" type="submit">Comenzar</button>
+    <p class="mp-alta-error" id="err" hidden></p>
   </form>
-</main></div>
+</main>
 <script>
-document.getElementById('f').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var f = new FormData(e.target), err = document.getElementById('err');
-  fetch('/api/mesas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(f)) })
-    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'No se pudo crear'); return j; }); })
-    .then(function (j) { location.href = j.panel; })
-    .catch(function (x) { err.textContent = x.message; err.hidden = false; });
-});
+(function () {
+  var f = document.getElementById('f'), tipo = document.getElementById('tipo'), nombres = document.getElementById('nombres');
+  var campo = function (n, et, ph) { return '<label class="mp-alta-campo"><span>' + et + '</span><input name="' + n + '" maxlength="30" required autocomplete="off" placeholder="' + ph + '"></label>'; };
+  function pintar() {
+    var dos = tipo.value === 'boda';
+    nombres.className = 'mp-alta-fila' + (dos ? ' dos' : '');
+    nombres.innerHTML = dos ? campo('a', 'Nombre 1', 'Lau') + campo('b', 'Nombre 2', 'Pablo') : tipo.value === 'empresarial' ? campo('a', 'Nombre del evento o empresa', 'Lanzamiento 2027') : campo('a', 'Nombre', 'Sofi');
+  }
+  tipo.addEventListener('change', pintar); pintar();
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = f.querySelector('[type=submit]'), err = document.getElementById('err'); b.disabled = true; b.textContent = 'Un momento…';
+    var d = { producto: 'mesas', tipo: tipo.value, nombres: { a: f.elements.a.value.trim(), b: f.elements.b ? f.elements.b.value.trim() : '' }, fecha: f.elements.fecha.value };
+    fetch('/api/tienda/empezar', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'No se pudo crear'); return j; }); })
+      .then(function (j) { location.href = j.panel; })
+      .catch(function (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; b.textContent = 'Comenzar'; });
+  });
+})();
 </script></body></html>`;
 }

@@ -456,6 +456,32 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Prendida la simbólica, la lista de la tienda no se muestra aunque haya quedado cargada (`datos.js`). Sin Deluxe pagado, los invitados no la ven (`recortarSinPagar`) y ven lo que había antes.
   - Textos de la invitación (`regalos.regalar`, `valor`, `copiar`, `copiado`, `transferencia`, `concepto`, `volverLista`, `volverInvitacion`, `gracias`, `simbolicaTexto`) en todos los idiomas (voseo en es-ar); textos del panel en js-*.json.
 
+### Ronda 184 · «Organizador de mesas y accesos» (producto independiente, a la venta)
+- **Compra**: `/mesas/nuevo` (o `POST /api/tienda/empezar` con `producto: 'mesas'`): tipo de evento, nombres (dos en
+  bodas) y fecha, como las invitaciones. Nace en borrador (`producto: 'mesas'`, `paquete: 'borrador'`); se arma todo y se
+  paga con «Activar» (`PRODUCTOS.mesas`, 29 € de lista, editable en la consola → Precios). Al pagarlo `publicarEvento` lo
+  deja `publicado`. Sin activar, «Busca tu mesa», los pases y el control de acceso no se abren (solo el dueño, con `?k=`).
+  Activo, los nombres y la fecha quedan fijos: «Solicitar cambio» usa los mismos pedidos de cambio de la consola.
+  `/panel/<id>` de un organizador redirige a `/mesas/panel/<id>` (así sirven los links de mails y pedidos).
+- **Datos**: los nombres y la fecha van en `datos.nombres` y `datos.celebracion` (como las invitaciones; `normalizar` en
+  `src/mesas/index.js` pasa los viejos). Plano en `datos.mesas.plano = { mesas: [{ n, nombre, forma, sillas, x, y, rot }],
+  elementos: [{ tipo, etiqueta, x, y, w, h, rot }] }`; la mesa de cada invitado es `invitados.mesa = n`; los anfitriones
+  (novios o agasajado, con los nombres del evento) en `datos.mesas.anfitriones = { a, b }`.
+- **Panel** (`public/comun/mesas/panel.js` + `plano.js`, con `/panel/panel.css`): barra verde, menú lateral, pestañas
+  deslizables con ☰ y flecha; Resumen (cuenta regresiva, invitados y mesas, paso a paso, compartir «Busca tu mesa», pases
+  y control de acceso) · Invitados (la misma lista de las invitaciones) · Mesas (plano o lista; redonda, larga, principal,
+  cuadrada, imperial y ovalada; elementos del salón; mover, girar, duplicar, nombre, insertar varias; asientos sin número
+  que se pintan; arrastrar invitados; en el celular barra de abajo y «Sentar» + tocar la mesa; ubicar automáticamente;
+  imprimir plano, invitados por mesa, lista alfabética y carteles) · Diseño y ajustes (datos del evento, idioma con pt-br
+  y pt-pt, link, foto con encuadre y zoom, paletas, tipografía, vista previa) · QR (tarjeta con el diseño dibujada en
+  canvas, WhatsApp, compartir, descargar, imprimir en 10×15, A5, A4, 2 o 4 por hoja, Carta) · Enviar pases (filtros,
+  buscador, enviado/lo abrió, WhatsApp, copiar, ver QR, enviar a todos uno tras otro, imprimir en planchas de 4, 6 u 8) ·
+  Control de acceso · Permisos (pareja y hasta 3 administradores con cargo).
+- **Control de acceso** (`src/componentes/checkin.js`, también el de las invitaciones): el diseño del dueño: barra verde con
+  logo, idioma y ayuda; tres cifras; buscador con «Escanear QR»; filtros; abajo «Actualizar», el botón grande del QR y
+  «Excel de llegadas».
+- Textos del panel en los 6 idiomas (`i18n-panel.mjs` ahora lee también `public/comun/mesas/`).
+
 ### Ronda 183 · Consola: filtro de vencimiento y email libre
 - Invitaciones: filtro «Vencimiento» (vencen en 7/15/30/60/90 días, ya vencidas, con borrado programado) y orden
   «Vencimiento». La columna Vence muestra «Ilimitada» y, en rojo, «se borra dd/mm» con los avisos enviados.

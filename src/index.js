@@ -755,7 +755,8 @@ async function buscarMesa(env, request, url) {
 }
 
 // README (ronda 172): organizador de mesas independiente (src/mesas/): lo que necesita de acá
-const mesasCtx = (env, url) => ({ alm: almacenDe(env), secreto: secretoDe(env), origen: origenPublico(env, url), traductor: (tipo, v) => traductor(tipo, variante(v)) });
+const mesasCtx = (env, url) => ({ alm: almacenDe(env), secreto: secretoDe(env), origen: origenPublico(env, url), traductor: (tipo, v) => traductor(tipo, variante(v)),
+  pedidosCambio: (id) => pedidosCambioDe(env, id), pedirCambio: (request, ev, usuario) => pedirCambio(env, request, url, ev, almacenDe(env), usuario) }); // README (ronda 184)
 
 // ── Puerta: check-in de los invitados el día del evento ───────────────
 // /puerta/<id>?t=<token>: lista con buscador y lector de QR (el QR es el link personal
@@ -918,6 +919,8 @@ async function planVista(env, url, ev) {
 // Publicar (desde el panel, o solo después del pago). Devuelve lo que falta, si falta algo.
 async function publicarEvento(env, request, ev) {
   const url = new URL(request.url);
+  // README (ronda 184): el organizador de mesas no tiene esquema ni link corto: al pagarlo queda activo
+  if (ev.producto === 'mesas') { ev.estado = 'publicado'; ev.paquete = 'mesas'; ev.datos.mesas = { ...(ev.datos.mesas || {}), activado: new Date().toISOString() }; await almacenDe(env).guardarEvento(ev); return { ok: true, estado: ev.estado }; }
   const esquema = await esquemaDe(env, url, ev);
   const faltan = faltantes(esquema, ev.datos);
   // La Save The Date web no lleva link propio: queda en /std/<id>
@@ -1208,12 +1211,12 @@ async function pedirCambio(env, request, url, ev, almacen, usuario) {
   if (para) {
     const empresa = ev.empresaId ? await almacen.empresa(ev.empresaId).catch(() => null) : null;
     const lineas = [
-      `Invitación: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.estado}${empresa ? ` · profesional: ${empresa.nombre}` : ''}`,
+      `${ev.producto === 'mesas' ? 'Organizador de mesas' : 'Invitación'}: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.estado}${empresa ? ` · profesional: ${empresa.nombre}` : ''}`,
       `Pide: ${email || '(sin mail: entró con el link del panel)'}`,
       ...Object.entries(cambios).map(([c, x]) => `${CAMPOS_CAMBIO[c]}: «${x.de || '—'}» → «${x.a || '—'}»`),
       `Motivo: ${motivo}`, '',
       `Aplicar o rechazar (un clic): ${origenPublico(env, url)}/admin#pedidos-cambio`,
-      `Panel: ${origenPublico(env, url)}/panel/${ev.id}?admin=1`,
+      `Panel: ${origenPublico(env, url)}/${ev.producto === 'mesas' ? 'mesas/panel' : 'panel'}/${ev.id}?admin=1`,
     ];
     try { await sendEmail(env, { to: para, subject: `Pedido de cambio · ${nombresDe(ev.datos.nombres)}`, text: lineas.join('\n'), html: lineas.map((l) => `<p style="margin:0 0 6px">${escHtml(l)}</p>`).join(''), ...(email ? { replyTo: email } : {}) }); }
     catch (e) { console.error('[pedido de cambio]', e); }
@@ -2402,6 +2405,8 @@ export default {
       }
       if (p0 === 'std' && partes.length === 2 && p1.startsWith('ev_')) return await saveTheDate(env, url, request, p1);
       // README (ronda 133): la invitación a medida o corporativa, hasta que el diseño esté listo, se pide paso a paso en /medida/
+      // README (ronda 184): el organizador de mesas tiene su propio panel (los links de mails y pedidos llevan a /panel/<id>)
+      if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const evM = await almacenDe(env).evento(p1).catch(() => null); if (evM?.producto === 'mesas') return Response.redirect(new URL(`/mesas/panel/${p1}${url.search}`, url.origin).href, 302); }
       if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const r = await aMedidaEnPasos(env, request, url, p1); if (r) return r; return await conPais(await env.ASSETS.fetch(new URL('/panel/', url.origin)), request); }
       if (p0 === 'medida' && partes.length === 2 && p1.startsWith('ev_')) return await conPais(await env.ASSETS.fetch(new URL('/medida/', url.origin)), request);
       // README (ronda 89): el tablero profesional con el país del visitante (para la bandera, sin pasar por la web)

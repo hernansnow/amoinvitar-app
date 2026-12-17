@@ -8,6 +8,7 @@
 //   POST /api/admin/pedidos/<id>/cobrado       marcar una transferencia como cobrada
 //
 // Los precios de lista están en euros (src/catalogo.js) y se cobran en la moneda del visitante.
+import { nuevoOrganizador } from '../mesas/index.js'; // README (ronda 184)
 import { json, readJson, isEmail, str, randomId, now, HttpError, getCookie, cookie, isSecureRequest } from '../lib/util.js';
 import { rutaInv } from '../lib/links.js'; // README (ronda 161)
 import { CURRENCIES, currencyForCountry, getRates, priceIn, isZeroDecimal, promoPara, promosVigentes, categoriaDeTipo, PLANES_PROMO, claveDePromo, aplicaDe, cargarConfig, paisFiscal, convertirSimple } from '../lib/fx.js';
@@ -712,7 +713,7 @@ async function estadoProducto(env, request, ev, esquema) {
   // README (ronda 106): también los modelos simples y la STD web cobran sus complementos (cambio de diseño, idioma adicional)
   // README (ronda 144): la tarjeta suelta (Save The Date, con foto, agradecimiento) ES el producto: no se suma otra vez como
   // complemento (se cobraba dos veces: 18 € + 18 €)
-  const elegidos = complementos(esquema, ev.datos).filter((x) => EXTRAS[x] && x !== ev.producto);
+  const elegidos = esquema ? complementos(esquema, ev.datos).filter((x) => EXTRAS[x] && x !== ev.producto) : []; // README (ronda 184): el organizador de mesas no tiene complementos
   const ya = ev.datos.extras || [];
   const extrasAPagar = elegidos.filter((x) => !ya.includes(x));
   const eur = (pagado ? 0 : base) + extrasAPagar.reduce((t, x) => t + (EXTRAS[x]?.precio || 0), 0);
@@ -742,7 +743,7 @@ export async function validarBorrador(env, request, b, { esquemaDe }) {
   const clave = str(b.clave, 64);
   const permitido = (clave && clave === ev.clave) || (usuario && (usuario.esAdmin || await almacenD1(env).tieneAcceso(ev.id, usuario.id)));
   if (!permitido) throw new HttpError(403, 'Sin permiso para esta invitación');
-  const est = await estadoPlan(env, request, ev, await esquemaDe(ev));
+  const est = await estadoPlan(env, request, ev, ev.producto === 'mesas' ? null : await esquemaDe(ev)); // README (ronda 184)
   if (est.medida && !est.medida.aprobado) throw new HttpError(409, 'El equipo de diseño todavía no aprobó tu proyecto. Te avisaremos por mail.');
   if (est.producto) return { evento: ev, eur: est.aPagar.eur, eurPromo: est.aPagar.eurBase || 0, pedido: { producto: ev.producto, tipo: ev.tipo, modelo: ev.modelo, paquete: est.plan, aMedida: ev.aMedida || null, extras: est.aPagar.extras, nombre: est.nombre } };
   const m = buscarModelo(ev.modelo);
@@ -810,7 +811,7 @@ export async function empezar(request, env) {
 
 // Save The Date (tarjeta del modelo, con foto o web), agradecimiento y diseño a medida: el cliente elige el diseño,
 // lo arma en el panel y paga al final
-const SUELTOS = ['std-tarjeta', 'std-foto', 'agradecimiento', 'std-web', 'std-tarjeta-medida', 'std-web-medida', 'a-medida', 'compromiso-web'];
+const SUELTOS = ['std-tarjeta', 'std-foto', 'agradecimiento', 'std-web', 'std-tarjeta-medida', 'std-web-medida', 'a-medida', 'compromiso-web', 'mesas']; // README (ronda 184): mesas
 // Qué Save The Date se vende suelta en cada evento (las a medida, en todos)
 export const STD_SOLO_BODA_15 = new Set(['std-web', 'std-foto']);
 export const EVENTOS_TARJETA_STD = new Set(['boda', '15', 'cumple', 'infantil', 'bautismo', 'comunion', 'babyshower', 'revelacion']);
@@ -822,6 +823,15 @@ export function disponibleSuelto(producto, tipo) {
 }
 async function empezarProducto(request, env, b, producto) {
   if (!SUELTOS.includes(producto)) throw new HttpError(400, 'Producto desconocido');
+  // README (ronda 184): organizador de mesas y accesos: tipo de evento, nombres (dos en bodas) y fecha, como las invitaciones
+  if (producto === 'mesas') {
+    const r = await nuevoOrganizador(env, request, { tipo: b.tipo, a: b.nombres?.a, b: b.nombres?.b, fecha: b.fecha, variante: varianteVisitante(request), pais: paisReal(request) });
+    const usuario = await usuarioActual(request, env);
+    if (usuario) await almacenD1(env).darAcceso(r.id, usuario.id, 'cliente');
+    const previos = (getCookie(request, 'ai_bor') || '').split(',').filter((x) => /^ev_[a-z0-9]+:[a-z0-9]+$/i.test(x));
+    const lista = [...new Set([`${r.id}:${r.clave}`, ...previos])].slice(0, 20).join(',');
+    return json({ id: r.id, clave: r.clave, panel: `/mesas/panel/${r.id}?k=${r.clave}` }, 201, usuario ? {} : { 'set-cookie': cookie('ai_bor', lista, { maxAge: 365 * 86400, secure: isSecureRequest(request) }) });
+  }
   const tipo = TIPOS_EVENTO.some((t) => t.id === b.tipo) || b.tipo === 'empresarial' ? str(b.tipo, 20) : 'boda';
   // README (ronda 30): la web y la foto, solo boda y 15; la tarjeta del diseño, en los eventos que la tienen
   if (!disponibleSuelto(producto, tipo)) throw new HttpError(400, 'Esta opción no está disponible para ese tipo de evento');
