@@ -717,6 +717,8 @@ function pasoIdiomaAdicional(base, datos) {
     id: 'idiomaAdicional', seccion: 'idiomas', complemento: true, titulo: 'Idioma adicional',
     campos: [
       { id: 'nota.idiomas', tipo: 'nota', estilo: 'ayuda', texto: 'Cada idioma adicional: {precio:idioma}. Cada invitado ve la invitación en su idioma y puede cambiarlo desde el botón flotante. Los textos se traducen solos y se pueden ajustar. El precio es por cada idioma adicional que se agregue.' },
+      // README (ronda 185): la bandera del idioma principal va primero (con algún idioma adicional elegido); después, cada idioma con la suya
+      ...(datos.idiomas?.l2 && datos.idiomas.l2.slice(0, 2) !== principal.slice(0, 2) ? [bandera(principal, `Bandera del ${(NOMBRE_IDIOMA[principal] || principal).toLowerCase()} (idioma principal)`)] : []),
       ...[2, 3, 4].flatMap((n) => {
         const l = datos.idiomas?.[`l${n}`];
         const ok = l && l.slice(0, 2) !== principal.slice(0, 2);
@@ -724,7 +726,6 @@ function pasoIdiomaAdicional(base, datos) {
           ...(n > 2 ? [{ id: `separador.idioma.${n}`, tipo: 'nota', estilo: 'linea', uiIdioma: n }] : []),
           { id: `idiomas.l${n}`, tipo: 'opciones', etiqueta: n === 2 ? 'Idioma adicional' : `Idioma adicional ${n - 1}`, valores: IDIOMAS_BASE, rearmar: true, distintoDe: 'variante', uiIdioma: n, quitable: n > 2 },
           ...(ok ? [
-            ...(n === 2 ? [bandera(principal, `Bandera del ${(NOMBRE_IDIOMA[principal] || principal).toLowerCase()} (idioma principal)`)] : []),
             bandera(l, `Bandera del ${(NOMBRE_IDIOMA[l] || l).toLowerCase()}`),
             { id: `ui.textos.${l}`, tipo: 'botonTextos', idioma: l, etiqueta: `Editar textos en ${NOMBRE_IDIOMA[l] || l}` },
             ...traducibles.map(({ c, seccion }) => ({
