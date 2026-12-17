@@ -75,7 +75,7 @@ export function acceso({ t, v }) {
 <script src="${raiz}/js/lista-de-invitados-universal_v2.0.js?v=179"></script>
 <link rel="stylesheet" href="${raiz}/css/modal.css?v=179">
 <script src="${raiz}/js/modal.js"></script>
-<script src="${raiz}/js/rsvp-pasos.js?v=179"></script>${flotante(v, t)}`;
+<script src="${raiz}/js/rsvp-pasos.js?v=185"></script>${flotante(v, t)}`;
 }
 
 // ── Control flotante: música (play/pausa) e idioma con bandera ─────────
@@ -201,6 +201,7 @@ export function rsvpForm({ t, v, el }) {
     'data-preguntas-alcohol': !!preguntas.alcohol,
     'data-preguntas-ninos': !!preguntas.ninos,
     'data-preguntas-traslado': !!preguntas.traslado,
+    'data-momentos': r.momentos?.length ? JSON.stringify(r.momentos) : '', // README (ronda 185): ¿asistirás a cada lugar?
     // Pasos y mensaje para los anfitriones
     'data-preguntas-mensaje': preguntas.mensaje !== false,
     'data-label-mensaje': t('rsvp.form.mensaje'),

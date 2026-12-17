@@ -337,6 +337,10 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
         ]),
         // README (ronda 169): Formulario · Ajustes · Saludo al completar el formulario
         { id: 'subtitulo.rsvpForm', tipo: 'nota', estilo: 'subtitulo', texto: 'Formulario' },
+        // README (ronda 185): con dos o más lugares (ceremonia en otro lugar o el lugar libre), preguntar si va a cada uno
+        { id: 'rsvp.preguntas.momentos', tipo: 'switch', defecto: false, etiqueta: 'Preguntar a qué momentos del evento asistirá',
+          ayuda: 'Una pregunta por cada lugar, con el título que tiene cada uno (por ejemplo: ¿Asistirás a la Ceremonia? ¿Y a la Celebración?). El lugar/fecha adicional solo se pregunta a quienes lo ven.',
+          si: { o: [{ campo: 'ceremonia.modo', es: 'separada' }, { campo: 'previo.activo', es: true }] } },
         { id: 'rsvp.preguntas.comida', tipo: 'switch', etiqueta: 'Preguntar restricciones alimentarias', ayuda: 'Si va con acompañantes, puede aclarar si alguno tiene otra restricción.' },
         // Con «Evento solo para adultos» no se pregunta por los niños (uno u otro)
         { id: 'rsvp.preguntas.ninos', tipo: 'switch', etiqueta: 'Preguntar si va con niños y cuántos serán', desactivarSi: { campo: 'rsvp.adultos' }, motivo: 'No se pregunta: el evento es solo para adultos.' },

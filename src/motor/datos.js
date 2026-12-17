@@ -170,7 +170,7 @@ const CON_CEREMONIA = new Set(['boda', '15', 'bautismo', 'comunion', 'graduacion
 const CON_PADRINOS = new Set(['boda', '15', 'bautismo', 'comunion', 'cumple', 'graduacion', 'navidad', 'infantil', 'babyshower', 'revelacion']);
 
 // Lo que ya respondió el invitado (para mostrárselo y poder cambiarlo): solo sus propias respuestas
-const CAMPOS_RESPUESTA = ['asiste', 'acompanantes', 'asisten', 'personas', 'comida', 'comida_acomp', 'alcohol', 'ninos', 'traslado', 'mensaje', 'extra', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6'];
+const CAMPOS_RESPUESTA = ['asiste', 'acompanantes', 'asisten', 'personas', 'comida', 'comida_acomp', 'alcohol', 'ninos', 'traslado', 'mensaje', 'extra', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6', 'momento_previo', 'momento_ceremonia', 'momento_celebracion'];
 function respuestaPrevia(r) {
   if (!r) return null;
   const o = { creado: r.creado };
@@ -302,6 +302,12 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   Object.assign(celebracion, { codigo: codigo3(tituloCel), conAnterior: !!antCel, anteriorTitulo: antCel?.titulo || '', anteriorCodigo: antCel?.codigo || '' });
   // Con un lugar extra van tres (o dos) tarjetas: ninguna lleva ícono (el del lugar libre no se sabe)
   const lugares = { previo: previoOn };
+  // README (ronda 185): «Preguntar a qué momentos asistirá»: una pregunta por lugar que ve el invitado (el lugar libre, solo si lo
+  // ve), en el orden de la invitación y con el título de cada uno. Con un solo lugar no se pregunta nada.
+  // Cada lugar con su campo fijo (así la columna de Respuestas es la misma para los del grupo y los demás)
+  const momentosLista = [...(previoOn ? [['momento_previo', tituloPrev]] : []), ...(modo === 'separada' ? [['momento_ceremonia', tituloCer]] : []), ['momento_celebracion', tituloCel]];
+  const momentos = preguntasRsvp.momentos && momentosLista.length > 1 && !modelo.simple && !modelo.std
+    ? momentosLista.map(([campo, x]) => ({ campo, pregunta: t('rsvp.momento').replace('{lugar}', String(x).trim()) })) : [];
 
   const calendarios = {
     previo: previoOn ? calendario({ nombre: nombreCal(tituloPrev), descripcion, inicio: prevInicio, fin: sumarHoras(prevInicio, 3),
@@ -481,6 +487,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       formato: 'corto',
       acompanantes: e.rsvp?.acompanantes ?? 0,
       preguntas: preguntasRsvp,
+      momentos, // README (ronda 185)
       // README (ronda 169): solo para adultos y pago de la entrada: un paso más después de «¿Asistirás?» (con «Entendido»)
       adultos: e.rsvp?.adultos ? { texto: propio(e.rsvp.adultosTexto, 'rsvp.adultosTexto') } : null,
       // Se muestra aunque falte algún dato (el panel avisa que falta el valor)
@@ -494,7 +501,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
       extras: (e.rsvp?.extras || []).filter((x) => x.pregunta).slice(0, 5)
         .map((x) => ({ pregunta: x.pregunta, opciones: String(x.opciones || '').split(',').map((o) => o.trim()).filter(Boolean) }))
         // README (ronda 141): quien ve el lugar libre confirma también si va a ese
-        .concat(previoOn ? [{ pregunta: t('rsvp.previo').replace('{lugar}', tituloPrev), opciones: [t('general.si'), t('general.no')] }] : []),
+        .concat(previoOn && !momentos.length ? [{ pregunta: t('rsvp.previo').replace('{lugar}', tituloPrev), opciones: [t('general.si'), t('general.no')] }] : []),
     },
     dresscode: {
       texto: esc(propio(e.dresscode?.texto, 'dresscode.texto')),

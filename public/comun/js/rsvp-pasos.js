@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var r, paso, caja;
   function vacio() {
     return { nombre: invitado && invitado.nombre ? invitado.nombre : '', asiste: '', conAcomp: '', acomp: [], comida: '', comidaOtra: '', comidaAcomp: '',
-      alcohol: '', ninos: '', ninosCant: '', traslado: '', extras: {}, mensaje: '', van: {}, cancion: null };
+      alcohol: '', ninos: '', ninosCant: '', traslado: '', extras: {}, mensaje: '', van: {}, cancion: null, momentos: {} };
   }
   // Si ya respondió (link personal), primero ve lo que respondió y puede cambiarlo
   function reiniciar() {
@@ -103,6 +103,7 @@ document.addEventListener('DOMContentLoaded', function () {
     r.comidaAcomp = x.comida_acomp || ''; r.alcohol = x.alcohol || ''; r.traslado = x.traslado || ''; r.mensaje = x.mensaje || '';
     if (/^\d+$/.test(x.ninos || '')) { r.ninos = 'Si'; r.ninosCant = x.ninos; } else r.ninos = x.ninos || '';
     extras().forEach(function (e) { if (x[e.campo]) r.extras[e.campo] = x[e.campo]; });
+    momentos().forEach(function (m) { if (x[m.campo]) r.momentos[m.campo] = x[m.campo]; });
     var fam = integrantes();
     if (fam) { var van = String(x.asisten || '').split(',').map(function (n) { return n.trim(); }); fam.forEach(function (n) { r.van[n] = van.indexOf(n) >= 0 ? 'Si' : 'No'; }); }
   }
@@ -167,12 +168,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     return lista;
   }
+  // README (ronda 185): «¿Asistirás a la Ceremonia?», «¿Y a la Celebración?»… (uno por lugar que ve el invitado)
+  var momentosCfg;
+  function momentos() {
+    if (momentosCfg === undefined) { try { momentosCfg = cfg.momentos ? JSON.parse(cfg.momentos) : []; } catch (e) { momentosCfg = []; } }
+    return momentosCfg;
+  }
   // Los pasos según lo que va respondiendo
   function pasos() {
     var p = ['asiste'];
     if (r.asiste === 'No') { if (si('preguntasMensaje')) p.push('mensaje'); return p; }
     if (r.asiste !== 'Si') return p;
     // README (ronda 169): aviso de «solo para adultos» y pago de la entrada, justo después de confirmar
+    momentos().forEach(function (m) { p.push('momento:' + m.campo); });
     if (si('adultos')) p.push('adultos');
     if (entrada()) p.push('entrada');
     if (maxAcomp() > 0) p.push('acomp');
@@ -286,6 +294,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (id === 'traslado') return [h('p', { class: 'rp-pregunta' }, t('labelTraslado')), t('sublabelTraslado') ? h('p', { class: 'rp-ayuda' }, t('sublabelTraslado')) : null,
       opciones(SI_NO(t('textNoTraslado')), r.traslado, function (v) { r.traslado = v; avanzar(); })];
+    if (id.indexOf('momento:') === 0) {
+      var mo = momentos().filter(function (m) { return m.campo === id.slice(8); })[0];
+      return [h('p', { class: 'rp-pregunta' }, mo.pregunta), opciones(SI_NO(), r.momentos[mo.campo], function (v) { r.momentos[mo.campo] = v; avanzar(); })];
+    }
     if (id.indexOf('extra:') === 0) {
       var x = extras().filter(function (e) { return e.campo === id.slice(6); })[0];
       if (x.opciones.length) return [h('p', { class: 'rp-pregunta' }, x.label), opciones(x.opciones.map(function (o) { return { v: o, etiqueta: o }; }), r.extras[x.campo], function (v) { r.extras[x.campo] = v; avanzar(); })];
@@ -360,6 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
       poner('alcohol', r.alcohol, t('labelAlcohol', 'Alcohol'));
       poner('ninos', r.ninos === 'Si' && r.ninosCant ? r.ninosCant : r.ninos, t('labelNinos', 'Niños'));
       poner('traslado', r.traslado, t('labelTraslado', 'Traslado'));
+      momentos().forEach(function (m) { poner(m.campo, r.momentos[m.campo], m.pregunta); });
       extras().forEach(function (x) { poner(x.campo, r.extras[x.campo], x.label); });
       if (r.cancion) poner('cancion', r.cancion.titulo + ' — ' + r.cancion.artista, t('labelCancion', 'Canción'));
     }
