@@ -1974,3 +1974,18 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 }
 .ad-qr-acceso-der .ayuda { margin-bottom: 16px; } /* README (ronda 185): aire antes de los botones */
 @media (max-width: 700px) { .ad-barra-der { justify-content: stretch; } .ad-barra-der .ad-buscar { flex: 1 1 100%; } .ad-barra-der .btn { flex: 1 1 0; justify-content: center; } }
+
+/* README (ronda 185): Mesas con sub-pestañas (Organizar, Busca tu mesa, Estilo) */
+.ad-subtabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: var(--claro-panel, #e5f4f1); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ad-subtabs::-webkit-scrollbar { display: none; }
+.ad-subtab { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 8px 16px; border-radius: 999px; font: inherit; font-weight: 600; font-size: .92rem; color: var(--suave); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.ad-subtab:hover { color: var(--texto); }
+.ad-subtab.activo { background: #fff; color: var(--acento); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.ad-subtab-ico { display: inline-flex; }
+.ad-aviso-sub { margin: 0 0 10px; }
+@media (max-width: 1023px) {
+  .ad-subtabs { width: 100%; justify-content: space-between; }
+  .ad-subtab { flex: 1 1 0; justify-content: center; padding: 8px 6px; font-size: .84rem; }
+  body.mp-en-mesas .ad-titulo-sec { font-size: 1.15rem; margin: 2px 0 8px; }
+  body.mp-sub-plano .admin .pl { height: calc(100dvh - 290px); }
+}

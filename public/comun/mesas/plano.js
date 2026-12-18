@@ -332,7 +332,20 @@ export function crearPlano(ctx) {
   // ── Mover, encuadrar y arrastrar invitados ──
   const punteros = new Map();
   let gesto = null; // { tipo: 'pan'|'mover'|'tamano'|'pinch', ... }
+  // README (ronda 185): en pantallas táctiles el plano arranca «fijo»: el dedo desplaza la página y un toque elige la mesa
+  // (o sienta al invitado). Con «Mover plano» se mueven las mesas, se arrastra y se pellizca, como antes.
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  let fijo = tactil, toque = null;
+  const pintarFijo = () => {
+    svg.style.touchAction = fijo ? 'pan-x pan-y' : 'none';
+    raiz.classList.toggle('pl-fijo', fijo);
+    const ay = raiz.querySelector('.pl-ayuda-plano');
+    if (ay && tactil) ay.textContent = fijo ? ctx.tr('Plano fijo: desliza para recorrer la página y toca una mesa para elegirla. Para mover las mesas, toca «Mover plano».') : ctx.tr('Arrastra el fondo para moverte y usa dos dedos para acercar. Arrastra una mesa para moverla; tócala para editarla.');
+    if (botonFijo) { botonFijo.innerHTML = icono(fijo ? 'candado' : 'mover', 16); botonFijo.append(fijo ? ctx.tr('Mover plano') : ctx.tr('Fijar plano')); botonFijo.setAttribute('aria-pressed', String(!fijo)); }
+  };
+  let botonFijo = null;
   svg.addEventListener('pointerdown', (ev) => {
+    if (fijo && ev.pointerType === 'touch') { toque = { x: ev.clientX, y: ev.clientY, objetivo: ev.target }; return; }
     ev.preventDefault();
     punteros.set(ev.pointerId, [ev.clientX, ev.clientY]);
     if (punteros.size === 2) { // pellizcar para hacer zoom
@@ -353,6 +366,7 @@ export function crearPlano(ctx) {
     gesto = { tipo: 'pan', x0: ev.clientX, y0: ev.clientY, vx: vista.x, vy: vista.y, movio: false };
   });
   svg.addEventListener('pointermove', (ev) => {
+    if (toque && Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) > 8) toque = null;
     if (!punteros.has(ev.pointerId)) return;
     punteros.set(ev.pointerId, [ev.clientX, ev.clientY]);
     if (!gesto) return;
@@ -373,6 +387,18 @@ export function crearPlano(ctx) {
     if (gesto.tipo === 'tamano') { gesto.it.w = Math.max(20, ajustar(gesto.w + (dx / vista.k) * 2)); gesto.it.h = Math.max(10, ajustar(gesto.h + (dy / vista.k) * 2)); pintarPlano(); }
   });
   const soltar = (ev) => {
+    // Plano fijo: un toque sin deslizar elige la mesa o el elemento (o sienta al invitado elegido)
+    if (toque) {
+      const t = toque; toque = null;
+      if (ev.type !== 'pointerup') return;
+      const g = t.objetivo.closest?.('[data-id]');
+      if (!g) { if (sel) { sel = null; pintarPlano(); } return; }
+      const it = (g.dataset.tipo === 'mesa' ? P().mesas : P().elementos).find((x) => x.id === g.dataset.id);
+      if (!it) return;
+      if (enEspera && g.dataset.tipo === 'mesa') { soltarEnMesa(enEspera, it.n); enEspera = null; banner.hidden = true; pintarTodo(); return; }
+      sel = { tipo: g.dataset.tipo, id: it.id }; pintarPlano();
+      return;
+    }
     punteros.delete(ev.pointerId);
     if (!gesto) return;
     const g = gesto; gesto = punteros.size ? gesto : null;
@@ -596,7 +622,8 @@ export function crearPlano(ctx) {
   const segmento = el('div', { class: 'modo-vista pl-modo', role: 'group', 'aria-label': ctx.tr('Vista') },
     el('button', { type: 'button', 'data-m': 'plano', 'aria-pressed': 'true', onclick: () => cambiarModo('plano') }, el('span', { class: 'ad-ico', html: icono('mesas', 16) }), ctx.tr('Plano')),
     el('button', { type: 'button', 'data-m': 'lista', 'aria-pressed': 'false', onclick: () => cambiarModo('lista') }, el('span', { class: 'ad-ico', html: icono('lista', 16) }), ctx.tr('Lista')));
-  const herramientas = el('div', { class: 'pl-herr' }, segmento,
+  botonFijo = tactil ? el('button', { type: 'button', class: 'btn btn-sec btn-chico pl-fijar solo-plano', onclick: () => { fijo = !fijo; pintarFijo(); ctx.aviso(fijo ? 'Plano fijo: desliza para recorrer la página' : 'Ya puedes mover las mesas y el plano'); } }) : null;
+  const herramientas = el('div', { class: 'pl-herr' }, segmento, botonFijo,
     el('div', { class: 'pl-zoom solo-plano' },
       el('button', { type: 'button', class: 'btn-icono', title: ctx.tr('Alejar'), html: icono('menos', 18), onclick: () => zoom(1 / 1.2) }), zoomTxt,
       el('button', { type: 'button', class: 'btn-icono', title: ctx.tr('Acercar'), html: icono('mas', 18), onclick: () => zoom(1.2) }),
@@ -648,6 +675,7 @@ export function crearPlano(ctx) {
   raiz.querySelector('.pl-abajo-modo-t').textContent = ctx.tr(modo === 'plano' ? 'Lista' : 'Plano');
   pintarTodo();
   // Al aparecer en pantalla: encuadrar todo (y al cambiar el tamaño de la ventana, reubicar la barra)
+  pintarFijo();
   requestAnimationFrame(() => requestAnimationFrame(encuadrar));
   addEventListener('resize', () => { if (document.body.contains(raiz)) posicionarBarra(); });
   return { raiz, refrescar: pintarTodo };

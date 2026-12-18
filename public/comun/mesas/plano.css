@@ -101,7 +101,6 @@ body.mp-en-mesas .ad-contenido { max-width: none; }
 .pl-badge[hidden] { display: none; }
 @media (max-width: 1023px) {
   body.mp-en-mesas .ad-contenido { padding: 8px 8px 0; }
-  body.mp-en-mesas .ad-titulo-sec { display: none; }
   .pl { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 215px); min-height: 360px; border-radius: 12px; }
   .pl-lado { display: none; }
   .pl-herr { padding: 6px 8px; }
@@ -118,3 +117,7 @@ body.mp-en-mesas .ad-contenido { max-width: none; }
 
 /* README (ronda 185): el buscador del costado también en el panel de las invitaciones */
 .pl .pl-bloque-inv input[type=search] { width: 100%; box-sizing: border-box; border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; font: inherit; background: #fff; }
+/* README (ronda 185): botón «Mover plano / Fijar plano» (pantallas táctiles) */
+.pl-fijar { gap: 6px; }
+.pl-fijar[aria-pressed="true"] { background: var(--acento); color: #fff; border-color: var(--acento); }
+.pl.pl-fijo .pl-svg { cursor: default; }

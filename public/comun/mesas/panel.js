@@ -3,8 +3,10 @@
 // Resumen · Invitados · Mesas (plano.js) · Diseño y ajustes · QR («Busca tu mesa») · Enviar pases · Control de acceso · Permisos.
 // Sin activar (sin pagar) se arma todo; la página, los pases y el control de acceso funcionan al activarlo («Activar»).
 import { leerPlanilla } from '/panel/planilla.js';
-import { crearPlano } from './plano.js?v=185';
+import { crearPlano } from './plano.js?v=185d';
 import { icono } from './iconos.js?v=185'; // README (ronda 185): compartidos con el panel de las invitaciones
+import { editorEstilo } from './estilo-editor.js?v=185d';
+import { dibujarTarjetaQR as tarjetaQR } from './tarjeta-qr.js?v=185d'; // README (ronda 185): compartida con las invitaciones
 
 const { id: ID, k: K } = JSON.parse(document.getElementById('mesas-datos').textContent);
 const API = `/api/mesas/${ID}`;
@@ -27,8 +29,10 @@ function el(tag, attrs = {}, ...hijos) {
 }
 const tr = (x, v) => String((window.AI_REGIONAL?.traduce?.(x)) || x).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m));
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// README (ronda 185): el administrador de Amo Invitar ve el panel como administrador o «como el cliente» (?cliente=1 desde la consola)
+const COMO_CLIENTE = (() => { try { const q = new URLSearchParams(location.search); if (q.has('cliente')) sessionStorage.setItem('ai-como-cliente', q.get('cliente') === '0' ? '0' : '1'); else if (q.has('admin')) sessionStorage.setItem('ai-como-cliente', '0'); return sessionStorage.getItem('ai-como-cliente') === '1'; } catch { return false; } })();
 async function api(ruta = '', opc = {}) {
-  const r = await fetch(API + ruta, { ...opc, headers: { 'content-type': 'application/json', ...(K ? { 'x-clave': K } : {}), ...(opc.headers || {}) } });
+  const r = await fetch(API + ruta, { ...opc, headers: { 'content-type': 'application/json', ...(K ? { 'x-clave': K } : {}), ...(COMO_CLIENTE ? { 'x-como-cliente': '1' } : {}), ...(opc.headers || {}) } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || tr('No se pudo guardar. Revisar la conexión.')), { datos: j });
   return j;
@@ -171,7 +175,7 @@ async function guardarAjustes(cambios, { silencio = false } = {}) {
 }
 
 // ── Estructura: menú lateral (computadora) y barra con pestañas deslizables, ☰ y flecha (celular) ──
-const SECCIONES = [['resumen', 'Resumen'], ['invitados', 'Invitados'], ['mesas', 'Mesas'], ['diseno', 'Diseño y ajustes'], ['qr', 'QR'], ['pases', 'Enviar pases'], ['control', 'Control de acceso'], ['permisos', 'Permisos']];
+const SECCIONES = [['resumen', 'Resumen'], ['invitados', 'Invitados'], ['mesas', 'Mesas'], ['diseno', 'Diseño y ajustes'], ['qr', 'Busca tu mesa'], ['pases', 'Enviar pases'], ['control', 'Control de acceso'], ['permisos', 'Permisos']];
 const TITULO = { invitados: 'Lista de invitados', qr: 'Busca tu mesa', pases: 'Pases de entrada con QR' };
 const ICONO_SEC = { resumen: 'resumen', invitados: 'invitados', mesas: 'mesas', diseno: 'diseno', qr: 'qr', pases: 'pases', control: 'control', permisos: 'permisos' };
 const cerrarLateral = () => { $('#admin .ad-lateral')?.classList.remove('abierta'); document.body.classList.remove('sin-scroll'); };
@@ -442,7 +446,7 @@ function vistaDiseno() {
   const m = M();
   // Datos del evento: sin activar se cambian directo; activado, quedan fijos y se piden con «Solicitar cambio»
   const dos = m.tipo === 'boda';
-  const fijo = activo();
+  const fijo = activo() && !D.admin; // README (ronda 185): el administrador puede cambiar nombres y fecha
   const inp = (v, ph, tipo = 'text') => el('input', { type: tipo, value: v || '', placeholder: tr(ph), maxlength: 30, disabled: fijo });
   const tipo = el('select', { disabled: fijo }, D.tipos.map(([v, t]) => el('option', { value: v, selected: v === m.tipo }, tr(t))));
   const a = inp(D.nombres?.a, dos ? 'Nombre 1' : 'Nombre'), b = inp(D.nombres?.b, 'Nombre 2'), fecha = inp(D.fecha, '', 'date');
@@ -472,127 +476,22 @@ function vistaDiseno() {
     el('div', { class: 'campo-modal' }, tr('Link de «Busca tu mesa»'), el('div', { class: 'mp-slug' }, el('span', {}, base.replace(/^https?:\/\//, '')), slug),
       el('div', { class: 'ad-botones' }, boton('Guardar link', guardarSlug, 'btn btn-chico', 'link'), boton('Copiar', () => copiar(D.links.publico, 'Link copiado'), 'btn btn-sec btn-chico', 'copiar'))),
     ayuda('Solo letras, números y guiones. Si lo cambias después de imprimir el QR, el QR viejo deja de funcionar.'));
-  // Estilo: primero la foto (con encuadre y zoom), después la paleta y la tipografía
+  // Estilo: primero la foto (con encuadre y zoom), después la paleta y la tipografía (README ronda 185: editor compartido con las invitaciones)
   const e = { ...(m.estilo || {}) };
   const guardarEstilo = () => guardarAjustes({ estilo: e }, { silencio: true }).then(recargarPrevia);
-  const fotoCaja = el('div', { class: 'mp-foto-caja' });
-  const pintarFoto = () => {
-    if (!e.foto) {
-      const subir = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
-      subir.addEventListener('change', async () => {
-        const f = subir.files[0]; if (!f) return;
-        estado('Subiendo…');
-        try {
-          const blob = await achicar(f, 1600);
-          const r = await fetch(`${API}/foto`, { method: 'POST', headers: { 'content-type': blob.type, ...(K ? { 'x-clave': K } : {}) }, body: blob }).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error); return j; });
-          Object.assign(e, { foto: r.url, fotoPos: '50% 50%', fotoZoom: 1 }); await guardarEstilo(); pintarFoto();
-        } catch (er) { aviso(er.message || 'No se pudo subir la foto', true); estado(''); }
-      });
-      fotoCaja.replaceChildren(el('label', { class: 'mp-foto-vacia' }, subir, el('span', { html: icono('camara', 30) }), el('strong', {}, tr('＋ Subir foto')), el('small', {}, tr('Opcional: arriba de la página, redonda o a todo el ancho.'))));
-      return;
-    }
-    fotoCaja.replaceChildren(encuadreFoto(e, () => guardarEstilo(), () => { e.foto = ''; guardarEstilo(); pintarFoto(); }));
-  };
-  pintarFoto();
-  const paletas = el('div', { class: 'mp-paletas' }, Object.entries(D.paletas).map(([k, p]) => {
-    const b = el('button', { type: 'button', class: `mp-paleta${e.paleta === k ? ' activa' : ''}`, title: tr(p.nombre), onclick: () => { e.paleta = k; paletas.querySelectorAll('.mp-paleta').forEach((x) => x.classList.toggle('activa', x === b)); guardarEstilo(); } },
-      el('span', { class: 'mp-paleta-muestra', style: `background:${p.fondo};border-color:${p.borde}` }, el('i', { style: `background:${p.texto}` }), el('i', { style: `background:${p.acento}` }), el('i', { style: `background:${p.boton}` })),
-      el('small', {}, tr(p.nombre)));
-    return b;
-  }));
-  // README (ronda 185): cada tipografía se ve con los nombres del evento (tarjetas, como los colores), no en una lista
-  const fuente = el('div', { class: 'mp-fuentes', role: 'radiogroup', 'aria-label': tr('Tipografía del nombre') }, D.fuentes.map((f) => {
-    const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(f.id === (e.fuente || D.fuentes[0].id)), class: `mp-fuente${f.id === (e.fuente || D.fuentes[0].id) ? ' activa' : ''}`,
-      onclick: () => { e.fuente = f.id; fuente.querySelectorAll('.mp-fuente').forEach((x) => { x.classList.toggle('activa', x === b); x.setAttribute('aria-checked', String(x === b)); }); guardarEstilo(); } },
-    el('span', { class: 'mp-fuente-texto', style: `font-family:'${f.id}'`, 'data-sin-regional': '' }, titulo()), el('small', {}, f.nombre.replace(/\s*\(.*\)$/, '')));
-    return b;
-  }));
+  const { fotoCaja, paletas, fuente } = editorEstilo({ el, tr, icono, e, paletas: D.paletas, fuentes: D.fuentes, titulo: titulo(), guardar: guardarEstilo, estado, aviso,
+    subir: async (blob) => fetch(`${API}/foto`, { method: 'POST', headers: { 'content-type': blob.type, ...(K ? { 'x-clave': K } : {}) }, body: blob }).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error); return j.url; }) });
   const muestra = null;
-  const icn = el('input', { type: 'checkbox', checked: e.icono !== false });
-  icn.addEventListener('change', () => { e.icono = icn.checked; guardarEstilo(); });
   const estilo = tarjeta('Estilo',
     el('h3', { class: 'ad-subtitulo' }, tr('Foto')), fotoCaja,
     el('h3', { class: 'ad-subtitulo' }, tr('Colores')), paletas,
-    el('h3', { class: 'ad-subtitulo' }, tr('Tipografía del nombre')), fuente, muestra,
-    el('label', { class: 'ad-check' }, icn, ' ', tr('Sin foto: mostrar el dibujo de la mesa')));
+    el('h3', { class: 'ad-subtitulo' }, tr('Tipografía del nombre')), fuente, muestra);
+  // README (ronda 185): sin la casilla del dibujo: con foto se ve la foto; sin foto, el dibujo de la mesa
   // Vista previa de la página
   const previa = el('iframe', { class: 'mp-previa', title: tr('Vista previa de «Busca tu mesa»'), src: D.links.vista, loading: 'lazy' });
   function recargarPrevia() { try { previa.src = `${D.links.vista}&r=${Date.now()}`; } catch { /* nada */ } }
   const colPrevia = el('div', { class: 'mp-previa-col' }, el('div', { class: 'mp-celular' }, previa), enlace('Abrir en otra pestaña', activo() ? D.links.publico : D.links.vista, 'btn btn-sec btn-chico', 'ojo'));
   return [el('div', { class: 'mp-diseno' }, el('div', { class: 'mp-diseno-campos' }, datos, ajustes, estilo), colPrevia)];
-}
-// Achicar la foto en el navegador antes de subirla (como el panel de las invitaciones)
-function achicar(archivo, max) {
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const cv = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      cv.toBlob((b) => (b ? res(b) : rej(new Error('No se pudo leer la foto'))), 'image/jpeg', 0.86);
-    };
-    img.onerror = () => rej(new Error('No se pudo leer la foto'));
-    img.src = URL.createObjectURL(archivo);
-  });
-}
-// Encuadre: se arrastra la foto dentro del marco (redondo o ancho) y se acerca con el zoom
-// Arrastrar con el mouse al instante; con el dedo, después de mantener apretado (copia de arrastrable() de /panel/panel.js)
-function arrastrar(elemento, { alEmpezar, alMover, alSoltar }) {
-  const punto = (e) => ({ x: e.clientX, y: e.clientY, objetivo: e.target });
-  elemento.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' || e.button > 0) return;
-    e.preventDefault();
-    elemento.setPointerCapture(e.pointerId);
-    alEmpezar(punto(e));
-    const mover = (ev) => alMover(punto(ev));
-    const soltar = () => { elemento.removeEventListener('pointermove', mover); elemento.removeEventListener('pointerup', soltar); elemento.removeEventListener('pointercancel', soltar); alSoltar(); };
-    elemento.addEventListener('pointermove', mover); elemento.addEventListener('pointerup', soltar); elemento.addEventListener('pointercancel', soltar);
-  });
-  let toque = null;
-  elemento.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 1) { toque = null; return; }
-    const t = e.touches[0];
-    toque = { x: t.clientX, y: t.clientY, activo: false };
-    toque.timer = setTimeout(() => { if (!toque) return; toque.activo = true; elemento.classList.add('activo'); navigator.vibrate?.(12); alEmpezar({ x: toque.x, y: toque.y }); }, 230);
-  }, { passive: true });
-  elemento.addEventListener('touchmove', (e) => {
-    if (!toque) return;
-    const t = e.touches[0];
-    if (!toque.activo) { if (Math.hypot(t.clientX - toque.x, t.clientY - toque.y) > 10) { clearTimeout(toque.timer); toque = null; } return; }
-    e.preventDefault();
-    alMover({ x: t.clientX, y: t.clientY });
-  }, { passive: false });
-  const fin = () => { if (!toque) return; clearTimeout(toque.timer); if (toque.activo) { elemento.classList.remove('activo'); alSoltar(); } toque = null; };
-  elemento.addEventListener('touchend', fin); elemento.addEventListener('touchcancel', fin);
-}
-function encuadreFoto(e, alCambiar, alQuitar) {
-  const forma = e.forma === 'banner' ? 'banner' : 'circulo';
-  const img = el('img', { src: e.foto, alt: '', draggable: 'false' });
-  const marco = el('div', { class: `mp-encuadre ${forma}` }, img);
-  const leer = () => (e.fotoPos || '50% 50%').split(' ').map((x) => parseFloat(x) || 50);
-  const pintar = () => { const z = Number(e.fotoZoom) || 1; img.style.objectPosition = e.fotoPos || '50% 50%'; img.style.transform = z > 1 ? `scale(${z})` : ''; img.style.transformOrigin = e.fotoPos || '50% 50%'; };
-  pintar();
-  // README (ronda 185): el mismo sistema que las fotos del panel de las invitaciones: con el mouse se arrastra directo; en el
-  // celular, se mantiene apretado un instante para mover la foto (deslizar de una mueve la página, no la foto)
-  let ini = null;
-  arrastrar(marco, {
-    alEmpezar: (pt) => { ini = { x: pt.x, y: pt.y, p: leer() }; marco.classList.add('moviendo'); },
-    alMover: (pt) => {
-      if (!ini) return;
-      const r = marco.getBoundingClientRect(), z = Number(e.fotoZoom) || 1;
-      const px = Math.max(0, Math.min(100, ini.p[0] - ((pt.x - ini.x) / r.width) * 100 / z)), py = Math.max(0, Math.min(100, ini.p[1] - ((pt.y - ini.y) / r.height) * 100 / z));
-      e.fotoPos = `${px.toFixed(1)}% ${py.toFixed(1)}%`; pintar();
-    },
-    alSoltar: () => { if (!ini) return; ini = null; marco.classList.remove('moviendo'); alCambiar(); },
-  });
-  const zoom = el('input', { type: 'range', min: 1, max: 3, step: 0.05, value: Number(e.fotoZoom) || 1, 'aria-label': tr('Zoom') });
-  zoom.addEventListener('input', () => { e.fotoZoom = Number(zoom.value); pintar(); });
-  zoom.addEventListener('change', alCambiar);
-  const formas = el('div', { class: 'mp-formas' }, [['circulo', 'Redonda'], ['banner', 'A todo el ancho']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(forma === v), onclick: () => { e.forma = v; alCambiar(); marco.replaceWith(encuadreFoto(e, alCambiar, alQuitar)); } }, tr(t))));
-  return el('div', { class: 'mp-encuadre-caja' }, marco,
-    el('div', { class: 'mp-encuadre-controles' }, el('p', { class: 'ayuda' }, tr(matchMedia('(pointer: coarse)').matches ? 'Mantén apretada la foto y muévela para elegir qué parte se ve.' : 'Arrastra la foto para elegir qué parte se ve.')),
-      el('label', { class: 'mp-zoom' }, el('span', { html: icono('menos', 14) }), zoom, el('span', { html: icono('mas', 14) })),
-      formas, el('div', { class: 'ad-botones' }, boton('Centrar', () => { e.fotoPos = '50% 50%'; e.fotoZoom = 1; zoom.value = 1; pintar(); alCambiar(); }, 'btn btn-sec btn-chico'), boton('Quitar foto', alQuitar, 'btn btn-sec btn-chico', 'quitar'))));
 }
 // Pedido de cambio de los nombres y la fecha (como las invitaciones): lo revisa el equipo desde la consola
 function pedirCambio() {
@@ -616,63 +515,8 @@ function pedirCambio() {
 
 // ── QR: la tarjeta de «Busca tu mesa» (imagen con el diseño y el QR) para compartir e imprimir ──
 async function dibujarTarjetaQR() {
-  const m = M(), p = D.paletas[m.estilo?.paleta] || D.paletas.blanco, fuente = (D.fuentes.find((f) => f.id === m.estilo?.fuente) || D.fuentes[0]);
-  const W = 1200, H = 1800;
-  const cv = Object.assign(document.createElement('canvas'), { width: W, height: H });
-  const c = cv.getContext('2d');
-  try { await Promise.all([document.fonts.load(`80px "${fuente.id}"`), document.fonts.load('600 40px Jost'), document.fonts.load('400 40px Jost')]); } catch { /* sigue con lo que haya */ }
-  c.fillStyle = p.fondo; c.fillRect(0, 0, W, H);
-  c.strokeStyle = p.borde; c.lineWidth = 4; c.strokeRect(46, 46, W - 92, H - 92);
-  c.strokeStyle = p.acento; c.lineWidth = 2; c.strokeRect(62, 62, W - 124, H - 124);
-  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  let y = 170;
-  // Foto (redonda) o, sin foto, el dibujo de la mesa
-  if (m.estilo?.foto) {
-    try {
-      const img = await new Promise((ok, mal) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = mal; i.src = m.estilo.foto; });
-      const r = 150, cx = W / 2, cy = y + r;
-      const [px, py] = (m.estilo.fotoPos || '50% 50%').split(' ').map((x) => (parseFloat(x) || 50) / 100), z = Number(m.estilo.fotoZoom) || 1;
-      const lado = Math.min(img.width, img.height) / z, sx = (img.width - lado) * px, sy = (img.height - lado) * py;
-      c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip(); c.drawImage(img, sx, sy, lado, lado, cx - r, cy - r, r * 2, r * 2); c.restore();
-      c.strokeStyle = p.tarjeta; c.lineWidth = 8; c.beginPath(); c.arc(cx, cy, r + 2, 0, Math.PI * 2); c.stroke();
-      y += r * 2 + 70;
-    } catch { y += 20; }
-  } else if (m.estilo?.icono !== false) {
-    const cx = W / 2, cy = y + 90;
-    c.strokeStyle = p.texto; c.lineWidth = 4;
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; c.save(); c.translate(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92); c.rotate(a + Math.PI / 2); c.beginPath(); c.roundRect(-18, -12, 36, 24, 8); c.stroke(); c.restore(); }
-    c.fillStyle = p.tarjeta; c.beginPath(); c.arc(cx, cy, 62, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = p.acento; c.font = '600 54px Jost'; c.fillText('♥', cx, cy + 18);
-    y += 230;
-  }
-  const sub = m.subtitulo || nombreTipo();
-  if (sub) { c.fillStyle = p.suave; c.font = '600 40px Jost'; c.fillText(sub.toUpperCase(), W / 2, y); y += 40; }
-  // Nombres con la tipografía elegida (se achica si no entra)
-  let tam = Math.round(fuente.tam * 52);
-  c.fillStyle = p.texto;
-  do { c.font = `${tam}px "${fuente.id}"`; tam -= 4; } while (c.measureText(titulo()).width > W - 220 && tam > 40);
-  y += tam + 20; c.fillText(titulo(), W / 2, y);
-  if (D.fecha) { y += 70; c.fillStyle = p.suave; c.font = '400 42px Jost'; c.fillText(fechaTexto(D.fecha), W / 2, y); }
-  y += 110;
-  c.fillStyle = p.texto; c.font = '700 58px Jost';
-  const titBusca = tr('BUSCA TU MESA');
-  c.save(); c.letterSpacing = '8px'; c.fillText(titBusca, W / 2, y); c.restore();
-  y += 30; c.strokeStyle = p.acento; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2 - 180, y); c.lineTo(W / 2 + 180, y); c.stroke();
-  // QR (oscuro sobre blanco, con aire)
-  y += 50;
-  const lado = 560, qx = (W - lado) / 2;
-  c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(qx - 26, y - 26, lado + 52, lado + 52, 36); c.fill();
-  c.strokeStyle = p.borde; c.lineWidth = 3; c.stroke();
-  const q = window.qrcode(0, 'M'); q.addData(D.links.publico); q.make();
-  const n = q.getModuleCount(), cel = lado / n;
-  c.fillStyle = '#1f2421';
-  for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) if (q.isDark(yy, xx)) c.fillRect(qx + xx * cel, y + yy * cel, Math.ceil(cel), Math.ceil(cel));
-  y += lado + 100;
-  c.fillStyle = p.texto; c.font = '400 40px Jost';
-  c.fillText(tr('Escanea el código con la cámara del celular'), W / 2, y);
-  y += 54; c.fillStyle = p.suave; c.font = '400 32px Jost';
-  c.fillText(D.links.publico.replace(/^https?:\/\//, ''), W / 2, y);
-  return cv;
+  const m = M();
+  return tarjetaQR({ estilo: m.estilo || {}, paletas: D.paletas, fuentes: D.fuentes, titulo: titulo(), subtitulo: m.subtitulo || nombreTipo(), fecha: D.fecha ? fechaTexto(D.fecha) : '', link: D.links.publico, tr });
 }
 function vistaQR() {
   const imgCaja = el('div', { class: 'mp-tarjeta-qr cargando' }, el('p', { class: 'ayuda' }, tr('Armando la tarjeta…')));
@@ -986,6 +830,18 @@ async function iniciar() {
   if (new URLSearchParams(location.search).get('pago') === 'cancelado') aviso('El pago no se completó. Puedes intentarlo de nuevo con «Activar».', true);
   if (location.hash && SECCIONES.some(([x]) => x === location.hash.slice(1))) seccion = location.hash.slice(1);
   cargarPrefijos();
+  botonComoCliente();
   dibujar();
+}
+// README (ronda 185): el administrador de Amo Invitar alterna entre su vista y la del cliente (solo lo ve él)
+function botonComoCliente() {
+  if (!D.puedeVerComoAdmin) return;
+  const b = el('button', { type: 'button', class: `como-cliente${COMO_CLIENTE ? ' activo' : ''}`, title: 'Solo lo ves vos (administración)' },
+    COMO_CLIENTE ? '👁 Viendo como el cliente · Volver a administración' : '👁 Administración · Ver como el cliente');
+  b.onclick = () => {
+    try { sessionStorage.setItem('ai-como-cliente', COMO_CLIENTE ? '0' : '1'); } catch { /* sin almacenamiento */ }
+    const u = new URL(location.href); u.searchParams.delete('cliente'); u.searchParams.delete('admin'); location.href = u.toString();
+  };
+  document.body.append(b);
 }
 iniciar();

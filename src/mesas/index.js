@@ -115,12 +115,14 @@ async function conAcceso(env, request, url, id, alm) {
   normalizar(ev);
   const k = request.headers.get('x-clave') || url.searchParams.get('k') || '';
   const u = await usuarioActual(request, env).catch(() => null);
+  // README (ronda 185): el administrador de Amo Invitar entra siempre como administrador (salvo «Ver como el cliente»)
+  if (u?.esAdmin && !(k && igual(k, ev.clave) && request.headers.get('x-como-cliente') === '1')) return { ev, u, rol: 'equipo', admin: request.headers.get('x-como-cliente') !== '1' };
   if (k && igual(k, ev.clave)) {
     // Abierto con la sesión iniciada: queda en «Mi cuenta» si todavía no tiene dueño
     if (u && ev.estado === 'borrador' && alm.sinCliente && await alm.sinCliente(ev.id)) await alm.darAcceso(ev.id, u.id, 'cliente').catch(() => {});
     return { ev, u, rol: 'clave' };
   }
-  if (u?.esAdmin) return { ev, u, rol: 'equipo' };
+  if (u?.esAdmin) return { ev, u, rol: 'equipo', admin: request.headers.get('x-como-cliente') !== '1' };
   const rol = u ? await alm.rolDe(ev.id, u.id) : null;
   return rol ? { ev, u, rol } : null;
 }
@@ -131,7 +133,8 @@ async function datosPanel(env, ev, alm, origen, secreto, a, h) {
   const activo = ev.estado === 'publicado';
   return {
     evento: { id: ev.id, clave: ev.clave, estado: ev.estado, activo }, nombres: ev.datos.nombres || {}, fecha: ev.datos.celebracion?.fecha || '', mesas: m,
-    invitados: await alm.invitados(ev.id), rol: a.rol, usuario: a.u ? { email: a.u.email, nombre: a.u.nombre || '', admin: !!a.u.esAdmin } : null,
+    invitados: await alm.invitados(ev.id), rol: a.rol, admin: !!a.admin, puedeVerComoAdmin: !!a.u?.esAdmin, // README (ronda 185)
+    usuario: a.u ? { email: a.u.email, nombre: a.u.nombre || '', admin: !!a.u.esAdmin } : null,
     cambios: h.pedidosCambio ? await h.pedidosCambio(ev.id) : [],
     links: { publico: `${origen}/mesas/${m.slug}`, vista: `${origen}/mesas/${m.slug}?k=${ev.clave}`, pase: `${origen}/mesas/${m.slug}/pase?inv=`,
       recepcion: activo ? `${origen}/puerta/${ev.id}?t=${await tokenPuerta(ev, secreto)}` : null, panel: `${origen}/mesas/panel/${ev.id}?k=${ev.clave}` },
@@ -159,10 +162,10 @@ export function limpiarPlano(p, previo = {}) { // README (ronda 185): también p
 }
 
 // Ajustes que puede cambiar el cliente (todo lo demás queda como está). Pagado, los nombres y la fecha no (se piden)
-function limpiarAjustes(b, ev) {
+function limpiarAjustes(b, ev, admin = false) {
   const d = ev.datos, previo = d.mesas;
   const m = { ...previo };
-  const activo = ev.estado === 'publicado';
+  const activo = ev.estado === 'publicado' && !admin; // README (ronda 185): el administrador cambia nombres y fecha aunque esté activo
   if (!activo) {
     if ('tipo' in b) m.tipo = tipoValido(b.tipo);
     if (b.nombres && typeof b.nombres === 'object') {
@@ -284,6 +287,8 @@ export async function rutasMesas(env, request, url, partes, h) {
   if (partes[0] === 'api') {
     const [, , id, sub] = partes;
     if (id === 'buscar' && M === 'GET') return buscar(env, request, url, alm);
+    // README (ronda 185): paletas y tipografías para la pestaña Mesas → Estilo de las invitaciones
+    if (id === 'estilos' && M === 'GET') return json({ paletas: PALETAS, fuentes: FUENTES }, 200, { 'cache-control': 'public, max-age=3600' });
     if (!id && M === 'POST') {
       // Alta desde /mesas/nuevo (lo mismo que la web con /api/tienda/empezar)
       const b = await request.json().catch(() => ({}));
@@ -302,7 +307,7 @@ export async function rutasMesas(env, request, url, partes, h) {
     if (!sub && M === 'GET') return json(await datosPanel(env, ev, alm, origen, secreto, a, h));
     if (!sub && M === 'PUT') {
       const b = await request.json().catch(() => ({}));
-      const m = limpiarAjustes(b, ev);
+      const m = limpiarAjustes(b, ev, !!a.admin);
       // El link: solo letras, números y guiones; si está ocupado se avisa
       if ('slug' in b) {
         const s = slugDe(b.slug);

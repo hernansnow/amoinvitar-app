@@ -54,11 +54,12 @@ export function fotoHTML(m) {
   const z = Number(e.fotoZoom) || 1, pos = esc(e.fotoPos || '50% 50%');
   return `<div class="foto ${e.forma === 'banner' ? 'banner' : 'circulo'}"><img src="${esc(e.foto)}" alt="" style="object-position:${pos};${z > 1 ? `transform:scale(${z});transform-origin:${pos};` : ''}"></div>`;
 }
-export function paginaBuscar({ m, t, lang = 'es', origen = '', k = '' }) {
+// README (ronda 185): también la usan las invitaciones con estilo propio (buscar: su API; pie: su marca; selector: su idioma)
+export function paginaBuscar({ m, t, lang = 'es', origen = '', k = '', buscar = '', pie = null, selector = '', activa: abierta = true }) {
   const p = paletaDe(m.estilo?.paleta);
   const tx = { mesa: t('mesa.mesa'), ninguno: t('mesa.ninguno'), sinMesa: t('mesa.sinMesa'), ayuda: t('mesa.ayuda') };
   const foto = fotoHTML(m);
-  const activa = true; // README (ronda 184): siempre activa (es la base del servicio)
+  const activa = abierta; // README (ronda 184): siempre activa en el organizador (es la base del servicio)
   return `<!DOCTYPE html>
 <html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="${p.fondo}"><title>${esc(t('mesa.titulo'))} · ${esc(m.titulo)}</title>
@@ -80,8 +81,8 @@ ${origen ? `<meta property="og:title" content="${esc(t('mesa.titulo'))} · ${esc
   li small { display: block; color: var(--suave); }
   @keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 </style>${lang === 'zh' ? '<link rel="stylesheet" href="/comun/fonts/zh/zh.css?v=185"><script src="/comun/js/fuentes-zh.js?v=185" defer></script>' : ''}</head>
-<body><main>
-  ${foto || (m.estilo?.icono === false ? '' : iconoMesa(p))}
+<body>${selector}<main>
+  ${foto || iconoMesa(p)}
   ${m.subtitulo ? `<p class="evento">${esc(m.subtitulo)}</p>` : ''}
   <p class="de">${esc(m.titulo)}</p>
   ${m.fecha ? `<p class="fecha">${esc(fechaLarga(m.fecha, lang))}</p>` : ''}
@@ -90,7 +91,7 @@ ${origen ? `<meta property="og:title" content="${esc(t('mesa.titulo'))} · ${esc
   ${activa ? `<input id="q" type="search" autocomplete="off" placeholder="${esc(t('mesa.placeholder'))}" aria-label="${esc(t('mesa.placeholder'))}">
   <p class="ayuda" id="ayuda">${esc(tx.ayuda)}</p>
   <ul id="res" aria-live="polite"></ul>` : `<p>${esc(t('mesa.cerrada'))}</p>`}
-  <footer><img src="/comun/img/amoinvitar-line.svg" alt="Amo Invitar!" width="110"></footer>
+  <footer>${pie ?? '<img src="/comun/img/amoinvitar-line.svg" alt="Amo Invitar!" width="110">'}</footer>
 </main>
 ${activa ? `<script>
 (function () {
@@ -114,7 +115,7 @@ ${activa ? `<script>
     if (v.length < (/[\\u3400-\\u9fff]/.test(v) ? 2 : 3)) { res.replaceChildren(); ayuda.textContent = tx.ayuda; return; }
     t = setTimeout(function () {
       ultimo = v;
-      fetch('/api/mesas/buscar?s=${encodeURIComponent(m.slug)}${k ? `&k=${encodeURIComponent(k)}` : ''}&q=' + encodeURIComponent(v)).then(function (r) { return r.json(); })
+      fetch('${buscar || `/api/mesas/buscar?s=${encodeURIComponent(m.slug)}${k ? `&k=${encodeURIComponent(k)}` : ''}`}&q=' + encodeURIComponent(v)).then(function (r) { return r.json(); })
         .then(function (d) { if (v === ultimo) pintar(d.resultados || []); }).catch(function () {});
     }, 250);
   });
@@ -190,14 +191,14 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=185b">
-<link rel="stylesheet" href="/comun/mesas/plano.css?v=185">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=185c">
+<link rel="stylesheet" href="/panel/panel.css?v=185d">
+<link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=185d">
 </head><body class="modo-admin mp">
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <a class="marca" href="https://amoinvitar.com/" id="marca"><img class="logo-largo" src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="110"><img class="logo-corto" src="/comun/img/amoinvitar-isotipo-blanco.png" alt="Amo Invitar!" width="36" height="38"></a>
-  <div class="titulo"><strong id="titulo-evento">Cargando…</strong><span id="estado-guardado" aria-live="polite">Organizador de mesas y accesos</span><a class="btn-link solo-movil link-cuenta" href="/mi-cuenta">Mi cuenta</a></div>
+  <div class="titulo"><strong id="titulo-evento">Cargando…</strong><span id="estado-guardado" aria-live="polite">Organizador de mesas y accesos</span><a class="btn-link link-cuenta" href="/mi-cuenta">Mi cuenta</a></div>
   <div class="acciones">
     <div data-selector-pais></div>
     <a class="btn btn-sec btn-ayuda" id="btn-ayuda" target="_blank" rel="noopener" hidden></a>
@@ -214,7 +215,7 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 <script>/* README (ronda 185): el idioma elegido en el selector (cookie «idioma»), como el panel de las invitaciones */document.addEventListener('DOMContentLoaded',function(){window.AI_REGIONAL&&window.AI_REGIONAL.activar(${JSON.stringify(clave)})});</script>
 <script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script src="/panel/qrcode.js"></script>
-<script type="module" src="/comun/mesas/panel.js?v=185c"></script>
+<script type="module" src="/comun/mesas/panel.js?v=185d"></script>
 </body></html>`;
 }
 
@@ -224,8 +225,8 @@ export function paginaNuevo({ tipos, clave = 'es' }) {
 <html lang="${esc(String(clave).slice(0, 2))}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=185c">
+<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=185d">
 </head><body class="mp-alta">
 <header class="mp-alta-barra"><a href="https://amoinvitar.com/"><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="130"></a></header>
 <main class="mp-alta-caja">

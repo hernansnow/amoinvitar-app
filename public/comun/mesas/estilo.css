@@ -1,0 +1,66 @@
+/* README (ronda 185): estilo de «Busca tu mesa» (tarjeta QR, foto con encuadre, colores y tipografías). Lo usan el organizador
+   de mesas y la pestaña Mesas de las invitaciones. */
+.mp-qr-grande { display: grid; place-items: center; }
+.mp-qr-grande svg { width: min(260px, 80vw); height: auto; border-radius: 12px; border: 1px solid var(--borde); }
+.mp-msg { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 12px; resize: vertical; }
+.mp-diseno { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+.mp-diseno-campos { display: grid; gap: 14px; min-width: 0; }
+.mp-previa-col { position: sticky; top: 12px; display: grid; gap: 10px; justify-items: center; }
+.mp-celular { width: 300px; aspect-ratio: 9 / 18.5; border: 9px solid #1f2421; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 14px 40px rgba(0,0,0,.15); }
+.mp-previa { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 1100px) { .mp-diseno { grid-template-columns: minmax(0, 1fr); } .mp-previa-col { position: static; } .mp-celular { width: min(300px, 80vw); } }
+.mp-paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .mp-paletas { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* README (ronda 185): todas del mismo ancho */
+.mp-paleta { width: 100%; min-width: 0; box-sizing: border-box; border: 2px solid transparent; background: none; border-radius: 14px; padding: 6px; display: grid; gap: 6px; justify-items: center; cursor: pointer; font: inherit; }
+.mp-paleta.activa { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, #fff); }
+.mp-paleta-muestra { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; border: 1px solid; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.mp-paleta-muestra i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+.mp-paleta small { font-size: .78rem; text-align: center; }
+.mp-fuente-muestra { margin: 6px 0 0; font-size: 2rem; text-align: center; padding: 8px; background: var(--fondo); border-radius: 12px; overflow-wrap: anywhere; line-height: 1.3; }
+.mp-foto-vacia { display: grid; justify-items: center; gap: 4px; border: 2px dashed var(--borde); border-radius: 16px; padding: 22px; cursor: pointer; color: var(--suave); text-align: center; }
+.mp-foto-vacia strong { color: var(--acento); }
+.mp-foto-vacia:hover { border-color: var(--acento); }
+.mp-encuadre-caja { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.mp-encuadre { position: relative; overflow: hidden; cursor: grab; touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; user-select: none; background: #eee; flex: none; }
+.mp-encuadre.moviendo { cursor: grabbing; }
+.mp-encuadre.activo { outline: 3px solid var(--acento); outline-offset: 2px; } /* README (ronda 185): ya se puede mover */
+.mp-encuadre img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.mp-encuadre.circulo { width: 180px; height: 180px; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--borde); }
+.mp-encuadre.banner { width: min(360px, 100%); aspect-ratio: 16 / 10; border-radius: 0 0 22px 22px; }
+.mp-encuadre-controles { flex: 1 1 220px; display: grid; gap: 10px; min-width: 0; }
+.mp-zoom { display: flex; align-items: center; gap: 8px; color: var(--suave); }
+.mp-zoom input { flex: 1; accent-color: var(--acento); }
+.mp-qr { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .mp-qr { grid-template-columns: minmax(0, 1fr); } }
+.mp-tarjeta-qr { border-radius: 14px; overflow: hidden; box-shadow: 0 10px 34px rgba(0,0,0,.14); background: #fff; min-height: 200px; display: grid; place-items: center; }
+.mp-tarjeta-qr img { display: block; width: 100%; height: auto; }
+.mp-qr-col { display: grid; gap: 10px; min-width: 0; }
+.mp-qr-col h3 { margin: 0; }
+.mp-linkbox { display: flex; align-items: center; gap: 8px; background: var(--fondo); border-radius: 12px; padding: 8px 8px 8px 12px; }
+.mp-linkbox code { flex: 1; min-width: 0; font-size: .88rem; word-break: break-all; }
+.mp-qr-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mp-qr-botones .btn { justify-content: center; }
+.mp-qr-botones .btn-wa { grid-column: 1 / -1; }
+.mp-qr-botones .btn-link { grid-column: 1 / -1; justify-self: start; }
+.aq-etiqueta { font-size: .9rem; font-weight: 600; }
+.mp-formas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: color-mix(in srgb, var(--acento) 12%, #fff); border-radius: 999px; padding: 4px; }
+.mp-formas button { border: 0; background: none; border-radius: 999px; padding: 8px 10px; font: inherit; font-size: .9rem; color: var(--texto); cursor: pointer; }
+.mp-formas button[aria-pressed="true"] { background: #1f2421; color: #fff; }
+.mp-qr, .mp-qr > *, .mp-qr-botones .btn { min-width: 0; }
+.mp-qr-botones .btn { white-space: normal; text-align: center; }
+.mp-tarjeta-qr img { max-width: 100%; height: auto; }
+@media (max-width: 560px) { .mp-qr-botones { grid-template-columns: minmax(0, 1fr); } }
+.mp-fuentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .mp-fuentes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mp-fuente { width: 100%; min-width: 0; box-sizing: border-box; border: 2px solid var(--borde); background: #fff; border-radius: 14px; padding: 12px 8px 8px; display: grid; gap: 4px; justify-items: center; cursor: pointer; font: inherit; color: var(--texto); }
+.mp-fuente.activa { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, #fff); }
+.mp-fuente-texto { font-size: 1.45rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; min-height: 2.4em; display: flex; align-items: center; }
+.mp-fuente small { font-size: .75rem; color: var(--suave); }
+.mp-qr-col { grid-template-columns: minmax(0, 1fr); }
+.mp-qr-col > * { min-width: 0; max-width: 100%; }
+.mp-linkbox { min-width: 0; }
+.mp-linkbox code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: normal; }
+.mp-paletas { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); align-items: start; }
+.mp-paleta { align-content: start; }
+.mp-paleta small { min-height: 2.5em; line-height: 1.25; display: flex; align-items: flex-start; justify-content: center; }
+@media (max-width: 560px) { .mp-paletas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

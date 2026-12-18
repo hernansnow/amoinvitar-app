@@ -3,7 +3,9 @@
 // el panel abre aquí primero. Los textos de los mensajes de WhatsApp y los asientos por mesa se
 // guardan en el evento (datos.admin) con POST /admin.
 
-import { crearPlano } from '/comun/mesas/plano.js?v=185'; // README (ronda 185): el plano del organizador de mesas
+import { crearPlano } from '/comun/mesas/plano.js?v=185d';
+import { editorEstilo } from '/comun/mesas/estilo-editor.js?v=185d'; // README (ronda 185): Mesas → Estilo
+import { dibujarTarjetaQR } from '/comun/mesas/tarjeta-qr.js?v=185d'; // README (ronda 185): Mesas → Busca tu mesa // README (ronda 185): el plano del organizador de mesas
 import { icono as iconoMesas } from '/comun/mesas/iconos.js?v=185';
 
 let ctx = null;           // { S, datos, api, el, aviso, guardarInvitados }
@@ -943,15 +945,84 @@ function imprimirHoja(titulo, cuerpo, css = '') {
 <script>Promise.all([...document.images].map(function(i){return i.decode().catch(function(){})})).then(function(){return document.fonts&&document.fonts.ready}).then(function(){setTimeout(function(){print()},400)})<\/script></body></html>`);
   w.document.close();
 }
+// README (ronda 185): Mesas con sub-pestañas, como el organizador de mesas: Organizar (el plano), Busca tu mesa (la tarjeta con
+// el QR para la entrada) y Estilo (foto, colores y tipografía de la página «Busca tu mesa»)
+let subMesas = 'organizar', estilosMesa = null;
+const linkMesa = () => `${ctx.S.empresa?.host ? `https://${ctx.S.empresa.host}` : location.origin}/mesa/${ctx.S.evento.id}`; // README (ronda 174): con el dominio propio
 function vistaMesas() {
+  // «Busca tu mesa» ya no se activa con un switch: queda abierta con el plan
+  if (admin().buscaMesa !== true && !bloqueo('mesas')) guardarAdmin({ buscaMesa: true });
+  const SUB = [['organizar', 'Organizar', 'mesas'], ['busca', 'Busca tu mesa', 'qr'], ['estilo', 'Estilo', 'diseno']];
+  const pestanas = ctx.el('div', { class: 'ad-subtabs', role: 'tablist' }, SUB.map(([id, t, ic]) => ctx.el('button', { type: 'button', role: 'tab', class: `ad-subtab${subMesas === id ? ' activo' : ''}`, 'aria-selected': String(subMesas === id),
+    onclick: () => { if (subMesas === id) return; subMesas = id; ctx.redibujar(); } }, ctx.el('span', { class: 'ad-subtab-ico', html: iconoMesas(ic, 16) }), tr(t))));
+  document.body.classList.toggle('mp-sub-plano', subMesas === 'organizar');
+  const cuerpo = subMesas === 'busca' ? vistaMesasBusca() : subMesas === 'estilo' ? vistaMesasEstilo() : vistaMesasOrganizar();
+  return [pestanas, ...cuerpo];
+}
+// Paletas y tipografías (las mismas del organizador de mesas)
+async function cargarEstilosMesa() {
+  if (!estilosMesa) estilosMesa = await fetch('/api/mesas/estilos').then((r) => r.json());
+  return estilosMesa;
+}
+const TIPO_MESA = { boda: 'Boda', 15: 'Fiesta de 15', cumple: 'Cumpleaños', bautismo: 'Bautismo', comunion: 'Comunión', graduacion: 'Graduación', infantil: 'Cumpleaños infantil', babyshower: 'Baby shower', navidad: 'Navidad', empresarial: 'Evento empresarial' };
+const tipoEventoTexto = () => (TIPO_MESA[ctx.S.evento.tipo] ? tr(TIPO_MESA[ctx.S.evento.tipo]) : '');
+const fechaEventoTexto = () => { const f = diaEvento(); if (!f) return ''; try { return new Intl.DateTimeFormat(idiomaPanel(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${f}T12:00:00Z`)); } catch { return fechaTexto(f); } };
+const estiloMesa = () => ({ paleta: 'blanco', forma: 'circulo', ...(admin().estiloMesa || {}) });
+function vistaMesasBusca() {
+  const link = linkMesa();
+  const imgCaja = ctx.el('div', { class: 'mp-tarjeta-qr cargando' }, ctx.el('p', { class: 'ayuda' }, tr('Armando la tarjeta…')));
+  let png = null, blob = null;
+  cargarEstilosMesa().then(async (es) => {
+    const cv = await dibujarTarjetaQR({ estilo: estiloMesa(), paletas: es.paletas, fuentes: es.fuentes, titulo: nombres(), subtitulo: tipoEventoTexto(), fecha: fechaEventoTexto(), link, tr });
+    png = cv.toDataURL('image/png'); cv.toBlob((b) => { blob = b; }, 'image/png');
+    imgCaja.classList.remove('cargando');
+    imgCaja.replaceChildren(ctx.el('img', { src: png, alt: tr('Tarjeta con el QR de «Busca tu mesa»') }));
+  }).catch(() => imgCaja.replaceChildren(ctx.el('p', { class: 'ayuda' }, tr('No se pudo armar la tarjeta.'))));
+  const archivo = 'busca-tu-mesa.png';
+  const msg = ctx.el('textarea', { class: 'mp-msg', rows: 4 });
+  msg.value = `${tr('Encuentra tu mesa para {nombres}:', { nombres: nombres() })}\n${link}`;
+  const bajar = () => { if (!png) return; const a = ctx.el('a', { href: png, download: archivo }); document.body.append(a); a.click(); a.remove(); };
+  const compartir = async () => {
+    if (!blob) return;
+    const f = new File([blob], archivo, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], text: msg.value }); } catch { /* cancelado */ } return; }
+    if (navigator.share) { try { await navigator.share({ text: msg.value }); } catch { /* cancelado */ } return; }
+    copiar(msg.value, 'Mensaje copiado');
+  };
+  const imprimir = () => png && imprimirHoja('Busca tu mesa', `<div class="hoja"><img src="${png}"></div>`, '@page{size:A5;margin:0}body{margin:0}.no-imprimir{position:fixed;top:8px;left:8px}.hoja{height:100vh;display:flex;align-items:center;justify-content:center;padding:8mm;box-sizing:border-box}img{max-width:100%;max-height:100%}');
+  const columna = ctx.el('div', { class: 'mp-qr-col' },
+    ctx.el('h3', {}, tr('Link para tus invitados')),
+    ctx.el('div', { class: 'aq-linkbox mp-linkbox' }, ctx.el('code', {}, link), boton('Copiar', () => copiar(link, 'Link copiado'), 'btn btn-sec btn-chico')),
+    ctx.el('label', { class: 'aq-etiqueta' }, tr('Mensaje para WhatsApp')), msg,
+    ctx.el('div', { class: 'mp-qr-botones' },
+      ctx.el('a', { class: 'btn btn-wa', href: '#', onclick: (e) => { e.preventDefault(); window.open(wa(msg.value), '_blank', 'noopener'); } }, tr('Enviar por WhatsApp')),
+      boton('Compartir…', compartir, 'btn btn-sec'), boton('Copiar mensaje', () => copiar(msg.value, 'Mensaje copiado'), 'btn btn-sec'),
+      boton('Descargar imagen', bajar, 'btn btn-sec'), boton('Imprimir / PDF', imprimir, 'btn btn-sec'), enlace('Ver la página', link, 'btn btn-sec'),
+      boton('Cambiar el diseño', () => { subMesas = 'estilo'; ctx.redibujar(); }, 'btn-link')),
+    ctx.el('p', { class: 'ayuda' }, tr('Imprímela para la entrada del salón, las mesas o la barra: al escanearla, cada invitado escribe su nombre y ve su mesa.')));
+  return [publicada() ? null : ctx.el('p', { class: 'ayuda ad-aviso-sub' }, tr('La página «Busca tu mesa» se abre para los invitados cuando la invitación está publicada. Ya puedes preparar la tarjeta.')),
+    tarjeta(null, ctx.el('div', { class: 'mp-qr' }, imgCaja, columna))];
+}
+function vistaMesasEstilo() {
+  const caja = ctx.el('div', { class: 'mp-diseno' }, ctx.el('p', { class: 'ayuda' }, tr('Cargando…')));
+  const vista = `${linkMesa()}?vista=1`;
+  cargarEstilosMesa().then((es) => {
+    const e = estiloMesa();
+    if (!admin().estiloMesa) guardarAdmin({ estiloMesa: { ...e } }); // así la página publicada es igual a la vista previa
+    const previa = ctx.el('iframe', { class: 'mp-previa', title: tr('Vista previa de «Busca tu mesa»'), src: vista, loading: 'lazy' });
+    const guardar = async () => { await guardarAdmin({ estiloMesa: { ...e } }); previa.src = `${vista}&r=${Date.now()}`; };
+    const { fotoCaja, paletas, fuente } = editorEstilo({ el: ctx.el, tr, icono: iconoMesas, e, paletas: es.paletas, fuentes: es.fuentes, titulo: nombres(), guardar, aviso: ctx.aviso,
+      subir: async (b) => { const f = new FormData(); f.append('archivo', new File([b], 'mesa.jpg', { type: b.type })); return (await ctx.api('/archivo', { method: 'POST', body: f })).url; } });
+    caja.replaceChildren(ctx.el('div', { class: 'mp-diseno-campos' }, tarjeta(tr('Estilo de «Busca tu mesa»'),
+      ctx.el('h3', { class: 'ad-subtitulo' }, tr('Foto')), fotoCaja,
+      ctx.el('h3', { class: 'ad-subtitulo' }, tr('Colores')), paletas,
+      ctx.el('h3', { class: 'ad-subtitulo' }, tr('Tipografía del nombre')), fuente)),
+    ctx.el('div', { class: 'mp-previa-col' }, ctx.el('div', { class: 'mp-celular' }, previa), enlace('Abrir en otra pestaña', vista, 'btn btn-sec btn-chico')));
+  }).catch((er) => caja.replaceChildren(ctx.el('p', { class: 'ayuda' }, er.message)));
+  return [caja];
+}
+function vistaMesasOrganizar() {
   const md = datosMesas();
-  const linkMesa = `${ctx.S.empresa?.host ? `https://${ctx.S.empresa.host}` : location.origin}/mesa/${ctx.S.evento.id}`; // README (ronda 174): con el dominio propio
-  const busca = ctx.el('input', { type: 'checkbox', checked: !!admin().buscaMesa });
-  busca.addEventListener('change', async () => { await guardarAdmin({ buscaMesa: busca.checked }); ctx.redibujar(); });
-  const tarjetaBusca = tarjeta('Busca tu mesa (QR para la entrada)',
-    ctx.el('p', { class: 'ayuda' }, 'Una página donde cada invitado escribe su nombre y ve su número de mesa. Se imprime el QR y se pone en la entrada del salón.'),
-    ctx.el('label', { class: 'ad-check' }, busca, ' Activar la página "Busca tu mesa"'),
-    admin().buscaMesa ? ctx.el('div', { class: 'ad-botones' }, enlace('Ver la página', linkMesa, 'btn btn-sec btn-chico'), boton('QR para imprimir', () => mostrarQR(linkMesa, 'Busca tu mesa'), 'btn btn-chico'), boton('Copiar link', () => copiar(linkMesa, 'Link copiado'), 'btn btn-sec btn-chico')) : null);
   const vivos = md.lista.filter((i) => md.estadoDe(i) !== 'no');
   const noVan = md.sinLista ? [] : md.lista.filter((i) => md.estadoDe(i) === 'no');
   const ad = admin();
@@ -997,7 +1068,6 @@ function vistaMesas() {
     planoInv.raiz,
     noVan.length ? tarjeta(tr('No van ({n})', { n: noVan.length }), ctx.el('p', { class: 'ayuda' }, 'Avisaron que no van: ya no ocupan lugar en las mesas.'),
       ctx.el('ul', {}, noVan.map((i) => ctx.el('li', {}, i.nombre, i.mesa ? ctx.el('small', {}, ` · ${tr('tenía mesa {n}', { n: i.mesa })}`) : null)))) : null,
-    tarjetaBusca,
   ];
 }
 
@@ -1150,6 +1220,12 @@ function vistaLlegadas() {
   relojLlegadas = setInterval(() => { if (!document.body.contains(vivo)) { clearInterval(relojLlegadas); return; } if (!document.hidden) cargar(); }, 15000);
   const excel = () => descargarCSV('llegadas.csv', ['Invitado', 'Mesa', 'Personas', 'Llegaron', 'Hora'], datos.map((i) => [i.nombre, i.mesa || '', i.esperan, i.llegaron || 0, i.llego ? fechaHora(i.llego) : '']));
   return [
+    // README (ronda 185): el pase de entrada primero, antes del QR del control de acceso
+    tarjeta('Pase de entrada',
+      ctx.el('p', { class: 'ayuda' }, sinLista
+        ? 'Activado, quien confirma su asistencia recibe su pase de entrada: un link con un QR para mostrar en la puerta (queda guardado en su celular, en el botón de confirmar). Solo para las confirmaciones que lleguen con el pase activado.'
+        : 'Activado, cada invitado que confirmó ve el botón "Mi pase de entrada" en su invitación: un QR para mostrar en la puerta. También sirve el QR de su link personal.'),
+      ctx.el('label', { class: 'ad-check' }, activo, ' Mostrar el pase de entrada a los invitados')),
     // README (ronda 185): el QR del link a la vista (escritorio: a la izquierda con los botones a la derecha; celular: arriba)
     tarjeta(null, ctx.el('div', { class: 'ad-qr-acceso' }, qrCaja, ctx.el('div', { class: 'ad-qr-acceso-der' },
       ctx.el('p', { class: 'ayuda' }, sinLista
@@ -1157,11 +1233,6 @@ function vistaLlegadas() {
         : 'Quien recibe a los invitados abre este link en su celular: escanea el QR (o busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez. Solo deja ver la lista y marcar llegadas.'),
       acciones))),
     tarjeta('En vivo', cifras, ctx.el('div', { class: 'ad-barra' }, chips, ctx.el('div', { class: 'ad-barra-der' }, buscar, boton('Actualizar', cargar, 'btn btn-sec btn-chico'), boton('Excel de llegadas', excel, 'btn btn-sec btn-chico'))), vivo),
-    tarjeta('Pase de entrada',
-      ctx.el('p', { class: 'ayuda' }, sinLista
-        ? 'Activado, quien confirma su asistencia recibe su pase de entrada: un link con un QR para mostrar en la puerta (queda guardado en su celular, en el botón de confirmar). Solo para las confirmaciones que lleguen con el pase activado.'
-        : 'Activado, cada invitado que confirmó ve el botón "Mi pase de entrada" en su invitación: un QR para mostrar en la puerta. También sirve el QR de su link personal.'),
-      ctx.el('label', { class: 'ad-check' }, activo, ' Mostrar el pase de entrada a los invitados')),
   ];
 }
 

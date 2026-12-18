@@ -32,14 +32,16 @@ import { complementos as complementosElegidos, normalizarRegalos, normalizarStd,
 import { revisarAcceso, validarPin, puedeVer, modoAcceso, nuevoCodigo, nuevoPin, usaLista, cookieAcceso, DUENO, tokenPuerta, firmaPase } from './acceso.js';
 import { puertaHTML } from './componentes/puerta.js';
 import { idiomaPagina, selectorIdioma } from './lib/idioma-pagina.js';
-import { bienvenida as bienvenidaGenerica } from './componentes/bloques.js'; // README (ronda 94)
+import { bienvenida as bienvenidaGenerica, pieChico } from './componentes/bloques.js'; // README (ronda 94)
 import { pagarHTML } from './componentes/pagar.js'; // README (ronda 95)
 import { estiloNombres, esMedida, conCorazon, nombrePropio } from './lib/estilo-nombres.js'; // README (ronda 95)
 import { mesaHTML, paseHTML } from './componentes/mesa.js';
 import { eventoDe } from './textos/acceso-evento.js';
 import { checkinHTML } from './componentes/checkin.js';
 import { avisarYBorrar } from './purga.js'; // README (ronda 181/182)
-import { rutasMesas, limpiarPlano } from './mesas/index.js'; // README (ronda 172): organizador de mesas independiente
+import { rutasMesas, limpiarPlano } from './mesas/index.js';
+import { paginaBuscar } from './mesas/paginas.js';
+import { PALETAS, FUENTES } from './mesas/estilos.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
@@ -698,6 +700,15 @@ async function paginaMesa(env, url, id, request) {
   const vi = variante(ev.datos.variante), { variante: v, corto } = idiomaPagina(request, url, vi);
   const t = traductor(ev.tipo, v, v === vi ? ev.datos.textos : {});
   const empresa = ev.empresaId ? await almacenDe(env).empresa(ev.empresaId) : null;
+  const marca = await marcaEfectiva(env, empresa, ev);
+  // README (ronda 185): con estilo propio (Mesas → Estilo) se ve como la del organizador de mesas (foto, colores, tipografía)
+  const em = ev.datos.admin?.estiloMesa || (url.searchParams.has('vista') ? {} : null);
+  if (em && typeof em === 'object') {
+    const pie = marca?.blanca ? pieChico(marca, '') : null;
+    return html(paginaBuscar({ m: { estilo: em, titulo: nombresDe(ev.datos.nombres), subtitulo: eventoDe(ev.tipo, v), fecha: ev.datos.celebracion?.fecha || '' }, t, lang: corto,
+      buscar: `/api/mesa?e=${encodeURIComponent(ev.id)}`, pie, selector: selectorIdioma(corto), activa: !!(await eventoConMesas(env, id)) || url.searchParams.has('vista') }), 200,
+    { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
+  }
   const neM = await nombresEstiloDe(env, ev, url); // README (ronda 151): con Dantina, ❤ en lugar de &
   return html(mesaHTML({ t, id: ev.id, nombres: conCorazon(nombresDe(ev.datos.nombres), neM.fuente), evento: eventoDe(ev.tipo, v), lang: corto, activa: !!(await eventoConMesas(env, id)), nombresEstilo: neM, marca: await marcaEfectiva(env, empresa, ev), selector: selectorIdioma(corto) }), 200,
     { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
@@ -2012,7 +2023,7 @@ async function apiPanel(env, request, url, partes) {
     const adAnterior = ev.datos.admin || {};
     const deluxe = admin || ev.paquete === 'deluxe' || planNecesario(esquema, ev.datos) === 'deluxe' || ev.datos.mesasRegalo === true; // README (ronda 185): de regalo
     ev.datos.admin = { textoWa: texto(b.textoWa), textoWaLista: texto(b.textoWaLista), textoRecordatorio: texto(b.textoRecordatorio),
-      asientos: Number.isFinite(Number(b.asientos)) ? Math.min(30, Math.max(2, Number(b.asientos))) : undefined, buscaMesa: b.buscaMesa === true && deluxe, checkin: b.checkin === true && deluxe, avisosMail: b.avisosMail !== false,
+      asientos: Number.isFinite(Number(b.asientos)) ? Math.min(30, Math.max(2, Number(b.asientos))) : undefined, buscaMesa: b.buscaMesa !== false && deluxe, /* README (ronda 185): sin el switch: abierta con el plan */ checkin: b.checkin === true && deluxe, avisosMail: b.avisosMail !== false,
       // Aviso de respuestas nuevas por mail: no (solo en el panel) · cada (una por respuesta, hasta 20 por día) · diario (un resumen)
       avisoRespuestas: ['cada', 'diario'].includes(b.avisoRespuestas) ? b.avisoRespuestas : 'no' };
     // README (ronda 185): el plano de mesas (el mismo editor del organizador de mesas), los anfitriones sentados y la vista elegida
@@ -2021,6 +2032,13 @@ async function apiPanel(env, request, url, partes) {
     if (anf) ev.datos.admin.anfitriones = { a: String(anf.a || '').slice(0, 10), b: String(anf.b || '').slice(0, 10) };
     const vp = ['plano', 'lista'].includes(b.vistaPlano) ? b.vistaPlano : adAnterior.vistaPlano;
     if (vp) ev.datos.admin.vistaPlano = vp;
+    // README (ronda 185): el estilo de «Busca tu mesa» (Mesas → Estilo): foto con encuadre, paleta y tipografía
+    const em = b.estiloMesa && typeof b.estiloMesa === 'object' ? b.estiloMesa : adAnterior.estiloMesa;
+    if (em) {
+      const foto = typeof em.foto === 'string' && /^(https:\/\/|\/)/.test(em.foto) ? em.foto.slice(0, 500) : '';
+      ev.datos.admin.estiloMesa = { paleta: PALETAS[em.paleta] ? em.paleta : 'blanco', fuente: FUENTES.some((f) => f.id === em.fuente) ? em.fuente : FUENTES[0].id,
+        foto, forma: em.forma === 'banner' ? 'banner' : 'circulo', fotoPos: /^[\d.]+% [\d.]+%$/.test(em.fotoPos || '') ? em.fotoPos : '50% 50%', fotoZoom: Math.min(3, Math.max(1, Number(em.fotoZoom) || 1)) };
+    }
     await almacen.guardarEvento(ev);
     return json({ ok: true });
   }

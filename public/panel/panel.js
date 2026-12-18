@@ -4,7 +4,7 @@
 import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
 import { leerPlanilla } from './planilla.js?v=177a';
 import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
-import { montarAdmin } from './admin.js?v=185b';
+import { montarAdmin } from './admin.js?v=185d';
 import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
@@ -80,7 +80,8 @@ let pasoActual = null;
 let guardarTimer = null, previaTimer = null, guardando = false, pendiente = false;
 
 // README (ronda 95): «Ver como cliente» (solo el administrador): el servidor responde sin los permisos de superusuario
-const comoCliente = (() => { try { return sessionStorage.getItem('ai-como-cliente') === '1'; } catch { return false; } })();
+// README (ronda 185): la consola abre «Ver como el cliente» con ?cliente=1
+const comoCliente = (() => { try { const q = new URLSearchParams(location.search); if (q.has('cliente')) { sessionStorage.setItem('ai-como-cliente', q.get('cliente') === '1' ? '1' : '0'); q.delete('cliente'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } return sessionStorage.getItem('ai-como-cliente') === '1'; } catch { return false; } })();
 const api = (ruta = '', opciones = {}) => fetch(`/api/panel/${id}${ruta}`, {
   ...opciones, headers: { 'x-clave': clave || '', ...(comoCliente ? { 'x-como-cliente': '1' } : {}), ...(opciones.body && !(opciones.body instanceof FormData) ? { 'content-type': 'application/json' } : {}), ...(opciones.headers || {}) },
 }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Error'), { status: r.status, datos: j }); return j; });
