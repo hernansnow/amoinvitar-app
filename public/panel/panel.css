@@ -2012,3 +2012,9 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 @media (max-width: 600px) { .aq-grid2 { grid-template-columns: 1fr; } }
 .aq-cuerpo .aq-cols .aq-tarjeta { padding: 16px; }
 .ad-alb .aq-tarjeta, .aq .aq-tarjeta { box-shadow: none; }
+
+/* README (ronda 186 b): nada del álbum más ancho que la pantalla (los links largos se cortan con «…») */
+.aq-tarjeta, .aq-col, .aq-pila, .ap-pila > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.aq-linkbox { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.aq-linkbox code { min-width: 0; flex: 1; }
+.aq-fila { flex-wrap: wrap; }

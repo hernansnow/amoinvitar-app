@@ -52,8 +52,8 @@ export const PRODUCTOS = {
   mesas: { precio: 29, nombre: 'Organizador de mesas y control de acceso con QR' }, // README (ronda 184): producto independiente
   // README (ronda 186): Álbum QR vendido en Amo Invitar! (con Albunear detrás). Se prueba gratis (plan Gratis de Albunear) y se
   // paga para pasar a Classic o Platinum; de Classic a Platinum se paga la diferencia
-  'album-classic': { precio: 25, nombre: 'Álbum QR Classic' },
-  'album-platinum': { precio: 59, nombre: 'Álbum QR Platinum' },
+  'album-classic': { precio: 28, nombre: 'Álbum QR Classic' },
+  'album-platinum': { precio: 67, nombre: 'Álbum QR Platinum' },
 };
 
 // ── Extras de la invitación ─────────────────────────────────────────────

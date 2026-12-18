@@ -104,7 +104,8 @@ body.mp .barra .titulo #estado-guardado { white-space: nowrap; overflow: hidden;
 
 /* README (ronda 186): «Mi cuenta». Computadora: botón sobre el fondo gris, arriba a la derecha, debajo de la barra verde.
    Celular: el nombre del evento en la línea del logo y, debajo, el nombre del producto (con «…») en la línea de «Mi cuenta». */
-body.mp { position: relative; }
+/* Solo en la computadora: en el celular el body queda fijo (panel.css) y el contenido se desliza dentro del panel */
+@media (min-width: 1024px) { body.mp { position: relative; } }
 .mp-mi-cuenta { position: absolute; right: 22px; top: 80px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; background: #fff; }
 @media (min-width: 1024px) { body.mp .barra .titulo .link-cuenta { display: none; } }
 @media (max-width: 1023px) {

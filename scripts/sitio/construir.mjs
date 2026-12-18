@@ -808,8 +808,8 @@ function paginaAlbum(venta = false) {
   const CREAR = 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"';
   const PLANES_ALB = [
     ['gratis', 'Gratis', '<span data-precio="gratis">0 €</span>', 'Sin tarjeta, sin pagar nada', ['Hasta 30 fotos de resolución web estándar', 'Con marca de agua', 'Subida desde el día del evento durante 48 horas', 'QR y link para compartir', 'Moderación básica', 'Online hasta 15 días después del evento'], 'Probar gratis'],
-    ['album-classic', 'Classic', '<span data-prod="album-classic">25 €</span>', 'Pago único', ['Fotos ilimitadas en alta calidad', 'Videos Full HD de hasta 30 segundos', 'Sin marca de agua', '10 días para subir desde el evento', 'Slideshow en vivo para proyectar', 'Libro de visitas digital', 'Descarga de todo en un ZIP', 'Álbum online durante 90 días'], 'Elegir Classic'],
-    ['album-platinum', 'Platinum', '<span data-prod="album-platinum">59 €</span>', 'Pago único', ['Todo lo de Classic', 'Fotos ilimitadas en calidad original', 'Videos 4K de hasta 60 segundos', 'Foto de portada y diseños exclusivos', '30 días para subir desde el evento', 'Mensajes de voz en el libro de visitas', 'Álbum Momentos', 'Álbum online durante 2 años'], 'Elegir Platinum'],
+    ['album-classic', 'Classic', '<span data-prod="album-classic">28 €</span>', 'Pago único', ['Fotos ilimitadas en alta calidad', 'Videos Full HD de hasta 30 segundos', 'Sin marca de agua', '10 días para subir desde el evento', 'Slideshow en vivo para proyectar', 'Libro de visitas digital', 'Descarga de todo en un ZIP', 'Álbum online durante 90 días'], 'Elegir Classic'],
+    ['album-platinum', 'Platinum', '<span data-prod="album-platinum">67 €</span>', 'Pago único', ['Todo lo de Classic', 'Fotos ilimitadas en calidad original', 'Videos 4K de hasta 60 segundos', 'Foto de portada y diseños exclusivos', '30 días para subir desde el evento', 'Mensajes de voz en el libro de visitas', 'Álbum Momentos', 'Álbum online durante 2 años'], 'Elegir Platinum'],
   ];
   const precios = venta ? `<section class="seccion alt" id="precios"><div class="caja">${titulo('Planes y precios', 'Pruébalo <em>gratis</em>, paga una sola vez', 'Crea tu álbum gratis y pruébalo con tus invitados. Cuando quieras quitar los límites, lo activas en Classic o Platinum: todo lo que ya subieron se conserva.')}
     <div class="planes">${PLANES_ALB.map(([id, n, pr, sub, items, b], k) => `<article class="plan-card rev${k === 2 ? ' destacado' : ''}">${k === 2 ? '<span class="cinta">Más elegido</span>' : ''}<h3>${n}</h3><p class="precio">${pr}</p><p class="precio-s">${sub}${id === 'gratis' ? '' : '<span data-iva> · IVA incluido</span>'}</p><ul>${items.map((t, i) => `<li${i === 0 && t.startsWith('Todo') ? ' class="todo"' : ''}>${ic('check')}<span>${esc(t)}</span></li>`).join('')}</ul><a class="btn ${k === 2 ? 'btn-verde' : 'btn-borde'}" ${CREAR}>${b}</a></article>`).join('')}</div>
@@ -821,7 +821,8 @@ function paginaAlbum(venta = false) {
   P.cabFija = true;
   if (venta) {
     // README (ronda 186 b): el botón de la cabecera (el que queda fijo abajo en el celular) crea el álbum
-    P.reemplazos = [['<a class="btn btn-claro btn-crear" href="/crear-invitacion">Crear invitación</a>', `<a class="btn btn-claro btn-crear" ${CREAR}>Crear mi álbum</a>`]];
+    P.reemplazos = [['<a class="btn btn-claro btn-crear" href="/crear-invitacion">Crear invitación</a>', `<a class="btn btn-claro btn-crear" ${CREAR}>Crear mi álbum</a>`],
+      ['<div class="barra-movil"><a class="btn btn-verde" href="/crear-invitacion">Crear mi invitación</a></div>', `<div class="barra-movil"><a class="btn btn-verde" ${CREAR}>Crear mi álbum</a></div>`]];
     escribe('album-venta', P, [hero, pasos, precios, juntos(true, true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' }), '<script src="/comun/album/demo.js?v=186" defer></script>'].join('\n'));
     PAGINAS.splice(PAGINAS.indexOf('album-venta'), 1); // no va al sitemap: es la vista previa (ver src/sitio/nuevo.js)
     return;

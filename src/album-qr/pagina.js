@@ -10,8 +10,8 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Álbum QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=186b">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
+<link rel="stylesheet" href="/panel/panel.css?v=186c">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=186c">
 <link rel="stylesheet" href="/comun/album/panel.css?v=186c">
 </head><body class="modo-admin mp ap">
 <header class="barra">

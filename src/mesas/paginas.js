@@ -191,9 +191,9 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=186b">
+<link rel="stylesheet" href="/panel/panel.css?v=186c">
 <link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=186c">
 </head><body class="modo-admin mp">
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -227,7 +227,7 @@ export function paginaNuevo({ tipos, clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=186c">
 </head><body class="mp-alta">
 <header class="mp-alta-barra"><a href="https://amoinvitar.com/"><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="130"></a></header>
 <main class="mp-alta-caja">
