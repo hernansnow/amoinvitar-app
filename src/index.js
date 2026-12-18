@@ -41,13 +41,13 @@ import { checkinHTML } from './componentes/checkin.js';
 import { avisarYBorrar } from './purga.js'; // README (ronda 181/182)
 import { rutasMesas, limpiarPlano } from './mesas/index.js';
 import { paginaBuscar } from './mesas/paginas.js';
-import { paginaPanelAlbum } from './album-qr/pagina.js'; // README (ronda 186): Álbum QR vendido acá
+import { paginaPanelAlbum, paginaDemoAlbum } from './album-qr/pagina.js'; // README (ronda 186): Álbum QR vendido acá
 import { PALETAS, FUENTES } from './mesas/estilos.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
 import { MODELOS, TIPOS_EVENTO, nombreModelo, conEvento, CON_TARJETA_STD } from './modelos.js';
 import { MODELOS_GRATIS, A_MEDIDA, PRODUCTOS } from './catalogo.js';
-import { HttpError } from './lib/util.js';
+import { HttpError, randomId } from './lib/util.js';
 import { sendEmail, mailNuevoAcceso, mailMedidaAprobada, mailAvisoInterno, mailCambioResuelto } from './lib/email.js';
 import { avisarMedidaLista } from './medida-avisos.js'; // README (ronda 133)
 import { usuarioActual, crearUsuario } from './lib/auth.js';
@@ -1511,6 +1511,36 @@ async function proxyAlbumQr(env, request, ev, almacen) {
   }
   return json(r);
 }
+// README (ronda 186 b) · Demo del Álbum QR: la copia de demo de Albunear (Emma y Leo, Platinum, con fotos, videos, mensajes y Momentos;
+// se borra sola a las 3 h) unida a un evento de demo de acá (producto «album», datos.demo), así se ve con el panel de Amo Invitar!.
+// La misma copia se reusa mientras dure (el navegador guarda id y clave). Hasta 15 copias nuevas por hora y dirección.
+async function demoAlbumQr(env, request, url) {
+  if (!env.ALBUNEAR?.demoAlbum) return json({ error: 'El demo no está disponible en este momento.' }, 503);
+  const b = await request.json().catch(() => ({}));
+  const alm = almacenDe(env);
+  if (b.id && b.clave) {
+    const ev = await alm.evento(String(b.id).slice(0, 40)).catch(() => null);
+    if (ev && ev.producto === 'album' && ev.datos.demo && igual(String(b.clave), ev.clave) && Date.parse(ev.datos.demoHasta || 0) > Date.now() + 10 * 60000 && !b.nuevo) {
+      return json({ id: ev.id, clave: ev.clave, invitado: ev.datos.album.albunear, nombres: ev.datos.nombres, fecha: ev.datos.celebracion?.fecha || '', panel: `/album/panel/${ev.id}?k=${ev.clave}` });
+    }
+  }
+  if (env.LIMITE_PIN) {
+    const { success } = await env.LIMITE_PIN.limit({ key: `demoalb:${request.headers.get('cf-connecting-ip') || ''}` });
+    if (!success) return json({ error: 'Demasiados intentos. Probar en unos minutos.' }, 429);
+  }
+  const variante = varianteVisitante(request);
+  const ev = { id: `ev_${randomId(5)}`, producto: 'album', tipo: 'boda', modelo: null, paquete: 'platinum', aMedida: null, estado: 'publicado', clave: randomId(16), empresaId: null, slug: null,
+    datos: { variante, demo: true, albumPlan: 'platinum', nombres: { a: 'Emma', b: 'Leo' }, celebracion: {}, album: {} } };
+  let r;
+  try { r = await env.ALBUNEAR.demoAlbum({ evento: ev.id, lang: String(variante || 'es').slice(0, 5) }); } catch (e) { console.error('demo álbum', e); return json({ error: 'El demo no está disponible en este momento.' }, 503); }
+  ev.datos.nombres = { a: r.nombres?.a || 'Emma', b: r.nombres?.b || 'Leo' };
+  ev.datos.celebracion = { fecha: r.fecha, inicio: r.fecha };
+  ev.datos.album = { origen: 'albunear', albunear: r.album.link, venta: true };
+  ev.datos.demoHasta = new Date((r.hasta || Math.floor(Date.now() / 1000) + 3 * 3600) * 1000).toISOString();
+  await alm.guardarEvento(ev);
+  return json({ id: ev.id, clave: ev.clave, invitado: r.album.link, nombres: ev.datos.nombres, fecha: r.fecha, panel: `/album/panel/${ev.id}?k=${ev.clave}` });
+}
+
 // README (ronda 186) · API del panel del Álbum QR vendido acá (/api/panel/<id>[/albumqr]). El álbum vive en Albunear
 // (Socios.ventaAlbum): se crea en Gratis la primera vez que el dueño abre el panel y pasa a Classic o Platinum al pagar.
 //   GET  → datos del panel · PUT { plan, tipo, nombres, fecha } (nombres y fecha solo sin pagar) · POST albumqr → el álbum
@@ -1562,6 +1592,7 @@ async function apiAlbum(env, request, url, ev, accion) {
     if (!ev.datos.album?.albunear) await albumVenta(env, ev);
     return proxyAlbumQr(env, request, ev, almacen);
   }
+  if (accion === 'accesos' && ev.datos.demo && request.method !== 'GET') return json({ error: 'Es un demo: acá no se suman ni se quitan accesos.' }, 403); // README (ronda 186 b)
   if (accion === 'accesos') { const r = await accesosEvento(env, request, url, ev, usuario, admin); if (r) return r; } // README (ronda 186 b): Permisos
   if (accion) return json({ error: 'No encontrado' }, 404);
   const pagado = () => (['classic', 'platinum'].includes(ev.paquete) ? ev.paquete : null);
@@ -1583,12 +1614,12 @@ async function apiAlbum(env, request, url, ev, accion) {
       try { await env.ALBUNEAR.album(ev.id, { accion: 'datos', fecha: fechaAlbum(ev).slice(0, 10), nombre1: d.nombres?.a || '', nombre2: d.nombres?.b || '', tipo: TIPO_ALB[ev.tipo] || 'otro' }); } catch (e) { console.error('datos álbum', e); }
     }
   } else if (request.method !== 'GET') return json({ error: 'Método no permitido' }, 405);
-  else await albumVenta(env, ev); // la primera vez, con dueño: crea el álbum en Gratis
+  else if (!ev.datos.demo) await albumVenta(env, ev); // la primera vez, con dueño: crea el álbum en Gratis
   const dueno = await duenoAlbum(env, ev);
   return json({
     evento: { id: ev.id, clave: ev.clave, estado: ev.estado, tipo: ev.tipo, pagado: pagado(), plan: ev.datos.albumPlan === 'platinum' ? 'platinum' : 'classic', activo: !!pagado() },
     nombres: ev.datos.nombres || {}, fecha: fechaAlbum(ev).slice(0, 10), album: ev.datos.album?.albunear ? { link: ev.datos.album.albunear } : null,
-    sinDueno: !dueno, usuario: usuario ? { email: usuario.email, admin: !!usuario.esAdmin } : null, puedeVerComoAdmin: !!usuario?.esAdmin,
+    sinDueno: !dueno && !ev.datos.demo, demo: !!ev.datos.demo, usuario: usuario ? { email: usuario.email, admin: !!usuario.esAdmin } : null, puedeVerComoAdmin: !!usuario?.esAdmin,
     tipos: TIPOS_EVENTO.map((t) => ({ id: t.id, nombre: t.nombre })),
     ayuda: { whatsapp: String(env.WHATSAPP || '').replace(/\D/g, '') },
   });
@@ -2514,6 +2545,7 @@ export default {
         if (p1 === 'agendar.ics') return agendarICS(url); // README (ronda 74)
         if (p1 === 'mesa') return await buscarMesa(env, request, url);
         if (p1 === 'mesas') return await rutasMesas(env, request, url, partes, mesasCtx(env, url)); // README (ronda 172)
+        if (p1 === 'album' && partes[2] === 'demo' && M === 'POST') return await demoAlbumQr(env, request, url); // README (ronda 186 b)
         if (p1 === 'puerta') return await apiPuerta(env, request, url);
         if (p1 === 'panel' && partes[2]) return await apiPanel(env, request, url, partes);
         if (p1 === 'eventos' && request.method === 'POST') return await crearEvento(env, request, url);
@@ -2542,6 +2574,8 @@ export default {
       // README (ronda 133): la invitación a medida o corporativa, hasta que el diseño esté listo, se pide paso a paso en /medida/
       // README (ronda 184): el organizador de mesas tiene su propio panel (los links de mails y pedidos llevan a /panel/<id>)
       if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const evM = await almacenDe(env).evento(p1).catch(() => null); if (evM?.producto === 'mesas') return Response.redirect(new URL(`/mesas/panel/${p1}${url.search}`, url.origin).href, 302); if (evM?.producto === 'album') return Response.redirect(new URL(`/album/panel/${p1}${url.search}${url.hash}`, url.origin).href, 302); }
+      // README (ronda 186 b): demo del Álbum QR (vista del invitado y del panel, como el demo de Albunear)
+      if (p0 === 'album' && p1 === 'panel' && partes[2] === 'demo' && partes.length === 3 && M === 'GET') return html(paginaDemoAlbum({ clave: claveVisitante(request) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
       // README (ronda 186): panel del Álbum QR vendido acá (con la cuenta o con la clave del link)
       if (p0 === 'album' && p1 === 'panel' && partes.length === 3 && partes[2].startsWith('ev_') && M === 'GET') {
         const evA = await eventoConClave(env, request, url, partes[2]);

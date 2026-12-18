@@ -300,9 +300,9 @@ function empresas() {
   <div class="pro-mini"><div><b>Marca blanca</b><span>con el logo de tu empresa</span></div><div><b>hasta ${dtoMax} %</b><span>de descuento en los packs Studio y Duo</span></div><div class="fila-btn"><a class="btn btn-verde" href="/profesionales">Ver planes para profesionales</a></div></div></div>`;
 }
 
-function juntos(enAlbum = false) {
+function juntos(enAlbum = false, venta = false) {
   return `<section class="seccion juntos" id="mejor-juntos"><div class="caja">
-  <div class="titulo rev"><h2>Mejor <em>Juntos</em></h2><div class="juntos-logos"><img class="l-ai" src="/web/img/amoinvitar-line.svg" alt="Amo Invitar!" width="3682" height="792"><span aria-hidden="true">+</span><img class="l-alb" src="/web/img/albunear-dark.svg" alt="Albunear" width="3246" height="1016"></div><span class="sobre">Invitación + álbum colaborativo QR</span><p>Nuestras invitaciones web se integran con el álbum digital QR de Albunear: un mismo estilo y diseño para la web e invitación del evento, el álbum digital QR y el paquete de recursos gráficos: invitación en papel, número de mesa, menú, recuerdos, mural y mucho más.</p><p class="promo">Por tiempo limitado, con nuestro paquete <strong>Deluxe</strong> te regalamos el <strong>Álbum colaborativo QR Classic</strong> de Albunear.</p></div>
+  <div class="titulo rev"><h2>Mejor <em>Juntos</em></h2>${venta ? '' : '<div class="juntos-logos"><img class="l-ai" src="/web/img/amoinvitar-line.svg" alt="Amo Invitar!" width="3682" height="792"><span aria-hidden="true">+</span><img class="l-alb" src="/web/img/albunear-dark.svg" alt="Albunear" width="3246" height="1016"></div>'}<span class="sobre">Invitación + álbum colaborativo QR</span><p>Nuestras invitaciones web se integran con el álbum digital QR${venta ? '' : ' de Albunear'}: un mismo estilo y diseño para la web e invitación del evento, el álbum digital QR y el paquete de recursos gráficos: invitación en papel, número de mesa, menú, recuerdos, mural y mucho más.</p><p class="promo">Por tiempo limitado, con nuestro paquete <strong>Deluxe</strong> te regalamos el <strong>Álbum colaborativo QR Classic</strong>${venta ? '' : ' de Albunear'}.</p></div>
   <div class="juntos-escena">
     <div class="juntos-cels">
       <figure><div class="pantalla poster"><iframe src="/demo/lovestory?evento=boda&paquete=deluxe&limpia=1" loading="lazy" title="Amo Invitar! · Love Story" referrerpolicy="no-referrer"></iframe></div><figcaption>Invitación digital interactiva</figcaption></figure>
@@ -316,7 +316,7 @@ function juntos(enAlbum = false) {
       <div class="imp imp-sou"><img src="/web/img/juntos/suvenir.webp" alt="" width="420" height="419" loading="lazy"><p class="t1">¡Gracias por venir!</p></div>
     </div>
   </div>
-  <div class="fila-btn" style="justify-content:center;margin-top:36px"><a class="btn btn-verde" href="/precios">Ver paquetes</a>${enAlbum ? '<a class="btn btn-borde" href="https://albunear.com/invitaciones" target="_blank" rel="noopener">Ver en Albunear</a>' : '<a class="btn btn-borde" href="/album">Conocer el álbum QR</a>'}</div>
+  <div class="fila-btn" style="justify-content:center;margin-top:36px"><a class="btn btn-verde" href="/precios">Ver paquetes</a>${venta ? '' : enAlbum ? '<a class="btn btn-borde" href="https://albunear.com/invitaciones" target="_blank" rel="noopener">Ver en Albunear</a>' : '<a class="btn btn-borde" href="/album">Conocer el álbum QR</a>'}</div>
 </div></section>`;
 }
 
@@ -475,6 +475,7 @@ const escribe = (slug, P, cuerpo) => {
   else if (P.evento === 'empresarial') h = h.replace(/href="\/crear-invitacion(\?[^"]*)?"/g, 'href="#crear" data-medida="empresarial" data-titulo="Diseño corporativo a medida"');
   else if (P.evento && SLUG_CREAR[P.evento]) h = h.replace(/href="\/crear-invitacion(\?[^"]*)?"/g, (m, q) => `href="/crear-invitacion-para-${SLUG_CREAR[P.evento]}${q || ''}"`);
   h = h.replace(/(?<![\p{L}])([Dd])e el (?=[a-záéíóúñ])/gu, '$1el '); // «de el bautismo» → «del bautismo»
+  for (const [a, b] of P.reemplazos || []) h = h.split(a).join(b); // README (ronda 186 b)
   h = prefijar(h);
   PAGINAS.push(slug);
   const claves = slug.startsWith('info/') ? ['es'] : P.soloEspanol ? CLAVES.filter((c) => c.startsWith('es')) : CLAVES;
@@ -775,16 +776,16 @@ const ALB_COMP = [
 ];
 const MARCA = { y: `<span class="si">${ic('check')}<span class="sr">Incluido</span></span>`, n: '<span class="no" aria-label="No disponible">—</span>', p: '<span class="parcial" aria-label="Parcial o limitado">parcial</span>' };
 
-function paginaAlbum() {
+function paginaAlbum(venta = false) {
   const E = { ...GENERICO, id: 'otros', tuEvento: 'tu evento' };
   const P = { titulo: 'Álbum QR colaborativo para bodas y eventos', descripcion: 'Álbum de fotos por QR para bodas y eventos: tus invitados escanean y suben fotos y videos sin apps. Slideshow en vivo y descarga en alta calidad.' };
   // README (ronda 186): el Álbum QR se compra acá (cuadro de crear: tipo, nombres y fecha → /album/panel/<id>)
   const ticks = ['Sin apps', 'Listo en 60 segundos', 'Pago único'];
   const fd = (n) => `<i style="background-image:url(/web/img/fiestas/fiesta${n}.webp)"></i>`;
   const hero = `<section class="portada alb-hero" id="inicio" style="--hero-g:linear-gradient(160deg,#fff 0%,#E5F3EC 55%,#cfe8dc 100%);--hero-gd:linear-gradient(160deg,#fff 0%,#E5F3EC 55%,#cfe8dc 100%);--hero-m:none;--hero-d:none"><div class="caja portada-grid">
-    <div class="portada-texto"><img class="alb-logo" src="/web/img/albunear-dark.svg" alt="Albunear" width="3246" height="1016"><span class="etiqueta">Álbum colaborativo QR</span><h1>Todas las fotos de tu evento, <em>en un solo lugar.</em></h1>
+    <div class="portada-texto">${venta ? '' : '<img class="alb-logo" src="/web/img/albunear-dark.svg" alt="Albunear" width="3246" height="1016">'}<span class="etiqueta">Álbum colaborativo QR</span><h1>Todas las fotos de tu evento, <em>en un solo lugar.</em></h1>
       <p class="lead">Tus invitados escanean un QR o tocan el botón de tu invitación y suben sus fotos y videos al instante, sin descargar ninguna app. Proyéctalas en vivo durante la fiesta y descárgalas todas al final.</p>
-      <div class="fila-btn"><a class="btn btn-verde" ${ALBUM_VENTA ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/#precios" target="_blank" rel="noopener"'}>Crear mi álbum</a><a class="btn btn-borde" ${ALBUM_VENTA ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/empezar?plan=free" target="_blank" rel="noopener"'}>Probar gratis</a><a class="btn btn-negro" href="https://albunear.com/demo" target="_blank" rel="noopener">Ver demo</a></div>
+      <div class="fila-btn"><a class="btn btn-verde" ${venta ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/#precios" target="_blank" rel="noopener"'}>Crear mi álbum</a><a class="btn btn-borde" ${venta ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/empezar?plan=free" target="_blank" rel="noopener"'}>Probar gratis</a>${venta ? '<a class="btn btn-negro" href="/album/panel/demo" data-demo-album>Ver demo</a>' : '<a class="btn btn-negro" href="https://albunear.com/demo" target="_blank" rel="noopener">Ver demo</a>'}</div>
       <ul class="puntos">${ticks.map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
     <div class="alb-mock" aria-hidden="true">
       <div class="alb-mock-qr"><p class="q0">¡Comparte tus fotos!</p><p class="q1">Sofi &amp; Ale</p><img src="/web/img/qr-demo.svg" alt="" width="33" height="33"><p class="q2">Escanea el código y sube tus fotos</p></div>
@@ -792,21 +793,43 @@ function paginaAlbum() {
       <div class="alb-mock-phone"><div class="card-in"><p class="t0">Boda de</p><p class="t1">Sofi &amp; Ale</p><p class="t2">¡Comparte tus fotos!</p><div class="b">Subir fotos</div><div class="g">${[1, 4, 5, 2, 7, 6].map((n) => `<i style="background-image:url(/web/img/fiestas/fiesta${n}.webp)"></i>`).join('')}</div></div></div>
     </div></div></section>`;
   const pasos = `<section class="seccion" id="como-funciona"><div class="caja">${titulo('Así de simple', '¿Cómo <em>funciona</em>?', 'Para bodas, 15 años, cumpleaños, bautismos, comuniones, graduaciones y eventos corporativos.')}<div class="alb-cards">${ALB_PASOS.map(([h, p], i) => `<article class="alb-card rev"><span class="alb-icon">${ALB_ICONOS[i]}</span><span class="alb-num">${i + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
-  const comp = `<section class="seccion alt" id="comparativa"><div class="caja">${titulo('Compara', 'Albunear <em>vs</em> otras opciones', '')}<div class="comparar-caja"><table class="comparar" style="--cols:5"><thead><tr><th scope="col"><span class="sr">Función</span></th><th scope="col" class="col-d">Albunear</th><th scope="col">Otros servicios QR</th><th scope="col">WhatsApp</th><th scope="col">Google Fotos</th><th scope="col">Cabina clásica</th></tr></thead><tbody>${ALB_COMP.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td${i === 0 ? ' class="col-d"' : ''}>${MARCA[v]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="planes-nota" style="margin-top:14px"><small>Parcial: depende del servicio o está limitado.</small></p></div></section>`;
+  const comp = `<section class="seccion alt" id="comparativa"><div class="caja">${titulo('Compara', venta ? 'Amo Invitar <em>vs</em> otras opciones' : 'Albunear <em>vs</em> otras opciones', '')}<div class="comparar-caja"><table class="comparar" style="--cols:5"><thead><tr><th scope="col"><span class="sr">Función</span></th><th scope="col" class="col-d">${venta ? 'Amo Invitar' : 'Albunear'}</th><th scope="col">Otros servicios QR</th><th scope="col">WhatsApp</th><th scope="col">Google Fotos</th><th scope="col">Cabina clásica</th></tr></thead><tbody>${ALB_COMP.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td${i === 0 ? ' class="col-d"' : ''}>${MARCA[v]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="planes-nota" style="margin-top:14px"><small>Parcial: depende del servicio o está limitado.</small></p></div></section>`;
   const func = `<section class="seccion" id="funciones-album"><div class="caja">${titulo('Todo incluido', 'Funciones <em>destacadas</em>', '')}<div class="funciones tres">${ALB_FUNC.map(([i, t, p]) => `<article class="funcion rev"><div class="ic">${ic(i)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
   // README (ronda 156): Álbum Momentos (Platinum), como en la portada de Albunear
   const momentos = `<section class="seccion alt" id="momentos"><div class="caja mom-caja"><div class="mom-texto rev"><span class="sobre">Nuevo · Platinum</span><h2>Álbum <em>Momentos</em></h2>
     <p>El álbum oficial de tu evento, aparte del de tus invitados: tus propias fotos ordenadas en momentos con el nombre que quieras (fotos históricas, sesión preboda, backstage, ceremonia, fiesta…). Lo compartes antes y después del evento, y se combina con el álbum de las fotos de los invitados.</p>
     <ul class="mom-lista">${['Hasta 400 fotos, en momentos ilimitados', 'Portada con tu foto y los nombres con el estilo del álbum', '«Me gusta», descarga opcional y menú para saltar entre momentos', 'Tú decides si lo ven tus invitados y si aparece en el slideshow'].map((t) => `<li>${ic('heart')}<span>${t}</span></li>`).join('')}</ul>
-    <a class="btn btn-verde" ${ALBUM_VENTA ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/#precios" target="_blank" rel="noopener"'}>Ver el plan Platinum</a></div>
-    <div class="mom-mock rev" aria-hidden="true"><div class="mom-barra"><img src="/web/img/albunear-dark.svg" alt="" width="90" height="28"><span>Preboda</span><span class="on">Ceremonia</span><span>Fiesta</span></div>
+    <a class="btn btn-verde" ${venta ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/#precios" target="_blank" rel="noopener"'}>Ver el plan Platinum</a></div>
+    <div class="mom-mock rev" aria-hidden="true"><div class="mom-barra">${venta ? '<img src="/web/img/amoinvitar-line.svg" alt="" width="110" height="24">' : '<img src="/web/img/albunear-dark.svg" alt="" width="90" height="28">'}<span>Preboda</span><span class="on">Ceremonia</span><span>Fiesta</span></div>
     <div class="mom-grilla">${[1, 2, 3, 5, 4, 6, 7, 8].map((n) => `<figure><img src="/web/img/momentos/m${n}.webp" alt="" loading="lazy"><i>♡</i></figure>`).join('')}</div></div></div></section>`;
-  const cta = `<section class="seccion" id="empezar" style="padding-block:clamp(40px,6vw,80px)"><div class="caja"><div class="llamada rev"><h2>¡Deja de perseguir a los invitados para que te envíen las fotos!</h2><p>Si quieres tener las fotos de tus invitados sin apps que solo complican las cosas a quien no se lleva bien con la tecnología, ni tener que crear grupos de WhatsApp, tu mejor opción es el álbum privado de Albunear.</p><div class="fila-btn"><a class="btn btn-claro btn-grande" ${ALBUM_VENTA ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/#precios" target="_blank" rel="noopener"'}>Crear mi álbum</a><a class="btn btn-borde-claro btn-grande" ${ALBUM_VENTA ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/empezar?plan=free" target="_blank" rel="noopener"'}>Probar gratis</a><a class="btn btn-borde-claro btn-grande" href="https://albunear.com/demo" target="_blank" rel="noopener">Ver demo</a></div></div></div></section>`;
+  const cta = `<section class="seccion" id="empezar" style="padding-block:clamp(40px,6vw,80px)"><div class="caja"><div class="llamada rev"><h2>¡Deja de perseguir a los invitados para que te envíen las fotos!</h2><p>Si quieres tener las fotos de tus invitados sin apps que solo complican las cosas a quien no se lleva bien con la tecnología, ni tener que crear grupos de WhatsApp, ${venta ? 'tu mejor opción es nuestro álbum privado.' : 'tu mejor opción es el álbum privado de Albunear.'}</p><div class="fila-btn"><a class="btn btn-claro btn-grande" ${venta ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/#precios" target="_blank" rel="noopener"'}>Crear mi álbum</a><a class="btn btn-borde-claro btn-grande" ${venta ? 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"' : 'href="https://albunear.com/empezar?plan=free" target="_blank" rel="noopener"'}>Probar gratis</a>${venta ? '<a class="btn btn-borde-claro btn-grande" href="/album/panel/demo" data-demo-album>Ver demo</a>' : '<a class="btn btn-borde-claro btn-grande" href="https://albunear.com/demo" target="_blank" rel="noopener">Ver demo</a>'}</div></div></div></section>`;
+  // README (ronda 186 b): venta en Amo Invitar!: los tres planes con sus precios (en la moneda del visitante) y el aviso para
+  // profesionales (ese botón sí va a Albunear)
+  const CREAR = 'href="#crear" data-medida="" data-producto="album" data-titulo="Álbum QR"';
+  const PLANES_ALB = [
+    ['gratis', 'Gratis', '<span data-precio="gratis">0 €</span>', 'Sin tarjeta, sin pagar nada', ['Hasta 30 fotos de resolución web estándar', 'Con marca de agua', 'Subida desde el día del evento durante 48 horas', 'QR y link para compartir', 'Moderación básica', 'Online hasta 15 días después del evento'], 'Probar gratis'],
+    ['album-classic', 'Classic', '<span data-prod="album-classic">25 €</span>', 'Pago único', ['Fotos ilimitadas en alta calidad', 'Videos Full HD de hasta 30 segundos', 'Sin marca de agua', '10 días para subir desde el evento', 'Slideshow en vivo para proyectar', 'Libro de visitas digital', 'Descarga de todo en un ZIP', 'Álbum online durante 90 días'], 'Elegir Classic'],
+    ['album-platinum', 'Platinum', '<span data-prod="album-platinum">59 €</span>', 'Pago único', ['Todo lo de Classic', 'Fotos ilimitadas en calidad original', 'Videos 4K de hasta 60 segundos', 'Foto de portada y diseños exclusivos', '30 días para subir desde el evento', 'Mensajes de voz en el libro de visitas', 'Álbum Momentos', 'Álbum online durante 2 años'], 'Elegir Platinum'],
+  ];
+  const precios = venta ? `<section class="seccion alt" id="precios"><div class="caja">${titulo('Planes y precios', 'Pruébalo <em>gratis</em>, paga una sola vez', 'Crea tu álbum gratis y pruébalo con tus invitados. Cuando quieras quitar los límites, lo activas en Classic o Platinum: todo lo que ya subieron se conserva.')}
+    <div class="planes">${PLANES_ALB.map(([id, n, pr, sub, items, b], k) => `<article class="plan-card rev${k === 2 ? ' destacado' : ''}">${k === 2 ? '<span class="cinta">Más elegido</span>' : ''}<h3>${n}</h3><p class="precio">${pr}</p><p class="precio-s">${sub}${id === 'gratis' ? '' : '<span data-iva> · IVA incluido</span>'}</p><ul>${items.map((t, i) => `<li${i === 0 && t.startsWith('Todo') ? ' class="todo"' : ''}>${ic('check')}<span>${esc(t)}</span></li>`).join('')}</ul><a class="btn ${k === 2 ? 'btn-verde' : 'btn-borde'}" ${CREAR}>${b}</a></article>`).join('')}</div>
+    <div class="pago-seguro"><span>${ic('lock')} Pago seguro</span><span class="pago-iconos" data-pago-iconos></span></div>
+    <div class="pros rev" id="profesionales" style="margin-top:34px"><div class="pros-txt"><span class="sobre">Para profesionales</span><h3>¿Organizas eventos todas las semanas?</h3><p>Para wedding planners, fotógrafos, salones y agencias: un panel para administrar los álbumes de todos tus eventos, con tu marca y créditos a precio mayorista.</p></div>
+    <div class="pro-mini"><div><b>Marca blanca</b><span>con el logo de tu empresa</span></div><div class="fila-btn"><a class="btn btn-verde" href="https://albunear.com/profesionales" target="_blank" rel="noopener">Ver planes para profesionales</a></div></div></div>
+  </div></section>` : '';
   const albumFaq = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'album-faq.json'), 'utf8'));
   P.cabFija = true;
+  if (venta) {
+    // README (ronda 186 b): el botón de la cabecera (el que queda fijo abajo en el celular) crea el álbum
+    P.reemplazos = [['<a class="btn btn-claro btn-crear" href="/crear-invitacion">Crear invitación</a>', `<a class="btn btn-claro btn-crear" ${CREAR}>Crear mi álbum</a>`]];
+    escribe('album-venta', P, [hero, pasos, precios, juntos(true, true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' }), '<script src="/comun/album/demo.js?v=186" defer></script>'].join('\n'));
+    PAGINAS.splice(PAGINAS.indexOf('album-venta'), 1); // no va al sitemap: es la vista previa (ver src/sitio/nuevo.js)
+    return;
+  }
   escribe('album', P, [hero, pasos, juntos(true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' })].join('\n'));
 }
 paginaAlbum();
+paginaAlbum(true); // README (ronda 186 b): versión con la venta en Amo Invitar! (vista previa con ?albumventa=1)
 
 // ── README (ronda 185): «Organizador de mesas y control de acceso con QR» (producto independiente, también en «Adicional» de
 // cada evento e incluido en las invitaciones Deluxe). Dos páginas: /organizador-de-mesas (las mesas primero) y

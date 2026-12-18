@@ -200,7 +200,11 @@ export async function sitioNuevo(env, request, url) {
     return ir(`${otra ? otra.carpeta : ''}/${slugDe(otra || NEUTRA, pagina0)}${url.search}`);
   }
   // /crear-invitacion-para-<evento> es la misma página que /crear-invitacion (con el evento ya elegido)
-  const archivo = /^crear-invitacion-para-[a-z0-9-]+$/.test(pagina0) ? 'crear-invitacion' : pagina0;
+  // README (ronda 186 b): vista previa de la venta del Álbum QR en Amo Invitar! (?albumventa=1 la deja prendida en ese navegador;
+  // ?albumventa=0 la apaga). El público sigue viendo /album como siempre.
+  const qVenta = url.searchParams.get('albumventa');
+  const ventaAlbum = pagina0 === 'album' && (qVenta === '1' || (qVenta !== '0' && getCookie(request, 'ai_album_venta') === '1'));
+  const archivo = ventaAlbum ? 'album-venta' : /^crear-invitacion-para-[a-z0-9-]+$/.test(pagina0) ? 'crear-invitacion' : pagina0;
   const legal = archivo.startsWith('info/');
   const r = await env.ASSETS.fetch(new Request(new URL(`/sitio/t/${legal && sede.clave.startsWith('es') ? 'es' : sede.clave}/${archivo}.html`, url.origin), request));
   let html = r.status === 200 ? await r.text() : null;
@@ -230,5 +234,7 @@ export async function sitioNuevo(env, request, url) {
   const ogEv = { boda: 'bodas', '15-anos': 'mis15', sweet16: 'sweet16', bautismo: 'bautismo', comunion: 'comunion', cumpleanos: 'cumple', 'baby-shower': 'baby-shower', graduacion: 'graduacion', navidad: 'eventos' }[(pagina0.match(/^crear-invitacion-para-(.+)$/) || [])[1]];
   if (ogEv) html = html.replace(/(<meta property="og:image" content="[^"]*\/web\/img\/og\/)general\.jpg"/, `$1${ogEv}.jpg"`);
   if (!principal) { headers.set('x-robots-tag', 'noindex, nofollow'); headers.set('cache-control', 'private, no-store'); }
+  if (qVenta === '1' || qVenta === '0') headers.append('set-cookie', cookie('ai_album_venta', qVenta === '1' ? '1' : '', { maxAge: qVenta === '1' ? 90 * 86400 : 0, secure: isSecureRequest(request) }));
+  if (ventaAlbum) { headers.set('x-robots-tag', 'noindex, nofollow'); headers.set('cache-control', 'private, no-store'); }
   return new Response(request.method === 'HEAD' ? null : componer(html, sede, pagina0, { legal, monedaRaiz: /^[A-Z]{3}$/.test(getCookie(request, 'cur') || '') ? getCookie(request, 'cur') : '' }), { status: 200, headers });
 }

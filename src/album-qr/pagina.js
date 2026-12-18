@@ -38,3 +38,34 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
 <script type="module" src="/comun/album/panel.js?v=186c"></script>
 </body></html>`;
 }
+
+// README (ronda 186 b) · Demo del Álbum QR, como el de Albunear: arriba «Cambiar vista» (Invitado / Tu panel) y Escritorio / Móvil;
+// abajo la copia temporal en un marco (la página del invitado y el panel de Amo Invitar!). Al entrar, primero la tarjeta con el QR
+// (para abrirlo en el celular) y el botón. Aviso del demo y «Crear mi álbum» abajo, flotantes.
+export function paginaDemoAlbum({ clave = 'es' }) {
+  return `<!DOCTYPE html>
+<html lang="${esc(String(clave).slice(0, 2))}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><title>Demo del Álbum QR · Amo Invitar!</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css">
+<link rel="stylesheet" href="/comun/album/demo.css?v=186">
+</head><body class="dm-pagina">
+<header class="dm-bar">
+  <a class="dm-back" href="/album" aria-label="Amo Invitar!"><span aria-hidden="true">←</span><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="110"></a>
+  <span class="dm-badge">Demo</span>
+  <div class="dm-seg" role="group"><span class="dm-seg-l">Cambiar vista</span><button type="button" data-v="guest" class="on">Invitado</button><button type="button" data-v="panel">Tu panel</button></div>
+  <div class="dm-dev" role="group"><button type="button" data-d="desk" class="on">Escritorio</button><button type="button" data-d="mob">Móvil</button></div>
+</header>
+<main class="dm-stage" id="dmStage">
+  <p class="dm-loading" id="dmLoading">Preparando tu demo…</p>
+  <div class="dm-frame" id="dmFrame" hidden><iframe id="dmGuest" title="Demo · invitado"></iframe><iframe id="dmPanel" title="Demo · panel" hidden></iframe></div>
+  <div class="dm-foot" id="dmNote" hidden>
+    <p class="dm-note"><span>Es un demo: lo que cambies se borra solo en unas horas.</span> <button type="button" class="dm-link" id="dmReset">Empezar de nuevo</button></p>
+    <a class="dm-cta" href="/album#crear">Crear mi álbum</a>
+  </div>
+</main>
+<script src="/comun/js/regional.js" defer></script>
+<script>document.addEventListener('DOMContentLoaded',function(){window.AI_REGIONAL&&window.AI_REGIONAL.activar(${JSON.stringify(clave)})});</script>
+<script src="/comun/album/demo.js?v=186" defer></script>
+</body></html>`;
+}

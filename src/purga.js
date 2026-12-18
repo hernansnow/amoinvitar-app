@@ -95,6 +95,8 @@ async function avisarAlbumes(env, ahora, { enviar = true } = {}) {
   for (const r of results || []) {
     try {
       let datos; try { datos = JSON.parse(r.datos || '{}'); } catch { continue; }
+      // README (ronda 186 b): las copias del demo se borran un día después de vencer (en Albunear se borran solas a las 3 h)
+      if (datos.demo) { if (Date.parse(datos.demoHasta || 0) < ahora - DIA) await almacenD1(env).eliminarEvento(r.id); continue; }
       if (!datos.album?.albunear) continue;
       res.revisados++;
       const info = await env.ALBUNEAR.album(r.id, { accion: 'info' }).catch(() => null);

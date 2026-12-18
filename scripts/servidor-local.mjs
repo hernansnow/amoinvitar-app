@@ -41,6 +41,8 @@ const env = {
     vincularAlbum: async (d) => { env.ULTIMO_VINCULO = d; return { album: { link: `https://albunear.com/a/${d.album}`, panel: `https://albunear.com/panel/album?id=${d.album}`, plan: 'platinum', estado: 'active' } }; },
     // README (ronda 108): el álbum administrado desde Amo Invitar! (acá, fotos de ejemplo en memoria)
     album: async (id, p) => albumDePrueba(p),
+    // README (ronda 186 b): demo del Álbum QR (en local, el álbum de prueba en Platinum)
+    demoAlbum: async (d) => { Object.assign(ALBUM_PRUEBA, { planId: 'platinum' }); return { album: { link: '/album-recursos/a/prueba' }, hasta: Math.floor(Date.now() / 1000) + 10800, nombres: { a: 'Emma', b: 'Leo' }, fecha: '2026-12-21' }; },
     // README (ronda 186): Álbum QR vendido acá (en local, el álbum de prueba en Gratis)
     ventaAlbum: async (d) => { env.ULTIMA_VENTA = d; if (!process.env.ALBUM_PLAN) Object.assign(ALBUM_PRUEBA, { planId: d.plan === 'free' ? 'free' : d.plan }); return { album: { link: 'https://albunear.com/a/prueba' }, nuevo: true }; },
     // README (ronda 125): archivos de los diseños del álbum (en local, desde la copia de Albunear si está al lado; si no, 404)

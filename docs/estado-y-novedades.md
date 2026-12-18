@@ -362,6 +362,21 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   oculta). Para abrirla al público: `ALBUM_VENTA = true` en construir.mjs y sacar la condición en crear-invitacion.js.
 - El panel tiene su propia zona con scroll (`.ap-scroll`): el CSS del panel deja el body sin scroll.
 - El manual del panel (`/ayuda/panel/`) sumaba espacios en una línea en cada `npm run sitio`: corregido (ronda 186).
+- **Ronda 186 b · panel propio** (`public/comun/album/panel.js`): como el de las invitaciones (menú lateral / pestañas), Slideshow y ZIP arriba,
+  Resumen igual a Albunear, QR y Link (tarjetas para imprimir, ver álbum y Momentos, slideshow para compartir: también en el álbum de las
+  invitaciones Deluxe), Moderar con la clave, Ajustes con los datos del evento y los textos automáticos (`info.textos` de Albunear),
+  Permisos (`accesosEvento`, los mismos accesos de las invitaciones, sincronizados con Albunear), avisos «Mejorar plan» y «Powered by».
+  `album-qr.js` en modo `externo` devuelve sus piezas en vez de la caja.
+- **Ronda 186 b · página /album nueva (vista previa):** `npm run sitio` arma `album` (la pública, con Albunear) y `album-venta` (fuera del
+  sitemap). `src/sitio/nuevo.js` sirve `album-venta` en /album solo con `?albumventa=1` (cookie `ai_album_venta`; `?albumventa=0` la apaga).
+  Sin logos de Albunear (portada, Mejor juntos, Momentos, miniatura `og/album-venta.jpg`), «Amo Invitar vs otras opciones», planes
+  Gratis/Classic/Platinum con precios en la moneda del visitante, aviso para profesionales (a albunear.com/profesionales) y botón de la
+  cabecera «Crear mi álbum».
+- **Ronda 186 b · demo propio:** `/album/panel/demo` (`paginaDemoAlbum`, `public/comun/album/demo.js` + `demo.css`) con la tarjeta del QR
+  primero (botones `data-demo-album`). `POST /api/album/demo` (`demoAlbumQr`) pide a Albunear `Socios.demoAlbum` (la copia de su demo,
+  se borra a las 3 h) y crea un evento de demo acá (`datos.demo`; sin pagos ni accesos; se borra en la tarea de las 4).
+- **Para abrir la venta al público:** `ALBUM_VENTA`/página: hacer que `album` sea la versión de venta (en construir.mjs, `paginaAlbum(true)`
+  con slug `album`) y sacar la condición `?albumventa` de `crear-invitacion.js`.
 - **Pendiente:** la marca de agua del plan Gratis dice albunear.com.
 
 ## 5. Probar en la compu

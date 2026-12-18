@@ -232,6 +232,7 @@ const precioDe = async (id) => {
   return (catalogo.productos || []).find((p) => p.id === `album-${id}`)?.precio?.texto || '';
 };
 async function abrirPago(plan) {
+  if (D.demo) { aviso('Es un demo: acá no se paga. Crea tu álbum para activarlo.', true); return; } // README (ronda 186 b)
   if (!plan) { elegirPlan(); return; }
   if (plan !== D.evento.plan) { try { D = await api('', { method: 'PUT', body: JSON.stringify({ plan }) }); } catch (e) { aviso(e.message, true); return; } }
   const clave = D.evento.clave;
@@ -293,6 +294,8 @@ async function elegirPlan() {
 
 // ── Montaje ──
 async function iniciar() {
+  // README (ronda 186 b): dentro del demo, sin la barra de arriba (la pone la página del demo)
+  if (new URLSearchParams(location.search).get('enmarco') === '1') document.body.classList.add('ap-enmarco');
   try { D = await api(''); } catch (e) { $('#admin').replaceChildren(el('p', { class: 'ayuda', style: 'padding:24px' }, e.message)); return; }
   try { if (K) sessionStorage.setItem(`clave_${ID}`, K); } catch { /* sin almacenamiento */ }
   A = null;

@@ -70,3 +70,7 @@
 .ad-lateral .ap-powered { margin: auto 10px 6px; padding-top: 18px; justify-content: flex-start; }
 .ap-powered-pie { margin: 26px 0 8px; }
 @media (min-width: 1024px) { .ap-powered-pie { display: none; } }
+
+/* README (ronda 186 b): el panel dentro del demo, sin su barra */
+.ap-enmarco .barra, .ap-enmarco .mp-mi-cuenta, .ap-enmarco .como-cliente { display: none !important; }
+@media (min-width: 1024px) { .ap-enmarco .ad-contenido .aq-principales { margin-right: 0; } }
