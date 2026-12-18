@@ -94,6 +94,7 @@ export async function cuenta(request, env) {
       // README (ronda 31): hasta cuándo se ve (según el plan, desde la fecha del evento)
       vence: e.estado === 'publicado' ? venceEvento(e) : null,
       // README (ronda 172): organizador de mesas independiente: su panel y su página van en /mesas/
+      ...(e.producto === 'album' ? { panel: `/album/panel/${e.id}`, vence: null } : {}), // README (ronda 186): Álbum QR vendido acá
       ...(e.producto === 'mesas' ? { panel: `/mesas/panel/${e.id}`, ruta: `/mesas/${e.datos.mesas?.slug || ''}`, slug: e.datos.mesas?.slug || null, fecha: e.datos.mesas?.fecha || '', vence: null } : {}),
     })),
   }, 200, recordados.length ? { 'set-cookie': cookie('ai_bor', '', { maxAge: 0, secure: isSecureRequest(request) }) } : {});
@@ -101,6 +102,11 @@ export async function cuenta(request, env) {
 
 
 // README (ronda 30): el cliente puede borrar su invitación o borrador cuando quiera (con confirmación en la página)
+// README (ronda 186): el Álbum QR vendido acá vive en Albunear: al eliminarlo se borra también allá (fotos, videos y mensajes)
+async function borrarAlbumVenta(env, ev) {
+  if (ev?.producto !== 'album' || !ev.datos?.album?.albunear || !env.ALBUNEAR?.album) return;
+  try { await env.ALBUNEAR.album(ev.id, { accion: 'borrar' }); } catch (e) { console.error('borrar álbum', e); }
+}
 export async function eliminar(request, env) {
   const u = await usuarioActual(request, env);
   if (!u) throw new HttpError(401, 'Hay que entrar con la cuenta');
@@ -112,6 +118,7 @@ export async function eliminar(request, env) {
   if (!ev) throw new HttpError(404, 'No existe esa invitación');
   const rol = await alm.rolDe(id, u.id);
   if (rol !== 'cliente' && !u.esAdmin) throw new HttpError(403, 'Solo quien creó la invitación la puede eliminar');
+  await borrarAlbumVenta(env, ev);
   await alm.eliminarEvento(id);
   return json({ ok: true });
 }
@@ -173,7 +180,7 @@ export async function cerrarCuenta(request, env) {
   if ((await empresasDe(env, u.id).catch(() => [])).length) throw new HttpError(409, 'Esta cuenta es de un profesional: para cerrarla, escríbenos y lo hacemos por ti.');
   const alm = almacenD1(env);
   for (const e of await alm.eventosDe(u.id)) {
-    if (await alm.rolDe(e.id, u.id) === 'cliente') await alm.eliminarEvento(e.id);
+    if (await alm.rolDe(e.id, u.id) === 'cliente') { await borrarAlbumVenta(env, e); await alm.eliminarEvento(e.id); }
   }
   const d = await datosPerfil(env, u.id);
   if (d.foto?.startsWith('/media/perfil/')) await env.MEDIA.delete(d.foto.slice(7)).catch(() => {});

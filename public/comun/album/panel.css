@@ -1,0 +1,46 @@
+/* README (ronda 186) · Panel del Álbum QR vendido en Amo Invitar! (public/comun/album/panel.js) */
+.ap-main { max-width: 1040px; margin: 0 auto; padding: 70px 18px 60px; display: grid; gap: 18px; }
+.ap .ad-tarjeta { background: #fff; border: 1px solid var(--borde, #e2e6e3); border-radius: 18px; padding: 22px; }
+.ap-kicker { margin: 0; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-suave, #6b706c); }
+.ap-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.ap-cabeza h2 { margin: .1rem 0 .4rem; font-size: 1.55rem; overflow-wrap: anywhere; }
+.ap-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.ap-chip { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fff3e0; color: #a35a00; font-weight: 600; font-size: .9rem; }
+.ap-chip.ok { background: #e6f2ec; color: #2f6b52; }
+.ap-nota { font-size: .88rem; color: var(--texto-suave, #6b706c); }
+.ap-anillo { position: relative; flex: none; width: 128px; height: 128px; }
+.ap-anillo svg { display: block; width: 100%; height: auto; }
+.ap-anillo-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.ap-anillo-txt strong { font-size: 2rem; }
+.ap-anillo-txt small { font-size: .78rem; color: var(--texto-suave, #6b706c); min-height: .9em; }
+.ap-datos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 18px; }
+.ap-dato { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border-radius: 14px; background: #f5f7f6; text-align: center; }
+.ap-dato-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #2f6b52; }
+.ap-dato strong { font-size: 1.3rem; }
+.ap-dato small { font-size: .8rem; color: var(--texto-suave, #6b706c); }
+.ap-planes h3, .ap-datos-evento h3 { margin-top: 0; }
+.ap-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.ap-opcion { position: relative; border: 1px solid var(--borde, #e2e6e3); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.ap-opcion.elegida { border-color: #2f6b52; box-shadow: 0 0 0 1px #2f6b52 inset; }
+.ap-opcion.actual { background: #f5f7f6; }
+.ap-opcion h3 { margin: 0; }
+.ap-opcion ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 3px; font-size: .93rem; flex: 1; }
+.ap-opcion .btn { align-self: flex-start; }
+.ap-opcion-ico { position: absolute; top: 14px; right: 14px; color: #c9a23a; }
+.ap-actual { margin: 0; font-weight: 600; color: #2f6b52; }
+.ap-plan-activo ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+.ap-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ap-form [hidden] { display: none; }
+.ap-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+@media (max-width: 860px) {
+  .ap-datos { grid-template-columns: repeat(3, 1fr); }
+  .ap-form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1023px) { .ap-main { padding-top: 18px; } }
+@media (max-width: 600px) {
+  .ap-anillo { width: 92px; height: 92px; }
+  .ap-anillo-txt strong { font-size: 1.5rem; }
+  .ap-cabeza h2 { font-size: 1.3rem; }
+  .ap-opciones, .ap-form { grid-template-columns: 1fr; }
+  .ap .ad-tarjeta { padding: 16px; }
+}

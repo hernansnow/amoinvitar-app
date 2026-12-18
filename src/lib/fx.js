@@ -76,13 +76,14 @@ export function promosVigentes(pais, ahora = Date.now()) {
 // La mejor promo (mayor porcentaje) que alcanza a un plan de una categoría; categoria null = página sin categoría
 // README (ronda 48): además de los planes, una promo puede alcanzar al diseño a medida, al corporativo, a las Save The Date y a
 // los modelos simples (nunca a los complementos). «aplica» guarda la lista; las promos de antes (solo «planes») siguen igual.
-export const PROMO_ITEMS = [...PLANES_PROMO, 'a-medida', 'empresarial', 'std-web', 'std-web-medida', 'std-tarjeta', 'std-foto', 'std-tarjeta-medida', 'compromiso-web', 'agradecimiento'];
+export const PROMO_ITEMS = [...PLANES_PROMO, 'a-medida', 'empresarial', 'std-web', 'std-web-medida', 'std-tarjeta', 'std-foto', 'std-tarjeta-medida', 'compromiso-web', 'agradecimiento', 'album-classic', 'album-platinum' /* README (ronda 186) */];
 export const aplicaDe = (p) => (p.aplica?.length ? p.aplica : p.planes?.length ? p.planes : PLANES_PROMO);
 // La clave de promo de un pedido: el plan, 'a-medida' / 'empresarial' o el producto suelto (null: no lleva promo)
 export function claveDePromo(pedido) {
   if (!pedido) return null;
   if (pedido.producto === 'invitacion') return PLANES_PROMO.includes(pedido.paquete) ? pedido.paquete : null;
   if (pedido.producto === 'a-medida') return pedido.aMedida === 'empresarial' ? 'empresarial' : 'a-medida';
+  if (pedido.producto === 'album') return ['classic', 'platinum'].includes(pedido.paquete) ? `album-${pedido.paquete}` : null; // README (ronda 186)
   return PROMO_ITEMS.includes(pedido.producto) ? pedido.producto : null;
 }
 export function promoPara({ pais, plan, categoria }) {

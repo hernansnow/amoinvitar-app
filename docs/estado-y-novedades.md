@@ -340,6 +340,23 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
 - Web: `/control-de-acceso` nueva, `/organizador-de-mesas` renovada (capturas en `public/sitio/web/img/mesas/`), menú «Recursos»,
   íconos en «Invitaciones», pie en 4 columnas y 4 notas nuevas en Ideas. Producto: «Organizador de mesas y control de acceso con QR».
 
+### Ronda 186 · Álbum QR vendido en Amo Invitar! (Albunear detrás)
+- **Producto `album`** (`PRODUCTOS['album-classic']` 25 y `['album-platinum']` 59 en `src/catalogo.js`, editables en la consola;
+  promos con `album-classic` / `album-platinum`). Se crea con `POST /api/tienda/empezar { producto: 'album', tipo, nombres, fecha, plan }`
+  (cuadro de la web: botones de `/album` con `data-producto="album"` y la tarjeta «Álbum QR» en «Adicional», `crear-invitacion.js`).
+- **Prueba gratis:** al abrir el panel con un dueño (cuenta con acceso), `albumVenta` (`src/index.js`) llama a `Socios.ventaAlbum` de
+  Albunear: crea el álbum en Gratis (30 fotos, 48 h, marca de agua), con `brand`/`seller = 'amoinvitar'`. Sin sesión, el panel pide entrar.
+- **Pago:** el mismo de las invitaciones (`/api/tienda/cotizar` y `/comprar` con el borrador; `estadoProducto` cobra el plan elegido,
+  `datos.albumPlan`; de Classic pagado a Platinum, la diferencia). `cumplirPedido` anota el plan pagado y `publicarEvento` deja
+  `paquete = classic | platinum` y pasa el álbum de Albunear a ese plan (`album { accion: 'plan' }`).
+- **Panel propio** `/album/panel/<id>` (`src/album-qr/pagina.js`, `public/comun/album/panel.js` + `panel.css`): Resumen (plan, anillo de días,
+  contadores), el álbum completo (`vistaAlbumQr` en modo empresa, sin borrar ni links a Albunear), planes para activar o pasar a
+  Platinum y datos del evento (editables hasta pagar; después, «Solicitar cambio»). API: `apiAlbum` (GET/PUT `/api/panel/<id>` y
+  `/albumqr`). `/panel/<id>` redirige ahí. «Mi cuenta» lo lista («Álbum QR») y al eliminarlo se borra también en Albunear.
+- La limpieza automática de vencidas (`src/purga.js`) no toca los Álbum QR: vencen con su plan en Albunear.
+- **Pendiente:** aviso por mail antes de que venza el álbum (Albunear no lo manda a estos álbumes); textos de la marca de agua del plan
+  Gratis (dice albunear.com).
+
 ## 5. Probar en la compu
 
 - `npm run local` levanta http://localhost:8787 con base en memoria.

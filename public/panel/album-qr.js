@@ -57,7 +57,7 @@ function conFlecha(el, fila, fondo) {
 
 // README (ronda 122): opciones · empresa: evento de un profesional (Duo): nada lleva a Albunear (ni panel, ni pago, ni links)
 //                              · mejora: Deluxe con el álbum Classic → banner para pasar a Platinum (diferencia −5 %)
-export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true }) {
+export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true, borrar = true /* README (ronda 186): el Álbum QR vendido acá no se borra desde el panel */ }) {
   const el = ctx.el;
   const boda = ctx.S.evento.tipo === 'boda';
   const pedir = (accion, extra = {}) => ctx.api('/albumqr', { method: 'POST', body: JSON.stringify({ accion, ...extra }) });
@@ -803,11 +803,11 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
       el('small', { class: 'aq-ayuda' }, tr('De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.')),
       conClave ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('La clave del álbum está incluida en los álbumes Classic y Platinum.')));
     cuerpo.replaceChildren(...[planBloque, el('h3', {}, tr('Ajustes del álbum')),
-      el('p', { class: 'aq-texto' }, tr('El nombre, la fecha, el tipo de evento y el link se toman de la invitación.')),
+      el('p', { class: 'aq-texto' }, tr(borrar ? 'El nombre, la fecha, el tipo de evento y el link se toman de la invitación.' : 'Los nombres y la fecha se cambian en «Resumen».')),
       cTitulo, cSub, cBienvenida, el('div', { class: 'aq-fila' }, guardarBtn), claveBloque,
-      el('h4', {}, tr('Borrar el álbum')),
-      el('p', { class: 'aq-texto' }, tr('Se borran todas las fotos, videos y mensajes del álbum. Descárgalas antes en ZIP.')),
-      el('div', { class: 'aq-fila' }, borrarBtn)].filter(Boolean));
+      ...(borrar ? [el('h4', {}, tr('Borrar el álbum')),
+        el('p', { class: 'aq-texto' }, tr('Se borran todas las fotos, videos y mensajes del álbum. Descárgalas antes en ZIP.')),
+        el('div', { class: 'aq-fila' }, borrarBtn)] : [])].filter(Boolean));
   }
 
   // ── Libro de visitas (ronda 154, antes «Libro de firmas»): las dedicatorias y, en Platinum, los mensajes de voz ──

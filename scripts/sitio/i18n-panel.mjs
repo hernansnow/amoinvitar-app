@@ -64,7 +64,7 @@ function cadenas(src) {
   }
   return out;
 }
-const ARCHIVOS_JS = ['public/panel/panel.js', 'public/panel/admin.js', 'public/panel/tarjeta.js', 'public/panel/planilla.js', 'public/panel/album-qr.js' /* README (ronda 108) */, 'src/panel/esquemas.js', 'public/comun/mesas/panel.js', 'public/comun/mesas/plano.js' /* README (ronda 184) */];
+const ARCHIVOS_JS = ['public/panel/panel.js', 'public/panel/admin.js', 'public/panel/tarjeta.js', 'public/panel/planilla.js', 'public/panel/album-qr.js' /* README (ronda 108) */, 'src/panel/esquemas.js', 'public/comun/mesas/panel.js', 'public/comun/mesas/plano.js' /* README (ronda 184) */, 'public/comun/album/panel.js' /* README (ronda 186) */];
 // README (ronda 87): el código del tablero profesional (va dentro de su HTML) se lee igual que los .js
 const codigoDe = (f) => (f.endsWith('.html') ? [...readFileSync(join(RAIZ, f), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n') : readFileSync(join(RAIZ, f), 'utf8'));
 for (const f of [...ARCHIVOS_JS, 'public/empresa/index.html', 'public/muestrario/index.html', 'public/medida/index.html' /* README (ronda 133) */]) {

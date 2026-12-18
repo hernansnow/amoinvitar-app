@@ -39,6 +39,7 @@ export async function avisarYBorrar(env, ahora = Date.now(), { enviar = true } =
       let datos; try { datos = JSON.parse(r.datos || '{}'); } catch { continue; }
       const ev = { ...r, datos };
       if (delSistemaAnterior(r, datos) || esIlimitado(ev)) continue;
+      if (r.producto === 'album') continue; // README (ronda 186): el Álbum QR vence y se borra en Albunear (con su plan)
       const v = venceEvento(ev);
       if (!v) continue;
       const natural = finDia(Date.parse(v) + 1); // el día siguiente al vencimiento

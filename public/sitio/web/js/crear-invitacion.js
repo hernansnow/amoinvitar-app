@@ -186,8 +186,15 @@
     // README (ronda 185): el organizador de mesas y accesos, en todos los eventos. Sin «Ver diseños»: «Probar» abre el mismo cuadro
     adic.push({ id: 'mesas', nombre: 'Organizador de mesas y control de acceso con QR', etiqueta: 'Mesas y control de acceso', imgs: [IMG + 'p_mesas.webp', IMG + 'p_mesas.png'],
       link: { producto: 'mesas', evento: t === 'revelacion' ? 'babyshower' : t }, dos: t === 'boda', precio: precioProducto(c, 'mesas'), fijo: true, probar: true });
+    // README (ronda 186): el Álbum QR (con Albunear detrás), en todos los eventos. Se prueba gratis y se activa en Classic o Platinum
+    if (t !== 'empresarial') adic.push(ALBUM(c, t));
     if (adic.length) tabs.push({ id: 'adicional', nombre: 'Adicional', items: adic });
     return tabs;
+  }
+  var NOTA_ALBUM = 'Pruébalo gratis con tus invitados. Pagas solo para activarlo en Classic o Platinum.';
+  function ALBUM(c, t) {
+    return { id: 'album', nombre: 'Álbum QR', etiqueta: 'Álbum de fotos', imgs: [IMG + 'p_album.webp', IMG + 'p_album.png'], nota: NOTA_ALBUM,
+      link: { producto: 'album', evento: t === 'revelacion' ? 'babyshower' : t }, dos: t === 'boda', precio: precioProducto(c, 'album-classic'), fijo: true, probar: true };
   }
   function precioProducto(c, id) { var p = (c.productos || []).filter(function (x) { return x.id === id; })[0]; return p && p.precio && p.precio.texto; }
   // «0 €» con el formato de la moneda del visitante (se toma el de Basic y se pone el número en cero)
@@ -272,7 +279,7 @@
       : dos ? [campo('a', 'Nombre 1', 'Lau'), campo('b', 'Nombre 2', 'Pablo')]
       : ev.tipo === 'babyshower' && it.link.evento === 'revelacion' ? [campo('a', 'Nombres', 'Dani & Marce')]
       : [campo('a', 'Nombre', 'Sofi')];
-    var nota = it.probar ? 'Arma tus mesas y pruébalo todo gratis. Pagas solo para activarlo y compartirlo con tus invitados.'
+    var nota = it.nota ? it.nota : it.probar ? 'Arma tus mesas y pruébalo todo gratis. Pagas solo para activarlo y compartirlo con tus invitados.'
       : it.medida
       // README (ronda 133): sin el precio «(desde …)»; la idea ya no se completa en el panel sino paso a paso
       ? 'Completa tu idea paso a paso y envíala al equipo de diseño. Pagas al enviar tu proyecto a producción.'
@@ -322,6 +329,7 @@
     cargarCatalogo().then(function (c) {
       var fijo = slug ? evento(slug) : null, ev = fijo || evento('boda');
       // README (ronda 185): el organizador de mesas y accesos (página /organizador-de-mesas): mismo cuadro, con el tipo de evento a elegir
+      if (producto === 'album') return personalizar(Object.assign(ALBUM(c, ev.tipo), { link: { producto: 'album', evento: ev.tipo } }), ev, { selector: !fijo, titulo: titulo || 'Álbum QR' }); // README (ronda 186)
       if (producto === 'mesas') return personalizar({ id: 'mesas', nombre: 'Organizador de mesas y control de acceso con QR', probar: true, link: { producto: 'mesas', evento: ev.tipo }, precio: precioProducto(c, 'mesas') }, ev, { selector: !fijo, titulo: titulo || 'Organizador de mesas y accesos' });
       personalizar({ id: producto || 'a-medida', nombre: 'Diseño a medida', medida: true, link: { producto: producto || 'a-medida', evento: ev.tipo }, precio: producto ? precioProducto(c, producto) : c.aMedida && c.aMedida.texto }, ev, { selector: !fijo, titulo: titulo || (fijo ? 'Invitación a medida' : 'Invitación a medida') });
     }).catch(function () { location.href = RAIZ + 'contacto'; });

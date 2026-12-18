@@ -41,6 +41,7 @@ import { checkinHTML } from './componentes/checkin.js';
 import { avisarYBorrar } from './purga.js'; // README (ronda 181/182)
 import { rutasMesas, limpiarPlano } from './mesas/index.js';
 import { paginaBuscar } from './mesas/paginas.js';
+import { paginaPanelAlbum } from './album-qr/pagina.js'; // README (ronda 186): Álbum QR vendido acá
 import { PALETAS, FUENTES } from './mesas/estilos.js'; // README (ronda 172): organizador de mesas independiente
 import { avisoRespuesta } from './avisos.js';
 import { esquemaPanel, disenoBloqueado, limpiarDatos, faltantes, planNecesario, banderaDe, FIJOS_PUBLICADA, FIJOS_VINCULO, aplicarTipoAcceso, tipoAcceso, recortarSinPagar, NIVELES as NIVELES_PLAN, interruptoresPlan, limiteGratis, sellarReglas } from './panel/esquemas.js';
@@ -938,6 +939,14 @@ async function publicarEvento(env, request, ev) {
   const url = new URL(request.url);
   // README (ronda 184): el organizador de mesas no tiene esquema ni link corto: al pagarlo queda activo
   if (ev.producto === 'mesas') { ev.estado = 'publicado'; ev.paquete = 'mesas'; ev.datos.mesas = { ...(ev.datos.mesas || {}), activado: new Date().toISOString() }; await almacenDe(env).guardarEvento(ev); return { ok: true, estado: ev.estado }; }
+  // README (ronda 186): Álbum QR: al pagarlo, el álbum de Albunear pasa al plan pagado (Classic o Platinum)
+  if (ev.producto === 'album') {
+    const plan = ev.datos.albumPlan === 'platinum' ? 'platinum' : 'classic';
+    ev.estado = 'publicado'; ev.paquete = plan; ev.datos.albumActivado = new Date().toISOString();
+    await almacenDe(env).guardarEvento(ev);
+    await albumVenta(env, ev, { plan });
+    return { ok: true, estado: ev.estado };
+  }
   const esquema = await esquemaDe(env, url, ev);
   const faltan = faltantes(esquema, ev.datos);
   // La Save The Date web no lleva link propio: queda en /std/<id>
@@ -1044,6 +1053,26 @@ async function crearAlbumIncluido(env, ev, { email, pais }) {
     await sincronizarAdminsAlbum(env, ev);
   }
   return r;
+}
+// README (ronda 186): Álbum QR vendido acá. Crea el álbum en Albunear una sola vez (en Gratis, o en el plan pagado) a nombre
+// del dueño, y si ya existe y se pagó, lo pasa al plan. Devuelve los datos del álbum (o null si todavía no hay dueño).
+async function albumVenta(env, ev, { plan = null } = {}) {
+  if (!env.ALBUNEAR?.ventaAlbum) return null;
+  const d = ev.datos;
+  try {
+    if (!d.album?.albunear) {
+      const email = await duenoAlbum(env, ev);
+      if (!email) return null;
+      const r = await env.ALBUNEAR.ventaAlbum({ evento: ev.id, email, tipo: TIPO_ALB[ev.tipo] || 'otro', nombre1: d.nombres?.a || '', nombre2: d.nombres?.b || '',
+        fecha: fechaAlbum(ev).slice(0, 10), tema: d.albumTema || '', lang: String(d.variante || 'es').slice(0, 2), pais: d.paisAlta || '', plan: plan || 'free' });
+      if (!r?.album?.link) return null;
+      ev.datos.album = { ...(d.album || {}), origen: 'albunear', albunear: r.album.link, venta: true };
+      await almacenDe(env).guardarEvento(ev);
+      if (r.nuevo || !plan) return r.album;
+    }
+    if (plan) await env.ALBUNEAR.album(ev.id, { accion: 'plan', nuevo: plan });
+    return true;
+  } catch (e) { console.error('álbum venta', e); return null; }
 }
 // README (ronda 139): los accesos de la invitación (pareja y administradores que carga el cliente) son también los
 // administradores de su álbum en Albunear. Se manda la lista completa y Albunear la deja igual (suma, actualiza y quita los
@@ -1228,12 +1257,12 @@ async function pedirCambio(env, request, url, ev, almacen, usuario) {
   if (para) {
     const empresa = ev.empresaId ? await almacen.empresa(ev.empresaId).catch(() => null) : null;
     const lineas = [
-      `${ev.producto === 'mesas' ? 'Organizador de mesas' : 'Invitación'}: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.estado}${empresa ? ` · profesional: ${empresa.nombre}` : ''}`,
+      `${ev.producto === 'mesas' ? 'Organizador de mesas' : ev.producto === 'album' ? 'Álbum QR' : 'Invitación'}: ${nombresDe(ev.datos.nombres)} · ${ev.tipo} · ${ev.estado}${empresa ? ` · profesional: ${empresa.nombre}` : ''}`,
       `Pide: ${email || '(sin mail: entró con el link del panel)'}`,
       ...Object.entries(cambios).map(([c, x]) => `${CAMPOS_CAMBIO[c]}: «${x.de || '—'}» → «${x.a || '—'}»`),
       `Motivo: ${motivo}`, '',
       `Aplicar o rechazar (un clic): ${origenPublico(env, url)}/admin#pedidos-cambio`,
-      `Panel: ${origenPublico(env, url)}/${ev.producto === 'mesas' ? 'mesas/panel' : 'panel'}/${ev.id}?admin=1`,
+      `Panel: ${origenPublico(env, url)}/${ev.producto === 'mesas' ? 'mesas/panel' : ev.producto === 'album' ? 'album/panel' : 'panel'}/${ev.id}?admin=1`,
     ];
     try { await sendEmail(env, { to: para, subject: `Pedido de cambio · ${nombresDe(ev.datos.nombres)}`, text: lineas.join('\n'), html: lineas.map((l) => `<p style="margin:0 0 6px">${escHtml(l)}</p>`).join(''), ...(email ? { replyTo: email } : {}) }); }
     catch (e) { console.error('[pedido de cambio]', e); }
@@ -1399,10 +1428,132 @@ async function leerMapas(datos) {
   }
 }
 
+// README (ronda 186): pedidos al álbum de Albunear (Administración → Álbum QR, el panel del Álbum QR vendido aparte y el slideshow)
+async function proxyAlbumQr(env, request, ev, almacen) {
+  if (!(albumConectado(ev) || ev.producto === 'album') || !ev.datos.album?.albunear) return json({ error: 'El álbum QR se activa con el plan Deluxe pagado.' }, 402);
+  if (!env.ALBUNEAR?.album) return json({ error: 'Albunear no responde en este momento. Prueba en un rato.', sinPuerta: true }, 503);
+  const b = await request.json().catch(() => ({}));
+  // README (ronda 122): también ajustes de textos, diseño, borrar y pasar a Platinum (solo Deluxe, con 5 % de descuento)
+  const ACCIONES = ['info', 'media', 'lote', 'ajustes', 'zip', 'entrar', 'qr', 'diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'portada', 'firmas', 'firma', 'momentos'];
+  if (!ACCIONES.includes(b.accion)) return json({ error: 'Acción desconocida' }, 400);
+  // Los profesionales y sus clientes no salen de Amo Invitar!: ni panel de Albunear ni pago allá
+  if (ev.empresaId && ['entrar', 'mejora'].includes(b.accion)) return json({ error: 'No disponible' }, 403);
+  if (b.accion === 'mejora' && !deluxePagada(ev)) return json({ error: 'No disponible' }, 403);
+  if (ev.producto === 'album' && ['entrar', 'mejora', 'borrar'].includes(b.accion)) return json({ error: 'No disponible' }, 403); // README (ronda 186)
+  const texto = (x, max) => (x === null ? null : typeof x === 'string' ? x.trim().slice(0, max) : undefined);
+  const pedido = { accion: b.accion, filtro: b.filtro, orden: b.orden, desde: b.desde, cantidad: b.cantidad, ids: b.ids, que: b.que, pestana: b.pestana, lang: b.lang,
+    ...(typeof b.guestsCanView === 'boolean' ? { guestsCanView: b.guestsCanView } : {}), ...(b.moderation ? { moderation: b.moderation } : {}),
+    ...(texto(b.coverTitle, 80) !== undefined ? { coverTitle: texto(b.coverTitle, 80) } : {}),
+    ...(texto(b.qrSub, 60) !== undefined ? { qrSub: texto(b.qrSub, 60) } : {}),
+    ...(texto(b.welcome, 600) !== undefined ? { welcome: texto(b.welcome, 600) } : {}),
+    // README (ronda 154): clave del álbum ('' = sin clave) y libro de visitas abierto o cerrado
+    ...(b.accion === 'ajustes' && (typeof b.accessCode === 'string' || b.accessCode === null) ? { accessCode: String(b.accessCode || '').trim().slice(0, 20) } : {}),
+    ...(b.accion === 'ajustes' && typeof b.guestbookOpen === 'boolean' ? { guestbookOpen: b.guestbookOpen } : {}),
+    ...(b.accion === 'mejora' ? { porcentaje: 5 } : {}),
+    // README (ronda 125): pestaña Diseño sin iframe (estilo, encuadre y foto de portada en base64, ya optimizada en el navegador)
+    ...(b.accion === 'estilo' ? { theme: String(b.theme || '').slice(0, 40) } : {}),
+    ...(b.accion === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), ...(b.posM ? { posM: String(b.posM).slice(0, 20) } : {}) } : {}),
+    ...(b.accion === 'portada' ? (b.quitar ? { quitar: true } : bytesDe(b)) : {}),
+    // README (ronda 154): portada del álbum Momentos (Platinum): info · encuadre · portada · quitar
+    // README (ronda 156): la pestaña Momentos completa (lista, momentos, fotos, subidas por el Worker y ajustes)
+    ...(b.accion === 'momentos' ? { que: ['info', 'encuadre', 'portada', 'quitar', 'lista', 'crear', 'editar', 'borrarMomento', 'fotos', 'subidas', 'completar', 'ajustes'].includes(b.que) ? b.que : 'info',
+      ...(['crear', 'editar'].includes(b.que) && typeof b.title === 'string' ? { title: b.title.trim().slice(0, 60) } : {}),
+      ...(['editar', 'borrarMomento', 'completar'].includes(b.que) ? { id: String(b.id || '').slice(0, 20), ...(['up', 'down'].includes(b.move) ? { move: b.move } : {}) } : {}),
+      ...(b.que === 'fotos' ? { ids: [].concat(b.ids || []).map(String).slice(0, 500), action: String(b.action || '').slice(0, 10), ...(b.moment ? { moment: String(b.moment).slice(0, 20) } : {}) } : {}),
+      ...(b.que === 'subidas' ? { moment: String(b.moment || '').slice(0, 20), items: [].concat(b.items || []).slice(0, 40) } : {}),
+      ...(b.que === 'ajustes' ? Object.fromEntries(['download', 'slideshow', 'guests', 'public'].filter((k) => typeof b[k] === 'boolean').map((k) => [k, b[k]])) : {}),
+      ...(b.que === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), posM: String(b.posM || '').slice(0, 20) } : {}),
+      ...(b.que === 'portada' ? bytesDe(b) : {}) } : {}),
+    ...(eventoDuo(ev) ? { plan: 'platinum' } : {}) };
+  let r;
+  try { r = await env.ALBUNEAR.album(ev.id, pedido); } catch (e) { console.error('albunear album', e); return json({ error: 'Albunear no responde en este momento. Prueba en un rato.' }, 502); }
+  if (!r || r.album === null) return json({ error: 'Todavía no hay un álbum creado para esta invitación.', sinAlbum: true }, 404);
+  // README (ronda 123): si Albunear todavía no tiene publicada una acción nueva (diseno, borrar, mejora), responde
+  // err.badData: se muestra un aviso legible en lugar del código.
+  if (r.error === 'err.badData' && ['diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'firmas', 'firma', 'momentos'].includes(b.accion)) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.', codigo: r.error }, 503);
+  // README (ronda 154): si Albunear todavía no tiene publicada la clave del álbum o el libro abierto/cerrado, los ignora sin
+  // error: se avisa en lugar de mostrar «Guardado» sin haberlo guardado
+  if (b.accion === 'ajustes' && r.event && ((pedido.accessCode !== undefined && String(r.event.accessCode ?? '') !== pedido.accessCode)
+    || (pedido.guestbookOpen !== undefined && r.event.guestbookOpen !== pedido.guestbookOpen))) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.' }, 503);
+  // Mensajes de Albunear que llegan como código (reglas del plan del álbum)
+  const ERR_ALBUM = { 'err.upgradeCover': 'La foto de portada está incluida en el álbum Platinum.', 'err.upgradePremium': 'Ese diseño está incluido en el álbum Platinum.',
+    'err.upgradeThemes': 'Los diseños están incluidos en los álbumes Classic y Platinum.',
+    'err.upgradeCode': 'La clave del álbum está incluida en los álbumes Classic y Platinum.', 'err.codeFormat': 'De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.',
+    'mo.err.platinum': 'El álbum Momentos está incluido en el álbum Platinum.', 'mo.err.title': 'Escribe el nombre del momento.',
+    'mo.err.full': 'El álbum Momentos ya tiene todas las fotos que admite.', 'mo.err.tooMany': 'Se pueden crear hasta 50 momentos.',
+    'mo.err.format': 'Solo se pueden subir fotos.', 'mo.err.noMoment': 'Ese momento ya no existe.', 'err.notUploaded': 'La foto no terminó de subir. Prueba de nuevo.' };
+  if (r.error) return json({ error: ERR_ALBUM[r.error] || r.error, codigo: r.error }, r.status || 400);
+  // La marca del slideshow sigue al nivel del profesional (si pasa a Studio, sin logos; si vuelve a Pro, Amo Invitar!)
+  if (b.accion === 'info' && r.event && env.ALBUNEAR.album) {
+    await sincronizarAdminsAlbum(env, ev); // README (ronda 139): al abrir el álbum, los accesos quedan al día (cubre los cargados antes)
+    // README (ronda 126): marca y, con marca blanca, link propio de los invitados (también el del QR)
+    await sincronizarMarcaAlbum(env, ev, r.event);
+    if (r.album && r.event.guestUrl) r.album.link = r.event.guestUrl;
+  }
+  // README (ronda 154): la clave del álbum queda en la invitación (se muestra junto al botón del álbum)
+  if (['info', 'ajustes'].includes(b.accion) && r.event) {
+    const clave = r.event.codeRequired ? String(r.event.accessCode || '') : '';
+    if ((ev.datos.album?.clave || '') !== clave) {
+      ev.datos.album = { ...(ev.datos.album || {}), clave: clave || undefined };
+      await almacen.guardarEvento(ev);
+    }
+  }
+  // Borrado: la invitación vuelve a la sección sin álbum (se puede crear uno nuevo después)
+  if (b.accion === 'borrar') {
+    const { albunear, ...resto } = ev.datos.album || {};
+    ev.datos.album = resto;
+    ev.datos.secciones = { ...(ev.datos.secciones || {}), album: false };
+    await almacen.guardarEvento(ev);
+  }
+  return json(r);
+}
+// README (ronda 186) · API del panel del Álbum QR vendido acá (/api/panel/<id>[/albumqr]). El álbum vive en Albunear
+// (Socios.ventaAlbum): se crea en Gratis la primera vez que el dueño abre el panel y pasa a Classic o Platinum al pagar.
+//   GET  → datos del panel · PUT { plan, tipo, nombres, fecha } (nombres y fecha solo sin pagar) · POST albumqr → el álbum
+async function apiAlbum(env, request, url, ev, accion) {
+  const almacen = almacenDe(env);
+  const usuario = await usuarioActual(request, env).catch(() => null);
+  const admin = !!usuario?.esAdmin && request.headers.get('x-como-cliente') !== '1';
+  if (accion === 'albumqr' && request.method === 'POST') {
+    if (!ev.datos.album?.albunear) await albumVenta(env, ev);
+    return proxyAlbumQr(env, request, ev, almacen);
+  }
+  if (accion) return json({ error: 'No encontrado' }, 404);
+  const pagado = () => (['classic', 'platinum'].includes(ev.paquete) ? ev.paquete : null);
+  if (request.method === 'PUT') {
+    const b = await request.json().catch(() => ({}));
+    const d = ev.datos;
+    if (['classic', 'platinum'].includes(b.plan) && pagado() !== 'platinum') d.albumPlan = b.plan;
+    let cambio = false;
+    if (!pagado() || admin) {
+      if (TIPOS_EVENTO.some((t) => t.id === b.tipo) || b.tipo === 'empresarial') { ev.tipo = b.tipo; cambio = true; }
+      if (b.nombres && typeof b.nombres === 'object') {
+        const a = String(b.nombres.a || '').trim().slice(0, 30), bb = ev.tipo === 'boda' ? String(b.nombres.b || '').trim().slice(0, 30) : '';
+        if (a) { d.nombres = bb ? { a, b: bb } : { a }; cambio = true; }
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '')) { d.celebracion = { ...(d.celebracion || {}), fecha: b.fecha, inicio: b.fecha }; cambio = true; }
+    }
+    await almacen.guardarEvento(ev);
+    if (cambio && d.album?.albunear && env.ALBUNEAR?.album) {
+      try { await env.ALBUNEAR.album(ev.id, { accion: 'datos', fecha: fechaAlbum(ev).slice(0, 10), nombre1: d.nombres?.a || '', nombre2: d.nombres?.b || '' }); } catch (e) { console.error('datos álbum', e); }
+    }
+  } else if (request.method !== 'GET') return json({ error: 'Método no permitido' }, 405);
+  else await albumVenta(env, ev); // la primera vez, con dueño: crea el álbum en Gratis
+  const dueno = await duenoAlbum(env, ev);
+  return json({
+    evento: { id: ev.id, clave: ev.clave, estado: ev.estado, tipo: ev.tipo, pagado: pagado(), plan: ev.datos.albumPlan === 'platinum' ? 'platinum' : 'classic', activo: !!pagado() },
+    nombres: ev.datos.nombres || {}, fecha: fechaAlbum(ev).slice(0, 10), album: ev.datos.album?.albunear ? { link: ev.datos.album.albunear } : null,
+    sinDueno: !dueno, usuario: usuario ? { email: usuario.email, admin: !!usuario.esAdmin } : null, puedeVerComoAdmin: !!usuario?.esAdmin,
+    tipos: TIPOS_EVENTO.map((t) => ({ id: t.id, nombre: t.nombre })),
+    ayuda: { whatsapp: String(env.WHATSAPP || '').replace(/\D/g, '') },
+  });
+}
+
 async function apiPanel(env, request, url, partes) {
   const [, , id, accion] = partes;
   const ev = await eventoConClave(env, request, url, id);
   if (!ev) return json({ error: 'Sin permiso' }, 403);
+  if (ev.producto === 'album') return apiAlbum(env, request, url, ev, accion); // README (ronda 186)
   const almacen = almacenDe(env);
   // README (ronda 147): las condiciones anteriores de Gratis/Basic solo quedan para las invitaciones ya activadas;
   // un borrador sin activar pasa a las reglas nuevas (20 invitados, preguntas Basic, mensaje Premium)
@@ -1946,83 +2097,7 @@ async function apiPanel(env, request, url, partes) {
   }
   // README (ronda 108): Administración → Álbum QR. El álbum incluido en Deluxe se administra desde acá: Albunear ejecuta sus
   // propias rutas del panel en nombre del dueño del álbum (Socios.album). Lo pide quien entra al panel de la invitación.
-  if (accion === 'albumqr' && request.method === 'POST') {
-    if (!albumConectado(ev) || !ev.datos.album?.albunear) return json({ error: 'El álbum QR se activa con el plan Deluxe pagado.' }, 402);
-    if (!env.ALBUNEAR?.album) return json({ error: 'Albunear no responde en este momento. Prueba en un rato.', sinPuerta: true }, 503);
-    const b = await request.json().catch(() => ({}));
-    // README (ronda 122): también ajustes de textos, diseño, borrar y pasar a Platinum (solo Deluxe, con 5 % de descuento)
-    const ACCIONES = ['info', 'media', 'lote', 'ajustes', 'zip', 'entrar', 'qr', 'diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'portada', 'firmas', 'firma', 'momentos'];
-    if (!ACCIONES.includes(b.accion)) return json({ error: 'Acción desconocida' }, 400);
-    // Los profesionales y sus clientes no salen de Amo Invitar!: ni panel de Albunear ni pago allá
-    if (ev.empresaId && ['entrar', 'mejora'].includes(b.accion)) return json({ error: 'No disponible' }, 403);
-    if (b.accion === 'mejora' && !deluxePagada(ev)) return json({ error: 'No disponible' }, 403);
-    const texto = (x, max) => (x === null ? null : typeof x === 'string' ? x.trim().slice(0, max) : undefined);
-    const pedido = { accion: b.accion, filtro: b.filtro, orden: b.orden, desde: b.desde, cantidad: b.cantidad, ids: b.ids, que: b.que, pestana: b.pestana, lang: b.lang,
-      ...(typeof b.guestsCanView === 'boolean' ? { guestsCanView: b.guestsCanView } : {}), ...(b.moderation ? { moderation: b.moderation } : {}),
-      ...(texto(b.coverTitle, 80) !== undefined ? { coverTitle: texto(b.coverTitle, 80) } : {}),
-      ...(texto(b.qrSub, 60) !== undefined ? { qrSub: texto(b.qrSub, 60) } : {}),
-      ...(texto(b.welcome, 600) !== undefined ? { welcome: texto(b.welcome, 600) } : {}),
-      // README (ronda 154): clave del álbum ('' = sin clave) y libro de visitas abierto o cerrado
-      ...(b.accion === 'ajustes' && (typeof b.accessCode === 'string' || b.accessCode === null) ? { accessCode: String(b.accessCode || '').trim().slice(0, 20) } : {}),
-      ...(b.accion === 'ajustes' && typeof b.guestbookOpen === 'boolean' ? { guestbookOpen: b.guestbookOpen } : {}),
-      ...(b.accion === 'mejora' ? { porcentaje: 5 } : {}),
-      // README (ronda 125): pestaña Diseño sin iframe (estilo, encuadre y foto de portada en base64, ya optimizada en el navegador)
-      ...(b.accion === 'estilo' ? { theme: String(b.theme || '').slice(0, 40) } : {}),
-      ...(b.accion === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), ...(b.posM ? { posM: String(b.posM).slice(0, 20) } : {}) } : {}),
-      ...(b.accion === 'portada' ? (b.quitar ? { quitar: true } : bytesDe(b)) : {}),
-      // README (ronda 154): portada del álbum Momentos (Platinum): info · encuadre · portada · quitar
-      // README (ronda 156): la pestaña Momentos completa (lista, momentos, fotos, subidas por el Worker y ajustes)
-      ...(b.accion === 'momentos' ? { que: ['info', 'encuadre', 'portada', 'quitar', 'lista', 'crear', 'editar', 'borrarMomento', 'fotos', 'subidas', 'completar', 'ajustes'].includes(b.que) ? b.que : 'info',
-        ...(['crear', 'editar'].includes(b.que) && typeof b.title === 'string' ? { title: b.title.trim().slice(0, 60) } : {}),
-        ...(['editar', 'borrarMomento', 'completar'].includes(b.que) ? { id: String(b.id || '').slice(0, 20), ...(['up', 'down'].includes(b.move) ? { move: b.move } : {}) } : {}),
-        ...(b.que === 'fotos' ? { ids: [].concat(b.ids || []).map(String).slice(0, 500), action: String(b.action || '').slice(0, 10), ...(b.moment ? { moment: String(b.moment).slice(0, 20) } : {}) } : {}),
-        ...(b.que === 'subidas' ? { moment: String(b.moment || '').slice(0, 20), items: [].concat(b.items || []).slice(0, 40) } : {}),
-        ...(b.que === 'ajustes' ? Object.fromEntries(['download', 'slideshow', 'guests', 'public'].filter((k) => typeof b[k] === 'boolean').map((k) => [k, b[k]])) : {}),
-        ...(b.que === 'encuadre' ? { pos: String(b.pos || '').slice(0, 20), posM: String(b.posM || '').slice(0, 20) } : {}),
-        ...(b.que === 'portada' ? bytesDe(b) : {}) } : {}),
-      ...(eventoDuo(ev) ? { plan: 'platinum' } : {}) };
-    let r;
-    try { r = await env.ALBUNEAR.album(ev.id, pedido); } catch (e) { console.error('albunear album', e); return json({ error: 'Albunear no responde en este momento. Prueba en un rato.' }, 502); }
-    if (!r || r.album === null) return json({ error: 'Todavía no hay un álbum creado para esta invitación.', sinAlbum: true }, 404);
-    // README (ronda 123): si Albunear todavía no tiene publicada una acción nueva (diseno, borrar, mejora), responde
-    // err.badData: se muestra un aviso legible en lugar del código.
-    if (r.error === 'err.badData' && ['diseno', 'borrar', 'mejora', 'estilos', 'estilo', 'encuadre', 'firmas', 'firma', 'momentos'].includes(b.accion)) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.', codigo: r.error }, 503);
-    // README (ronda 154): si Albunear todavía no tiene publicada la clave del álbum o el libro abierto/cerrado, los ignora sin
-    // error: se avisa en lugar de mostrar «Guardado» sin haberlo guardado
-    if (b.accion === 'ajustes' && r.event && ((pedido.accessCode !== undefined && String(r.event.accessCode ?? '') !== pedido.accessCode)
-      || (pedido.guestbookOpen !== undefined && r.event.guestbookOpen !== pedido.guestbookOpen))) return json({ error: 'Esta función estará disponible en unos minutos. Prueba más tarde.' }, 503);
-    // Mensajes de Albunear que llegan como código (reglas del plan del álbum)
-    const ERR_ALBUM = { 'err.upgradeCover': 'La foto de portada está incluida en el álbum Platinum.', 'err.upgradePremium': 'Ese diseño está incluido en el álbum Platinum.',
-      'err.upgradeThemes': 'Los diseños están incluidos en los álbumes Classic y Platinum.',
-      'err.upgradeCode': 'La clave del álbum está incluida en los álbumes Classic y Platinum.', 'err.codeFormat': 'De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.',
-      'mo.err.platinum': 'El álbum Momentos está incluido en el álbum Platinum.', 'mo.err.title': 'Escribe el nombre del momento.',
-      'mo.err.full': 'El álbum Momentos ya tiene todas las fotos que admite.', 'mo.err.tooMany': 'Se pueden crear hasta 50 momentos.',
-      'mo.err.format': 'Solo se pueden subir fotos.', 'mo.err.noMoment': 'Ese momento ya no existe.', 'err.notUploaded': 'La foto no terminó de subir. Prueba de nuevo.' };
-    if (r.error) return json({ error: ERR_ALBUM[r.error] || r.error, codigo: r.error }, r.status || 400);
-    // La marca del slideshow sigue al nivel del profesional (si pasa a Studio, sin logos; si vuelve a Pro, Amo Invitar!)
-    if (b.accion === 'info' && r.event && env.ALBUNEAR.album) {
-      await sincronizarAdminsAlbum(env, ev); // README (ronda 139): al abrir el álbum, los accesos quedan al día (cubre los cargados antes)
-      // README (ronda 126): marca y, con marca blanca, link propio de los invitados (también el del QR)
-      await sincronizarMarcaAlbum(env, ev, r.event);
-      if (r.album && r.event.guestUrl) r.album.link = r.event.guestUrl;
-    }
-    // README (ronda 154): la clave del álbum queda en la invitación (se muestra junto al botón del álbum)
-    if (['info', 'ajustes'].includes(b.accion) && r.event) {
-      const clave = r.event.codeRequired ? String(r.event.accessCode || '') : '';
-      if ((ev.datos.album?.clave || '') !== clave) {
-        ev.datos.album = { ...(ev.datos.album || {}), clave: clave || undefined };
-        await almacen.guardarEvento(ev);
-      }
-    }
-    // Borrado: la invitación vuelve a la sección sin álbum (se puede crear uno nuevo después)
-    if (b.accion === 'borrar') {
-      const { albunear, ...resto } = ev.datos.album || {};
-      ev.datos.album = resto;
-      ev.datos.secciones = { ...(ev.datos.secciones || {}), album: false };
-      await almacen.guardarEvento(ev);
-    }
-    return json(r);
-  }
+  if (accion === 'albumqr' && request.method === 'POST') return proxyAlbumQr(env, request, ev, almacen); // README (ronda 186)
   // El interruptor "Activar" de la pestaña Álbum: prende la sección con el álbum de Albunear (reemplaza Instagram Wall)
   if (accion === 'album' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
@@ -2456,7 +2531,16 @@ export default {
       if (p0 === 'std' && partes.length === 2 && p1.startsWith('ev_')) return await saveTheDate(env, url, request, p1);
       // README (ronda 133): la invitación a medida o corporativa, hasta que el diseño esté listo, se pide paso a paso en /medida/
       // README (ronda 184): el organizador de mesas tiene su propio panel (los links de mails y pedidos llevan a /panel/<id>)
-      if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const evM = await almacenDe(env).evento(p1).catch(() => null); if (evM?.producto === 'mesas') return Response.redirect(new URL(`/mesas/panel/${p1}${url.search}`, url.origin).href, 302); }
+      if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const evM = await almacenDe(env).evento(p1).catch(() => null); if (evM?.producto === 'mesas') return Response.redirect(new URL(`/mesas/panel/${p1}${url.search}`, url.origin).href, 302); if (evM?.producto === 'album') return Response.redirect(new URL(`/album/panel/${p1}${url.search}${url.hash}`, url.origin).href, 302); }
+      // README (ronda 186): panel del Álbum QR vendido acá (con la cuenta o con la clave del link)
+      if (p0 === 'album' && p1 === 'panel' && partes.length === 3 && partes[2].startsWith('ev_') && M === 'GET') {
+        const evA = await eventoConClave(env, request, url, partes[2]);
+        if (!evA || evA.producto !== 'album') {
+          if (!(await usuarioActual(request, env).catch(() => null))) return Response.redirect(new URL(`/entrar?siguiente=${encodeURIComponent(url.pathname)}`, url.origin).href, 302);
+          return html('<!DOCTYPE html><meta charset="utf-8"><title>Amo Invitar!</title><p style="font-family:system-ui;padding:40px;text-align:center">Esta cuenta no tiene acceso a este álbum. <a href="/mi-cuenta">Mi cuenta</a></p>', 403);
+        }
+        return html(paginaPanelAlbum({ id: evA.id, k: url.searchParams.get('k') || '', clave: claveVisitante(request) }), 200, { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' });
+      }
       if (p0 === 'panel' && partes.length === 2 && p1.startsWith('ev_')) { const r = await aMedidaEnPasos(env, request, url, p1); if (r) return r; return await conPais(await env.ASSETS.fetch(new URL('/panel/', url.origin)), request); }
       if (p0 === 'medida' && partes.length === 2 && p1.startsWith('ev_')) return await conPais(await env.ASSETS.fetch(new URL('/medida/', url.origin)), request);
       // README (ronda 89): el tablero profesional con el país del visitante (para la bandera, sin pasar por la web)

@@ -388,6 +388,8 @@ export async function cumplirPedido(env, request, id) {
     ev = await almacen.evento(p.evento_id);
     const previo = NIVELES.indexOf(ev.paquete);
     if (NIVELES.indexOf(p.detalle.paquete) > previo) ev.paquete = p.detalle.paquete;
+    // README (ronda 186): Álbum QR: el plan que se pagó (nunca baja de Platinum a Classic)
+    if (ev.producto === 'album' && ['classic', 'platinum'].includes(p.detalle.paquete) && ev.paquete !== 'platinum') ev.datos.albumPlan = p.detalle.paquete;
     ev.datos.extras = [...(ev.datos.extras || []), ...(p.detalle.extras || [])];
     const usuario = await crearUsuario(env, p.email, { pais: p.pais });
     await almacen.darAcceso(ev.id, usuario.id, 'cliente');
@@ -707,9 +709,15 @@ async function estadoProducto(env, request, ev, esquema) {
   const medida = ev.producto === 'a-medida';
   // README (ronda 29): las Save The Date a medida también pasan por el equipo de diseño antes del pago
   const enviable = medida || ['std-tarjeta-medida', 'std-web-medida'].includes(ev.producto);
-  const clave = medida ? 'a-medida' : ev.producto; // README (ronda 48): clave de precio (precios fijos por país)
-  const base = medida ? (A_MEDIDA[ev.aMedida || 'personalizado']?.deluxe || 0) : (PRODUCTOS[ev.producto]?.precio || 0);
-  const pagado = ev.paquete !== 'borrador';
+  // README (ronda 186): Álbum QR: el plan elegido (Classic o Platinum); de Classic pagado a Platinum, la diferencia
+  const album = ev.producto === 'album';
+  const planAlbum = album ? (ev.datos.albumPlan === 'platinum' ? 'platinum' : 'classic') : null;
+  const pagadoAlbum = album && ['classic', 'platinum'].includes(ev.paquete) ? ev.paquete : null;
+  const clave = medida ? 'a-medida' : album ? `album-${planAlbum}` : ev.producto; // README (ronda 48): clave de precio (precios fijos por país)
+  const base = medida ? (A_MEDIDA[ev.aMedida || 'personalizado']?.deluxe || 0) : album
+    ? Math.max(0, (PRODUCTOS[clave]?.precio || 0) - (pagadoAlbum === 'classic' && planAlbum === 'platinum' ? PRODUCTOS['album-classic'].precio : 0))
+    : (PRODUCTOS[ev.producto]?.precio || 0);
+  const pagado = album ? (pagadoAlbum === 'platinum' || pagadoAlbum === planAlbum) : ev.paquete !== 'borrador';
   // README (ronda 106): también los modelos simples y la STD web cobran sus complementos (cambio de diseño, idioma adicional)
   // README (ronda 144): la tarjeta suelta (Save The Date, con foto, agradecimiento) ES el producto: no se suma otra vez como
   // complemento (se cobraba dos veces: 18 € + 18 €)
@@ -719,9 +727,9 @@ async function estadoProducto(env, request, ev, esquema) {
   const eur = (pagado ? 0 : base) + extrasAPagar.reduce((t, x) => t + (EXTRAS[x]?.precio || 0), 0);
   const moneda = monedaPedida(request), rates = await getRates(env), pais = paisReal(request);
   const texto = (k, e) => (e ? formatMoney(priceIn(k, e, moneda, rates, pais, env).amount, moneda) : 'Gratis');
-  const nombre = medida ? (ev.aMedida === 'empresarial' ? 'Invitación para empresas' : 'Invitación con diseño a medida') : ev.producto === 'compromiso-web' ? 'Plan simple' : (PRODUCTOS[ev.producto]?.nombre || ev.producto);
+  const nombre = medida ? (ev.aMedida === 'empresarial' ? 'Invitación para empresas' : 'Invitación con diseño a medida') : ev.producto === 'compromiso-web' ? 'Plan simple' : album ? PRODUCTOS[clave].nombre : (PRODUCTOS[ev.producto]?.nombre || ev.producto);
   return {
-    producto: true, plan: medida ? 'deluxe' : 'basic', nombre, precio: texto(clave, base), pagado: pagado ? (medida ? 'deluxe' : 'basic') : null, gratisPosible: false,
+    producto: true, plan: medida ? 'deluxe' : album ? planAlbum : 'basic', ...(album ? { albumPagado: pagadoAlbum, mejora: pagadoAlbum === 'classic' && planAlbum === 'platinum' } : {}), nombre, precio: texto(clave, base), pagado: pagado ? (medida ? 'deluxe' : 'basic') : null, gratisPosible: false,
     promo: promoPanel(env, ev, { item: claveDePromo({ producto: ev.producto, aMedida: ev.aMedida }), clave, eurLista: base, eurPagar: pagado ? 0 : base, eurTotal: eur, moneda, rates, pais }),
     complementos: elegidos.map((x) => ({ id: x, nombre: EXTRAS[x]?.nombre || x, precio: texto(x, EXTRAS[x]?.precio || 0), pagado: !extrasAPagar.includes(x) })),
     aPagar: { eur, eurBase: pagado ? 0 : base, texto: texto(clave, eur), plan: pagado ? null : texto(clave, base), extras: extrasAPagar },
@@ -743,7 +751,7 @@ export async function validarBorrador(env, request, b, { esquemaDe }) {
   const clave = str(b.clave, 64);
   const permitido = (clave && clave === ev.clave) || (usuario && (usuario.esAdmin || await almacenD1(env).tieneAcceso(ev.id, usuario.id)));
   if (!permitido) throw new HttpError(403, 'Sin permiso para esta invitación');
-  const est = await estadoPlan(env, request, ev, ev.producto === 'mesas' ? null : await esquemaDe(ev)); // README (ronda 184)
+  const est = await estadoPlan(env, request, ev, ['mesas', 'album'].includes(ev.producto) ? null : await esquemaDe(ev)); // README (ronda 184, 186)
   if (est.medida && !est.medida.aprobado) throw new HttpError(409, 'El equipo de diseño todavía no aprobó tu proyecto. Te avisaremos por mail.');
   if (est.producto) return { evento: ev, eur: est.aPagar.eur, eurPromo: est.aPagar.eurBase || 0, pedido: { producto: ev.producto, tipo: ev.tipo, modelo: ev.modelo, paquete: est.plan, aMedida: ev.aMedida || null, extras: est.aPagar.extras, nombre: est.nombre } };
   const m = buscarModelo(ev.modelo);
@@ -811,7 +819,7 @@ export async function empezar(request, env) {
 
 // Save The Date (tarjeta del modelo, con foto o web), agradecimiento y diseño a medida: el cliente elige el diseño,
 // lo arma en el panel y paga al final
-const SUELTOS = ['std-tarjeta', 'std-foto', 'agradecimiento', 'std-web', 'std-tarjeta-medida', 'std-web-medida', 'a-medida', 'compromiso-web', 'mesas']; // README (ronda 184): mesas
+const SUELTOS = ['std-tarjeta', 'std-foto', 'agradecimiento', 'std-web', 'std-tarjeta-medida', 'std-web-medida', 'a-medida', 'compromiso-web', 'mesas', 'album' /* README (ronda 186) */]; // README (ronda 184): mesas
 // Qué Save The Date se vende suelta en cada evento (las a medida, en todos)
 export const STD_SOLO_BODA_15 = new Set(['std-web', 'std-foto']);
 export const EVENTOS_TARJETA_STD = new Set(['boda', '15', 'cumple', 'infantil', 'bautismo', 'comunion', 'babyshower', 'revelacion']);
@@ -831,6 +839,25 @@ async function empezarProducto(request, env, b, producto) {
     const previos = (getCookie(request, 'ai_bor') || '').split(',').filter((x) => /^ev_[a-z0-9]+:[a-z0-9]+$/i.test(x));
     const lista = [...new Set([`${r.id}:${r.clave}`, ...previos])].slice(0, 20).join(',');
     return json({ id: r.id, clave: r.clave, panel: `/mesas/panel/${r.id}?k=${r.clave}` }, 201, usuario ? {} : { 'set-cookie': cookie('ai_bor', lista, { maxAge: 365 * 86400, secure: isSecureRequest(request) }) });
+  }
+  // README (ronda 186): Álbum QR (con Albunear detrás): tipo de evento, nombres y fecha; el álbum se crea en Gratis al abrir el panel
+  if (producto === 'album') {
+    const tipoA = TIPOS_EVENTO.some((t) => t.id === b.tipo) || b.tipo === 'empresarial' ? str(b.tipo, 20) : 'boda';
+    const a = str(b.nombres?.a, 30), bb = tipoA === 'boda' ? str(b.nombres?.b, 30) : '';
+    if (!a) throw new HttpError(400, 'Falta el nombre');
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '') ? b.fecha : '';
+    if (!fecha) throw new HttpError(400, 'Falta la fecha del evento');
+    const pais0 = paisReal(request);
+    const ev = { id: `ev_${randomId(5)}`, producto: 'album', tipo: tipoA, modelo: null, paquete: 'borrador', aMedida: null, estado: 'borrador', clave: randomId(16), empresaId: null, slug: null,
+      datos: { variante: varianteVisitante(request), paisAlta: /^[A-Z]{2}$/.test(pais0 || '') && pais0 !== 'XX' ? pais0 : null, nombres: bb ? { a, b: bb } : { a },
+        celebracion: { fecha, inicio: fecha }, albumPlan: b.plan === 'platinum' ? 'platinum' : 'classic', album: {} } };
+    const almacen = almacenD1(env);
+    await almacen.guardarEvento(ev);
+    const usuario = await usuarioActual(request, env);
+    if (usuario) await almacen.darAcceso(ev.id, usuario.id, 'cliente');
+    const previos = (getCookie(request, 'ai_bor') || '').split(',').filter((x) => /^ev_[a-z0-9]+:[a-z0-9]+$/i.test(x));
+    const lista = [...new Set([`${ev.id}:${ev.clave}`, ...previos])].slice(0, 20).join(',');
+    return json({ id: ev.id, clave: ev.clave, panel: `/album/panel/${ev.id}?k=${ev.clave}` }, 201, usuario ? {} : { 'set-cookie': cookie('ai_bor', lista, { maxAge: 365 * 86400, secure: isSecureRequest(request) }) });
   }
   const tipo = TIPOS_EVENTO.some((t) => t.id === b.tipo) || b.tipo === 'empresarial' ? str(b.tipo, 20) : 'boda';
   // README (ronda 30): la web y la foto, solo boda y 15; la tarjeta del diseño, en los eventos que la tienen
