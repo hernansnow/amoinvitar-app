@@ -77,18 +77,26 @@ function cabecera(P) {
   // Orden del menú (como en el diseño de guía; Baby shower se suma y Infantiles desaparece)
   const orden = ['boda', '15', 'cumple', 'bautismo', 'comunion', 'babyshower', 'graduacion', 'empresarial', 'otros'];
   const lista = orden.map((id) => evs.find((e) => e.id === id));
-  const items = lista.map((e) => `<a href="${e.href}"${actual(e.pagina)}>${esc(e.id === 'boda' ? 'Bodas' : e.menu)}</a>`).join('');
-  const enEvento = lista.some((e) => e.pagina === P.slug) || ['diseno-a-medida', 'profesionales', 'ideas'].includes(P.slug);
-  // README (ronda 89): «Diseño a medida» con los eventos y, después de una línea, profesionales e ideas
-  const itemsMas = `<a href="/diseno-a-medida"${actual('diseno-a-medida')}>Diseño a medida</a>`;
-  const itemsExtra = `<hr class="menu-sep"><a class="menu-extra" href="/profesionales"${actual('profesionales')}>Para profesionales</a><a class="menu-extra" href="/ideas"${actual('ideas')}>Ideas y frases</a>`; // README (ronda 100): las ideas ya están en todos los idiomas
+  // README (ronda 185): cada evento con su ícono; «Ideas y frases» pasa al menú «Recursos»
+  const ICONO_EV = { boda: 'rings', 15: 'crown', cumple: 'cake', bautismo: 'drop', comunion: 'chalice', babyshower: 'stroller', graduacion: 'cap', empresarial: 'briefcase', otros: 'sparkles' };
+  const items = lista.map((e) => `<a href="${e.href}"${actual(e.pagina)}>${ic(ICONO_EV[e.id] || 'sparkles', 'mi')}<span>${esc(e.id === 'boda' ? 'Bodas' : e.menu)}</span></a>`).join('');
+  const enEvento = lista.some((e) => e.pagina === P.slug) || ['diseno-a-medida'].includes(P.slug);
+  // README (ronda 89): «Diseño a medida» con los eventos y, después de una línea, profesionales
+  const itemsMas = `<a href="/diseno-a-medida"${actual('diseno-a-medida')}>${ic('edit', 'mi')}<span>Diseño a medida</span></a>`;
+  const itemsExtra = `<hr class="menu-sep"><a class="menu-extra" href="/profesionales"${actual('profesionales')}>${ic('user-check', 'mi')}<span>Para profesionales</span></a>`;
+  // README (ronda 185): menú «Recursos» (antes el link «Álbum QR»): cada recurso con su ícono y una línea de detalle
+  const RECURSOS = [['/album', 'album', 'camera', 'Álbum QR', 'Los invitados suben sus fotos'], ['/control-de-acceso', 'control-de-acceso', 'qr', 'Control de acceso', 'Check-in con QR en la puerta'],
+    ['/organizador-de-mesas', 'organizador-de-mesas', 'mesa', 'Organizador de mesas', 'Con plano y lista de invitados'], ['/ideas', 'ideas', 'bulb', 'Ideas y frases', 'Tus recursos para inspirarte'],
+    ['/profesionales', 'profesionales', 'briefcase', 'Recursos para profesionales', 'Administra los eventos de tus clientes']];
+  const enRecursos = RECURSOS.some(([, slug]) => slug === P.slug);
+  const itemsRec = RECURSOS.map(([h, slug, i, t, d]) => `<a class="menu-rec" href="${h}"${actual(slug)}><span class="menu-rec-ic">${ic(i)}</span><span class="menu-rec-txt"><strong>${t}</strong><small>${d}</small></span></a>`).join('');
   return `<a class="skip" href="#principal">Saltar al contenido</a>
 <header class="cab">
   <div class="caja cab-fila">
     <a class="logo" href="/" aria-label="Amo Invitar! · Inicio"><img class="l-b" src="/web/img/logo-linea-blanco.svg" alt="Amo Invitar!" width="174" height="37"><img class="l-v" src="/web/img/logo-linea-verde.svg" alt="" width="174" height="37"></a>
     <nav class="nav-principal" aria-label="Principal">
       <div class="menu-ev${enEvento ? ' en' : ''}"><button type="button" aria-expanded="false" aria-haspopup="true">Invitaciones ${ic('chevron')}</button><div class="menu-ev-lista">${items}${itemsMas}${itemsExtra}</div></div>
-      <a href="/album"${actual('album')}>Álbum QR</a>
+      <div class="menu-ev menu-rec-caja${enRecursos ? ' en' : ''}"><button type="button" aria-expanded="false" aria-haspopup="true">Recursos ${ic('chevron')}</button><div class="menu-ev-lista menu-rec-lista">${itemsRec}</div></div>
       <a href="/#como-funciona">Cómo funciona</a>
       <a href="/precios"${actual('precios')}>Precios</a>
       <a href="/#faq">FAQ</a>
@@ -104,9 +112,11 @@ function cabecera(P) {
 </header>
 <div class="cajon" id="cajon" role="dialog" aria-label="Menú">
   <div class="cajon-cuerpo">
-    <button type="button" class="cajon-titulo" data-plegar aria-expanded="true" aria-controls="cajon-ev">Invitaciones ${ic('chevron')}</button>
-    <div class="cajon-eventos" id="cajon-ev">${items}${itemsMas}<div class="cajon-extra">${itemsExtra}</div></div>
-    <nav class="cajon-lista" aria-label="Secciones"><a href="/album">Álbum QR</a><a href="/#como-funciona" data-cerrar-menu>Cómo funciona</a><a href="/precios">Precios</a><a href="/#faq" data-cerrar-menu>FAQ</a><a href="/contacto">Contacto</a></nav>
+    <button type="button" class="cajon-titulo" data-plegar aria-expanded="false" aria-controls="cajon-ev">Invitaciones ${ic('chevron')}</button>
+    <div class="cajon-eventos" id="cajon-ev" hidden>${items}${itemsMas}<div class="cajon-extra">${itemsExtra}</div></div>
+    <button type="button" class="cajon-titulo" data-plegar aria-expanded="false" aria-controls="cajon-rec">Recursos ${ic('chevron')}</button>
+    <div class="cajon-eventos cajon-rec" id="cajon-rec" hidden>${itemsRec}</div>
+    <nav class="cajon-lista" aria-label="Secciones"><a href="/#como-funciona" data-cerrar-menu>Cómo funciona</a><a href="/precios">Precios</a><a href="/#faq" data-cerrar-menu>FAQ</a><a href="/contacto">Contacto</a></nav>
     <div class="cajon-botones">
       <a class="btn btn-panel" href="/mi-cuenta">${ic('user-check')} Mi cuenta</a>
       <a class="btn btn-verde" href="/crear-invitacion">Crear mi invitación</a>
@@ -384,9 +394,10 @@ function pie() {
   return `<footer class="pie"><div class="caja">
   <div class="pie-grid">
     <div class="pie-marca"><a class="logo" href="/" aria-label="Amo Invitar!"><img src="/web/img/logo-pie.svg" alt="Amo Invitar!" width="170" height="37" loading="lazy"></a><p>Invitaciones digitales interactivas y originales para bodas y eventos.</p>${redes}</div>
-    <div class="pie-links">
-      <div class="pie-bloque">${lista('Invitaciones', [...ev.map((e) => [`/${e.pagina}`, esc(e.id === 'boda' ? 'Bodas' : e.nombre)]), ['/diseno-a-medida', 'Diseño a medida']] /* README (ronda 99): acceso a Diseño a medida también en el pie */)}${lista('Recursos', [['/crear-invitacion', 'Crear invitación'], ['/#como-funciona', 'Cómo funciona'], ['/#funciones', 'Funciones'], ['/disenos', 'Modelos'], ['/precios', 'Planes y precios'], ['/album', 'Álbum QR'], ['/organizador-de-mesas', 'Organizador de mesas'] /* README (ronda 185) */, ['/ideas', 'Ideas y frases'], ['/profesionales', 'Para profesionales'], ['/#faq', 'Preguntas frecuentes'], ['/#nosotros', 'Nosotros'], ['/contacto', 'Contacto']])}</div>
-      <div class="pie-bloque">${lista('Tu cuenta', [['/mi-cuenta', 'Mi cuenta'], ['/entrar', 'Entrar']])}${lista('Productos', [['https://amofotear.com', 'Amo Fotear', 1], ['https://albunear.com', 'Albunear', 1], ['https://snowproducciones.com.ar', 'Snow Producciones', 1]])}</div>
+    <div class="pie-links pie-v185">
+      <!-- README (ronda 185): pie reordenado: Invitaciones · Herramientas · Recursos · Tu cuenta y nuestras marcas -->
+      <div class="pie-bloque">${lista('Invitaciones', [...ev.map((e) => [`/${e.pagina}`, esc(e.id === 'boda' ? 'Bodas' : e.nombre)]), ['/diseno-a-medida', 'Diseño a medida']] /* README (ronda 99): acceso a Diseño a medida también en el pie */)}${lista('Herramientas', [['/crear-invitacion', 'Crear invitación'], ['/disenos', 'Modelos'], ['/precios', 'Planes y precios'], ['/album', 'Álbum QR'], ['/organizador-de-mesas', 'Organizador de mesas'], ['/control-de-acceso', 'Control de acceso']])}</div>
+      <div class="pie-bloque">${lista('Recursos', [['/#como-funciona', 'Cómo funciona'], ['/#funciones', 'Funciones'], ['/ideas', 'Ideas y frases'], ['/profesionales', 'Para profesionales'], ['/#faq', 'Preguntas frecuentes'], ['/#nosotros', 'Nosotros'], ['/contacto', 'Contacto']])}<div class="pie-pila">${lista('Tu cuenta', [['/mi-cuenta', 'Mi cuenta'], ['/entrar', 'Entrar']])}${lista('Productos', [['https://amofotear.com', 'Amo Fotear', 1], ['https://albunear.com', 'Albunear', 1], ['https://snowproducciones.com.ar', 'Snow Producciones', 1]])}</div></div>
     </div>
   </div>
   <div class="pie-legal">

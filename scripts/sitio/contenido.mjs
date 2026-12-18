@@ -9,6 +9,17 @@ export const VIDEO = '/comun/video/trailer-720.mp4';
 
 // ── Íconos (trazo de 24×24) ─────────────────────────────────────────────
 export const ICONOS = {
+  // README (ronda 185): íconos de los menús «Invitaciones» y «Recursos»
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0012 3z"/>',
+  cake: '<path d="M4 21h16M5 21v-7a2 2 0 012-2h10a2 2 0 012 2v7"/><path d="M5 16c1.500 1 3 1 4.500 0s3-1 4.500 0 3 1 4.500 0"/><path d="M12 12V8"/><path d="M12 5.500a1 1 0 01-1-1c0-.800 1-2 1-2s1 1.200 1 2a1 1 0 01-1 1z"/>',
+  crown: '<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>',
+  rings: '<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10 5l2-2 2 2-2 2z"/>',
+  drop: '<path d="M12 3s6 6.500 6 11a6 6 0 01-12 0c0-4.500 6-11 6-11z"/>',
+  chalice: '<path d="M7 3h10c0 5-2 8-5 8s-5-3-5-8z"/><path d="M12 11v7M8 21h8"/>',
+  stroller: '<path d="M4 11h16a8 8 0 01-16 0z"/><path d="M12 11V3a8 8 0 018 8"/><circle cx="7" cy="20.500" r="1.500"/><circle cx="17" cy="20.500" r="1.500"/>',
+  cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
   check: '<path d="M4 12.5l5 5L20 6.5"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 010 6.6M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>',

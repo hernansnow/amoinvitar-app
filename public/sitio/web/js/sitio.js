@@ -101,22 +101,22 @@
   addEventListener('scroll', pintaCab, { passive: true });
 
   /* ---------- Submenú «Invitaciones»: se abre con el puntero o el teclado y no se cierra al ir hacia la lista ---------- */
-  var menuEv = $('.menu-ev');
-  if (menuEv) {
+  // README (ronda 185): también el menú «Recursos» (cada submenú por su lado)
+  [].forEach.call(d.querySelectorAll('.menu-ev'), function (menuEv) {
     var btnEv = $('button', menuEv), tCierre = null;
     var abre = function (v) { clearTimeout(tCierre); menuEv.classList.toggle('abierto', v); btnEv.setAttribute('aria-expanded', v); };
     menuEv.addEventListener('mouseenter', function () { abre(true); });
     menuEv.addEventListener('mouseleave', function () { tCierre = setTimeout(function () { abre(false); }, 220); });
     btnEv.addEventListener('click', function (e) { e.stopPropagation(); abre(!menuEv.classList.contains('abierto')); });
     d.addEventListener('click', function (e) { if (!menuEv.contains(e.target)) abre(false); });
-  }
+  });
 
   /* ---------- Menú del celular ---------- */
   var cajon = $('#cajon'), abrir = $('[data-abrir-menu]');
   function menu(v) { if (!cajon) return; cajon.classList.toggle('abierto', v); d.body.classList.toggle('cajon-abierto', v); if (abrir) abrir.setAttribute('aria-expanded', v); pintaCab(); }
   pintaCab();
-  var plegar = $('[data-plegar]');
-  if (plegar) plegar.addEventListener('click', function () { var v = plegar.getAttribute('aria-expanded') !== 'true'; plegar.setAttribute('aria-expanded', v); $('#cajon-ev').hidden = !v; });
+  // README (ronda 185): «Invitaciones» y «Recursos» en el celular empiezan plegados; cada título abre su lista
+  [].forEach.call(d.querySelectorAll('[data-plegar]'), function (plegar) { plegar.addEventListener('click', function () { var v = plegar.getAttribute('aria-expanded') !== 'true'; plegar.setAttribute('aria-expanded', v); d.getElementById(plegar.getAttribute('aria-controls')).hidden = !v; }); });
   if (abrir) abrir.addEventListener('click', function () { menu(!cajon.classList.contains('abierto')); });
   $$('[data-cerrar-menu]').forEach(function (b) { b.addEventListener('click', function () { menu(false); }); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu(false); cerrarMoneda(); } });

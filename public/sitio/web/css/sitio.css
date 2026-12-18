@@ -1032,3 +1032,35 @@ s.tachado .tn, s.precio-tachado .tn { text-decoration: line-through; text-decora
 .acc-flecha { align-self: center; color: var(--verde); font-size: 22px; }
 @media (max-width: 760px) { .acc-flecha { display: none; } .acc-paso { max-width: none; flex-basis: 40%; } }
 .sub-centro { max-width: 680px; margin: 10px auto 0; }
+
+/* README (ronda 185): menú «Invitaciones» con íconos y menú «Recursos» (ícono, título y una línea de detalle) */
+.menu-ev-lista a .mi { width: 17px; height: 17px; flex: none; color: var(--verde); }
+.menu-ev-lista > a:not(.menu-rec) { display: flex; align-items: center; gap: 11px; }
+.menu-rec-lista { min-width: 330px; padding: 10px; }
+.menu-ev-lista a.menu-rec { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; letter-spacing: 0; text-transform: none; }
+.menu-rec-ic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-claro, #e5f3ec); color: var(--verde); }
+.menu-rec-ic .icono { width: 19px; height: 19px; }
+.menu-rec-txt { display: grid; gap: 3px; }
+.menu-rec-txt strong { font: 600 15px/1.15 var(--sans); color: #1c1c1c; }
+.menu-rec-txt small { font: 400 13px/1.2 var(--sans); color: #6b706c; }
+.menu-ev-lista a.menu-rec:hover .menu-rec-ic, .menu-ev-lista a.menu-rec[aria-current] .menu-rec-ic { background: var(--verde); color: #fff; }
+.cajon-eventos a .mi { width: 16px; height: 16px; color: var(--verde); flex: none; }
+.cajon-eventos > a:not(.menu-rec), .cajon-extra > a { display: flex; align-items: center; gap: 9px; }
+.cajon-rec { grid-template-columns: 1fr; margin-left: 14px; }
+.cajon-rec a.menu-rec { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.cajon-rec .menu-rec-ic { width: 34px; height: 34px; }
+.cajon-rec .menu-rec-txt strong { font-size: 15px; }
+/* Pie: Invitaciones · Herramientas · Recursos · Tu cuenta y nuestras marcas */
+.pie-pila { display: grid; gap: 26px; align-content: start; }
+@media (min-width: 800px) {
+  .pie-links.pie-v185 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pie-v185 .pie-bloque, .pie-v185 .pie-bloque:last-child { display: contents; }
+  .pie-v185 .pc-invitaciones { grid-column: 1; grid-row: 1; } .pie-v185 .pc-herramientas { grid-column: 2; grid-row: 1; }
+  .pie-v185 .pc-recursos { grid-column: 3; grid-row: 1; } .pie-v185 .pie-pila { grid-column: 4; grid-row: 1; }
+  .pie-v185 .pie-bloque:first-child .pie-col:first-child, .pie-v185 .pie-bloque:first-child .pie-col:last-child { grid-row: 1; }
+}
+@media (max-width: 799px) {
+  .pie-v185 .pc-invitaciones { grid-column: 1; grid-row: 1; } .pie-v185 .pc-herramientas { grid-column: 2; grid-row: 1; }
+  .pie-v185 .pc-recursos { grid-column: 1; grid-row: 2; } .pie-v185 .pie-pila { grid-column: 2; grid-row: 2; }
+}
+.pie-v185 .pie-pila .pie-col { grid-column: auto; grid-row: auto; }
