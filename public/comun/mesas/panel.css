@@ -95,10 +95,24 @@ body.mp .barra .titulo #estado-guardado { white-space: nowrap; overflow: hidden;
 /* README (ronda 185): la columna de botones del QR no crece con el link (en el celular se salía de la pantalla) */
 /* README (ronda 185): paletas parejas en la computadora (el nombre en dos líneas ya no corre la fila) */
 /* README (ronda 185): «Mi cuenta» también en la computadora, al lado del nombre */
-@media (min-width: 1024px) { .mp .barra .titulo .link-cuenta { margin-left: 14px; align-self: center; } }
 
 /* README (ronda 185): administración ↔ ver como el cliente */
 .como-cliente { position: fixed; left: 12px; bottom: 12px; z-index: 9000; border: 0; border-radius: 999px; padding: 8px 14px; font: 600 12px/1.2 Jost, system-ui, sans-serif; background: #1f2421; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.25); cursor: pointer; opacity: .85; }
 .como-cliente:hover { opacity: 1; }
 .como-cliente.activo { background: #e0a100; color: #1f2421; }
 @media (max-width: 1023px) { .como-cliente { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
+/* README (ronda 186): «Mi cuenta». Computadora: botón sobre el fondo gris, arriba a la derecha, debajo de la barra verde.
+   Celular: el nombre del evento en la línea del logo y, debajo, el nombre del producto (con «…») en la línea de «Mi cuenta». */
+body.mp { position: relative; }
+.mp-mi-cuenta { position: absolute; right: 22px; top: 80px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; background: #fff; }
+@media (min-width: 1024px) { body.mp .barra .titulo .link-cuenta { display: none; } }
+@media (max-width: 1023px) {
+  .mp-mi-cuenta { display: none; }
+  body.mp .barra { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 2px; }
+  body.mp .barra .titulo { display: contents; }
+  body.mp .barra .titulo strong { grid-column: 3; grid-row: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; }
+  body.mp .barra .acciones { grid-column: 4; grid-row: 1; }
+  body.mp .barra .titulo #estado-guardado { display: block !important; grid-column: 1 / 4; grid-row: 2; min-width: 0; text-align: left; }
+  body.mp .barra .titulo .link-cuenta { grid-column: 4; grid-row: 2; justify-self: end; white-space: nowrap; }
+}

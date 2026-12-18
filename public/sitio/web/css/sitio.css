@@ -1064,3 +1064,5 @@ s.tachado .tn, s.precio-tachado .tn { text-decoration: line-through; text-decora
   .pie-v185 .pc-recursos { grid-column: 1; grid-row: 2; } .pie-v185 .pie-pila { grid-column: 2; grid-row: 2; }
 }
 .pie-v185 .pie-pila .pie-col { grid-column: auto; grid-row: auto; }
+/* README (ronda 186): solo la flecha del botón gira al abrir; los íconos de la lista quedan derechos */
+.menu-ev.abierto .menu-ev-lista .icono, .menu-ev .menu-ev-lista .icono { transform: none; }

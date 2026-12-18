@@ -191,9 +191,9 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=185d">
+<link rel="stylesheet" href="/panel/panel.css?v=186">
 <link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=185d">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
 </head><body class="modo-admin mp">
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -206,6 +206,7 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
     <button type="button" class="btn" id="btn-publicar" hidden>Activar</button>
   </div>
 </header>
+<a class="btn btn-sec btn-chico mp-mi-cuenta" href="/mi-cuenta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mi cuenta</a><!-- README (ronda 186): en la computadora, botón debajo de la barra verde -->
 <section class="admin" id="admin" aria-label="Organizador"><p class="ayuda" style="padding:20px">Cargando…</p></section>
 <dialog class="modal" id="modal" aria-labelledby="modal-titulo"><div class="modal-cuerpo" id="modal-cuerpo"></div></dialog>
 <div class="aviso" id="aviso" role="status" hidden></div>
@@ -226,7 +227,7 @@ export function paginaNuevo({ tipos, clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
-<link rel="stylesheet" href="/comun/mesas/panel.css?v=185d">
+<link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
 </head><body class="mp-alta">
 <header class="mp-alta-barra"><a href="https://amoinvitar.com/"><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="130"></a></header>
 <main class="mp-alta-caja">
