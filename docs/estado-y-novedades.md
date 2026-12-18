@@ -377,7 +377,10 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   se borra a las 3 h) y crea un evento de demo acá (`datos.demo`; sin pagos ni accesos; se borra en la tarea de las 4).
 - **Para abrir la venta al público:** `ALBUM_VENTA`/página: hacer que `album` sea la versión de venta (en construir.mjs, `paginaAlbum(true)`
   con slug `album`) y sacar la condición `?albumventa` de `crear-invitacion.js`.
-- **Pendiente:** la marca de agua del plan Gratis dice albunear.com.
+- **Ronda 186 c · abierto al público:** /album es la página de venta (sin vista previa: `paginaAlbum(true)` con slug `album`, miniatura
+  `og/album.jpg` solo con Amo Invitar!) y la tarjeta «Álbum QR» de «Adicional» se ve siempre (`ALBUM_VENTA = true` en los dos lados).
+- **Marca de agua del plan Gratis:** en los álbumes vendidos acá (`events.seller = 'amoinvitar'` en Albunear) es el logo de Amo Invitar! y
+  «amoinvitar.com» (Albunear manda `planFeatures.watermark = 'amoinvitar'`; la dibuja su `public/js/media.js`).
 
 ## 5. Probar en la compu
 

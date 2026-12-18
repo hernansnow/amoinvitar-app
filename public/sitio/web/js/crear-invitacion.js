@@ -193,9 +193,7 @@
   }
   // README (ronda 186): venta del Álbum QR oculta mientras se prueba: se ve con ?albumventa=1 (queda recordado en este navegador;
   // ?albumventa=0 la vuelve a ocultar). Para abrirla al público: true acá y ALBUM_VENTA en scripts/sitio/construir.mjs
-  var ALBUM_VENTA = (function () {
-    try { var q = new URLSearchParams(location.search).get('albumventa'); if (q === '1' || q === '0') localStorage.setItem('ai-album-venta', q); return localStorage.getItem('ai-album-venta') === '1'; } catch (e) { return false; }
-  })();
+  var ALBUM_VENTA = true; // README (ronda 186 c): abierta al público
   var NOTA_ALBUM = 'Pruébalo gratis con tus invitados. Pagas solo para activarlo en Classic o Platinum.';
   function ALBUM(c, t) {
     return { id: 'album', nombre: 'Álbum QR', etiqueta: 'Álbum de fotos', imgs: [IMG + 'p_album.webp', IMG + 'p_album.png'], nota: NOTA_ALBUM,

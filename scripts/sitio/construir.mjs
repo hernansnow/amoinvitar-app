@@ -755,7 +755,7 @@ const ALB_FUNC = [
 const ALB_ICONOS = [`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v4h-3"/></svg>`, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>`, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>`];
 // README (ronda 186): venta del Álbum QR en Amo Invitar!. Mientras se prueba (false), la página /album lleva a Albunear como antes;
 // en la web, la tarjeta «Álbum QR» de «Adicional» solo aparece con ?albumventa=1 (crear-invitacion.js). Para abrirla al público: true acá y allá.
-const ALBUM_VENTA = false;
+const ALBUM_VENTA = true; // README (ronda 186 c): abierta al público
 const ALB_PASOS = [
   ['Crea tu álbum', 'Elige el estilo, pon los nombres y la fecha. Al instante tienes tu link, tu QR y las tarjetas para imprimir.'],
   ['Tus invitados suben', 'Escanean el QR de la mesa o tocan el botón de tu invitación, y suben fotos y videos desde el celular.'],
@@ -823,14 +823,12 @@ function paginaAlbum(venta = false) {
     // README (ronda 186 b): el botón de la cabecera (el que queda fijo abajo en el celular) crea el álbum
     P.reemplazos = [['<a class="btn btn-claro btn-crear" href="/crear-invitacion">Crear invitación</a>', `<a class="btn btn-claro btn-crear" ${CREAR}>Crear mi álbum</a>`],
       ['<div class="barra-movil"><a class="btn btn-verde" href="/crear-invitacion">Crear mi invitación</a></div>', `<div class="barra-movil"><a class="btn btn-verde" ${CREAR}>Crear mi álbum</a></div>`]];
-    escribe('album-venta', P, [hero, pasos, precios, juntos(true, true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' }), '<script src="/comun/album/demo.js?v=186" defer></script>'].join('\n'));
-    PAGINAS.splice(PAGINAS.indexOf('album-venta'), 1); // no va al sitemap: es la vista previa (ver src/sitio/nuevo.js)
+    escribe('album', P, [hero, pasos, precios, juntos(true, true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' }), '<script src="/comun/album/demo.js?v=186" defer></script>'].join('\n'));
     return;
   }
   escribe('album', P, [hero, pasos, juntos(true), comp, func, momentos, faq(E, P, albumFaq), cta, contacto({ ...E, id: 'index' })].join('\n'));
 }
-paginaAlbum();
-paginaAlbum(true); // README (ronda 186 b): versión con la venta en Amo Invitar! (vista previa con ?albumventa=1)
+paginaAlbum(true); // README (ronda 186 c): la venta del Álbum QR en Amo Invitar!, abierta al público
 
 // ── README (ronda 185): «Organizador de mesas y control de acceso con QR» (producto independiente, también en «Adicional» de
 // cada evento e incluido en las invitaciones Deluxe). Dos páginas: /organizador-de-mesas (las mesas primero) y
