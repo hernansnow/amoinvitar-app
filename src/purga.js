@@ -10,7 +10,7 @@ import { almacenD1 } from './almacen.js';
 import { venceEvento } from './vencimiento.js';
 import { esIlimitado } from './recuerdo.js';
 import { MUDADAS } from './sitio/legado.js';
-import { sendEmail, mailBorradoAviso } from './lib/email.js';
+import { sendEmail, mailBorradoAviso, mailAlbumVence } from './lib/email.js';
 import { idiomaPara } from './lib/idioma-mail.js';
 
 const DIA = 86400000;
@@ -79,6 +79,47 @@ export async function avisarYBorrar(env, ahora = Date.now(), { enviar = true } =
       await env.DB.prepare('UPDATE eventos SET datos = ? WHERE id = ?').bind(JSON.stringify(datos), r.id).run();
       res.avisos++;
     } catch (e) { console.error('[purga]', r.id, e); }
+  }
+  try { res.albumes = await avisarAlbumes(env, ahora, { enviar }); } catch (e) { console.error('[purga álbumes]', e); }
+  return res;
+}
+
+// README (ronda 186): Álbum QR vendido acá. Lo borra Albunear al vencer (no manda su aviso a estos álbumes): desde acá se avisa por
+// mail 30, 15, 7 y 1 día antes a quienes tienen acceso o pagaron. El vencimiento real se le pide a Albunear (album info).
+// Lo avisado queda en datos.album.avisos = { vence, enviados }; si cambia el vencimiento (pagó, pasó a Platinum), vuelve a empezar.
+async function avisarAlbumes(env, ahora, { enviar = true } = {}) {
+  if (!env.ALBUNEAR?.album) return null;
+  const { results } = await env.DB.prepare("SELECT id, producto, slug, empresa_id, clave_panel, datos FROM eventos WHERE producto = 'album'").all();
+  const base = String(env.SITE_URL || 'https://amoinvitar.com').replace(/\/$/, '');
+  const res = { revisados: 0, mails: 0 };
+  for (const r of results || []) {
+    try {
+      let datos; try { datos = JSON.parse(r.datos || '{}'); } catch { continue; }
+      if (!datos.album?.albunear) continue;
+      res.revisados++;
+      const info = await env.ALBUNEAR.album(r.id, { accion: 'info' }).catch(() => null);
+      const e = info?.event;
+      if (!e?.expiresAt || !['active', 'draft'].includes(e.status || 'active')) continue;
+      const vence = new Date(e.expiresAt * 1000).toISOString();
+      const dias = Math.ceil((e.expiresAt * 1000 - ahora) / DIA);
+      if (dias <= 0 || dias > AVISOS[0]) continue;
+      let st = datos.album.avisos;
+      if (!st || st.vence !== vence) st = { vence, enviados: [] };
+      const toca = AVISOS.filter((m) => dias <= m && !st.enviados.includes(m));
+      if (!toca.length) continue;
+      const para = await destinatarios(env, r);
+      if (!para.length) continue;
+      if (enviar) {
+        const nombres = [datos.nombres?.a, datos.nombres?.b].filter(Boolean).join(' & ');
+        const url = `${base}/album/panel/${r.id}?k=${r.clave_panel}`;
+        for (const to of para) {
+          await sendEmail(env, { to, ...mailAlbumVence(env, { idioma: await idiomaPara(env, to, { evento: r.id, variante: datos.variante }), nombres, vence, dias, prueba: e.planId === 'free', url }) });
+        }
+      }
+      res.mails += para.length;
+      datos.album = { ...datos.album, avisos: { vence, enviados: [...st.enviados, ...toca] } };
+      await env.DB.prepare('UPDATE eventos SET datos = ? WHERE id = ?').bind(JSON.stringify(datos), r.id).run();
+    } catch (e) { console.error('[purga álbum]', r.id, e); }
   }
   return res;
 }

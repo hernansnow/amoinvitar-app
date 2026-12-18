@@ -1,7 +1,7 @@
 // README (ronda 186) · Panel del Álbum QR vendido en Amo Invitar! (src/album-qr/, Albunear detrás con Socios.ventaAlbum).
 // «Resumen» (estado del plan, contadores, días, datos del evento y activar) y debajo el álbum completo (public/panel/album-qr.js,
 // el mismo de las invitaciones Deluxe, en modo «empresa»: nada lleva a Albunear). Sin pagar, el álbum funciona en Gratis.
-import { vistaAlbumQr } from '/panel/album-qr.js?v=186';
+import { vistaAlbumQr } from '/panel/album-qr.js?v=186b';
 
 const { id: ID, k: K } = JSON.parse(document.getElementById('album-datos').textContent);
 const API = `/api/panel/${ID}`;
@@ -202,7 +202,7 @@ function dibujar() {
         datos: { nombres: D.nombres, celebracion: { fecha: D.fecha }, secciones: { album: true }, album: { albunear: D.album.link } },
         redibujarAdmin: () => iniciar(),
       };
-      caja = vistaAlbumQr(ctx, { tr, album: { link: D.album.link }, empresa: true, mejora: false, borrar: false });
+      caja = vistaAlbumQr(ctx, { tr, album: { link: D.album.link }, empresa: true, mejora: false, suelto: true });
     }
     partes.push(caja);
   } else {

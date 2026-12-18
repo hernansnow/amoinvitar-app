@@ -280,6 +280,19 @@ export const mailBorradoAviso = (env, { nombres, vence, borra, dias, ahora = Dat
   };
 };
 
+// README (ronda 186): aviso antes de que venza un Álbum QR vendido en Amo Invitar! (lo borra Albunear al vencer)
+export const mailAlbumVence = (env, { nombres, vence, dias, prueba = false, url, idioma }) => {
+  const L = T(idioma).albumVence;
+  return {
+    subject: poner(dias <= 1 ? L.asunto1 : L.asunto, { x: nombres, d: dias }),
+    ...plantilla(env, {
+      titulo: poner(dias <= 1 ? L.titulo1 : L.titulo, { d: dias }),
+      lineas: [poner(escapeHtml(L.vence), { x: b(nombres), f: b(fechaDMY(vence)) }), ...(prueba ? [escapeHtml(L.prueba)] : []), escapeHtml(L.descarga)],
+      boton: L.boton, url, fijos: fijosDe(idioma),
+    }),
+  };
+};
+
 // README (ronda 183): email libre desde la consola (Consultas). Formato simple en el texto:
 // **negrita** · *cursiva* · [texto](https://link) · links sueltos · ![](https://imagen) · {verde}…{/verde} (también oscuro,
 // dorado, rojo, gris) · «## » subtítulo · líneas que empiezan con «- » = lista. Párrafos separados con una línea en blanco.

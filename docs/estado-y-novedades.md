@@ -354,8 +354,15 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   Platinum y datos del evento (editables hasta pagar; después, «Solicitar cambio»). API: `apiAlbum` (GET/PUT `/api/panel/<id>` y
   `/albumqr`). `/panel/<id>` redirige ahí. «Mi cuenta» lo lista («Álbum QR») y al eliminarlo se borra también en Albunear.
 - La limpieza automática de vencidas (`src/purga.js`) no toca los Álbum QR: vencen con su plan en Albunear.
-- **Pendiente:** aviso por mail antes de que venza el álbum (Albunear no lo manda a estos álbumes); textos de la marca de agua del plan
-  Gratis (dice albunear.com).
+- **Aviso de vencimiento** (`avisarAlbumes` en `src/purga.js`, tarea de las 4): pide a Albunear el vencimiento real (`album info` →
+  `expiresAt`) y manda `mailAlbumVence` 30, 15, 7 y 1 día antes (en la prueba gratis, además, invita a activarlo). Queda anotado en
+  `datos.album.avisos`.
+- **Venta oculta mientras se prueba:** `ALBUM_VENTA = false` en `scripts/sitio/construir.mjs` (la página /album lleva a Albunear) y en
+  `crear-invitacion.js` la tarjeta «Álbum QR» de «Adicional» solo aparece con `?albumventa=1` (queda en ese navegador; `?albumventa=0` la
+  oculta). Para abrirla al público: `ALBUM_VENTA = true` en construir.mjs y sacar la condición en crear-invitacion.js.
+- El panel tiene su propia zona con scroll (`.ap-scroll`): el CSS del panel deja el body sin scroll.
+- El manual del panel (`/ayuda/panel/`) sumaba espacios en una línea en cada `npm run sitio`: corregido (ronda 186).
+- **Pendiente:** la marca de agua del plan Gratis dice albunear.com.
 
 ## 5. Probar en la compu
 

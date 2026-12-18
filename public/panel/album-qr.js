@@ -57,7 +57,7 @@ function conFlecha(el, fila, fondo) {
 
 // README (ronda 122): opciones · empresa: evento de un profesional (Duo): nada lleva a Albunear (ni panel, ni pago, ni links)
 //                              · mejora: Deluxe con el álbum Classic → banner para pasar a Platinum (diferencia −5 %)
-export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true, borrar = true /* README (ronda 186): el Álbum QR vendido acá no se borra desde el panel */ }) {
+export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true, suelto = false /* README (ronda 186): Álbum QR vendido acá, sin invitación */, borrar = !suelto }) {
   const el = ctx.el;
   const boda = ctx.S.evento.tipo === 'boda';
   const pedir = (accion, extra = {}) => ctx.api('/albumqr', { method: 'POST', body: JSON.stringify({ accion, ...extra }) });
@@ -89,7 +89,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
   const caja = el('section', { class: 'ad-tarjeta aq' },
     // README (ronda 154): sin «Ver álbum» en la línea del título (ya está en la pestaña Fotos)
     el('div', { class: 'aq-cabeza' },
-      el('div', {}, titulo, el('p', { class: 'aq-sub' }, tr('Activo reemplaza Instagram Wall.')))),
+      el('div', {}, titulo, suelto ? null : el('p', { class: 'aq-sub' }, tr('Activo reemplaza Instagram Wall.')))),
     // README (ronda 123): como en el panel de Albunear, primero Slideshow y ZIP (verdes, rellenos) y abajo las pestañas
     el('div', { class: 'aq-principales' }, slideshow, zipBtn),
     conFlecha(el, el('div', { class: 'aq-tabs' }, ...botonesTab), '#fff'),

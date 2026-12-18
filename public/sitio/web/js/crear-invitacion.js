@@ -187,14 +187,19 @@
     adic.push({ id: 'mesas', nombre: 'Organizador de mesas y control de acceso con QR', etiqueta: 'Mesas y control de acceso', imgs: [IMG + 'p_mesas.webp', IMG + 'p_mesas.png'],
       link: { producto: 'mesas', evento: t === 'revelacion' ? 'babyshower' : t }, dos: t === 'boda', precio: precioProducto(c, 'mesas'), fijo: true, probar: true });
     // README (ronda 186): el Álbum QR (con Albunear detrás), en todos los eventos. Se prueba gratis y se activa en Classic o Platinum
-    if (t !== 'empresarial') adic.push(ALBUM(c, t));
+    if (t !== 'empresarial' && ALBUM_VENTA) adic.push(ALBUM(c, t));
     if (adic.length) tabs.push({ id: 'adicional', nombre: 'Adicional', items: adic });
     return tabs;
   }
+  // README (ronda 186): venta del Álbum QR oculta mientras se prueba: se ve con ?albumventa=1 (queda recordado en este navegador;
+  // ?albumventa=0 la vuelve a ocultar). Para abrirla al público: true acá y ALBUM_VENTA en scripts/sitio/construir.mjs
+  var ALBUM_VENTA = (function () {
+    try { var q = new URLSearchParams(location.search).get('albumventa'); if (q === '1' || q === '0') localStorage.setItem('ai-album-venta', q); return localStorage.getItem('ai-album-venta') === '1'; } catch (e) { return false; }
+  })();
   var NOTA_ALBUM = 'Pruébalo gratis con tus invitados. Pagas solo para activarlo en Classic o Platinum.';
   function ALBUM(c, t) {
     return { id: 'album', nombre: 'Álbum QR', etiqueta: 'Álbum de fotos', imgs: [IMG + 'p_album.webp', IMG + 'p_album.png'], nota: NOTA_ALBUM,
-      link: { producto: 'album', evento: t === 'revelacion' ? 'babyshower' : t }, dos: t === 'boda', precio: precioProducto(c, 'album-classic'), fijo: true, probar: true };
+      link: { producto: 'album', evento: t === 'revelacion' ? 'babyshower' : t }, precio: precioProducto(c, 'album-classic'), fijo: true, probar: true };
   }
   function precioProducto(c, id) { var p = (c.productos || []).filter(function (x) { return x.id === id; })[0]; return p && p.precio && p.precio.texto; }
   // «0 €» con el formato de la moneda del visitante (se toma el de Basic y se pone el número en cero)

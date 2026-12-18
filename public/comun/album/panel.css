@@ -1,4 +1,8 @@
 /* README (ronda 186) · Panel del Álbum QR vendido en Amo Invitar! (public/comun/album/panel.js) */
+/* El panel deja el body sin scroll (alto de la pantalla): el contenido se desplaza dentro de .ap-scroll */
+body.ap { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+.ap .barra { flex: none; }
+.ap-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
 .ap-main { max-width: 1040px; margin: 0 auto; padding: 70px 18px 60px; display: grid; gap: 18px; }
 .ap .ad-tarjeta { background: #fff; border: 1px solid var(--borde, #e2e6e3); border-radius: 18px; padding: 22px; }
 .ap-kicker { margin: 0; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-suave, #6b706c); }
@@ -37,6 +41,7 @@
   .ap-form { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 1023px) { .ap-main { padding-top: 18px; } }
+.ap .mp-mi-cuenta { top: 16px; }
 @media (max-width: 600px) {
   .ap-anillo { width: 92px; height: 92px; }
   .ap-anillo-txt strong { font-size: 1.5rem; }
