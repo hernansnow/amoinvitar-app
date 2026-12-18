@@ -146,6 +146,8 @@ async function guardar() {
     if (r.datos?.previo?.clave && !datos.previo?.clave) { escribir(datos, 'previo.clave', r.datos.previo.clave); if (pasoActual?.id === 'lugares' && !document.activeElement?.closest?.('#formulario input, #formulario textarea')) dibujarPaso(); }
     if (r.plan) {
       const antes = S.plan?.plan; S.plan = r.plan; pintarPlan();
+      // README (ronda 186): cambió el plan: las insignias de la sección se vuelven a pintar (si no está escribiendo)
+      if (antes && antes !== r.plan.plan && !document.activeElement?.closest?.('#formulario input, #formulario textarea')) setTimeout(() => dibujarPaso(), 0);
       // README (ronda 146): la Save The Date que se prendió sola con lo Premium se apaga si ya no queda nada Premium
       // (después solo se prende a mano)
       if (datos.std?.auto && leer(datos, 'secciones.std') === true && !['premium', 'deluxe'].includes(r.plan.plan) && !['premium', 'deluxe'].includes(S.evento?.paquete)) {
@@ -1372,7 +1374,7 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
           });
           return el('label', { class: `opcion-acceso${o.v === actual ? ' elegida' : ''}${sinLista ? ' apagada' : ''}` }, i,
             el('span', { class: 'oa-icono', 'aria-hidden': 'true' }, o.icono),
-            el('span', { class: 'oa-texto' }, el('strong', {}, o.etiqueta, ' ', insigniaNivel(o.nivel)), el('small', {}, o.ayuda)));
+            el('span', { class: 'oa-texto' }, el('strong', {}, o.etiqueta, ' ', insigniaSiSube(o.nivel)), el('small', {}, o.ayuda)));
         }));
       }
       c = { ...c, valores: c.valores.filter((o) => !o.oculta) };
@@ -2074,7 +2076,7 @@ function campo(c, valor, alCambiar, prefijo = '', posicion = {}) {
   // README (ronda 174): una foto que depende de su interruptor («Incluir foto/s») no repite la insignia: la lleva solo el interruptor
   const siFoto = ['foto', 'fotos'].includes(c.tipo) && (JSON.stringify(c.si || '').match(/fotosOn\.[\w-]+/) || [])[0];
   const padreFoto = siFoto && pasoActual?.campos?.find((x) => x.id === siFoto && x.tipo === 'switch');
-  const insignia = S.esquema?.sinNiveles || (padreFoto && padreFoto.paquete === c.paquete) ? null : c.insigniaGratis ? insigniaNivel(c.insigniaGratis, true) : c.paquete && c.paquete !== 'basic' && pasoActual?.nivel !== c.paquete ? insigniaNivel(c.paquete) : null;
+  const insignia = S.esquema?.sinNiveles || (padreFoto && padreFoto.paquete === c.paquete) ? null : c.insigniaGratis ? insigniaNivel(c.insigniaGratis, true) : c.paquete && c.paquete !== 'basic' && pasoActual?.nivel !== c.paquete ? insigniaSiSube(c.paquete) : null;
   // Necesita algo de otra sección, o queda fijo por lo que se eligió en otra
   // README (ronda 92): desactivarSi = se desactiva aunque tenga algo escrito (ej.: el título del cierre cuando hay logo)
   const desactivado = (c.requiere && !cumple(c.requiere) && !leer(datos, c.id)) || !!(c.desactivarSi && cumple(c.desactivarSi));
@@ -2161,6 +2163,11 @@ function panelRespuestas() {
 const NOMBRE_NIVEL = { gratis: 'Gratis', basic: 'Basic', premium: 'Premium', deluxe: 'Deluxe', complemento: 'Complemento' };
 const esGratis = () => S.plan?.plan === 'gratis';
 const nivelDe = (n) => (n === 'basic' && esGratis() ? 'gratis' : n);
+// README (ronda 186): las insignias dentro de cada sección solo si piden un plan más alto que el que ya tiene (el pagado o el que
+// piden las secciones activadas): con Premium, «Incluir fotos» (Premium) no lleva insignia; «Agregar un lugar» (Deluxe) sí
+const RANGO_NIVEL = { gratis: 0, basic: 1, premium: 2, deluxe: 3 };
+const nivelTiene = () => Math.max(RANGO_NIVEL[S.plan?.plan] || 0, RANGO_NIVEL[S.evento?.paquete] || 0);
+const insigniaSiSube = (n, fijo) => ((RANGO_NIVEL[n] ?? 9) > nivelTiene() ? insigniaNivel(n, fijo) : null);
 // Invitados y acceso tiene opciones de Basic y de Premium: lleva las dos insignias
 const insigniasPaso = (p) => (p.niveles ? el('span', { class: 'insignias' }, p.niveles.map(insigniaNivel)) : insigniaNivel(p.nivel, p.basicFijo));
 // Productos sueltos, invitación simple y diseño a medida: sin insignias de plan (no hay nada para ampliar)
