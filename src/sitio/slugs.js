@@ -35,6 +35,11 @@ const ARTICULOS = {
   'frases-para-invitaciones-de-15-anos': ['quinceanera-invitation-wording', 'frases-para-convite-de-15-anos', 'textes-invitation-quinceanera', 'frasi-per-inviti-quinceanera', 'texte-fuer-quinceanera-einladungen', 'teksten-voor-quinceanera-uitnodigingen'],
   'frases-para-invitaciones-de-bautismo': ['baptism-invitation-wording', 'frases-para-convite-de-batizado', 'textes-invitation-bapteme', 'frasi-per-inviti-di-battesimo', 'texte-fuer-taufeinladungen', 'teksten-voor-doopuitnodigingen'],
   'que-poner-en-una-invitacion-de-boda': ['what-to-include-in-a-wedding-invitation', 'o-que-colocar-no-convite-de-casamento', 'que-mettre-sur-un-faire-part-de-mariage', 'cosa-scrivere-nelle-partecipazioni', 'was-gehoert-in-eine-hochzeitseinladung', 'wat-zet-je-op-een-trouwkaart'],
+  // README (ronda 185): notas de los productos
+  'album-momentos-que-es': ['moments-album', 'album-momentos', 'album-moments', 'album-momenti', 'momente-album', 'momenten-album'],
+  'album-qr-para-bodas-y-eventos': ['qr-photo-album-ideas', 'album-qr-ideias', 'album-qr-idees', 'album-qr-idee', 'qr-fotoalbum-ideen', 'qr-fotoalbum-ideeen'],
+  'como-organizar-las-mesas-de-una-boda': ['how-to-plan-wedding-seating', 'como-organizar-as-mesas-do-casamento', 'comment-faire-son-plan-de-table', 'come-organizzare-i-tavoli-del-matrimonio', 'tischordnung-hochzeit-planen', 'tafelschikking-bruiloft-maken'],
+  'control-de-acceso-para-eventos': ['event-access-control-guide', 'controle-de-acesso-em-eventos', 'controle-acces-evenement', 'controllo-accessi-eventi', 'einlasskontrolle-events', 'toegangscontrole-evenementen'],
   'save-the-date-que-es-y-cuando-enviarlo': ['save-the-date-what-and-when', 'save-the-date-o-que-e-e-quando-enviar', 'save-the-date-quand-envoyer', 'save-the-date-cos-e-e-quando-inviarlo', 'save-the-date-wann-verschicken', 'save-the-date-wanneer-versturen'],
 };
 const LEGALES = {

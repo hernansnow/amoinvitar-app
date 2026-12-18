@@ -329,6 +329,17 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   - Invitación Basic que vino con un álbum Platinum (`datos.vinculo.albunear`) y pasa a Deluxe: no se crea el Classic incluido; `crearAlbumIncluido` llama a `ALBUNEAR.vincularAlbum` y ese mismo álbum Platinum queda como el de la invitación (sección Álbum QR, Administración → Álbum QR). Si Albunear no responde, no hay alternativa con código de regalo.
   - Classic de una Deluxe que el cliente pasa a Platinum en Albunear (o álbum de un evento Duo): Albunear ya no ofrece la invitación Basic de regalo; entra a la que tiene con `Socios.entrarInvitacion({ evento, email })` y `estadoInvitacion({ evento })` (`src/socios.js`).
 
+### Ronda 185 (segunda parte)
+- Organizador de mesas: plano fijo en el celular («Mover plano» / «Fijar plano»), «Busca tu mesa» en lugar de «QR», sin la casilla del
+  dibujo, vista de administrador y «Ver como el cliente» (consola: `?cliente=1`, header `x-como-cliente`).
+- Invitaciones → Mesas: sub-pestañas Organizar / Busca tu mesa / Estilo. El estilo se guarda en `datos.admin.estiloMesa` y la página
+  `/mesa/<id>` usa entonces `paginaBuscar` del organizador. Módulos compartidos: `public/comun/mesas/estilo-editor.js`,
+  `tarjeta-qr.js` y `estilo.css`; paletas y tipografías en `GET /api/mesas/estilos`.
+- «Mi cuenta» (antes «Mi panel» / «Mis invitaciones»): nombre editable, foto de perfil (R2 `perfil/<usuario>/`, también la de Google)
+  y cerrar la cuenta (`/api/cuenta/perfil`, `/api/cuenta/foto`, `/api/cuenta/cerrar`; los pedidos quedan, la cuenta queda anónima).
+- Web: `/control-de-acceso` nueva, `/organizador-de-mesas` renovada (capturas en `public/sitio/web/img/mesas/`), menú «Recursos»,
+  íconos en «Invitaciones», pie en 4 columnas y 4 notas nuevas en Ideas. Producto: «Organizador de mesas y control de acceso con QR».
+
 ## 5. Probar en la compu
 
 - `npm run local` levanta http://localhost:8787 con base en memoria.

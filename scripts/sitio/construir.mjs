@@ -1092,12 +1092,12 @@ paginaProfesionales();
     escribe(`ideas/${a.slug}`, P, [
       cabeceraSimple('Ideas', esc(a.h1), esc(a.lead)),
       `<section class="seccion"><div class="caja"><article class="legal-txt ideas-txt">${a.cuerpo}
-<p class="fila-btn"><a class="btn btn-verde" href="/crear-invitacion">Crear mi invitación</a><a class="btn btn-borde" href="/${SLUG_EV[a.evento] || ''}">Ver modelos</a></p>
+<p class="fila-btn">${a.botones || `<a class="btn btn-verde" href="/crear-invitacion">Crear mi invitación</a><a class="btn btn-borde" href="/${SLUG_EV[a.evento] || ''}">Ver modelos</a>`}</p>
 <h2>Más ideas</h2><ul>${otras}</ul></article></div></section>`,
       llamada(GEN),
     ].join('\n'));
   }
-  const P = { titulo: 'Ideas y frases para invitaciones', descripcion: 'Frases para invitaciones de boda, 15 años y bautismo, qué poner en una invitación y cuándo enviar el Save The Date.', cabFija: true };
+  const P = { titulo: 'Ideas y frases para invitaciones', descripcion: 'Frases para invitaciones de boda, 15 años y bautismo, qué poner en una invitación, Save The Date, álbum QR, mesas y control de acceso.', cabFija: true };
   escribe('ideas', P, [
     cabeceraSimple('Ideas', 'Ideas y frases para tu <em>invitación</em>', 'Textos, consejos y tiempos para armar una invitación que todos quieran abrir.'),
     `<section class="seccion"><div class="caja"><div class="ideas-lista">${IDEAS.map((a) => `<a class="ideas-item rev" href="/ideas/${a.slug}"><h2>${esc(a.h1)}</h2><p>${esc(a.lead)}</p><span>Leer ${ic('flecha')}</span></a>`).join('')}</div></div></section>`,

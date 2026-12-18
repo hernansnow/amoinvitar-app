@@ -109,4 +109,83 @@ ${frases(['¡Guarda la fecha! Nos casamos el 12 de septiembre de 2027 en Mendoza
 <p>No, pero ayuda mucho cuando hay invitados de lejos, en fechas concurridas (fin de año, vacaciones) o si quieres asegurarte de que las personas más importantes estén.</p>
 <p>En Amo Invitar! la tarjeta Save The Date viene incluida en los planes Premium y Deluxe, con el mismo diseño de tu invitación.</p>`,
   },
+  // README (ronda 185): notas sobre los productos: Álbum Momentos, Álbum QR, organizador de mesas y control de acceso.
+  // «botones» reemplaza a «Crear mi invitación / Ver modelos» al final de la nota.
+  {
+    slug: 'album-momentos-que-es',
+    titulo: 'Álbum Momentos: el álbum oficial',
+    descripcion: 'Qué es el Álbum Momentos, cómo ordenar tus fotos por momentos (preboda, ceremonia, fiesta) y cómo compartirlas antes y después del evento.',
+    h1: 'Álbum Momentos: el álbum oficial de tu evento',
+    lead: 'Tus propias fotos, ordenadas por momentos y con el estilo de tu evento, para compartir antes y después de la fiesta.',
+    evento: 'boda',
+    botones: '<a class="btn btn-verde" href="/album">Conocer el Álbum QR</a><a class="btn btn-borde" href="https://albunear.com/#precios" target="_blank" rel="noopener">Ver el plan Platinum</a>',
+    cuerpo: `<h2>¿Qué es el Álbum Momentos?</h2>
+<p>Es el álbum oficial de tu evento: las fotos que eliges tú, aparte de las que suben tus invitados. Las ordenas en momentos con el nombre que quieras y las compartes con un link, con tu portada y el estilo de tu álbum.</p>
+<h2>Ideas de momentos</h2>
+${frases(['Nuestra historia: fotos de cuando se conocieron y de los viajes juntos.', 'Sesión preboda o sesión de 15: las fotos profesionales antes del evento.', 'Preparativos y backstage: el vestido, el traje, los detalles.', 'Ceremonia: el sí, los anillos, la salida.', 'Fiesta: la entrada, el vals, el baile y la torta.', 'Después: el día siguiente, la luna de miel o el viaje de fin de curso.'])}
+<h2>¿Cómo usarlo antes del evento?</h2>
+<ul><li>Comparte la sesión preboda en la invitación o por WhatsApp para entusiasmar a tus invitados.</li><li>Suma fotos históricas de la familia para que todos lleguen emocionados.</li><li>Arma un momento con el lugar, el menú o la decoración, como adelanto.</li></ul>
+<h2>¿Y después?</h2>
+<ul><li>Suma las fotos del fotógrafo cuando te las entregue y ordénalas por momento.</li><li>Combínalo con el álbum de tus invitados: todos ven las fotos oficiales y las espontáneas en un solo lugar.</li><li>Decide si se pueden descargar y si aparecen en el slideshow.</li></ul>
+<h2>Consejos para que quede lindo</h2>
+<ul><li>Elige una foto de portada horizontal y con luz.</li><li>Menos es más: pocas fotos por momento se disfrutan más que cientos.</li><li>Ponle a cada momento un nombre corto que cuente algo.</li></ul>
+<p>El Álbum Momentos viene en el plan Platinum del Álbum QR de Albunear, junto con el álbum de tus invitados, el libro de visitas y el slideshow en vivo.</p>`,
+  },
+  {
+    slug: 'album-qr-para-bodas-y-eventos',
+    titulo: 'Álbum QR: qué es e ideas para usarlo',
+    descripcion: 'Qué es un álbum QR para bodas y eventos, cómo funciona sin apps y 10 ideas para que tus invitados suban sus fotos y videos.',
+    h1: 'Álbum QR: qué es e ideas para usarlo en tu evento',
+    lead: 'Todas las fotos de tus invitados en un solo lugar, sin apps ni grupos de WhatsApp. Te contamos cómo funciona y cómo sacarle provecho.',
+    evento: 'boda',
+    botones: '<a class="btn btn-verde" href="/album">Conocer el Álbum QR</a><a class="btn btn-borde" href="/crear-invitacion">Crear mi invitación</a>',
+    cuerpo: `<h2>¿Qué es un álbum QR?</h2>
+<p>Es un álbum de fotos online al que tus invitados entran escaneando un código QR con la cámara del celular. Desde ahí suben sus fotos y videos del evento, sin descargar ninguna app ni registrarse, y tú los tienes todos juntos en tu panel.</p>
+<h2>¿Cómo funciona?</h2>
+<ol><li>Creas el álbum con el estilo de tu evento y obtienes el QR y las tarjetas para imprimir.</li><li>Pones el QR en las mesas, en la entrada o en tu invitación digital.</li><li>Los invitados escanean y suben fotos y videos desde el celular.</li><li>Las ves en tiempo real, las proyectas en una pantalla y al final las descargas todas.</li></ol>
+<h2>10 ideas para usarlo</h2>
+${frases(['Pon el QR en cada mesa, en un cartel junto al número de mesa.', 'Suma el botón del álbum en tu invitación digital para que lo tengan desde antes.', 'Proyecta el slideshow en vivo durante la fiesta: todos quieren verse en la pantalla.', 'Propón un desafío: la foto más divertida o la mejor selfie con los novios.', 'Pide fotos de momentos clave: la entrada, el brindis, el vals.', 'Deja un cartel en la mesa dulce o en el photobooth.', 'Usa el libro de visitas para que dejen un mensaje junto a sus fotos.', 'Comparte el álbum de los invitados al día siguiente para revivir la fiesta.', 'Pide videos cortos de saludos para quienes no pudieron venir.', 'Al final, descarga todo en un ZIP y regala las fotos a la familia.'])}
+<h2>¿Por qué no un grupo de WhatsApp?</h2>
+<ul><li>WhatsApp comprime las fotos y pierden calidad.</li><li>Las fotos quedan mezcladas con mensajes y se pierden.</li><li>No todos tus invitados están en el grupo.</li><li>En un álbum QR todo queda ordenado y en alta calidad.</li></ul>
+<p>Con Amo Invitar! el Álbum QR de Albunear se conecta con tu invitación: tus invitados lo encuentran en un botón y las fotos llegan a tu panel.</p>`,
+  },
+  {
+    slug: 'como-organizar-las-mesas-de-una-boda',
+    titulo: 'Cómo organizar las mesas de tu boda',
+    descripcion: 'Guía para organizar las mesas de una boda o evento: cuándo empezar, cómo agrupar a los invitados, tipos de mesa y cómo usar un organizador online.',
+    h1: 'Cómo organizar las mesas de tu boda o evento',
+    lead: 'Armar las mesas es uno de los últimos pasos y de los que más dudas genera. Con estos consejos y un buen organizador, se resuelve en una tarde.',
+    evento: 'boda',
+    botones: '<a class="btn btn-verde" href="/organizador-de-mesas">Ver el organizador de mesas</a><a class="btn btn-borde" href="/control-de-acceso">Control de acceso</a>',
+    cuerpo: `<h2>¿Cuándo empezar?</h2>
+<p>Lo ideal es armar las mesas cuando ya tienes la mayoría de las confirmaciones, entre tres y dos semanas antes del evento. Antes puedes dibujar el plano del salón y dejar los grupos más claros listos.</p>
+<h2>Paso a paso</h2>
+<ol><li>Pide al salón el plano con las medidas y la cantidad de mesas que entran.</li><li>Arma tu lista de invitados con familias y acompañantes.</li><li>Agrupa por afinidad: familia de cada lado, amigos, compañeros de trabajo.</li><li>Ubica primero la mesa principal y las mesas de la familia más cercana.</li><li>Completa el resto y revisa que nadie quede solo en una mesa de desconocidos.</li><li>Comparte el plano con el salón y prepara la forma de que cada uno encuentre su mesa.</li></ol>
+<h2>Tipos de mesa</h2>
+<ul><li>Redondas: las más comunes, para 8 a 12 personas, ideales para conversar.</li><li>Largas o imperiales: dan un aire de banquete y aprovechan mejor salones angostos.</li><li>Principal: para los novios o el agasajado, con o sin padrinos.</li><li>Cuadradas y ovaladas: para combinar y aprovechar los rincones.</li></ul>
+<h2>Consejos para que todos estén cómodos</h2>
+<ul><li>Junta a los niños en una mesa cerca de sus padres.</li><li>Ubica a las personas mayores lejos de los parlantes y cerca de los baños.</li><li>Los grupos de amigos solteros, cerca de la pista.</li><li>Evita sentar juntas a personas que sabes que no se llevan bien.</li><li>Deja uno o dos lugares libres para cambios de último momento.</li></ul>
+<h2>Cómo hacerlo más fácil con un organizador online</h2>
+<p>Con el organizador de mesas de Amo Invitar! cargas tu lista desde Excel, dibujas el salón y arrastras a cada invitado a su lugar. Después compartes «Busca tu mesa» con un QR en la entrada: cada invitado escribe su nombre y ve su mesa, sin carteles ni filas.</p>`,
+  },
+  {
+    slug: 'control-de-acceso-para-eventos',
+    titulo: 'Control de acceso en eventos con QR',
+    descripcion: 'Cómo hacer el check-in de invitados en bodas y eventos con pases QR desde el celular, sin equipos caros ni listas en papel.',
+    h1: 'Control de acceso en eventos: cómo hacerlo fácil con QR',
+    lead: 'Una entrada ordenada cambia la primera impresión del evento. Así puedes hacer el check-in de tus invitados con pases QR y el celular.',
+    evento: 'boda',
+    botones: '<a class="btn btn-verde" href="/control-de-acceso">Ver el control de acceso</a><a class="btn btn-borde" href="/profesionales">Para profesionales</a>',
+    cuerpo: `<h2>¿Qué es el control de acceso?</h2>
+<p>Es el registro de quién entra al evento: se valida que cada persona esté invitada y se marca su llegada. En bodas y fiestas evita colados y te dice en todo momento cuántos llegaron y quiénes faltan.</p>
+<h2>Las opciones más comunes</h2>
+<ul><li>Lista en papel en la puerta: barata, pero lenta y fácil de equivocar.</li><li>Sistemas de acreditación: completos, pero caros, con licencias y equipos para alquilar.</li><li>Pases QR y el celular: rápidos, económicos y con la lista siempre actualizada.</li></ul>
+<h2>Cómo funciona con pases QR</h2>
+<ol><li>Cada invitado recibe su pase personal con un QR, por WhatsApp, impreso o en la invitación.</li><li>El día del evento, quien recibe a los invitados abre un link en su celular.</li><li>Escanea el QR o busca por nombre y marca la llegada.</li><li>Tú ves en vivo quién llegó, quién falta y quién no respondió.</li></ol>
+<h2>Consejos para una entrada sin filas</h2>
+<ul><li>Pon a dos personas con el link si esperas muchos invitados a la misma hora.</li><li>Pide a tus invitados que tengan el pase a mano antes de llegar.</li><li>Ten la búsqueda por nombre lista para quien olvidó el pase.</li><li>Suma un cartel con el QR de «Busca tu mesa» después de la entrada.</li></ul>
+<h2>Dale el control a tu organizador</h2>
+<p>Si trabajas con un wedding planner u organizador de eventos, puedes sumarlo como administrador: maneja la lista, las mesas y el acceso desde el mismo panel. Y el personal del salón recibe solo el link de la puerta, que permite ver la lista y marcar llegadas, nada más.</p>
+<p>En Amo Invitar! el control de acceso con QR está incluido en las invitaciones Deluxe y en el organizador de mesas, sin apps ni equipos.</p>`,
+  },
 ];
