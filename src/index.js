@@ -1079,7 +1079,7 @@ async function albumVenta(env, ev, { plan = null } = {}) {
 // que vinieron de acá). Sin álbum conectado o en los eventos de profesionales (Duo) no hace nada. Nunca corta el flujo.
 async function sincronizarAdminsAlbum(env, ev) {
   try {
-    if (!env.ALBUNEAR?.album || ev.empresaId || !ev.datos?.album?.albunear || !albumConectado(ev) || ev.datos.albumPropioCliente) return null; // README (ronda 172): sus administradores, los de Albunear
+    if (!env.ALBUNEAR?.album || ev.empresaId || !ev.datos?.album?.albunear || !(albumConectado(ev) || ev.producto === 'album') || ev.datos.albumPropioCliente) return null; // README (ronda 172): sus administradores, los de Albunear
     const almacen = almacenDe(env), info = ev.datos.accesosInfo || {};
     const lista = (await almacen.accesos(ev.id)).filter((a) => a.rol !== 'cliente')
       .map((a) => ({ email: a.email, nombre: info[a.id]?.nombre || a.nombre || '', cargo: info[a.id]?.cargo || '' }));
@@ -1449,6 +1449,10 @@ async function proxyAlbumQr(env, request, ev, almacen) {
     // README (ronda 154): clave del álbum ('' = sin clave) y libro de visitas abierto o cerrado
     ...(b.accion === 'ajustes' && (typeof b.accessCode === 'string' || b.accessCode === null) ? { accessCode: String(b.accessCode || '').trim().slice(0, 20) } : {}),
     ...(b.accion === 'ajustes' && typeof b.guestbookOpen === 'boolean' ? { guestbookOpen: b.guestbookOpen } : {}),
+    // README (ronda 186 b): Ajustes completo en el Álbum QR vendido acá (ciudad, país y link del álbum)
+    ...(b.accion === 'ajustes' && ev.producto === 'album' && typeof b.city === 'string' ? { city: b.city.trim().slice(0, 80) } : {}),
+    ...(b.accion === 'ajustes' && ev.producto === 'album' && /^[A-Z]{2}$/.test(b.country || '') ? { country: b.country } : {}),
+    ...(b.accion === 'ajustes' && ev.producto === 'album' && /^[a-z0-9-]{3,50}$/.test(b.slug || '') ? { slug: b.slug } : {}),
     ...(b.accion === 'mejora' ? { porcentaje: 5 } : {}),
     // README (ronda 125): pestaña Diseño sin iframe (estilo, encuadre y foto de portada en base64, ya optimizada en el navegador)
     ...(b.accion === 'estilo' ? { theme: String(b.theme || '').slice(0, 40) } : {}),
@@ -1510,6 +1514,46 @@ async function proxyAlbumQr(env, request, ev, almacen) {
 // README (ronda 186) · API del panel del Álbum QR vendido acá (/api/panel/<id>[/albumqr]). El álbum vive en Albunear
 // (Socios.ventaAlbum): se crea en Gratis la primera vez que el dueño abre el panel y pasa a Classic o Platinum al pagar.
 //   GET  → datos del panel · PUT { plan, tipo, nombres, fecha } (nombres y fecha solo sin pagar) · POST albumqr → el álbum
+// README (ronda 95/139, 186 b): accesos (pareja y hasta 3 administradores) de una invitación o de un Álbum QR vendido acá
+async function accesosEvento(env, request, url, ev, usuario, admin) {
+  const almacen = almacenDe(env);
+  const lista = await almacen.accesos(ev.id);
+  const clave = request.headers.get('x-clave') || url.searchParams.get('k') || '';
+  const mio = usuario && lista.find((a) => a.id === usuario.id);
+  const gestiona = igual(clave, ev.clave) || admin || ['cliente', 'pareja'].includes(mio?.rol);
+  const LIMITE = { pareja: ev.tipo === 'boda' ? 1 : 0, admin: 3 };
+  // README (ronda 95): nombre y cargo de cada acceso (wedding planner, organizador…), guardados en el evento
+  const info = ev.datos.accesosInfo || {};
+  if (request.method === 'GET') return json({ accesos: lista.map(({ id: uid, email, nombre, rol }) => ({ id: uid, email, nombre: info[uid]?.nombre || nombre, cargo: info[uid]?.cargo || '', rol })), gestiona, limite: LIMITE, yo: usuario?.id || null });
+  if (!gestiona) return json({ error: 'Solo el titular o la pareja pueden cambiar los accesos.' }, 403);
+  if (request.method === 'DELETE') {
+    const uid = url.searchParams.get('u') || '';
+    if (lista.find((a) => a.id === uid)?.rol === 'cliente') return json({ error: 'El titular no se puede quitar.' }, 400);
+    await almacen.quitarAcceso(ev.id, uid);
+    if (ev.datos.accesosInfo?.[uid]) { delete ev.datos.accesosInfo[uid]; await almacen.guardarEvento(ev); }
+    await sincronizarAdminsAlbum(env, ev); // README (ronda 139): también en el álbum de Albunear
+    return json({ ok: true });
+  }
+  if (request.method === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
+    const rol = b.rol === 'pareja' ? 'pareja' : 'admin';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'El mail no parece válido.' }, 400);
+    if (lista.some((a) => a.email === email)) return json({ error: 'Ese mail ya tiene acceso.' }, 400);
+    if (lista.filter((a) => a.rol === rol).length >= LIMITE[rol]) return json({ error: rol === 'pareja' ? 'Ya hay una pareja con acceso.' : 'Ya hay 3 administradores. Quitar uno para sumar otro.' }, 400);
+    const u = await crearUsuario(env, email);
+    await almacen.darAcceso(ev.id, u.id, rol);
+    const nombreAcc = String(b.nombre || '').trim().slice(0, 80), cargo = String(b.cargo || '').trim().slice(0, 60);
+    if (nombreAcc || cargo) { ev.datos.accesosInfo = { ...(ev.datos.accesosInfo || {}), [u.id]: { nombre: nombreAcc, cargo } }; await almacen.guardarEvento(ev); }
+    await sincronizarAdminsAlbum(env, ev); // README (ronda 139): también en el álbum de Albunear
+    const base = String(env.SITE_URL || url.origin).replace(/\/$/, '');
+    await sendEmail(env, { to: email, ...mailNuevoAcceso(env, { idioma: await idiomaPara(env, email, { request }), nombres: nombresDe(ev.datos.nombres) || '', rol, quien: mio?.nombre || mio?.email || '',
+      url: `${base}/entrar?siguiente=${encodeURIComponent(`/panel/${ev.id}`)}` }) }).catch((e) => console.error('[acceso]', e));
+    return json({ ok: true });
+  }
+  return null;
+}
+
 async function apiAlbum(env, request, url, ev, accion) {
   const almacen = almacenDe(env);
   const usuario = await usuarioActual(request, env).catch(() => null);
@@ -1518,6 +1562,7 @@ async function apiAlbum(env, request, url, ev, accion) {
     if (!ev.datos.album?.albunear) await albumVenta(env, ev);
     return proxyAlbumQr(env, request, ev, almacen);
   }
+  if (accion === 'accesos') { const r = await accesosEvento(env, request, url, ev, usuario, admin); if (r) return r; } // README (ronda 186 b): Permisos
   if (accion) return json({ error: 'No encontrado' }, 404);
   const pagado = () => (['classic', 'platinum'].includes(ev.paquete) ? ev.paquete : null);
   if (request.method === 'PUT') {
@@ -1535,7 +1580,7 @@ async function apiAlbum(env, request, url, ev, accion) {
     }
     await almacen.guardarEvento(ev);
     if (cambio && d.album?.albunear && env.ALBUNEAR?.album) {
-      try { await env.ALBUNEAR.album(ev.id, { accion: 'datos', fecha: fechaAlbum(ev).slice(0, 10), nombre1: d.nombres?.a || '', nombre2: d.nombres?.b || '' }); } catch (e) { console.error('datos álbum', e); }
+      try { await env.ALBUNEAR.album(ev.id, { accion: 'datos', fecha: fechaAlbum(ev).slice(0, 10), nombre1: d.nombres?.a || '', nombre2: d.nombres?.b || '', tipo: TIPO_ALB[ev.tipo] || 'otro' }); } catch (e) { console.error('datos álbum', e); }
     }
   } else if (request.method !== 'GET') return json({ error: 'Método no permitido' }, 405);
   else await albumVenta(env, ev); // la primera vez, con dueño: crea el álbum en Gratis
@@ -1980,42 +2025,7 @@ async function apiPanel(env, request, url, partes) {
   }
   // Accesos: el titular (quien compró), la pareja (en bodas) y hasta 3 administradores
   // (wedding planner, organizador…). Entran con su mail; editan y administran todo.
-  if (accion === 'accesos') {
-    const lista = await almacen.accesos(ev.id);
-    const clave = request.headers.get('x-clave') || url.searchParams.get('k') || '';
-    const mio = usuario && lista.find((a) => a.id === usuario.id);
-    const gestiona = igual(clave, ev.clave) || admin || ['cliente', 'pareja'].includes(mio?.rol);
-    const LIMITE = { pareja: ev.tipo === 'boda' ? 1 : 0, admin: 3 };
-    // README (ronda 95): nombre y cargo de cada acceso (wedding planner, organizador…), guardados en el evento
-    const info = ev.datos.accesosInfo || {};
-    if (request.method === 'GET') return json({ accesos: lista.map(({ id: uid, email, nombre, rol }) => ({ id: uid, email, nombre: info[uid]?.nombre || nombre, cargo: info[uid]?.cargo || '', rol })), gestiona, limite: LIMITE, yo: usuario?.id || null });
-    if (!gestiona) return json({ error: 'Solo el titular o la pareja pueden cambiar los accesos.' }, 403);
-    if (request.method === 'DELETE') {
-      const uid = url.searchParams.get('u') || '';
-      if (lista.find((a) => a.id === uid)?.rol === 'cliente') return json({ error: 'El titular no se puede quitar.' }, 400);
-      await almacen.quitarAcceso(ev.id, uid);
-      if (ev.datos.accesosInfo?.[uid]) { delete ev.datos.accesosInfo[uid]; await almacen.guardarEvento(ev); }
-      await sincronizarAdminsAlbum(env, ev); // README (ronda 139): también en el álbum de Albunear
-      return json({ ok: true });
-    }
-    if (request.method === 'POST') {
-      const b = await request.json().catch(() => ({}));
-      const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
-      const rol = b.rol === 'pareja' ? 'pareja' : 'admin';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'El mail no parece válido.' }, 400);
-      if (lista.some((a) => a.email === email)) return json({ error: 'Ese mail ya tiene acceso.' }, 400);
-      if (lista.filter((a) => a.rol === rol).length >= LIMITE[rol]) return json({ error: rol === 'pareja' ? 'Ya hay una pareja con acceso.' : 'Ya hay 3 administradores. Quitar uno para sumar otro.' }, 400);
-      const u = await crearUsuario(env, email);
-      await almacen.darAcceso(ev.id, u.id, rol);
-      const nombreAcc = String(b.nombre || '').trim().slice(0, 80), cargo = String(b.cargo || '').trim().slice(0, 60);
-      if (nombreAcc || cargo) { ev.datos.accesosInfo = { ...(ev.datos.accesosInfo || {}), [u.id]: { nombre: nombreAcc, cargo } }; await almacen.guardarEvento(ev); }
-      await sincronizarAdminsAlbum(env, ev); // README (ronda 139): también en el álbum de Albunear
-      const base = String(env.SITE_URL || url.origin).replace(/\/$/, '');
-      await sendEmail(env, { to: email, ...mailNuevoAcceso(env, { idioma: await idiomaPara(env, email, { request }), nombres: nombresDe(ev.datos.nombres) || '', rol, quien: mio?.nombre || mio?.email || '',
-        url: `${base}/entrar?siguiente=${encodeURIComponent(`/panel/${ev.id}`)}` }) }).catch((e) => console.error('[acceso]', e));
-      return json({ ok: true });
-    }
-  }
+  if (accion === 'accesos') { const r = await accesosEvento(env, request, url, ev, usuario, admin); if (r) return r; } // README (ronda 186 b): también el Álbum QR
   if (accion === 'enviado' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
     const codigos = [].concat(b.codigos || b.codigo || []).map(String).slice(0, 2000);

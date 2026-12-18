@@ -41,6 +41,8 @@ const env = {
     vincularAlbum: async (d) => { env.ULTIMO_VINCULO = d; return { album: { link: `https://albunear.com/a/${d.album}`, panel: `https://albunear.com/panel/album?id=${d.album}`, plan: 'platinum', estado: 'active' } }; },
     // README (ronda 108): el álbum administrado desde Amo Invitar! (acá, fotos de ejemplo en memoria)
     album: async (id, p) => albumDePrueba(p),
+    // README (ronda 186): Álbum QR vendido acá (en local, el álbum de prueba en Gratis)
+    ventaAlbum: async (d) => { env.ULTIMA_VENTA = d; if (!process.env.ALBUM_PLAN) Object.assign(ALBUM_PRUEBA, { planId: d.plan === 'free' ? 'free' : d.plan }); return { album: { link: 'https://albunear.com/a/prueba' }, nuevo: true }; },
     // README (ronda 125): archivos de los diseños del álbum (en local, desde la copia de Albunear si está al lado; si no, 404)
     fetch: async (req) => {
       const ruta = new URL(req.url).pathname;
@@ -72,14 +74,18 @@ function albumDePrueba(p) {
   const base = String(event.guestUrl).replace(/\/a\/[\w-]+$/, '');
   const album = { link: 'https://albunear.com/a/prueba', album: `${base}/album/prueba`, momentos: event.planId === 'platinum' ? `${base}/momentos/prueba` : null, clave: ALBUM_PRUEBA.accessCode || null, panel: 'https://albunear.com/panel/album?id=prueba', plan: 'classic', estado: 'active' };
   switch (p.accion) {
-    case 'info': return { album, event, counts };
+    case 'info': return { album, event: { createdAt: Math.floor(Date.now() / 1000) - 40 * 86400, ...event, planFeatures: { ...event.planFeatures, ...(event.planId === 'free' ? { zip: false, maxMedia: 30 } : {}) }, screenUrl: event.planId === 'free' ? null : event.screenUrl },
+      counts: { ...counts, messages: 3, guests: 7 },
+      plan: { kicker: 'Estado · Activo', title: `Plan ${({ free: 'Gratis', classic: 'Classic', platinum: 'Platinum' })[event.planId] || 'Classic'}`, guestbook: event.planId !== 'free', lines: ['Subida hasta el 12/06/2027', 'Online hasta el 10/09/2027'] },
+      textos: { coverTitle: 'Álbum digital de la boda de', qrSub: 'Nuestra boda', welcomePh: 'Gracias por acompañarnos. Sube aquí todas las fotos que hagas hoy.' } };
+    case 'qr': return { tarjeta: '/comun/img/albunear.svg?', imprimir: 'https://albunear.com/panel/tarjetas?t=x' };
     case 'media': { const f = { fav: (m) => m.favorite, featured: (m) => m.featured, hidden: (m) => m.status !== 'visible', video: (m) => m.kind === 'video' }[p.filtro] || (() => true);
       const l = vivas.filter(f).sort((a, b) => (p.orden === 'oldest' ? a.t - b.t : p.orden === 'likes' ? b.likes - a.likes : b.t - a.t)); return { media: l.slice(p.desde || 0, (p.desde || 0) + (p.cantidad || 120)), more: false }; }
     case 'lote': { if (p.que === 'feature' && counts.featured + p.ids.length > 3) return { error: 'err.maxFeatured', status: 400 };
       for (const m of FOTOS_PRUEBA.filter((x) => p.ids.includes(x.id))) Object.assign(m, { fav: { favorite: true }, unfav: { favorite: false }, feature: { featured: true }, unfeature: { featured: false }, hide: { status: 'hidden' }, show: { status: 'visible' }, delete: { borrada: true } }[p.que]);
       return { ok: true }; }
     case 'ajustes': Object.assign(ALBUM_PRUEBA, p.guestsCanView !== undefined ? { guestsCanView: p.guestsCanView } : {}, p.moderation ? { moderation: p.moderation } : {},
-      ...['coverTitle', 'qrSub', 'welcome', 'accessCode', 'guestbookOpen'].filter((k) => p[k] !== undefined).map((k) => ({ [k]: p[k] }))); return albumDePrueba({ accion: 'info' });
+      ...['coverTitle', 'qrSub', 'welcome', 'accessCode', 'guestbookOpen', 'city', 'country', 'slug'].filter((k) => p[k] !== undefined).map((k) => ({ [k]: p[k] }))); return albumDePrueba({ accion: 'info' });
     case 'firmas': return { messages: [{ id: 'g1', name: 'Ana', body: '¡Qué lindo día!', t: 1795000000, hidden: false },
       ...(ALBUM_PRUEBA.planId === 'platinum' ? [{ id: 'g2', name: 'Leo', body: '', t: 1795003600, hidden: false, audio: '/comun/img/albunear.svg', secs: 12 }] : [])] };
     case 'momentos': if (ALBUM_PRUEBA.planId !== 'platinum') return { error: 'mo.err.platinum', status: 403 };

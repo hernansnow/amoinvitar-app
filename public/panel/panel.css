@@ -1996,3 +1996,19 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .campo > label.casilla.casilla-linea { display: flex; align-items: center; gap: 10px; border: 0; padding: 2px 0; background: none; font-weight: 600; margin: 0; }
 .casilla-linea > span { display: inline; }
 .casilla-linea input { margin-top: 0; }
+
+/* README (ronda 186 b): álbum QR como en Albunear: tarjetas «Tu código QR», «Comparte el álbum» y «Slideshow en vivo» con ícono */
+.aq-pila { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.aq-tarjeta { background: #fff; border: 1px solid var(--borde, #e2e6e3); border-radius: 18px; padding: 18px; }
+.aq-tit-ico { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.12rem; }
+.aq-tit-c { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #e6f2ec; color: #2f6b52; flex: none; }
+.aq-tit-c svg { width: 18px; height: 18px; }
+.aq-tips { margin: 0; padding-left: 18px; font-size: .85rem; color: var(--texto-suave, #6b706c); display: grid; gap: 2px; }
+.aq-qrcaja { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.aq-qrcaja .aq-qr { height: 420px; }
+.aq-qrcaja.chico .aq-qr { max-width: 260px; }
+.aq-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.aq-grid2 [hidden] { display: none; }
+@media (max-width: 600px) { .aq-grid2 { grid-template-columns: 1fr; } }
+.aq-cuerpo .aq-cols .aq-tarjeta { padding: 16px; }
+.ad-alb .aq-tarjeta, .aq .aq-tarjeta { box-shadow: none; }

@@ -191,7 +191,7 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=186">
+<link rel="stylesheet" href="/panel/panel.css?v=186b">
 <link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
 <link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
 </head><body class="modo-admin mp">

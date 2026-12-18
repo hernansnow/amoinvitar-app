@@ -10,9 +10,9 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
 <meta name="robots" content="noindex, nofollow"><title>Álbum QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
-<link rel="stylesheet" href="/panel/panel.css?v=186">
+<link rel="stylesheet" href="/panel/panel.css?v=186b">
 <link rel="stylesheet" href="/comun/mesas/panel.css?v=186">
-<link rel="stylesheet" href="/comun/album/panel.css?v=186b">
+<link rel="stylesheet" href="/comun/album/panel.css?v=186c">
 </head><body class="modo-admin mp ap">
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -25,7 +25,8 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
   </div>
 </header>
 
-<div class="ap-scroll"><a class="btn btn-sec btn-chico mp-mi-cuenta" href="/mi-cuenta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mi cuenta</a><main class="ap-main" id="admin"><p class="ayuda" style="padding:20px">Cargando…</p></main></div>
+<a class="btn btn-sec btn-chico mp-mi-cuenta" href="/mi-cuenta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mi cuenta</a>
+<section class="admin" id="admin" aria-label="Álbum QR"><p class="ayuda" style="padding:20px">Cargando…</p></section>
 <dialog class="modal" id="modal" aria-labelledby="modal-titulo"><div class="modal-cuerpo" id="modal-cuerpo"></div></dialog>
 <div class="aviso" id="aviso" role="status" hidden></div>
 <script type="application/json" id="album-datos">${json({ id, k })}</script>
@@ -34,6 +35,6 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
 <script>document.addEventListener('DOMContentLoaded',function(){window.AI_REGIONAL&&window.AI_REGIONAL.activar(${JSON.stringify(clave)})});</script>
 <script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script src="/panel/qrcode.js"></script>
-<script type="module" src="/comun/album/panel.js?v=186b"></script>
+<script type="module" src="/comun/album/panel.js?v=186c"></script>
 </body></html>`;
 }

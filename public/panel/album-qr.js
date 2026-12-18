@@ -40,10 +40,16 @@ const I = {
   libro: SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>'),
   texto: SVG('<path d="M4 6h16M4 12h10M4 18h13"/>'),
   vistaGrande: SVG('<rect x="3" y="3" width="18" height="18" rx="1"/>'),
+  imprimir: SVG('<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/>'),
 };
 
 // README (ronda 110): en el celular, las filas que se deslizan (botones y filtros) llevan la flecha «>» del menú del panel:
 // avisa que hay más y, al tocarla, corre la fila. Se esconde si todo entra o al llegar al final.
+// README (ronda 186 b): la tarjeta QR de Albunear avisa su alto; el iframe se ajusta (sin espacio de más debajo)
+addEventListener('message', (e) => {
+  if (!e.data?.albumQr || !(e.data.alto > 50)) return;
+  document.querySelectorAll('iframe.aq-qr').forEach((f) => { if (f.contentWindow === e.source) f.style.height = `${Math.min(1400, e.data.alto)}px`; });
+});
 const FLECHA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function conFlecha(el, fila, fondo) {
   const mas = el('button', { type: 'button', class: 'ad-menu-mas aq-flecha', 'aria-label': 'Ver más opciones', html: FLECHA, onclick: () => fila.scrollBy({ left: fila.clientWidth * 0.6, behavior: 'smooth' }) });
@@ -57,7 +63,12 @@ function conFlecha(el, fila, fondo) {
 
 // README (ronda 122): opciones · empresa: evento de un profesional (Duo): nada lleva a Albunear (ni panel, ni pago, ni links)
 //                              · mejora: Deluxe con el álbum Classic → banner para pasar a Platinum (diferencia −5 %)
-export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true, suelto = false /* README (ronda 186): Álbum QR vendido acá, sin invitación */, borrar = !suelto }) {
+export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 158): abre en QR y Link */ empresa = false, mejora = true, suelto = false /* README (ronda 186): Álbum QR vendido acá, sin invitación */, borrar = !suelto,
+  // README (ronda 186 b): panel propio del Álbum QR. externo: sin la caja ni las pestañas internas (las pone el panel) y devuelve
+  // una API (abrir una pestaña en un contenedor, tarjetas de Resumen…). irA: cambiar de pestaña desde adentro (p. ej. «Cambiar diseño»).
+  // onMejorar(plan): los avisos con candado llevan «Mejorar plan». tarjetas: botón «Tarjetas para imprimir» (página de Albunear).
+  // datosEvento: { tipos, editable, guardar(datos), pedirCambio } → Ajustes con los datos del evento (tipo, nombres y fecha).
+  externo = false, irA = null, onMejorar = null, tarjetas = !empresa, datosEvento = null }) {
   const el = ctx.el;
   const boda = ctx.S.evento.tipo === 'boda';
   const pedir = (accion, extra = {}) => ctx.api('/albumqr', { method: 'POST', body: JSON.stringify({ accion, ...extra }) });
@@ -70,7 +81,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
   let pestana = inicial;
   let zipMod = null;
 
-  const cuerpo = el('div', { class: 'aq-cuerpo' }, el('p', { class: 'ayuda' }, tr('Cargando…')));
+  let cuerpo = el('div', { class: 'aq-cuerpo' }, el('p', { class: 'ayuda' }, tr('Cargando…')));
   // README (ronda 122): Diseño y Ajustes también se manejan desde acá (sin entrar a Albunear)
   // README (ronda 154): como en Albunear, «QR» y «Link» son una sola pestaña y el libro pasa a llamarse «Libro de visitas»
   // README (ronda 156): pestaña Momentos (como en Albunear; en Classic se ve con todo desactivado y el candado)
@@ -115,7 +126,10 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     titulo.textContent = nombreTitulo();
     const url = info.event?.screenUrl;
     slideshow.classList.toggle('apagado', !url);
-    slideshow.onclick = url ? null : (e) => { e.preventDefault(); ctx.aviso(tr('El slideshow en vivo no está incluido en el plan de este álbum.'), true); };
+    // README (ronda 186 b): como en Albunear, con 🔒 si el plan no los incluye
+    slideshow.querySelector('span:last-child').textContent = `${tr('Slideshow en vivo')}${url ? '' : ' 🔒'}`;
+    zipBtn.querySelector('span:last-child').textContent = `${tr('Descargar todo (ZIP)')}${info.event?.planFeatures?.zip === false ? ' 🔒' : ''}`;
+    slideshow.onclick = url ? null : (e) => { e.preventDefault(); if (onMejorar) onMejorar('classic'); else ctx.aviso(tr('El slideshow en vivo no está incluido en el plan de este álbum.'), true); };
     banner.hidden = !(mejora && !empresa && ['classic', 'esencial'].includes(info.event?.planId) && info.event?.status === 'active');
     return info;
   };
@@ -159,7 +173,14 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     return files;
   };
 
-  function abrir(id) {
+  // README (ronda 186 b): aviso de función no incluida, con «Mejorar plan» (como en Albunear: link en línea)
+  const candado = (texto, plan = 'platinum', vars) => {
+    const link = onMejorar ? el('button', { type: 'button', class: 'btn-link aq-candado-link', onclick: () => onMejorar(plan) }, tr('Mejorar plan')) : null;
+    return el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr(texto, vars), link ? ' · ' : null, link);
+  };
+  const irPestana = (id) => (irA ? irA(id) : abrir(id));
+  function abrir(id, destino) {
+    if (destino) cuerpo = destino;
     pestana = id;
     botonesTab.forEach((b) => b.classList.toggle('activo', b.dataset.id === id));
     clearInterval(caja._reloj);
@@ -219,6 +240,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     const cabeza = el('div', { class: 'aq-fcab' },
       el('div', { class: 'aq-fcab-t' }, el('h3', {}, tr('Álbum de los invitados')), el('span', { class: 'aq-pill' }, tr(total === 1 ? '1 foto' : '{n} fotos', { n: total }))),
       el('p', { class: 'aq-texto' }, tr('Aquí podrás ver y administrar todas las imágenes que suban los invitados.')),
+      info?.event?.planId === 'free' && info?.event?.planFeatures?.maxMedia ? candado('Plan gratis, hasta {n} fotos. Pásate a Classic para tener fotos y videos ilimitados.', 'classic', { n: info.event.planFeatures.maxMedia }) : null,
       el('div', { class: 'aq-fbotones' },
         el('a', { class: 'btn btn-chico aq-fsubir', href: L.subir, target: '_blank', rel: 'noopener', title: tr('Cargar fotos') }, ico('subir'), el('span', {}, tr('Cargar fotos'))),
         el('a', { class: 'btn btn-sec btn-chico', href: L.ver, target: '_blank', rel: 'noopener' }, ico('ojo'), el('span', {}, tr('Ver álbum'))),
@@ -315,7 +337,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     cargar(true);
     // Fotos nuevas en tiempo real: cada 20 segundos se revisa si llegaron más (solo mirando «Todas», sin seleccionar)
     caja._reloj = setInterval(async () => {
-      if (!caja.isConnected) return clearInterval(caja._reloj);
+      if (!cuerpo.isConnected) return clearInterval(caja._reloj);
       if (pestana !== 'fotos' || seleccion || filtro !== 'all' || document.hidden) return;
       const antes = info?.counts?.total;
       await cargarInfo().catch(() => {});
@@ -350,7 +372,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     cuerpo.replaceChildren(...[
       el('div', { class: 'aq-fcab-t' }, el('h3', {}, tr('Álbum Momentos')), pill),
       el('p', { class: 'aq-texto' }, tr(boda ? 'El álbum oficial de su boda: las fotos que ustedes elijan (del fotógrafo, de la familia…), ordenadas por momentos. Sus invitados lo ven con un diseño especial y pueden darle «me gusta».' : 'El álbum oficial de tu evento: las fotos que elijas (del fotógrafo, de la familia…), ordenadas por momentos. Tus invitados lo ven con un diseño especial y pueden darle «me gusta».')),
-      puede ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('El álbum Momentos está incluido en el álbum Platinum.'), mejoraLink ? ' ' : null, mejoraLink),
+      puede ? null : onMejorar ? candado('El álbum Momentos está incluido en el álbum Platinum.') : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('El álbum Momentos está incluido en el álbum Platinum.'), mejoraLink ? ' ' : null, mejoraLink),
       el('div', { class: 'aq-fbotones' }, subir, ver, compartir, ajustes),
       el('div', { class: 'aq-barra' }, filtros, vistas),
       secs].filter(Boolean));
@@ -518,36 +540,67 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
 
   // ── QR y Link (ronda 154): una sola pestaña, como en Albunear. El QR (lo dibuja Albunear en un iframe con permiso temporal)
   // y al lado el link para compartir con el mensaje para WhatsApp (con la clave del álbum, si tiene)
-  async function tabQr() {
+  // README (ronda 186 b): como en Albunear. Columna del QR (la tarjeta la dibuja Albunear en un iframe que avisa su alto; abajo
+  // «Tarjetas para imprimir» y «Cambiar diseño») y al lado «Comparte el álbum» (ver la web de los invitados, su álbum y Momentos,
+  // el link y el mensaje para WhatsApp) y «Slideshow en vivo» (link, abrir y compartir). Las mismas tarjetas van en Resumen.
+  const icoTit = (k, texto) => el('h3', { class: 'aq-tit-ico' }, el('span', { class: 'aq-tit-c', html: I[k] }), el('span', {}, tr(texto)));
+  function mensajeWa() {
     const L = links();
-    const link = L.subir;
     const f = ctx.datos.celebracion?.fecha || ctx.datos.ceremonia?.fecha || '';
     let fecha = '';
     try { if (f) fecha = new Date(`${f}T12:00:00`).toLocaleDateString(idioma(), { day: 'numeric', month: 'long', year: 'numeric' }); } catch { /* sin fecha */ }
     const nombres = [ctx.datos.nombres?.a, ctx.datos.nombres?.b].filter(Boolean).join(' & ');
     const base = fecha ? '¡Hola! 📷 Este es el álbum de {nombres}. Sube ahí todas tus fotos y videos del {fecha} y mira las de los demás, sin descargar ninguna app:' : '¡Hola! 📷 Este es el álbum de {nombres}. Sube ahí todas tus fotos y videos y mira las de los demás, sin descargar ninguna app:';
+    return `${tr(base, { nombres, fecha })}\n${L.subir}${L.clave ? `\n${tr('Clave del álbum')}: ${L.clave}` : ''}`;
+  }
+  function tarjetaCompartir() {
+    const L = links();
     const msg = el('textarea', { class: 'aq-msg', rows: 5 });
-    msg.value = `${tr(base, { nombres, fecha })}\n${link}${L.clave ? `\n${tr('Clave del álbum')}: ${L.clave}` : ''}`;
-    const qrCol = el('div', { class: 'aq-col' }, el('h3', {}, tr('Tu código QR')),
-      el('p', { class: 'aq-texto' }, tr('Imprímelo en las mesas, la entrada o la barra. Al escanearlo se abre tu álbum.')),
-      el('p', { class: 'ayuda' }, tr('Cargando…')));
-    const linkCol = el('div', { class: 'aq-col' }, el('h3', {}, tr('Link para compartir a los invitados')),
-      el('p', { class: 'aq-texto' }, tr('Envía el link a tus invitados antes o durante el evento (ya está incluido en la invitación).')),
-      el('div', { class: 'aq-linkbox' }, el('code', {}, link), el('button', { type: 'button', class: 'aq-chip', onclick: () => copiarTexto(link, 'Link copiado') }, ...conIco('copiar', 'Copiar'))),
+    msg.value = mensajeWa();
+    const verBtn = (href, k, texto) => el('a', { class: 'btn btn-sec btn-chico', href, target: '_blank', rel: 'noopener' }, ...conIco(k, texto));
+    return el('div', { class: 'aq-col aq-tarjeta' }, icoTit('compartir', 'Comparte el álbum'),
+      el('p', { class: 'aq-texto' }, tr(suelto ? 'Envía el link a tus invitados antes o durante el evento.' : 'Envía el link a tus invitados antes o durante el evento (ya está incluido en la invitación).')),
+      el('div', { class: 'aq-fila' }, verBtn(L.subir, 'ojo', 'Ver web de invitados'), verBtn(L.ver, 'fotos', 'Ver álbum de los invitados'),
+        L.momentos ? verBtn(L.momentos, 'camara', 'Ver álbum Momentos') : null),
+      el('div', { class: 'aq-linkbox' }, el('code', {}, L.subir), el('button', { type: 'button', class: 'aq-chip', onclick: () => copiarTexto(L.subir, 'Link copiado') }, ...conIco('copiar', 'Copiar'))),
       L.clave ? el('p', { class: 'aq-clave' }, ico('candado'), el('span', {}, `${tr('Clave del álbum')}: `), el('b', {}, L.clave)) : null,
       el('label', { class: 'aq-etiqueta' }, tr('Mensaje para WhatsApp')), msg,
       el('div', { class: 'aq-fila' },
         el('button', { type: 'button', class: 'btn btn-wa btn-chico', onclick: () => window.open(`https://wa.me/?text=${encodeURIComponent(msg.value)}`, '_blank', 'noopener') }, ...conIco('whatsapp', 'Enviar por WhatsApp')),
         el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: () => copiarTexto(msg.value, 'Mensaje copiado') }, ...conIco('copiar', 'Copiar mensaje')),
         el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: async () => { if (navigator.share) { try { await navigator.share({ text: msg.value }); } catch { /* cancelado */ } } else copiarTexto(msg.value, 'Mensaje copiado'); } }, ...conIco('compartir', 'Compartir…'))));
-    cuerpo.replaceChildren(el('div', { class: 'aq-cols' }, qrCol, linkCol));
-    try {
-      const r = await pedir('qr', { lang: idioma() });
-      // Con los profesionales, el QR sin el link a las tarjetas de Albunear (solo la descarga del QR)
-      qrCol.lastChild.replaceWith(
-        el('iframe', { class: 'aq-qr', src: r.tarjeta + (empresa ? '&sinlinks=1' : ''), title: tr('Código QR del álbum'), loading: 'lazy' }),
-        el('button', { type: 'button', class: 'aq-chip aq-cambiar', onclick: () => abrir('diseno') }, ...conIco('paleta', 'Cambiar diseño')));
-    } catch (e) { qrCol.lastChild.replaceWith(el('p', { class: 'aq-vacio' }, e.message)); }
+  }
+  function tarjetaSlideshow(full = true) {
+    const url = info?.event?.screenUrl ? new URL(slideshow.getAttribute('href'), location.href).href : '';
+    if (!url) return el('div', { class: 'aq-col aq-tarjeta' }, icoTit('pantalla', 'Slideshow en vivo'),
+      el('p', { class: 'aq-texto' }, tr('Proyecta las fotos en una pantalla mientras tus invitados las suben.')),
+      candado('El slideshow en vivo está incluido en los álbumes Classic y Platinum.', 'classic'));
+    return el('div', { class: 'aq-col aq-tarjeta' }, icoTit('pantalla', 'Slideshow en vivo'),
+      el('p', { class: 'aq-texto' }, tr('Abre este link en la computadora o Smart TV conectada al proyector. Las fotos aparecen solas, con transiciones, a medida que llegan.')),
+      el('div', { class: 'aq-linkbox' }, el('code', {}, url), el('button', { type: 'button', class: 'aq-chip', onclick: () => copiarTexto(url, 'Link copiado') }, ...conIco('copiar', 'Copiar'))),
+      el('div', { class: 'aq-fila' },
+        el('a', { class: 'btn btn-chico', href: url, target: '_blank', rel: 'noopener' }, ...conIco('pantalla', 'Abrir slideshow')),
+        el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: async () => { const t = `${tr('Slideshow en vivo')} · ${titulo1()}`; if (navigator.share) { try { await navigator.share({ title: t, text: `${t}\n${url}` }); } catch { /* cancelado */ } } else copiarTexto(url, 'Link copiado'); } }, ...conIco('compartir', 'Compartir…'))),
+      full ? el('ul', { class: 'aq-tips' }, el('li', {}, tr('Pulsa F o haz doble clic para pantalla completa.')), el('li', {}, tr('Mueve el mouse para ver los controles (velocidad, orden, QR).')), el('li', {}, tr('No compartas este link con los invitados.'))) : null);
+  }
+  // La tarjeta QR (iframe de Albunear, sin sus links) con «Tarjetas para imprimir» y «Cambiar diseño»
+  function bloqueQr({ chico = false } = {}) {
+    const caja0 = el('div', { class: `aq-qrcaja${chico ? ' chico' : ''}` }, el('p', { class: 'ayuda' }, tr('Cargando…')));
+    pedir('qr', { lang: idioma() }).then((r) => {
+      const libre = info?.event?.planId === 'free';
+      caja0.replaceChildren(
+        el('iframe', { class: 'aq-qr', src: `${r.tarjeta}&sinlinks=1`, title: tr('Código QR del álbum'), loading: 'lazy' }),
+        el('div', { class: 'aq-fila' },
+          tarjetas && r.imprimir ? el('a', { class: 'btn btn-sec btn-chico', href: r.imprimir, target: '_blank', rel: 'noopener' }, ...conIco('imprimir', 'Tarjetas para imprimir')) : null,
+          el('button', { type: 'button', class: 'aq-chip aq-cambiar', onclick: () => irPestana('diseno') }, ...conIco('paleta', 'Cambiar diseño'))),
+        libre ? candado('En el plan gratis, la tarjeta QR sale con la plantilla blanca.', 'classic') : null);
+    }).catch((e) => caja0.replaceChildren(el('p', { class: 'aq-vacio' }, e.message)));
+    return caja0;
+  }
+  async function tabQr() {
+    const qrCol = el('div', { class: 'aq-col aq-tarjeta' }, icoTit('qr', 'Tu código QR'),
+      el('p', { class: 'aq-texto' }, tr('Imprímelo en las mesas, la entrada o la barra. Al escanearlo se abre tu álbum.')), bloqueQr());
+    cuerpo.replaceChildren(el('div', { class: 'aq-cols' }, qrCol, el('div', { class: 'aq-pila' }, tarjetaCompartir(), tarjetaSlideshow(true))));
   }
 
   // ── Diseño (ronda 125): estilos del álbum y foto de portada, dentro del panel (sin iframe) ──
@@ -669,7 +722,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     quitar.onclick = async () => { quitar.disabled = true; try { await alQuitar(); } catch (e) { ctx.aviso(e.message, true); quitar.disabled = false; } };
     return el('div', { class: 'aq-portada' }, el('h3', {}, tr(t)), el('p', { class: 'aq-texto' }, tr(texto)), vista,
       el('div', { class: 'aq-fila' }, subir, quitar, archivo),
-      puede ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('La foto de portada está incluida en el álbum Platinum.')));
+      puede ? null : candado('La foto de portada está incluida en el álbum Platinum.'));
   }
 
   async function tabDiseno() {
@@ -730,45 +783,11 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     requestAnimationFrame(() => { paginar(); cargarFuentes(grilla); });
   }
 
-  // ── Ajustes: textos del álbum y borrarlo ──
-  function tabAjustes() {
+  // README (ronda 154): clave del álbum (opcional, Classic y Platinum). Los invitados la escriben una sola vez; va en el
+  // mensaje para WhatsApp y en la invitación, junto al álbum. Quien ya entró no la necesita.
+  // README (ronda 186 b): está en Moderar, como una opción más de seguridad y privacidad (igual que en Albunear)
+  function bloqueClave() {
     const e = info?.event || {};
-    const campo = (etiqueta, ayuda, valor, max, multi) => {
-      const i = el(multi ? 'textarea' : 'input', { class: 'aq-input', maxlength: max, ...(multi ? { rows: 3 } : { type: 'text' }) });
-      i.value = valor || '';
-      return [i, el('label', { class: 'aq-campo' }, el('span', { class: 'aq-etiqueta' }, tr(etiqueta)), i, ayuda ? el('small', {}, tr(ayuda)) : null)];
-    };
-    const [titulo, cTitulo] = campo('Título de la portada', 'Vacío = automático según el tipo de evento.', e.coverTitle, 80);
-    const [sub, cSub] = campo('Subtítulo de la tarjeta QR', 'Vacío = automático.', e.qrSub, 60);
-    const [bienvenida, cBienvenida] = campo('Mensaje de bienvenida', 'Lo ven los invitados al entrar al álbum.', e.welcome, 600, true);
-    const guardarBtn = el('button', { type: 'button', class: 'btn btn-chico', onclick: async () => {
-      guardarBtn.disabled = true;
-      try {
-        const r = await pedir('ajustes', { coverTitle: titulo.value.trim() || null, qrSub: sub.value.trim() || null, welcome: bienvenida.value.trim() || null });
-        info = { ...info, event: r.event, counts: r.counts || info.counts };
-        ctx.aviso(tr('Guardado'));
-      } catch (x) { ctx.aviso(x.message, true); }
-      guardarBtn.disabled = false;
-    } }, tr('Guardar'));
-    const borrarBtn = el('button', { type: 'button', class: 'btn btn-chico btn-peligro', onclick: async () => {
-      if (!confirm(tr('¿Borrar el álbum con todas sus fotos y videos? No se puede deshacer.'))) return;
-      if (prompt(tr('Para confirmar, escribe BORRAR')) !== 'BORRAR') return;
-      borrarBtn.disabled = true;
-      try {
-        await pedir('borrar');
-        ctx.datos.secciones = { ...(ctx.datos.secciones || {}), album: false };
-        if (ctx.datos.album) delete ctx.datos.album.albunear;
-        ctx.aviso(tr('Álbum borrado'));
-        ctx.redibujarAdmin?.();
-      } catch (x) { ctx.aviso(x.message, true); borrarBtn.disabled = false; }
-    } }, ...conIco('borrar', 'Borrar el álbum'));
-    // README (ronda 139): detalle del plan del álbum (lo arma Albunear ya traducido; si suma características, se ven acá solas)
-    const pl = info?.plan;
-    const planBloque = pl?.title ? el('div', { class: 'aq-plan' },
-      el('p', { class: 'aq-plan-k' }, pl.kicker), el('h3', {}, pl.title),
-      pl.lines?.length ? el('ul', {}, ...pl.lines.map((l) => el('li', {}, l))) : null) : null;
-    // README (ronda 154): clave del álbum (opcional, Classic y Platinum). Los invitados la escriben una sola vez; va en el
-    // mensaje para WhatsApp y en la invitación, junto al álbum. Quien ya entró no la necesita.
     const conClave = e.planId && e.planId !== 'free';
     const claveOn = el('input', { type: 'checkbox', checked: !!e.accessCode, disabled: !conClave });
     const claveVal = el('input', { class: 'aq-input', maxlength: 20, autocomplete: 'off', placeholder: tr('Ej.: 2026 o boda') });
@@ -795,16 +814,96 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
       try { await guardarClave(''); claveVal.value = ''; } catch (x) { claveOn.checked = true; claveFila.hidden = false; ctx.aviso(x.message, true); }
       claveOn.disabled = false;
     });
-    const claveBloque = el('div', { class: 'aq-bloque' }, el('h3', {}, tr('Clave del álbum')),
+    return el('div', { class: 'aq-bloque' }, el('h3', {}, tr('Clave del álbum')),
+      conClave ? null : candado('La clave del álbum está incluida en los álbumes Classic y Platinum.', 'classic'),
       el('div', { class: 'aq-ajuste' }, el('div', {}, el('strong', {}, tr('Pedir una clave para entrar')),
         el('small', {}, tr('Tus invitados la escriben una sola vez en su teléfono. Va en el mensaje para WhatsApp y en la invitación. Quien ya entró al álbum no la necesita.'))),
         el('label', { class: 'ad-alb-switch' }, claveOn, el('span', { class: 'ad-alb-pista' }))),
       claveFila,
-      el('small', { class: 'aq-ayuda' }, tr('De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.')),
-      conClave ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('La clave del álbum está incluida en los álbumes Classic y Platinum.')));
-    cuerpo.replaceChildren(...[planBloque, el('h3', {}, tr('Ajustes del álbum')),
-      el('p', { class: 'aq-texto' }, tr(borrar ? 'El nombre, la fecha, el tipo de evento y el link se toman de la invitación.' : 'Los nombres y la fecha se cambian en «Resumen».')),
-      cTitulo, cSub, cBienvenida, el('div', { class: 'aq-fila' }, guardarBtn), claveBloque,
+      el('small', { class: 'aq-ayuda' }, tr('De 4 a 20 letras o números. Si la cambias, hay que volver a escribirla.')));
+  }
+
+  // ── Ajustes (ronda 186 b): como en Albunear, los datos del evento y los textos del álbum en un solo formulario, con los
+  // textos automáticos ya escritos en los campos (si se dejan igual, siguen siendo automáticos) ──
+  function tabAjustes() {
+    const e = info?.event || {};
+    const tx = info?.textos || {};
+    const campo = (etiqueta, ayuda, valor, max, multi, extra = {}) => {
+      const i = el(multi ? 'textarea' : 'input', { class: 'aq-input', maxlength: max, ...(multi ? { rows: 3 } : { type: 'text' }), ...extra });
+      i.value = valor || '';
+      return [i, el('label', { class: 'aq-campo' }, el('span', { class: 'aq-etiqueta' }, tr(etiqueta)), i, ayuda ? el('small', {}, tr(ayuda)) : null)];
+    };
+    const partes = [];
+    // Datos del evento (Álbum QR vendido acá): tipo, nombres y fecha. Sin pagar se editan; pagado, se pide el cambio
+    let datos = null;
+    if (datosEvento) {
+      const ed = datosEvento.editable;
+      const tipo = el('select', { class: 'aq-input', disabled: !ed }, datosEvento.tipos.map((t) => el('option', { value: t.id, selected: t.id === datosEvento.tipo }, tr(t.nombre))));
+      const [n1, c1] = campo('Nombre', '', ctx.datos.nombres?.a, 30, false, { disabled: !ed });
+      const [n2, c2] = campo('Nombre 2', '', ctx.datos.nombres?.b, 30, false, { disabled: !ed });
+      const [fecha, cF] = campo('Fecha del evento', '', ctx.datos.celebracion?.fecha, 10, false, { type: 'date', disabled: !ed });
+      const ver2 = () => { c2.hidden = tipo.value !== 'boda'; };
+      tipo.addEventListener('change', ver2); ver2();
+      datos = { tipo, n1, n2, fecha };
+      partes.push(el('h3', {}, tr('Datos del evento')),
+        el('label', { class: 'aq-campo' }, el('span', { class: 'aq-etiqueta' }, tr('Tipo de evento')), tipo),
+        el('div', { class: 'aq-grid2' }, c1, c2), cF,
+        ed ? el('p', { class: 'aq-texto aq-pista' }, tr('Al activarlo, los nombres y la fecha quedan fijos.'))
+          : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('Los nombres y la fecha quedaron fijos al activarlo. Si hay un error,'), ' ',
+            el('button', { type: 'button', class: 'btn-link aq-candado-link', onclick: () => datosEvento.pedirCambio?.() }, tr('solicítanos el cambio aquí')), '.'));
+    }
+    const autoTitulo = tx.coverTitle || '', autoSub = tx.qrSub || '';
+    const [titulo, cTitulo] = campo('Título de la portada', 'Va sobre los nombres en la página del álbum y en la vista previa al compartir el link.', e.coverTitle || autoTitulo, 80);
+    const [sub, cSub] = campo('Subtítulo de la tarjeta QR', 'Va debajo de los nombres, antes de la fecha. Déjalo vacío si no quieres subtítulo.', e.qrSub != null ? e.qrSub : autoSub, 60);
+    const [bienvenida, cBienvenida] = campo('Mensaje de bienvenida', 'Lo ven los invitados al entrar al álbum.', e.welcome, 600, true, tx.welcomePh ? { placeholder: tx.welcomePh } : {});
+    let ciudad = null, pais = null, slugIn = null;
+    if (datosEvento) {
+      const [c, cc] = campo('Ciudad', '', e.city, 80);
+      pais = el('select', { class: 'aq-input' });
+      if (window.AI_PAISES_FACT) window.AI_PAISES_FACT(pais, e.country || 'XX'); else pais.append(el('option', { value: e.country || '' }, e.country || '—'));
+      if (e.country) pais.value = e.country;
+      ciudad = c;
+      const [sl, cSl] = campo('Link del álbum', 'Si ya compartiste el álbum y lo cambias, el QR y el link anteriores dejan de funcionar.', e.slug, 50);
+      slugIn = sl;
+      partes.push(cTitulo, cSub, el('div', { class: 'aq-grid2' }, cc, el('label', { class: 'aq-campo' }, el('span', { class: 'aq-etiqueta' }, tr('País')), pais)), cBienvenida, cSl);
+    } else partes.push(el('h3', {}, tr('Ajustes del álbum')), el('p', { class: 'aq-texto' }, tr('El nombre, la fecha, el tipo de evento y el link se toman de la invitación.')), cTitulo, cSub, cBienvenida);
+    const guardarBtn = el('button', { type: 'button', class: 'btn btn-chico', onclick: async () => {
+      guardarBtn.disabled = true;
+      try {
+        if (datos && datosEvento.editable) {
+          if (!datos.n1.value.trim()) throw new Error(tr('Falta el nombre'));
+          await datosEvento.guardar({ tipo: datos.tipo.value, nombres: { a: datos.n1.value.trim(), b: datos.n2.value.trim() }, fecha: datos.fecha.value });
+        }
+        const ct = titulo.value.trim(), qs = sub.value.trim();
+        const b = { coverTitle: !ct || ct === autoTitulo ? null : ct, qrSub: qs === autoSub ? null : qs, welcome: bienvenida.value.trim() || null };
+        if (ciudad) b.city = ciudad.value.trim();
+        if (pais && pais.value) b.country = pais.value;
+        if (slugIn && slugIn.value.trim() && slugIn.value.trim() !== e.slug) b.slug = slugIn.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        const r = await pedir('ajustes', b);
+        info = { ...info, event: r.event, counts: r.counts || info.counts };
+        if (b.slug) await cargarInfo().catch(() => {});
+        ctx.aviso(tr('Guardado'));
+      } catch (x) { ctx.aviso(x.message, true); }
+      guardarBtn.disabled = false;
+    } }, tr('Guardar cambios'));
+    const borrarBtn = el('button', { type: 'button', class: 'btn btn-chico btn-peligro', onclick: async () => {
+      if (!confirm(tr('¿Borrar el álbum con todas sus fotos y videos? No se puede deshacer.'))) return;
+      if (prompt(tr('Para confirmar, escribe BORRAR')) !== 'BORRAR') return;
+      borrarBtn.disabled = true;
+      try {
+        await pedir('borrar');
+        ctx.datos.secciones = { ...(ctx.datos.secciones || {}), album: false };
+        if (ctx.datos.album) delete ctx.datos.album.albunear;
+        ctx.aviso(tr('Álbum borrado'));
+        ctx.redibujarAdmin?.();
+      } catch (x) { ctx.aviso(x.message, true); borrarBtn.disabled = false; }
+    } }, ...conIco('borrar', 'Borrar el álbum'));
+    // README (ronda 139): detalle del plan del álbum (lo arma Albunear ya traducido; si suma características, se ven acá solas)
+    const pl = info?.plan;
+    const planBloque = !externo && pl?.title ? el('div', { class: 'aq-plan' },
+      el('p', { class: 'aq-plan-k' }, pl.kicker), el('h3', {}, pl.title),
+      pl.lines?.length ? el('ul', {}, ...pl.lines.map((l) => el('li', {}, l))) : null) : null;
+    cuerpo.replaceChildren(...[planBloque, ...partes, el('div', { class: 'aq-fila' }, guardarBtn),
       ...(borrar ? [el('h4', {}, tr('Borrar el álbum')),
         el('p', { class: 'aq-texto' }, tr('Se borran todas las fotos, videos y mensajes del álbum. Descárgalas antes en ZIP.')),
         el('div', { class: 'aq-fila' }, borrarBtn)] : [])].filter(Boolean));
@@ -813,7 +912,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
   // ── Libro de visitas (ronda 154, antes «Libro de firmas»): las dedicatorias y, en Platinum, los mensajes de voz ──
   async function tabFirmas() {
     if (info?.plan && info.plan.guestbook === false) {
-      cuerpo.replaceChildren(el('h3', {}, tr('Libro de visitas')), el('p', { class: 'aq-texto' }, tr('El libro de visitas está incluido en los álbumes Classic y Platinum.')));
+      cuerpo.replaceChildren(el('h3', {}, tr('Libro de visitas')), onMejorar ? candado('El libro de visitas está incluido en los álbumes Classic y Platinum.', 'classic') : el('p', { class: 'aq-texto' }, tr('El libro de visitas está incluido en los álbumes Classic y Platinum.')));
       return;
     }
     const e = info?.event || {};
@@ -862,7 +961,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
         el('small', {}, tr('Si lo desactivas, el libro de visitas desaparece de la página de tus invitados. Los mensajes que ya dejaron se conservan.'))),
         el('label', { class: 'ad-alb-switch' }, abierto, el('span', { class: 'ad-alb-pista' }))),
       el('div', { class: 'aq-fila' }, pdfBtn, htmlBtn, vozBtn),
-      conVoz ? null : el('p', { class: 'aq-texto aq-candado' }, '🔒 ', tr('Los mensajes de voz están incluidos en el álbum Platinum.')),
+      conVoz ? null : candado('Los mensajes de voz están incluidos en el álbum Platinum.'),
       el('h4', {}, tr('Mensajes')), lista].filter(Boolean));
     const accion = async (m, que) => {
       if (que === 'delete' && !confirm(tr('¿Borrar esta dedicatoria? No se puede deshacer.'))) return;
@@ -896,14 +995,16 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     const guardar = async (b) => { const r = await pedir('ajustes', b); info = { ...info, event: r.event, counts: r.counts || info.counts }; };
     const grid = el('div', { class: 'aq-grid v-m' });
     const vacio = el('p', { class: 'aq-vacio', hidden: true }, tr('No hay fotos pendientes ni ocultas.'));
-    cuerpo.replaceChildren(el('h3', {}, tr('Privacidad y moderación')),
+    cuerpo.replaceChildren(...[el('h3', {}, tr('Privacidad y moderación')),
       el('p', { class: 'aq-texto' }, tr('Decide quién ve las fotos del álbum y cuáles se muestran.')),
       interruptor('Los invitados ven las fotos de todos', boda ? 'Si lo desactivan, solo ustedes ven el álbum desde este panel.' : 'Si lo desactivas, solo tú ves el álbum desde este panel.', e.guestsCanView, (v) => guardar({ guestsCanView: v })),
       interruptor('Aprobar cada foto antes de mostrarla', 'Las fotos nuevas quedan pendientes hasta que las apruebes.', e.moderation === 'pre', (v) => guardar({ moderation: v ? 'pre' : 'off' }), !avanzada),
+      avanzada ? null : candado('La aprobación previa está incluida en los álbumes Classic y Platinum.', 'classic'),
+      bloqueClave(),
       el('div', { class: 'aq-nota' },
         el('p', {}, tr('Pasa el cursor (o toca) sobre una foto para ocultarla o borrarla. Las ocultas no aparecen en el álbum ni en el slideshow, pero siguen en este panel y en la descarga.')),
         el('p', {}, tr('Usa «Seleccionar» en la pestaña Fotos para moderar varias a la vez.'))),
-      el('h4', {}, tr('Pendientes y ocultas')), grid, vacio);
+      el('h4', {}, tr('Pendientes y ocultas')), grid, vacio].filter(Boolean));
     pedir('media', { filtro: 'hidden', cantidad: 200 }).then((r) => {
       const lista = r.media || [];
       vacio.hidden = lista.length > 0;
@@ -918,6 +1019,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
 
   // ── Descargar todo en ZIP (se arma en el navegador, directo desde el almacenamiento de Albunear) ──
   async function descargarZip() {
+    if (info?.event?.planFeatures?.zip === false && onMejorar) { onMejorar('classic'); return; } // README (ronda 186 b)
     const nombre = (info?.event?.slug || 'album').replace(/[^a-z0-9-]/gi, '');
     const textoBtn = zipBtn.querySelector('span:last-child');
     const original = textoBtn.textContent;
@@ -962,6 +1064,11 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
         el('a', { class: 'btn btn-sec btn-chico', href: album.link, target: '_blank', rel: 'noopener' }, tr('Ver el álbum'))));
     if (e?.datos && !e.datos.sinPuerta) console.warn('albumqr', e.message);
   };
+  // README (ronda 186 b): panel propio del Álbum QR: el panel arma el menú, los botones de arriba y Resumen con estas piezas
+  if (externo) {
+    return { listo: cargarInfo(), cargarInfo, info: () => info, links, abrir, slideshow, zipBtn, tarjetaCompartir, tarjetaSlideshow, bloqueQr, candado, I,
+      plataforma: () => ({ esPlatinum: esPlatinum() }) };
+  }
   cargarInfo().then(() => abrir(pestana)).catch(deRespaldo);
   return caja;
 }

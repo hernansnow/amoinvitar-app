@@ -1,51 +1,72 @@
-/* README (ronda 186) · Panel del Álbum QR vendido en Amo Invitar! (public/comun/album/panel.js) */
-/* El panel deja el body sin scroll (alto de la pantalla): el contenido se desplaza dentro de .ap-scroll */
-body.ap { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
-.ap .barra { flex: none; }
-.ap-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
-.ap-main { max-width: 1040px; margin: 0 auto; padding: 70px 18px 60px; display: grid; gap: 18px; }
-.ap .ad-tarjeta { background: #fff; border: 1px solid var(--borde, #e2e6e3); border-radius: 18px; padding: 22px; }
-.ap-kicker { margin: 0; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-suave, #6b706c); }
-.ap-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
-.ap-cabeza h2 { margin: .1rem 0 .4rem; font-size: 1.55rem; overflow-wrap: anywhere; }
-.ap-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
-.ap-chip { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fff3e0; color: #a35a00; font-weight: 600; font-size: .9rem; }
-.ap-chip.ok { background: #e6f2ec; color: #2f6b52; }
-.ap-nota { font-size: .88rem; color: var(--texto-suave, #6b706c); }
-.ap-anillo { position: relative; flex: none; width: 128px; height: 128px; }
-.ap-anillo svg { display: block; width: 100%; height: auto; }
-.ap-anillo-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
-.ap-anillo-txt strong { font-size: 2rem; }
-.ap-anillo-txt small { font-size: .78rem; color: var(--texto-suave, #6b706c); min-height: .9em; }
-.ap-datos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 18px; }
+/* README (ronda 186 b) · Panel del Álbum QR (public/comun/album/panel.js): la estructura es la del panel de las invitaciones y del
+   organizador de mesas (/panel/panel.css + /comun/mesas/panel.css). Acá, lo propio: botones de arriba, Resumen como Albunear,
+   planes, mejora al pie y «Powered by Albunear». */
+.ap-principales { margin-bottom: 4px; }
+.ap .ad-contenido .aq-principales { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ap .aq-principales .aq-tab { justify-content: center; }
+.ap-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ap .ap-sec.aq-cuerpo { background: transparent; padding: 0; border-radius: 0; min-height: 0; }
+/* Fotos, Momentos, Libro, Diseño, Moderar y Ajustes van en una tarjeta blanca, como en Albunear */
+.ap .ap-sec.ap-blanca { background: #fff; border: 1px solid var(--borde, #e2e6e3); border-radius: 18px; padding: 20px; }
+@media (min-width: 1024px) { .ap .ad-contenido .aq-principales { margin-right: 140px; } }
+
+/* Resumen: indicadores + anillo; debajo dos columnas (QR y Slideshow · Compartir y Plan) */
+.ap-sum { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.ap-sum-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.ap-datos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .ap-dato { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border-radius: 14px; background: #f5f7f6; text-align: center; }
-.ap-dato-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #2f6b52; }
-.ap-dato strong { font-size: 1.3rem; }
-.ap-dato small { font-size: .8rem; color: var(--texto-suave, #6b706c); }
-.ap-planes h3, .ap-datos-evento h3 { margin-top: 0; }
-.ap-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
-.ap-opcion { position: relative; border: 1px solid var(--borde, #e2e6e3); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
-.ap-opcion.elegida { border-color: #2f6b52; box-shadow: 0 0 0 1px #2f6b52 inset; }
+.ap-dato svg { color: #2f6b52; }
+.ap-dato b { font-size: 1.35rem; line-height: 1.2; }
+.ap-dato span:last-child { font-size: .8rem; color: var(--texto-suave, #6b706c); }
+.ap-dato-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; }
+.ap-anillo { position: relative; flex: none; width: 132px; height: 132px; }
+.ap-anillo svg { display: block; width: 100%; height: 100%; }
+.ap-anillo .rg-bg { fill: none; stroke: #e8ece9; stroke-width: 7; }
+.ap-anillo .rg-fg { fill: none; stroke: #4e9c87; stroke-width: 7; stroke-linecap: round; }
+.ap-anillo-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; text-align: center; padding: 0 16px; }
+.ap-anillo-txt b { font-size: 2.1rem; }
+.ap-anillo-txt span { font-size: .8rem; color: var(--texto-suave, #6b706c); }
+.ap-anillo-txt span.hoy { font-weight: 700; color: #2f6b52; font-size: .95rem; }
+.ap-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ap-pila { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ap-plan h3 { margin: 4px 0 8px; }
+.ap-plan ul { margin: 0 0 12px; padding-left: 18px; font-size: .9rem; color: var(--texto-suave, #6b706c); display: grid; gap: 3px; }
+.ap-kicker { margin: 0; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-suave, #6b706c); }
+@media (max-width: 1100px) { .ap-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .ap-sum { flex-direction: column-reverse; align-items: stretch; }
+  .ap-anillo { align-self: center; }
+  /* En el celular: Resumen, QR, Compartir, Slideshow y Plan (como en Albunear) */
+  .ap-cols { display: flex; flex-direction: column; }
+  .ap-pila { display: contents; }
+  .ap-o1 { order: 1; } .ap-o2 { order: 2; } .ap-o3 { order: 3; } .ap-o4 { order: 4; }
+  .ap .ad-contenido .aq-principales { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+
+/* Planes (activar) */
+.modal.ap-modal-planes { width: min(980px, calc(100vw - 24px)); }
+.ap-opciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.ap-opcion { border: 1px solid var(--borde, #e2e6e3); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.ap-opcion.destacada { border-color: #4e9c87; box-shadow: 0 0 0 1px #4e9c87 inset; }
 .ap-opcion.actual { background: #f5f7f6; }
 .ap-opcion h3 { margin: 0; }
-.ap-opcion ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 3px; font-size: .93rem; flex: 1; }
-.ap-opcion .btn { align-self: flex-start; }
-.ap-opcion-ico { position: absolute; top: 14px; right: 14px; color: #c9a23a; }
+.ap-opcion ul { margin: 0; padding-left: 18px; font-size: .88rem; display: grid; gap: 3px; flex: 1; }
+.ap-precio { margin: 0; font-size: 1.4rem; font-weight: 700; color: #2f6b52; }
 .ap-actual { margin: 0; font-weight: 600; color: #2f6b52; }
-.ap-plan-activo ul { margin: .4rem 0 0; padding-left: 1.1rem; }
-.ap-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.ap-form [hidden] { display: none; }
-.ap-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-@media (max-width: 860px) {
-  .ap-datos { grid-template-columns: repeat(3, 1fr); }
-  .ap-form { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 1023px) { .ap-main { padding-top: 18px; } }
-.ap .mp-mi-cuenta { top: 16px; }
-@media (max-width: 600px) {
-  .ap-anillo { width: 92px; height: 92px; }
-  .ap-anillo-txt strong { font-size: 1.5rem; }
-  .ap-cabeza h2 { font-size: 1.3rem; }
-  .ap-opciones, .ap-form { grid-template-columns: 1fr; }
-  .ap .ad-tarjeta { padding: 16px; }
-}
+.ap-opcion .btn { align-self: flex-start; }
+@media (max-width: 760px) { .ap-opciones { grid-template-columns: 1fr; } }
+
+/* Mejora de plan al pie (como en Albunear) */
+.ap-up { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #e6f2ec; border-radius: 18px; padding: 16px 18px; margin-top: 18px; }
+.ap-up h3 { margin: 0 0 4px; }
+.ap-up p { margin: 0; font-size: .92rem; color: #3d5a4d; }
+.ap-up > div { flex: 1 1 280px; }
+.btn.btn-negro { background: #1f2421; border-color: #1f2421; color: #fff; }
+
+/* Powered by Albunear */
+.ap-powered { display: flex; align-items: center; gap: 8px; justify-content: center; text-decoration: none; color: var(--texto-suave, #6b706c); opacity: .75; }
+.ap-powered small { font-size: .72rem; letter-spacing: .04em; }
+.ap-powered img { height: 20px; width: auto; }
+.ad-lateral .ap-powered { margin: auto 10px 6px; padding-top: 18px; justify-content: flex-start; }
+.ap-powered-pie { margin: 26px 0 8px; }
+@media (min-width: 1024px) { .ap-powered-pie { display: none; } }

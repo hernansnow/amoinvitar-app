@@ -4,7 +4,7 @@
 import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
 import { leerPlanilla } from './planilla.js?v=177a';
 import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
-import { montarAdmin } from './admin.js?v=185d';
+import { montarAdmin } from './admin.js?v=186b';
 import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
