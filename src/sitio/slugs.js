@@ -22,6 +22,7 @@ const T = {
   'crear-invitacion': ['create-invitation', 'criar-convite', 'creer-invitation', 'crea-invito', 'einladung-erstellen', 'uitnodiging-maken'],
   disenos: ['designs', 'modelos', 'modeles', 'modelli', 'designs', 'ontwerpen'],
   'organizador-de-mesas': ['seating-planner', 'organizador-de-mesas', 'plan-de-table', 'disposizione-tavoli', 'tischplan', 'tafelschikking'], // README (ronda 185)
+  'control-de-acceso': ['access-control', 'controle-de-acesso', 'controle-d-acces', 'controllo-accessi', 'einlasskontrolle', 'toegangscontrole'], // README (ronda 185)
   album: ['photo-album', 'album-de-fotos', 'album-photo', 'album-foto', 'fotoalbum', 'fotoalbum'],
   profesionales: ['professionals', 'profissionais', 'professionnels', 'professionisti', 'profis', 'professionals'],
   precios: ['pricing', 'precos', 'tarifs', 'prezzi', 'preise', 'prijzen'],

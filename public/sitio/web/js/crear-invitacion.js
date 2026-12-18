@@ -184,7 +184,7 @@
       adic.push({ id: 'agradecimiento', nombre: 'Tarjeta', etiqueta: 'Agradecimiento', imgs: [IMG + 'col-gracias-' + t + '.jpg', gr[0]], galeria: gr, link: { producto: 'agradecimiento', diseno: 'g1', evento: t }, precio: precioProducto(c, 'agradecimiento'), fijo: true });
     }
     // README (ronda 185): el organizador de mesas y accesos, en todos los eventos. Sin «Ver diseños»: «Probar» abre el mismo cuadro
-    adic.push({ id: 'mesas', nombre: 'Organizador de mesas', etiqueta: 'Mesas y accesos', imgs: [IMG + 'p_mesas.webp', IMG + 'p_mesas.png'],
+    adic.push({ id: 'mesas', nombre: 'Organizador de mesas y control de acceso con QR', etiqueta: 'Mesas y control de acceso', imgs: [IMG + 'p_mesas.webp', IMG + 'p_mesas.png'],
       link: { producto: 'mesas', evento: t === 'revelacion' ? 'babyshower' : t }, dos: t === 'boda', precio: precioProducto(c, 'mesas'), fijo: true, probar: true });
     if (adic.length) tabs.push({ id: 'adicional', nombre: 'Adicional', items: adic });
     return tabs;
@@ -322,7 +322,7 @@
     cargarCatalogo().then(function (c) {
       var fijo = slug ? evento(slug) : null, ev = fijo || evento('boda');
       // README (ronda 185): el organizador de mesas y accesos (página /organizador-de-mesas): mismo cuadro, con el tipo de evento a elegir
-      if (producto === 'mesas') return personalizar({ id: 'mesas', nombre: 'Organizador de mesas', probar: true, link: { producto: 'mesas', evento: ev.tipo }, precio: precioProducto(c, 'mesas') }, ev, { selector: !fijo, titulo: titulo || 'Organizador de mesas y accesos' });
+      if (producto === 'mesas') return personalizar({ id: 'mesas', nombre: 'Organizador de mesas y control de acceso con QR', probar: true, link: { producto: 'mesas', evento: ev.tipo }, precio: precioProducto(c, 'mesas') }, ev, { selector: !fijo, titulo: titulo || 'Organizador de mesas y accesos' });
       personalizar({ id: producto || 'a-medida', nombre: 'Diseño a medida', medida: true, link: { producto: producto || 'a-medida', evento: ev.tipo }, precio: producto ? precioProducto(c, producto) : c.aMedida && c.aMedida.texto }, ev, { selector: !fijo, titulo: titulo || (fijo ? 'Invitación a medida' : 'Invitación a medida') });
     }).catch(function () { location.href = RAIZ + 'contacto'; });
   } };

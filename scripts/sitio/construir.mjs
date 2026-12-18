@@ -428,7 +428,7 @@ const SLUG_CREAR = { boda: 'boda', 15: '15-anos', bautismo: 'bautismo', comunion
 const CABECERA_SIMPLE = new Set(['crear-invitacion', 'precios', 'contacto', 'ejemplos-a-medida']);
 // README (ronda 42): links internos de la web con la carpeta del país ({{R}} → '' en la raíz, '/ar', '/us/en'…). Las páginas
 // legales (/info/…), el panel, la cuenta y las demos son las mismas para todos y no llevan carpeta.
-const SLUGS_WEB = ['disenos', 'invitacion', 'ideas', 'bodas', 'mis15', 'bautismo', 'comunion', 'cumple', 'baby-shower', 'graduacion', 'empresarial', 'eventos', 'album', 'precios', 'contacto', 'crear-invitacion', 'ejemplos-a-medida', 'diseno-a-medida', 'profesionales', 'organizador-de-mesas' /* README (ronda 185) */];
+const SLUGS_WEB = ['disenos', 'invitacion', 'ideas', 'bodas', 'mis15', 'bautismo', 'comunion', 'cumple', 'baby-shower', 'graduacion', 'empresarial', 'eventos', 'album', 'precios', 'contacto', 'crear-invitacion', 'ejemplos-a-medida', 'diseno-a-medida', 'profesionales', 'organizador-de-mesas', 'control-de-acceso' /* README (ronda 185) */];
 const RE_LINK = new RegExp(`href="/(?=(?:${SLUGS_WEB.join('|')})(?:[-?#"/]|$)|#|")`, 'g');
 const prefijar = (h) => h.replace(RE_LINK, 'href="{{R}}/');
 // FAQ de los datos estructurados con las preguntas ya traducidas (se leen de la página)
@@ -793,17 +793,39 @@ function paginaAlbum() {
 }
 paginaAlbum();
 
-// ── README (ronda 185): Organizador de mesas y accesos (producto independiente, también en «Adicional» de cada evento) ──
+// ── README (ronda 185): «Organizador de mesas y control de acceso con QR» (producto independiente, también en «Adicional» de
+// cada evento e incluido en las invitaciones Deluxe). Dos páginas: /organizador-de-mesas (las mesas primero) y
+// /control-de-acceso (la entrada primero), cada una con un botón «Ver más detalles» a la otra.
+const NOMBRE_MESAS = 'Organizador de mesas y control de acceso con QR';
+const probarMesas = (clase, texto = 'Probar gratis') => `<a class="btn ${clase}" href="#crear" data-medida="" data-producto="mesas" data-titulo="${NOMBRE_MESAS}">${texto}</a>`;
+const imgMesa = (x, alt, w, h, extra = '') => `<img src="/web/img/mesas/${x}.webp" alt="${alt}" loading="lazy" width="${w}" height="${h}"${extra}>`;
+const filaMesas = (id, sobre, h, p, puntos, imgs, { alt2 = false, celu = false, boton = '' } = {}) => `<section class="seccion${alt2 ? ' alt' : ''}" id="${id}"><div class="caja mes-fila${alt2 ? ' invertida' : ''}">
+    <div class="mes-fila-txt rev"><span class="sobre">${sobre}</span><h2>${h}</h2><p>${p}</p><ul class="mom-lista">${puntos.map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul>${boton}</div>
+    <div class="mes-fila-img rev${celu ? ' celu' : ''}">${imgs}</div></div></section>`;
+// El plan (el mismo en las dos páginas): con la lista de invitados
+function precioMesas() {
+  return `<section class="seccion" id="precio"><span id="precios"></span><div class="caja">${titulo('Precio', 'Un pago, <em>cero</em> complicaciones', 'Arma todo y pruébalo gratis. Pagas solo para activarlo y compartirlo con tus invitados.')}
+  <div class="planes mes-planes"><article class="plan-card destacado rev"><h3>${NOMBRE_MESAS}</h3><span class="promo-cinta" data-promo-de="mesas" hidden></span><p class="precio" data-prod="mesas">29 €</p><p class="precio-s">Pago único<span data-iva> · IVA incluido</span></p>
+  <ul>${['Lista de invitados con familias, acompañantes y teléfonos', 'Plano del salón con todas las formas de mesa', '«Busca tu mesa» con QR y tarjeta para imprimir', 'Pases de entrada con QR por WhatsApp o impresos', 'Control de acceso en vivo desde el celular, sin instalar apps', 'Impresiones y Excel', 'Pareja y hasta 3 administradores'].map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul>
+  <div class="plan-botones">${probarMesas('btn-verde', 'Probar gratis')}</div></article>
+  <div class="mes-deluxe rev"><h3>¿Ya tienes tu invitación Deluxe?</h3><p>El plano de mesas, «Busca tu mesa», los pases y el control de acceso ya están incluidos en la administración de las invitaciones <a href="/precios">Deluxe</a>, conectados con las confirmaciones de tus invitados.</p><a class="btn btn-borde" href="/crear-invitacion">Ver invitaciones</a></div></div>
+  <p class="planes-nota" data-nota-precios data-sin-nota>Precios en euros.</p><div class="pago-seguro"><span>${ic('lock')} Pago seguro</span><span class="pago-iconos" data-pago-iconos></span></div></div></section>`;
+}
+// Galería de estilos: la misma página y la misma tarjeta con distintas paletas y tipografías
+function estilosMesas() {
+  const E = [['noche', 'Azul noche', 'Great Vibes'], ['salvia', 'Verde salvia', 'Abril Fatface'], ['lavanda', 'Lavanda', 'Parisienne'], ['marfil', 'Marfil y dorado', 'Cinzel Decorative']];
+  return `<section class="seccion alt" id="estilos"><div class="caja">${titulo('Con tu estilo', 'Tu foto, tus colores, <em>tu tipografía</em>', '«Busca tu mesa», la tarjeta con el QR y los pases llevan el mismo diseño. Elige entre 8 paletas y 10 tipografías, y suma tu foto si quieres.')}
+  <div class="mes-galeria">${E.map(([id, pal, f]) => `<figure class="mes-estilo rev"><div class="mes-estilo-par">${imgMesa(`busca-${id}`, `«Busca tu mesa» con la paleta ${pal}`, 480, 985, ' class="cel"')}${imgMesa(`tarjeta-${id}`, `Tarjeta con QR en ${pal}`, 600, 900, ' class="tarj"')}</div><figcaption><strong>${pal}</strong><span>${f}</span></figcaption></figure>`).join('')}</div></div></section>`;
+}
 function paginaMesas() {
   const E = { ...GENERICO, id: 'otros', tuEvento: 'tu evento' };
-  const P = { titulo: 'Organizador de mesas y control de acceso para bodas y eventos', descripcion: 'Arma el plano de mesas de tu boda o evento, comparte «Busca tu mesa» con un QR, envía pases de entrada y controla quién llega desde el celular. Pruébalo gratis.' };
-  const probar = (clase, texto = 'Probar gratis') => `<a class="btn ${clase}" href="#crear" data-medida="" data-producto="mesas" data-titulo="Organizador de mesas y accesos">${texto}</a>`;
+  const P = { titulo: 'Organizador de mesas online para bodas y eventos, con «Busca tu mesa» y QR', descripcion: 'Arma el plano de mesas de tu boda o evento con tu lista de invitados, comparte «Busca tu mesa» con un QR y controla el acceso desde el celular. Pruébalo gratis.' };
   const hero = `<section class="portada alb-hero mes-hero" id="inicio" style="--hero-g:linear-gradient(160deg,#fff 0%,#E5F3EC 55%,#cfe8dc 100%);--hero-gd:linear-gradient(160deg,#fff 0%,#E5F3EC 55%,#cfe8dc 100%);--hero-m:none;--hero-d:none"><div class="caja portada-grid">
-    <div class="portada-texto"><span class="etiqueta">Organizador de mesas y accesos</span><h1>Cada invitado en su mesa, <em>sin filas ni carteles.</em></h1>
-      <p class="lead">Arma el plano del salón arrastrando a tus invitados, comparte «Busca tu mesa» con un QR, envía a cada uno su pase de entrada y, el día del evento, controla quién llega desde el celular.</p>
-      <div class="fila-btn">${probar('btn-verde')}<a class="btn btn-borde" href="#como-funciona">Cómo funciona</a></div>
+    <div class="portada-texto"><span class="etiqueta">Organizador de mesas</span><h1>Cada invitado en su mesa, <em>sin filas ni carteles.</em></h1>
+      <p class="lead">Carga tu lista de invitados, dibuja el salón y arrastra a cada uno a su lugar. Después, un QR en la entrada para que todos encuentren su mesa y, si quieres, el control de acceso el día del evento.</p>
+      <div class="fila-btn">${probarMesas('btn-verde')}<a class="btn btn-borde" href="#como-funciona">Cómo funciona</a></div>
       <ul class="puntos">${['Sin apps', 'Pruébalo antes de pagar', 'Pago único: <span data-prod="mesas">29 €</span>'].map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
-    <div class="mes-mock" aria-hidden="true"><img class="mes-mock-plano" src="/web/img/mesas/plano.webp" alt="" width="1400" height="983"><img class="mes-mock-cel" src="/web/img/mesas/portada.webp" alt="" width="300" height="624"></div></div></section>`;
+    <div class="mes-trio" aria-hidden="true">${imgMesa('panel-plano', '', 1400, 880, ' class="mes-trio-panel" loading="eager"')}${imgMesa('tarjeta-noche', '', 600, 900, ' class="mes-trio-tarjeta" loading="eager"')}${imgMesa('busca-salvia', '', 480, 985, ' class="mes-trio-cel" loading="eager"')}</div></div></section>`;
   const PASOS = [
     ['users', 'Carga tus invitados', 'Desde Excel, tus contactos o uno por uno. Familias, acompañantes y teléfonos, como en las invitaciones.'],
     ['mesa', 'Arma el plano', 'Mesas redondas, largas, imperiales o la principal, la pista y el DJ. Arrastras a cada invitado a su lugar.'],
@@ -811,21 +833,19 @@ function paginaMesas() {
     ['ticket', 'Controla el acceso', 'Envías los pases por WhatsApp. En la puerta se escanean desde el celular y ves en vivo quién llegó.'],
   ];
   const pasos = `<section class="seccion" id="como-funciona"><div class="caja">${titulo('Así de simple', '¿Cómo <em>funciona</em>?', 'Para bodas, 15 años, cumpleaños, bautismos, comuniones, graduaciones y eventos corporativos.')}<div class="alb-cards">${PASOS.map(([i, h, p], n) => `<article class="alb-card rev"><span class="alb-icon">${ic(i)}</span><span class="alb-num">${n + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
-  const fila = (id, sobre, h, p, puntos, img, alt, celu, alt2 = false) => `<section class="seccion${alt2 ? ' alt' : ''}" id="${id}"><div class="caja mes-fila${alt2 ? ' invertida' : ''}">
-    <div class="mes-fila-txt rev"><span class="sobre">${sobre}</span><h2>${h}</h2><p>${p}</p><ul class="mom-lista">${puntos.map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
-    <div class="mes-fila-img rev${celu ? ' celu' : ''}">${img.map((x, k) => `<img src="/web/img/mesas/${x}.webp" alt="${alt[k]}" loading="lazy" width="${x === 'plano' ? 1400 : x === 'tarjeta' ? 600 : 480}" height="${x === 'plano' ? 983 : x === 'tarjeta' ? 900 : 817}">`).join('')}</div></div></section>`;
-  const plano = fila('plano', 'El plano', 'Tu salón, <em>mesa por mesa</em>', 'Dibuja el salón como es: mesas de todas las formas, la principal, la pista, la barra, el DJ y la torta. Mueve, gira, copia y ponle nombre a cada mesa.',
-    ['Arrastras a los invitados a cada mesa (en el celular, tocas y eliges la mesa)', 'Los asientos ocupados se pintan: ves al instante cuántos lugares quedan', 'Los novios o el agasajado también tienen su lugar', 'Vista de plano o de lista, e impresión del plano, por mesa o alfabética'],
-    ['plano'], ['Plano de mesas con mesas redondas, largas y la principal'], false, true);
-  const busca = fila('busca-tu-mesa', 'Busca tu mesa', 'Un QR en la entrada, <em>cero filas</em>', 'Tus invitados escanean el QR, escriben su nombre y ven su mesa. La página lleva tu foto, tus colores y tu tipografía.',
-    ['Tarjeta con el QR lista para imprimir en distintos tamaños o compartir', 'Encuentra también a quien va acompañado', 'Nunca muestra la lista completa: solo lo que cada uno busca', 'En 11 idiomas, para eventos con invitados de todo el mundo'],
-    ['busca', 'tarjeta'], ['Página «Busca tu mesa» en el celular', 'Tarjeta con el QR de «Busca tu mesa»'], true);
-  const pases = fila('pases', 'Pases de entrada', 'Un pase con QR <em>para cada invitado</em>', 'Cada invitado recibe por WhatsApp su pase personal con su nombre, su mesa y un QR para mostrar en la puerta.',
-    ['Envíos uno tras otro con «Enviar a todos»', 'Ves quién lo recibió y quién lo abrió', 'También se imprimen, varios por hoja, para entregar en mano', 'El mensaje lo escribes tú'],
-    ['pase'], ['Pase de entrada con QR y número de mesa'], true, true);
-  const control = fila('control-de-acceso', 'Control de acceso', 'Quién llegó, <em>en vivo</em>', 'Quien recibe a los invitados abre un link en su celular: escanea el pase o busca por nombre y marca la llegada. Pueden usarlo varias personas a la vez.',
-    ['Llegaron, se esperan y faltan, siempre a la vista', 'Filtros, buscador y llegadas parciales de cada familia', 'Excel de llegadas al terminar', 'Tú lo sigues desde tu panel, aunque no estés en la puerta'],
-    ['control'], ['Control de acceso en el celular con las llegadas'], true);
+  const plano = filaMesas('plano', 'El plano', 'Tu salón, <em>mesa por mesa</em>', 'Dibuja el salón como es: mesas de todas las formas, la principal, la pista, la barra, el DJ y la torta. Mueve, gira, copia y ponle nombre a cada mesa.',
+    ['Arrastras a los invitados a cada mesa (en el celular, tocas y eliges la mesa)', 'Los asientos ocupados se pintan: ves al instante cuántos lugares quedan', 'Los novios o el agasajado también tienen su lugar', 'Vista de plano o de lista, e impresión del plano, por mesa o alfabética', 'En el celular, el plano se fija para recorrer la página sin mover las mesas'],
+    imgMesa('plano', 'Plano de mesas con mesas redondas, largas y la principal', 1400, 983));
+  const lista = filaMesas('lista', 'La lista de invitados', 'Tus invitados, <em>ordenados</em>', 'La lista es la base de todo: de ahí salen las mesas, «Busca tu mesa», los pases y el control de acceso.',
+    ['Importas desde Excel o desde los contactos del celular', 'Familias en un solo pase, acompañantes y teléfonos', 'Si la planilla trae el número de mesa, las mesas se arman solas', 'Descargas la lista actualizada en Excel cuando quieras'],
+    imgMesa('panel-resumen', 'Resumen del organizador con invitados, mesas y llegadas', 1400, 880), { alt2: true });
+  const busca = filaMesas('busca-tu-mesa', 'Busca tu mesa', 'Un QR en la entrada, <em>cero filas</em>', 'Tus invitados escanean el QR, escriben su nombre y ven su mesa. La página lleva tu foto, tus colores y tu tipografía.',
+    ['Tarjeta con el QR lista para imprimir en distintos tamaños o compartir', 'Encuentra también a quien va acompañado', 'Nunca muestra la lista completa: solo lo que cada uno busca', 'En 12 idiomas, para eventos con invitados de todo el mundo'],
+    imgMesa('busca-lavanda', 'Página «Busca tu mesa» en el celular', 480, 985) + imgMesa('tarjeta-lavanda', 'Tarjeta con el QR de «Busca tu mesa»', 600, 900), { celu: true });
+  const control = filaMesas('control-de-acceso', 'Y en la puerta', 'Pases con QR y <em>control de acceso</em>', 'Cada invitado recibe su pase con su nombre, su mesa y un QR. El día del evento, quien recibe a los invitados escanea los pases desde su celular y tú ves en vivo quién llegó.',
+    ['Pases por WhatsApp, uno tras otro, o impresos varios por hoja', 'Escáner de QR en el navegador del celular, sin instalar apps', 'Varias personas pueden controlar la entrada a la vez', 'Llegaron, se esperan y faltan, siempre a la vista'],
+    imgMesa('escaner', 'Control de acceso en el celular con el escáner de QR', 480, 985) + imgMesa('pase-noche', 'Pase de entrada con QR y número de mesa', 480, 985),
+    { alt2: true, celu: true, boton: `<p class="mes-mas"><a class="btn btn-borde" href="/control-de-acceso">Ver más detalles</a></p>` });
   const FUNC = [
     ['phone', 'Todo desde el celular', 'El panel funciona en la computadora y en el celular, con barras de íconos fáciles de usar.'],
     ['users', 'Lista de invitados completa', 'Familias, acompañantes, pases y teléfonos. Importas desde Excel o tus contactos.'],
@@ -834,29 +854,83 @@ function paginaMesas() {
     ['lock', 'Privado', 'Los links no aparecen en buscadores y nadie ve la lista entera. Tú decides quién administra.'],
     ['user-check', 'Permisos', 'Suma a tu pareja y hasta 3 administradores (wedding planner, organizador, un familiar).'],
   ];
-  const func = `<section class="seccion alt" id="funciones-mesas"><div class="caja">${titulo('Todo incluido', 'Funciones <em>destacadas</em>', '')}<div class="funciones tres">${FUNC.map(([i, t, p]) => `<article class="funcion rev"><div class="ic">${ic(i)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
-  const precio = `<section class="seccion" id="precio"><span id="precios"></span><div class="caja">${titulo('Precio', 'Un pago, <em>cero</em> complicaciones', 'Arma todo y pruébalo gratis. Pagas solo para activarlo y compartirlo con tus invitados.')}
-  <div class="planes mes-planes"><article class="plan-card destacado rev"><h3>Organizador de mesas y accesos</h3><span class="promo-cinta" data-promo-de="mesas" hidden></span><p class="precio" data-prod="mesas">29 €</p><p class="precio-s">Pago único<span data-iva> · IVA incluido</span></p>
-  <ul>${['Plano del salón y lista de invitados', '«Busca tu mesa» con QR y tarjeta para imprimir', 'Pases de entrada con QR por WhatsApp', 'Control de acceso en vivo desde el celular', 'Impresiones y Excel', 'Pareja y hasta 3 administradores'].map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul>
-  <div class="plan-botones">${probar('btn-verde', 'Probar gratis')}</div></article>
-  <div class="mes-deluxe rev"><h3>¿Ya tienes tu invitación Deluxe?</h3><p>El plano de mesas, «Busca tu mesa», los pases y el control de acceso ya están incluidos en la administración de las invitaciones <a href="/precios">Deluxe</a>, conectados con las confirmaciones de tus invitados.</p><a class="btn btn-borde" href="/crear-invitacion">Ver invitaciones</a></div></div>
-  <p class="planes-nota" data-nota-precios data-sin-nota>Precios en euros.</p><div class="pago-seguro"><span>${ic('lock')} Pago seguro</span><span class="pago-iconos" data-pago-iconos></span></div></div></section>`;
+  const func = `<section class="seccion" id="funciones-mesas"><div class="caja">${titulo('Todo incluido', 'Funciones <em>destacadas</em>', '')}<div class="funciones tres">${FUNC.map(([i, t, p]) => `<article class="funcion rev"><div class="ic">${ic(i)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
   const preg = [
-    ['¿Qué es el organizador de mesas y accesos?', '<p>Es una herramienta online para armar la distribución de mesas de tu evento, compartir con un QR la página «Busca tu mesa», enviar a cada invitado su pase de entrada y controlar las llegadas el día del evento. No necesitas tener una invitación de Amo Invitar!: funciona solo.</p>'],
+    ['¿Qué es el organizador de mesas?', '<p>Es una herramienta online para armar la distribución de mesas de tu evento a partir de tu lista de invitados, compartir con un QR la página «Busca tu mesa», enviar a cada invitado su pase de entrada y controlar las llegadas el día del evento. No necesitas tener una invitación de Amo Invitar!: funciona solo.</p>'],
     ['¿Puedo probarlo antes de pagar?', '<p>Sí. Cargas tus invitados, armas el plano, eliges el diseño y lo ves todo funcionando. Mientras no lo actives, solo tú puedes ver los links y no se pueden compartir, enviar, descargar ni imprimir.</p>'],
-    ['¿Cuánto cuesta?', '<p>Tiene un <strong>pago único</strong> (el precio figura en esta página), sin suscripciones. Se paga al activarlo.</p>'],
+    ['¿Cuánto cuesta?', '<p>Tiene un <strong>pago único</strong> (el precio figura en esta página), sin suscripciones. Se paga al activarlo e incluye el control de acceso.</p>'],
     ['¿Mis invitados tienen que instalar algo?', '<p>No. «Busca tu mesa», los pases y el control de acceso se abren desde el navegador de cualquier celular, sin apps ni registros.</p>'],
     ['¿Cómo cargo la lista de invitados?', '<p>Desde una planilla de Excel (tenemos un modelo para descargar), desde los contactos del celular o uno por uno. Si cargas el número de mesa en la planilla, las mesas se arman solas en el plano.</p>'],
     ['¿Puedo cambiar los nombres o la fecha después de pagar?', '<p>Una vez activo, los nombres y la fecha quedan fijos. Si hay un error, lo pides desde el panel con «Solicitar cambio» y lo revisamos.</p>'],
-    ['¿Quién controla el acceso el día del evento?', '<p>Quien tú elijas: le compartes el link del control de acceso y lo abre en su celular. Escanea el QR del pase de cada invitado (o lo busca por nombre) y marca la llegada. Pueden usarlo varias personas a la vez y tú lo ves en vivo desde tu panel.</p>'],
+    ['¿Mi wedding planner puede armar las mesas?', '<p>Sí. Desde «Permisos» sumas a tu pareja y hasta 3 administradores: tu wedding planner, el organizador o un familiar pueden trabajar en el plano contigo.</p>'],
     ['¿Sirve para eventos de empresa?', '<p>Sí: congresos, cenas de fin de año, lanzamientos o cualquier evento con mesas asignadas o una lista cerrada en la entrada.</p>'],
     ['¿Y si ya tengo una invitación Deluxe?', '<p>Las invitaciones Deluxe ya traen el plano de mesas, «Busca tu mesa», los pases y el control de acceso en su administración, conectados con las confirmaciones. No necesitas comprarlo aparte.</p>'],
   ];
-  const cta = `<section class="seccion" id="empezar" style="padding-block:clamp(40px,6vw,80px)"><div class="caja"><div class="llamada rev"><h2>Que cada invitado encuentre su lugar</h2><p>Arma tus mesas en minutos y pruébalo todo gratis antes de pagar.</p><div class="fila-btn">${probar('btn-claro btn-grande', 'Empezar ahora')}</div></div></div></section>`;
+  const cta = `<section class="seccion" id="empezar" style="padding-block:clamp(40px,6vw,80px)"><div class="caja"><div class="llamada rev"><h2>Que cada invitado encuentre su lugar</h2><p>Arma tus mesas en minutos y pruébalo todo gratis antes de pagar.</p><div class="fila-btn">${probarMesas('btn-claro btn-grande', 'Empezar ahora')}</div></div></div></section>`;
   P.cabFija = true;
-  escribe('organizador-de-mesas', P, [hero, pasos, plano, busca, pases, control, func, precio, faq(E, P, preg), cta, contacto({ ...E, id: 'index' })].join('\n'));
+  escribe('organizador-de-mesas', P, [hero, pasos, plano, lista, estilosMesas(), busca, control, func, precioMesas(), faq(E, P, preg), cta, contacto({ ...E, id: 'index' })].join('\n'));
 }
 paginaMesas();
+
+// README (ronda 185): /control-de-acceso: el control de acceso con QR primero (check-in, acreditación, validación de pases),
+// para el equipo del evento, con el organizador de mesas como complemento
+function paginaAcceso() {
+  const E = { ...GENERICO, id: 'otros', tuEvento: 'tu evento' };
+  const P = { titulo: 'Control de acceso con QR para eventos y bodas: check-in de invitados desde el celular', descripcion: 'Pases de entrada con QR, escáner en el celular del staff y registro de asistentes en vivo. Control de acceso y acreditación para bodas y eventos, sin apps. Pruébalo gratis.' };
+  const hero = `<section class="portada alb-hero mes-hero" id="inicio" style="--hero-g:linear-gradient(160deg,#fff 0%,#E5F3EC 55%,#cfe8dc 100%);--hero-gd:linear-gradient(160deg,#fff 0%,#E5F3EC 55%,#cfe8dc 100%);--hero-m:none;--hero-d:none"><div class="caja portada-grid">
+    <div class="portada-texto"><span class="etiqueta">Control de acceso con QR</span><h1>De la invitación a la entrada, <em>en un solo lugar.</em></h1>
+      <p class="lead">Cada invitado recibe su pase con QR. En la puerta, tu equipo lo escanea con su celular y tú ves en vivo quién llegó y quién falta. Sin apps, sin equipos caros, sin listas en papel.</p>
+      <div class="fila-btn">${probarMesas('btn-verde')}<a class="btn btn-borde" href="#como-funciona">Cómo funciona</a></div>
+      <ul class="puntos">${['Sin apps ni lectores', 'Varias personas a la vez', 'Pago único: <span data-prod="mesas">29 €</span>'].map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+    <div class="acc-duo" aria-hidden="true">${imgMesa('escaner', '', 480, 985, ' class="acc-cel acc-cel-1" loading="eager"')}${imgMesa('pase-noche', '', 480, 985, ' class="acc-cel acc-cel-2" loading="eager"')}</div></div></section>`;
+  const PASOS = [
+    ['users', 'Tu lista de invitados', 'La cargas desde Excel o tus contactos, o llega sola con las confirmaciones de tu invitación. Familias y acompañantes incluidos.'],
+    ['send', 'Cada uno recibe su pase', 'Un pase personal con nombre, mesa y QR: por WhatsApp, impreso o en la misma invitación, con el botón «Mi pase de entrada».'],
+    ['qr', 'Tu equipo escanea en la puerta', 'Quien recibe a los invitados abre un link en su celular: escanea el QR o busca por nombre y marca la llegada.'],
+    ['eye', 'Tú lo sigues en vivo', 'Desde tu panel ves llegaron, se esperan y faltan, aunque no estés en la puerta. Al final, el Excel de llegadas.'],
+  ];
+  const pasos = `<section class="seccion" id="como-funciona"><div class="caja">${titulo('Paso a paso', '¿Cómo funciona el <em>control de acceso</em>?', 'El check-in de invitados más simple: sin registro, sin descargas y sin hardware.')}<div class="alb-cards">${PASOS.map(([i, h, p], n) => `<article class="alb-card rev"><span class="alb-icon">${ic(i)}</span><span class="alb-num">${n + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
+  const caro = `<section class="seccion alt" id="por-que"><div class="caja">${titulo('Sin gastar de más', 'El control de acceso <em>no tiene por qué ser caro</em>', '')}
+  <div class="acc-compara rev"><div class="acc-col acc-antes"><h3>Lo de siempre</h3><ul>${['Sistemas de acreditación con licencias por evento', 'Lectores, tablets o equipos para alquilar', 'Listas en papel y filas en la entrada', 'Una herramienta para las mesas y otra para la puerta'].map((t) => `<li>${ic('x')}<span>${t}</span></li>`).join('')}</ul></div>
+  <div class="acc-col acc-ahora"><h3>Con Amo Invitar!</h3><ul>${['El celular de tu equipo es el escáner', 'Pases con QR para todos tus invitados', 'Llegadas en vivo y Excel al terminar', 'Mesas, «Busca tu mesa» y acceso en un solo pago'].map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div></div></div></section>`;
+  const puerta = filaMesas('en-la-puerta', 'En la puerta', 'Un escáner en <em>cualquier celular</em>', 'Compartes un link con tu equipo y listo: se abre en el navegador, lee los QR con la cámara y marca cada llegada. Es una app web: no hay nada que instalar ni cuentas que crear.',
+    ['Escanea el pase o busca por nombre, también a quien va acompañado', 'Llegadas parciales: si una familia llega en partes, se suma de a uno', 'Avisa si un pase ya se usó o si el invitado había dicho que no iba', 'Varias personas controlan la entrada a la vez, todo sincronizado', 'El link solo deja ver la lista y marcar llegadas: no cambia nada más'],
+    imgMesa('escaner', 'Escáner de QR y lista de llegadas en el celular', 480, 985), { celu: true });
+  const pases = filaMesas('pases', 'Los pases', 'Un pase con QR <em>para cada invitado</em>', 'El pase lleva el nombre del invitado, su familia o acompañantes, su mesa y el QR. Con tus colores y tu tipografía.',
+    ['Envíos por WhatsApp uno tras otro con «Enviar a todos»', 'Ves quién lo recibió y quién lo abrió', 'También se imprimen, varios por hoja, para entregar en mano', 'Con las invitaciones Deluxe, el pase aparece en la invitación al confirmar'],
+    imgMesa('pase-salvia', 'Pase de entrada con QR en verde salvia', 480, 985) + imgMesa('pase-lavanda', 'Pase de entrada con QR en lavanda', 480, 985), { alt2: true, celu: true });
+  const vivo = filaMesas('en-vivo', 'Tu panel', 'Todo bajo control, <em>en vivo</em>', 'Dale el link de la puerta al personal del salón o a tu organizador, y tú sigue las llegadas desde tu panel, en la computadora o en el celular.',
+    ['Llegaron, se esperan, faltan y sin responder', 'Filtros y buscador por nombre o mesa', 'Excel de llegadas con la hora de cada una', 'Se actualiza solo, sin recargar'],
+    imgMesa('panel-control', 'Panel con las llegadas del control de acceso en vivo', 1400, 880));
+  const quienes = `<section class="seccion alt" id="para-quien"><div class="caja">${titulo('Para quién', 'Pensado para <em>todo el equipo</em>', '')}
+  <div class="funciones tres">${[
+    ['heart', 'Para los novios y anfitriones', 'Tú armas la lista y los pases; el día del evento te olvidas de la puerta y lo sigues desde el celular.'],
+    ['user-check', 'Para wedding planners y organizadores', 'Te suman como administrador y manejas la lista, las mesas y el acceso de tus clientes desde el mismo panel.'],
+    ['shield', 'Para el staff del salón', 'Recepcionistas, seguridad o promotores reciben un link: escanean y marcan llegadas sin ver nada más.'],
+  ].map(([i, t, p]) => `<article class="funcion rev"><div class="ic">${ic(i)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div>
+  <p class="centro" style="margin-top:28px"><a class="btn btn-borde" href="/profesionales">Soy profesional de eventos</a></p></div></section>`;
+  const unico = `<section class="seccion" id="en-un-lugar"><div class="caja">${titulo('Todo conectado', 'De la invitación a la entrada, <em>en un solo lugar</em>', '')}
+  <div class="acc-flujo rev">${[['mail', 'Invitación', 'Tus invitados reciben la invitación digital.'], ['check', 'Confirmación', 'Confirman su asistencia y sus acompañantes.'], ['mesa', 'Mesas', 'Los sientas en el plano del salón.'], ['ticket', 'Pase', 'Cada uno recibe su pase con QR.'], ['qr', 'Entrada', 'Tu equipo escanea y tú lo ves en vivo.']].map(([i, t, p], n) => `<div class="acc-paso"><span class="alb-icon">${ic(i)}</span><strong>${t}</strong><small>${p}</small></div>${n < 4 ? '<span class="acc-flecha" aria-hidden="true">→</span>' : ''}`).join('')}</div>
+  <p class="centro sub-centro">Las invitaciones <a href="/precios">Deluxe</a> ya incluyen el control de acceso y el organizador de mesas, conectados con las confirmaciones. Si ya tienes tu invitación en otro lado, el organizador funciona solo.</p></div></section>`;
+  const mesas = filaMesas('organizador-de-mesas', 'Incluido', 'Y el <em>organizador de mesas</em>', 'Con el mismo pago tienes el plano del salón con tu lista de invitados y «Busca tu mesa»: un QR en la entrada para que cada invitado encuentre su mesa.',
+    ['Plano con mesas de todas las formas y elementos del salón', 'Arrastras a los invitados a su mesa', '«Busca tu mesa» con tu foto, tus colores y tu tipografía', 'Impresiones del plano y de las listas por mesa'],
+    imgMesa('plano', 'Plano de mesas del salón', 1400, 983), { alt2: true, boton: `<p class="mes-mas"><a class="btn btn-borde" href="/organizador-de-mesas">Ver más detalles</a></p>` });
+  const preg = [
+    ['¿Qué es el control de acceso con QR?', '<p>Es el registro de llegada de tus invitados (check-in) con un pase digital: cada invitado tiene su QR y, en la entrada, tu equipo lo escanea con el celular para validar el pase y marcar la llegada. Tú ves en vivo quién llegó y quién falta.</p>'],
+    ['¿Necesito comprar lectores o instalar una app?', '<p>No. El escáner funciona en el navegador de cualquier celular con cámara. Compartes un link con quien recibe a los invitados y listo.</p>'],
+    ['¿Cuántas personas pueden controlar la entrada?', '<p>Las que necesites: el mismo link se puede abrir en varios celulares a la vez y las llegadas se sincronizan.</p>'],
+    ['¿Qué pasa si un invitado no tiene su pase?', '<p>Se lo busca por nombre (también a sus acompañantes) y se marca la llegada igual. Si una familia llega en partes, se suman las llegadas de a una.</p>'],
+    ['¿Y si alguien intenta entrar dos veces con el mismo pase?', '<p>El control avisa que ese pase ya se usó y muestra cuántas personas del grupo ya llegaron.</p>'],
+    ['¿Sirve para acreditaciones de congresos o eventos de empresa?', '<p>Sí. Sirve como sistema de acreditación y registro de asistentes para congresos, lanzamientos, cenas corporativas y cualquier evento con lista cerrada.</p>'],
+    ['¿Mi organizador o el salón pueden usarlo?', '<p>Sí. Puedes sumar hasta 3 administradores (wedding planner, organizador) desde «Permisos», y el staff del salón usa el link de la puerta, que solo deja ver la lista y marcar llegadas.</p>'],
+    ['¿Cuánto cuesta?', '<p>Un <strong>pago único</strong> que incluye el control de acceso, los pases y el organizador de mesas. Lo armas y lo pruebas gratis, y pagas solo para activarlo.</p>'],
+    ['¿Está incluido en las invitaciones?', '<p>Sí, en las invitaciones <strong>Deluxe</strong>: el pase aparece en la invitación cuando el invitado confirma y el control de acceso está en la administración.</p>'],
+  ];
+  const cta = `<section class="seccion" id="empezar" style="padding-block:clamp(40px,6vw,80px)"><div class="caja"><div class="llamada rev"><h2>Una entrada ordenada, sin filas</h2><p>Arma tu lista y tus pases en minutos y pruébalo todo gratis antes de pagar.</p><div class="fila-btn">${probarMesas('btn-claro btn-grande', 'Empezar ahora')}</div></div></div></section>`;
+  P.cabFija = true;
+  escribe('control-de-acceso', P, [hero, pasos, caro, puerta, pases, vivo, quienes, unico, mesas, precioMesas(), faq(E, P, preg), cta, contacto({ ...E, id: 'index' })].join('\n'));
+}
+paginaAcceso();
 
 // ── Profesionales ───────────────────────────────────────────────────────
 function paginaProfesionales() {
@@ -871,7 +945,7 @@ function paginaProfesionales() {
   const mejorDuo = Math.max(...PRO.studioDuo.packs.map((k) => duoDto(k, SUELTO_DUO)));
   const mejorStudio = Math.max(...PRO.studio.packs.map((k) => dto(k.precio, k.creditos)));
   const mejorPro = Math.max(...PRO.pro.packs.map((k) => dto(k.precio, k.creditos)));
-  const COMUN = ['Invitación web Deluxe Pro', 'Organizador de mesas', 'Administrador de ingresos con QR'];
+  const COMUN = ['Invitación web Deluxe Pro', 'Organizador de mesas', 'Control de acceso con QR'];
   const ALBUM = ['Álbum QR Platinum Pro', 'Slideshow en vivo', 'Fotos originales y videos 4K', 'Libro de visitas'];
   const STUDIO = [`Hasta ${PRO.studio.administradores} usuarios administradores`, '<strong>Marca blanca:</strong> sin el pie de Amo Invitar; tu logo, tu texto o sin pie', 'Panel sin la marca de Amo Invitar ni links a otros productos', 'Dominio propio: invitaciones.tusalon.com (*)'];
   const niveles = `<section class="seccion" id="niveles"><div class="caja">${titulo('Niveles', 'Elige cómo <em>trabajar</em>', 'Una cuenta profesional. Dos plataformas. Tu marca. Empieza sin costo fijo y crece cuando tu volumen lo pida.')}
@@ -946,7 +1020,13 @@ function paginaProfesionales() {
   const rubros = [['planner', 'Wedding planner / organizador de eventos'], ['fotografia', 'Fotografía o video'], ['salon', 'Salón o espacio de eventos'], ['agencia', 'Agencia'], ['otro', 'Otro']];
   const form = `<section class="seccion" id="contacto"><div class="caja contacto"><div class="rev"><span class="sobre" style="font:600 13px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--verde);display:block;margin-bottom:12px">Pedir mi cuenta</span><h2 style="font-size:clamp(28px,4vw,42px)">Cuéntanos cómo trabajas</h2><p>Las cuentas profesionales se aprueban una por una. Con estos datos revisamos tu trabajo y te respondemos por email con los pasos para activarla.</p><div class="contacto-datos"><a href="${C.WHATSAPP}" target="_blank" rel="noopener"><span class="ic">${ic('wa')}</span>WhatsApp</a><a href="mailto:${C.EMAIL}?subject=${encodeURIComponent('Profesionales · Amo Invitar!')}"><span class="ic">${ic('mail')}</span>${C.EMAIL}</a></div></div>
   <form class="tarjeta formu rev" id="form-pro"><div class="dos"><label>Nombre y apellido<input name="nombre" required minlength="2" autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label></div><div class="dos"><label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" placeholder="Con código de país"></label><label>País<input name="pais" autocomplete="country-name"></label></div><div class="dos"><label>Empresa o estudio<input name="empresa" autocomplete="organization"></label><label>Tu rol o profesión<input name="profesion" placeholder="Ej.: fotógrafa de bodas"></label></div><label>Link de tu página web o red social<input name="web" required placeholder="https://… o @tuusuario"></label><div class="dos"><label>Rubro<select name="rubro" required><option value="">Elegir…</option>${rubros.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label><label>Nivel que te interesa<select name="nivel"><option value="pro">Pro · sin costo fijo</option><option value="studio">Studio · pase anual</option><option value="pro-duo">Pro Duo · invitación + álbum QR, sin costo fijo</option><option value="studio-duo">Event Studio Duo · pase anual</option></select></label></div><label>Describe tu trabajo y cuántos eventos haces al año<textarea name="descripcion" rows="5" required minlength="30" placeholder="A qué te dedicas, qué tipo de eventos organizas o fotografías, cómo trabajas con tus clientes…"></textarea></label><label class="acepto"><input type="checkbox" name="privacidad" value="si" required><span>Acepto la <a href="/info/politica-de-privacidad">política de privacidad</a>.</span></label><button class="btn btn-verde btn-grande" type="submit">Enviar solicitud</button><p class="contacto-estado" data-contacto-estado></p></form></div></section>`;
-  escribe('profesionales', P, [hero, niveles, creditos, reventa, album, funciones({ ...E, tuEvento: 'cada evento' }, { pro: true }), catalogo, comparar, como, faq(E, P, preg), form].join('\n'));
+  // README (ronda 185): el evento entero en un solo lugar: invitación, confirmaciones, mesas, «Busca tu mesa», pases y control de acceso
+  const etapas = `<section class="seccion alt" id="todo-el-evento"><div class="caja">${titulo('Organizador de mesas y control de acceso', 'Casi todo el evento, <em>en un solo lugar</em>', 'Cada invitación Deluxe Pro trae el organizador de mesas y el control de acceso con QR, conectados con las confirmaciones. Tus clientes y tu equipo trabajan sobre la misma lista, de la invitación a la puerta.')}
+  <div class="acc-flujo rev">${[['mail', 'Invitación', 'Diseñada a medida o de catálogo, con tu marca.'], ['check', 'Confirmaciones', 'Llegan solas a la lista de invitados.'], ['mesa', 'Mesas', 'El plano del salón, con cada invitado en su lugar.'], ['qr', 'Busca tu mesa', 'Un QR en la entrada para que cada uno encuentre su mesa.'], ['ticket', 'Pases', 'Un pase con QR para cada invitado.'], ['shield', 'Control de acceso', 'Tu staff escanea en la puerta; tú lo ves en vivo.']].map(([i, t, p], n, a) => `<div class="acc-paso"><span class="alb-icon">${ic(i)}</span><strong>${t}</strong><small>${p}</small></div>${n < a.length - 1 ? '<span class="acc-flecha" aria-hidden="true">→</span>' : ''}`).join('')}</div>
+  <div class="mes-fila" style="margin-top:clamp(30px,5vw,56px)"><div class="mes-fila-txt rev"><ul class="mom-lista">${['Sin sistemas de acreditación caros ni equipos para alquilar: el celular de tu staff es el escáner', 'Tú y tu equipo como administradores de cada evento, con los permisos que elijas', 'El salón recibe solo el link de la puerta: ve la lista y marca llegadas, nada más', 'Impresiones del plano, listas por mesa, carteles y pases para entregar en mano', 'También se vende solo, para eventos sin invitación digital'].map((t) => `<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul>
+  <p class="fila-btn" style="margin-top:20px"><a class="btn btn-borde" href="/organizador-de-mesas">Organizador de mesas</a><a class="btn btn-borde" href="/control-de-acceso">Control de acceso</a></p></div>
+  <div class="mes-fila-img rev celu"><img src="/web/img/mesas/escaner.webp" alt="Control de acceso con escáner de QR en el celular" loading="lazy" width="480" height="985"><img src="/web/img/mesas/busca-noche.webp" alt="Busca tu mesa en azul noche" loading="lazy" width="480" height="985"></div></div></div></section>`;
+  escribe('profesionales', P, [hero, niveles, creditos, reventa, album, etapas, funciones({ ...E, tuEvento: 'cada evento' }, { pro: true }), catalogo, comparar, como, faq(E, P, preg), form].join('\n'));
 }
 paginaProfesionales();
 

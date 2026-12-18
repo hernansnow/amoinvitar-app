@@ -130,7 +130,7 @@ export const PLANES = [
   { id: 'gratis', nombre: 'Gratis', sub: 'Pruébalo sin pagar', boton: 'Elegir Gratis', items: ['Modelos seleccionados (*)', 'Hasta 20 invitados', 'Portada, agenda, mapa y dress code', 'Confirmación de asistencia', 'Panel privado y cambios ilimitados', 'Online desde hoy y hasta 15 días posteriores al evento'] }, // README (ronda 146)
   { id: 'basic', nombre: 'Basic', sub: 'Lo esencial, bien hecho', boton: 'Elegir Basic', items: ['Todo lo de Gratis', 'Invitados ilimitados', 'Cuenta regresiva', 'Galería de fotos', 'Preguntas en la confirmación (menú, niños, traslado)', 'Online desde hoy y hasta 3 meses posteriores al evento'] },
   { id: 'premium', nombre: 'Premium', sub: 'El más elegido', boton: 'Elegir Premium', destacado: true, items: ['Todo lo de Basic', 'Apertura animada y música de fondo', 'Historia, regalos e Instagram Wall', 'Link personal por invitado, pases y familia', 'Libro de mensajes', 'Sugerencias de canciones', 'Tarjeta Save The Date (*)', 'Soporte prioritario', 'Online desde hoy y hasta 6 meses posteriores al evento'] },
-  { id: 'deluxe', nombre: 'Deluxe', sub: 'Tu planner digital', boton: 'Elegir Deluxe', items: ['Todo lo de Premium', 'Itinerario, testigos, traslado y hospedaje', 'Organizador de mesas y «Busca tu mesa»', 'Entradas con pase y control de llegadas', 'Álbum colaborativo QR', 'Playlist de Spotify', 'Lista de regalos simbólica y tienda', 'Online desde hoy y hasta 12 meses posteriores al evento'] },
+  { id: 'deluxe', nombre: 'Deluxe', sub: 'Tu planner digital', boton: 'Elegir Deluxe', items: ['Todo lo de Premium', 'Itinerario, testigos, traslado y hospedaje', 'Organizador de mesas y «Busca tu mesa»', 'Pases y control de acceso con QR', 'Álbum colaborativo QR', 'Playlist de Spotify', 'Lista de regalos simbólica y tienda', 'Online desde hoy y hasta 12 meses posteriores al evento'] },
 ];
 // Tabla comparativa: [fila, gratis, basic, premium, deluxe]  (true = incluido, false = no, texto = valor)
 const T = true, F = false;
@@ -170,7 +170,7 @@ export const TABLA = [
   ['Playlist de Spotify', F, F, F, T],
   ['Redes oficiales del evento', F, F, F, T],
   ['Organizador de mesas + página «Busca tu mesa»', F, F, F, T],
-  ['Organizador de llegadas al evento con pase de entrada', F, F, F, T],
+  ['Pases y control de acceso con QR + App', F, F, F, T],
   ['Cantidad de invitados', '20', 'Ilimitados', 'Ilimitados', 'Ilimitados'],
   ['Online desde hoy y hasta… posteriores al evento', '15 días', '3 meses', '6 meses', '12 meses'],
 ];

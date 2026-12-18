@@ -1,4 +1,4 @@
-// README (ronda 184) · Panel del «Organizador de mesas y accesos» (src/mesas/). El mismo estilo del panel de las invitaciones
+// README (ronda 184) · Panel del «Organizador de mesas y control de acceso con QR» (src/mesas/). El mismo estilo del panel de las invitaciones
 // (barra verde, menú lateral en la computadora, pestañas deslizables con ☰ y flecha en el celular, íconos en botones y títulos):
 // Resumen · Invitados · Mesas (plano.js) · Diseño y ajustes · QR («Busca tu mesa») · Enviar pases · Control de acceso · Permisos.
 // Sin activar (sin pagar) se arma todo; la página, los pases y el control de acceso funcionan al activarlo («Activar»).
@@ -194,8 +194,8 @@ function dibujar() {
     const flecha = () => { mas.hidden = menu.scrollLeft + menu.clientWidth >= menu.scrollWidth - 4; };
     menu.addEventListener('scroll', flecha, { passive: true }); addEventListener('resize', flecha);
     const lateral = el('nav', { class: 'ad-lateral', 'aria-label': tr('Secciones del organizador') },
-      el('div', { class: 'ad-lateral-cabeza' }, el('strong', {}, tr('Organizador de mesas y accesos')), el('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Cerrar', onclick: cerrarLateral }, '✕')),
-      el('p', { class: 'mp-lateral-titulo' }, tr('Organizador de mesas y accesos')),
+      el('div', { class: 'ad-lateral-cabeza' }, el('strong', {}, tr('Organizador de mesas y control de acceso con QR')), el('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Cerrar', onclick: cerrarLateral }, '✕')),
+      el('p', { class: 'mp-lateral-titulo' }, tr('Organizador de mesas y control de acceso con QR')),
       ...SECCIONES.map(([id, t]) => el('button', { type: 'button', class: 'ad-lado', 'data-id': id, onclick: () => irA(id) }, el('span', { class: 'num', html: icono(ICONO_SEC[id], 15) }), el('span', { class: 'nombre' }, tr(t)))));
     const abrirMenu = el('button', { type: 'button', class: 'ad-menu-btn', 'aria-label': tr('Ver todas las secciones'), title: tr('Ver todas las secciones'), html: icono('menu', 20),
       onclick: () => { lateral.classList.add('abierta'); document.body.classList.add('sin-scroll'); } });
@@ -790,7 +790,7 @@ function abrirPago() {
       location.href = r.url;
     } catch (err) { error.textContent = err.message; e.target.disabled = false; }
   } }, tr('Activar sin pagar (administración, prueba)')) : null;
-  abrirModal('Organizador de mesas y accesos',
+  abrirModal('Organizador de mesas y control de acceso con QR',
     el('ul', { class: 'lista-secciones mp-incluye' }, ['Plano de mesas y lista de invitados', 'Página «Busca tu mesa» con QR', 'Pases de entrada con QR por WhatsApp o impresos', 'Control de acceso el día del evento', 'Hasta 3 administradores'].map((x) => el('li', {}, tr(x)))),
     total, mail ? el('label', { class: 'campo-modal' }, tr('Mail para recibir el acceso y la factura'), mail) : null,
     el('div', { class: 'campo-modal' }, tr('Medio de pago'), medios),
@@ -820,8 +820,8 @@ async function recargar() { D = await api(''); }
 async function iniciar() {
   try { await recargar(); } catch (e) { $('#admin').replaceChildren(el('p', { class: 'ayuda', style: 'padding:24px' }, e.message)); return; }
   $('#titulo-evento').textContent = titulo();
-  document.title = `${titulo()} · ${tr('Organizador de mesas y accesos')}`;
-  estado('Organizador de mesas y accesos');
+  document.title = `${titulo()} · ${tr('Organizador de mesas y control de acceso con QR')}`;
+  estado('Organizador de mesas y control de acceso con QR');
   const pub = $('#btn-publicar');
   pub.hidden = activo(); pub.textContent = tr('Activar'); pub.onclick = abrirPago;
   $('#btn-manual').onclick = mostrarManual;

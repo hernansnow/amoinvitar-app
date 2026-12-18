@@ -188,7 +188,7 @@ p{max-width:420px;font-size:1.1rem;line-height:1.5}img{opacity:.45;${p.oscura ? 
 export function paginaPanel({ id, k = '', clave = 'es' }) {
   return `<!DOCTYPE html>
 <html lang="${esc(String(clave).slice(0, 2))}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
+<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
 <link rel="stylesheet" href="/panel/panel.css?v=185d">
@@ -198,7 +198,7 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <a class="marca" href="https://amoinvitar.com/" id="marca"><img class="logo-largo" src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="110"><img class="logo-corto" src="/comun/img/amoinvitar-isotipo-blanco.png" alt="Amo Invitar!" width="36" height="38"></a>
-  <div class="titulo"><strong id="titulo-evento">Cargando…</strong><span id="estado-guardado" aria-live="polite">Organizador de mesas y accesos</span><a class="btn-link link-cuenta" href="/mi-cuenta">Mi cuenta</a></div>
+  <div class="titulo"><strong id="titulo-evento">Cargando…</strong><span id="estado-guardado" aria-live="polite">Organizador de mesas y control de acceso con QR</span><a class="btn-link link-cuenta" href="/mi-cuenta">Mi cuenta</a></div>
   <div class="acciones">
     <div data-selector-pais></div>
     <a class="btn btn-sec btn-ayuda" id="btn-ayuda" target="_blank" rel="noopener" hidden></a>
@@ -223,7 +223,7 @@ export function paginaPanel({ id, k = '', clave = 'es' }) {
 export function paginaNuevo({ tipos, clave = 'es' }) {
   return `<!DOCTYPE html>
 <html lang="${esc(String(clave).slice(0, 2))}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y accesos · Amo Invitar!</title>
+<meta name="robots" content="noindex, nofollow"><title>Organizador de mesas y control de acceso con QR · Amo Invitar!</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/mesas/plano.css?v=185d"><link rel="stylesheet" href="/comun/mesas/estilo.css?v=185d">
 <link rel="stylesheet" href="/comun/mesas/panel.css?v=185d">
@@ -231,7 +231,7 @@ export function paginaNuevo({ tipos, clave = 'es' }) {
 <header class="mp-alta-barra"><a href="https://amoinvitar.com/"><img src="/comun/img/amoinvitar-blanco.svg" alt="Amo Invitar!" width="130"></a></header>
 <main class="mp-alta-caja">
   <form id="f" class="mp-alta-form">
-    <h1>Organizador de mesas y accesos</h1>
+    <h1>Organizador de mesas y control de acceso con QR</h1>
     <p class="mp-alta-sub">Plano de mesas, «Busca tu mesa» con QR, pases de entrada y control de acceso el día del evento.</p>
     <label class="mp-alta-campo"><span>Tipo de evento</span><select name="tipo" id="tipo">${tipos.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
     <div class="mp-alta-fila" id="nombres"></div>
