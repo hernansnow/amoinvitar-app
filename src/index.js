@@ -165,7 +165,10 @@ function origenAlbum(d) {
   return d;
 }
 // README (ronda 141): cada invitado con su marca del grupo que ve el lugar extra
-const conGrupo = (ev, lista) => { const g = new Set(ev.datos.previo?.grupo || []); return lista.map((i) => ({ ...i, grupo: g.has(i.codigo) })); };
+// README (ronda 186): y qué lugares «solo para un grupo» ve (previo, ceremonia, celebración)
+const LUGARES_GRUPO = ['previo', 'ceremonia', 'celebracion'];
+const lugaresDe = (ev, codigo) => Object.fromEntries(LUGARES_GRUPO.map((k) => [k, (ev.datos[k]?.grupo || []).includes(codigo)]));
+const conGrupo = (ev, lista) => { const g = new Set(ev.datos.previo?.grupo || []); return lista.map((i) => ({ ...i, grupo: g.has(i.codigo), lugares: lugaresDe(ev, i.codigo) })); };
 const TEXTOS_HTML = new Set(['album.texto', 'canciones.texto']);
 function textosPropios(o, pre = '', salida = {}) {
   for (const [k, v] of Object.entries(o || {})) {
@@ -269,7 +272,7 @@ async function pagina(env, url, evento, { demo = false, demoIdiomas = null, invi
 // cambia algo en el panel, cambia la clave y se arma de nuevo; nunca se sirve una versión vieja.
 // README (ronda 172): la clave lleva la versión del armado: al publicar cambios en src/motor (render, datos, componentes)
 // hay que subir este número, si no, las invitaciones que no cambiaron siguen saliendo armadas con el código anterior
-const VERSION_RENDER = '185-2'; // README (ronda 185): preguntas por momento
+const VERSION_RENDER = '186-1'; // README (ronda 185): preguntas por momento
 async function renderGuardado(plantilla, vista, t, origen, extra) {
   const cache = globalThis.caches?.default;
   if (!cache) return renderizar(plantilla, vista, t, { origen });
@@ -510,7 +513,7 @@ async function publicada(env, url, request, tipo, slug, ctx = null) {
     // README (ronda 172): la vista previa del link (WhatsApp, Telegram, Facebook…) y los robots no cuentan como «Lo abrió»
     const robot = request.method !== 'GET' || /whatsapp|facebookexternalhit|facebot|meta-externalagent|telegrambot|twitterbot|slackbot|discordbot|linkedinbot|skypeuripreview|applebot|googlebot|bingbot|embedly|pinterest|vkshare|preview|crawler|spider|bot\b/i.test(request.headers.get('user-agent') || '');
     if (!delEquipo && !robot) await almacen.visita(ev.id, invitado.codigo).catch(() => {});
-    invitado = { ...invitado, respuesta: await almacen.respuestaDe(ev.id, invitado.codigo).catch(() => null), pase: !!ev.datos.admin?.checkin, grupo: (ev.datos.previo?.grupo || []).includes(invitado.codigo) };
+    invitado = { ...invitado, respuesta: await almacen.respuestaDe(ev.id, invitado.codigo).catch(() => null), pase: !!ev.datos.admin?.checkin, grupo: (ev.datos.previo?.grupo || []).includes(invitado.codigo), lugares: lugaresDe(ev, invitado.codigo) };
   }
   let r = await pagina(env, url, evento, { invitado, marca, verGrupo: !!acc.dueno, avisoDemo: !!ev.datos.empresa?.demo && !ev.datos.empresa?.demoFin });
   if (acc.dueno && pendiente) r = await conAvisoDueno(r, ev, 'pendiente', `/panel/${ev.id}?k=${ev.clave}`);
@@ -1467,6 +1470,13 @@ async function apiPanel(env, request, url, partes) {
     if (idiomaCli) await env.DB?.prepare("INSERT INTO app_state (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(key) DO UPDATE SET value = ?2, updated_at = ?3")
       .bind(`idiomacli:${ev.id}`, idiomaCli.toLowerCase(), Date.now()).run().catch(() => {});
   }
+  // README (ronda 186): los borradores pasan a los lugares nuevos (lugar adicional al final, grupos por lugar). Si ya tenían el lugar
+  // adicional, queda primero (donde estaba). Las invitaciones publicadas no cambian.
+  if (!accion && request.method === 'GET' && ev.estado === 'borrador' && !ev.datos.lugaresV2 && ['invitacion', 'a-medida'].includes(ev.producto)) {
+    ev.datos.lugaresV2 = true;
+    if (ev.datos.previo?.activo) ev.datos.previo = { ...ev.datos.previo, primero: true };
+    await almacen.guardarEvento(ev).catch(() => {});
+  }
   if (!accion && request.method === 'GET') {
     const v = variante(ev.datos.variante);
     const dic0 = conTextosModelo(diccionario(ev.tipo, v), ev.modelo ? await modeloJSON(env, ev.modelo, url.origin, ev.tipo) : null, v);
@@ -1549,7 +1559,8 @@ async function apiPanel(env, request, url, partes) {
       else if (prev?.generada && limpio[clase]?.tarjeta) Object.assign(limpio[clase].tarjeta, { generada: prev.generada, generadaEn: prev.generadaEn });
     }
     // README (ronda 142): el lugar libre solo para un grupo va con la lista de invitados
-    if (limpio.previo?.activo && limpio.previo?.soloGrupo && !['lista', 'listaPin'].includes(tipoAcceso(limpio.acceso || {}))) { limpio.acceso = { ...(limpio.acceso || {}), tipo: 'lista' }; aplicarTipoAcceso(limpio); }
+    const conGrupos = limpio.lugaresV2 ? ((limpio.previo?.activo && limpio.previo?.soloGrupo) || (limpio.ceremonia?.modo === 'separada' && limpio.ceremonia?.soloGrupo) || limpio.celebracion?.soloGrupo) : (limpio.previo?.activo && limpio.previo?.soloGrupo);
+    if (conGrupos && !['lista', 'listaPin'].includes(tipoAcceso(limpio.acceso || {}))) { limpio.acceso = { ...(limpio.acceso || {}), tipo: 'lista' }; aplicarTipoAcceso(limpio); }
     // README (ronda 141): el lugar extra solo para un grupo tiene su link (?g=<clave>)
     if (limpio.previo?.soloGrupo && !limpio.previo.clave) limpio.previo.clave = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
     await leerMapas(limpio);
@@ -1806,9 +1817,14 @@ async function apiPanel(env, request, url, partes) {
     if (tope && lista.length > tope) return json({ error: `El plan Gratis admite hasta ${tope} invitados. Mejora tu plan para sumar más.`, tope }, 400);
     await almacen.guardarInvitados(ev.id, lista);
     // README (ronda 141): quién ve el lugar extra (solo para un grupo): los códigos van en los datos del evento
-    const grupo = lista.filter((x, k) => invitados.filter((i) => String(i.nombre || '').trim())[k]?.grupo).map((x) => x.codigo);
-    const antes = JSON.stringify(ev.datos.previo?.grupo || []);
-    if (antes !== JSON.stringify(grupo) && (grupo.length || ev.datos.previo?.grupo)) { ev.datos.previo = { ...(ev.datos.previo || {}), grupo }; await almacen.guardarEvento(ev); }
+    // README (ronda 186): con lugaresV2, cada lugar con su grupo (la casilla de cada invitado por lugar)
+    const conNombre = invitados.filter((i) => String(i.nombre || '').trim());
+    let cambio = false;
+    for (const k of LUGARES_GRUPO) {
+      const grupo = lista.filter((x, n) => (k === 'previo' ? conNombre[n]?.lugares?.previo ?? conNombre[n]?.grupo : conNombre[n]?.lugares?.[k])).map((x) => x.codigo);
+      if (JSON.stringify(ev.datos[k]?.grupo || []) !== JSON.stringify(grupo) && (grupo.length || ev.datos[k]?.grupo)) { ev.datos[k] = { ...(ev.datos[k] || {}), grupo }; cambio = true; }
+    }
+    if (cambio) await almacen.guardarEvento(ev);
     return json({ ok: true, invitados: conGrupo(ev, lista) });
   }
   // Accesos: el titular (quien compró), la pareja (en bodas) y hasta 3 administradores

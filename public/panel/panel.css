@@ -1989,3 +1989,10 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
   body.mp-en-mesas .ad-titulo-sec { font-size: 1.15rem; margin: 2px 0 8px; }
   body.mp-sub-plano .admin .pl { height: calc(100dvh - 290px); }
 }
+
+/* README (ronda 186): botón (i) de las casillas con explicación */
+.info-btn { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; border: 1.5px solid var(--acento); background: #fff; color: var(--acento); font: 700 11px/1 Georgia, serif; font-style: italic; cursor: pointer; vertical-align: 1px; padding: 0; }
+.info-btn:hover { background: var(--acento); color: #fff; }
+.campo > label.casilla.casilla-linea { display: flex; align-items: center; gap: 10px; border: 0; padding: 2px 0; background: none; font-weight: 600; margin: 0; }
+.casilla-linea > span { display: inline; }
+.casilla-linea input { margin-top: 0; }

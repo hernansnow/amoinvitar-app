@@ -193,8 +193,13 @@ function tarjetasLugar(doc, k) {
   return [...vistas];
 }
 function lugarPrevio(doc, v) {
+  // README (ronda 186): lugares solo para un grupo que este invitado no ve (invitaciones con lugaresV2)
+  const quitarOcultos = () => {
+    if (v.ceremonia?.oculta) tarjetasLugar(doc, 'ceremonia').forEach((x) => x.remove());
+    if (v.celebracion?.oculta) tarjetasLugar(doc, 'celebracion').forEach((x) => x.remove());
+  };
   const propias = tarjetasLugar(doc, 'previo');
-  if (!v.previo?.activo) { propias.forEach((x) => x.remove()); return; }
+  if (!v.previo?.activo) { propias.forEach((x) => x.remove()); quitarOcultos(); return; }
   let estilo = false;
   // Cada tarjeta de la celebración (algunos diseños traen dos versiones de la sección, según la portada)
   for (const cel of tarjetasLugar(doc, 'celebracion')) {
@@ -211,19 +216,24 @@ function lugarPrevio(doc, v) {
           if (['data-src', 'href'].includes(a.name) && a.value.startsWith('#') && ids.has(a.value.slice(1))) n.setAttribute(a.name, `${a.value}-previo`);
         }
       }
-      fila.insertBefore(p, cer || cel);
     }
+    // README (ronda 186): al final (después de la celebración) o primero (antes de la ceremonia)
+    if (v.previo.alFinal) fila.insertBefore(p, cel.nextSibling); else fila.insertBefore(p, cer || cel);
     for (const tj of [p, cer, cel].filter(Boolean)) {
       for (const img of tj.querySelectorAll('img')) if (!img.hasAttribute('data-attr') && ICONO_LUGAR.test(img.getAttribute('src') || '')) img.remove();
     }
+    if (v.ceremonia?.oculta && cer) cer.remove();
+    if (v.celebracion?.oculta) cel.remove();
     // Juntas al centro (sin los márgenes automáticos que las separan) y, con tres, la tercera abajo
     fila.classList.add('ai-lugares-extra');
-    if (cer) {
+    const visibles = [...fila.children].filter((x) => [p, cer, cel].includes(x));
+    if (visibles.length === 3) {
       const salto = doc.createElement('div'); salto.setAttribute('class', 'ai-lugares-salto'); salto.setAttribute('style', 'flex-basis:100%;width:100%;height:0');
-      fila.insertBefore(salto, cel);
+      fila.insertBefore(salto, visibles[2]);
     }
     estilo = true;
   }
+  quitarOcultos();
   if (estilo) doc.head?.insertAdjacentHTML('beforeend', '<style>.ai-lugares-extra{justify-content:center}@media (min-width:768px){.ai-lugares-extra>[class*="col-"]{margin-left:0!important;margin-right:0!important}}</style>');
 }
 

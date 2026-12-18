@@ -161,16 +161,33 @@ const lugarCampos = (p, { fecha, ejemplo, cual = fecha.replace(/^Fecha de(l| la)
 ];
 
 // README (ronda 141): lugar libre extra (Deluxe): título libre, fecha, hora, lugar y mapa; puede verlo solo un grupo de invitados
+// README (ronda 186): las invitaciones nuevas y los borradores llevan «lugaresV2» (lo pone el servidor): el lugar adicional va al
+// final (con «Es el primer lugar») y cada lugar tiene su casilla «Solo para un grupo de invitados». Las ya publicadas, como antes.
+const V1 = { campo: 'lugaresV2', no: true }, V2 = { campo: 'lugaresV2', es: true };
+const conSi = (si, ...mas) => [...(Array.isArray(si) ? si : si ? [si] : []), ...mas];
 const siPrevio = (si) => [...(si ? [si] : []), { campo: 'previo.activo', es: true }];
+const INFO_GRUPO = 'Lo ven solo los invitados del grupo. Los demás ven la invitación sin este lugar. En la lista de invitados, marca a los del grupo en la columna con el título de este lugar: su link personal ya lo muestra.';
+const casillaGrupo = (p, si) => ({ id: `${p}.soloGrupo`, tipo: 'switch', estilo: 'check', etiqueta: 'Solo para un grupo de invitados', rearmar: true, info: INFO_GRUPO, si });
 const camposPrevio = ({ si = null, etiqueta }) => [
-  { id: 'previo.activo', tipo: 'switch', etiqueta, paquete: 'deluxe', rearmar: true, ...(si ? { si } : {}),
+  { id: 'previo.activo', tipo: 'switch', etiqueta, paquete: 'deluxe', rearmar: true, si: conSi(si, V1),
     ayuda: 'Un lugar más con su título, fecha y mapa (una cena previa, el civil, un brunch…).' },
-  { id: 'separador.previo', tipo: 'nota', texto: 'Lugar/fecha adicional', si: siPrevio(si), estilo: 'subtitulo' },
+  { id: 'separador.previo', tipo: 'nota', texto: 'Lugar/fecha adicional', si: conSi(siPrevio(si), V1), estilo: 'subtitulo' },
   // README (ronda 142): sin insignia (ya la tiene el lugar libre), arriba y con la lista de invitados
-  { id: 'previo.soloGrupo', tipo: 'switch', etiqueta: 'Solo para un grupo de invitados', rearmar: true, si: siPrevio(si),
+  { id: 'previo.soloGrupo', tipo: 'switch', etiqueta: 'Solo para un grupo de invitados', rearmar: true, si: conSi(siPrevio(si), V1),
     ayuda: 'Lo ven solo los invitados del grupo. Los demás ven la invitación sin este lugar. En la lista de invitados, marca a los del grupo en la columna «Lugar/fecha adicional»: su link personal ya lo muestra.' },
-  { id: 'previo.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'previo.titulo', placeholder: 'Cena de bienvenida', si: siPrevio(si) },
-  ...lugarCampos('previo', { fecha: 'Fecha', ejemplo: 'Restaurante La Terraza', cual: 'lugar/fecha adicional' }).map((c) => ({ ...c, si: siPrevio(si) })),
+  { id: 'previo.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'previo.titulo', placeholder: 'Cena de bienvenida', si: conSi(siPrevio(si), V1) },
+  ...lugarCampos('previo', { fecha: 'Fecha', ejemplo: 'Restaurante La Terraza', cual: 'lugar/fecha adicional' }).map((c) => ({ ...c, si: conSi(siPrevio(si), V1) })),
+];
+// README (ronda 186): el lugar adicional al final (después de la celebración); con «Es el primer lugar» se muestra primero
+const camposPrevioV2 = ({ si = null }) => [
+  { id: 'separador.previoV2', tipo: 'nota', estilo: 'linea', si: conSi(si, V2) },
+  { id: 'previo.activo', tipo: 'switch', etiqueta: 'Agregar un lugar/fecha adicional', paquete: 'deluxe', rearmar: true, si: conSi(si, V2),
+    ayuda: 'Un lugar más con su título, fecha y mapa (una cena previa, el civil, un brunch…).' },
+  { id: 'previo.primero', tipo: 'switch', estilo: 'check', etiqueta: 'Es el primer lugar', detalle: 'se muestra antes que los demás', rearmar: true, linea: true, si: conSi(siPrevio(si), V2) },
+  { id: 'separador.previo', tipo: 'nota', texto: 'Lugar/fecha adicional', si: conSi(siPrevio(si), V2), estilo: 'subtitulo' },
+  { id: 'previo.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'previo.titulo', placeholder: 'Cena de bienvenida', si: conSi(siPrevio(si), V2) },
+  ...lugarCampos('previo', { fecha: 'Fecha', ejemplo: 'Restaurante La Terraza', cual: 'lugar/fecha adicional' }).map((c) => ({ ...c, si: conSi(siPrevio(si), V2) })),
+  casillaGrupo('previo', conSi(siPrevio(si), V2)),
 ];
 
 // Cómo se muestran las fotos de la galería
@@ -290,6 +307,7 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
           { id: 'separador.ceremonia', tipo: 'nota', texto: misa ? 'Misa' : 'Ceremonia', si: hayCeremonia, estilo: 'subtitulo' },
           { id: 'ceremonia.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'ceremonia.religiosa', si: hayCeremonia },
           ...lugarCampos('ceremonia', { fecha: `Fecha de la ${nCer}`, ejemplo: 'Iglesia San Pedro' }).map((c) => ({ ...c, si: hayCeremonia })),
+          casillaGrupo('ceremonia', [hayCeremonia, V2]), // README (ronda 186)
           { id: 'separador.fiesta', tipo: 'nota', texto: misa ? 'Fiesta' : 'Celebración', si: hayCeremonia, estilo: 'subtitulo' },
           { id: 'celebracion.titulo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'celebracion.titulo', si: hayCeremonia },
           { id: 'celebracion.tituloUnico', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'unificado.titulo', si: unificada },
@@ -297,16 +315,18 @@ function pasosInvitacion({ tipo, modelo, pruebaCanciones = false }) {
         ] : [
           // README (ronda 141): sin ceremonia, el lugar libre va antes de la celebración
           ...camposPrevio({ etiqueta: 'Agregar un lugar/fecha adicional' }),
-          { id: 'separador.fiesta', tipo: 'nota', texto: 'Celebración', si: { campo: 'previo.activo', es: true }, estilo: 'subtitulo' },
+          { id: 'separador.fiesta', tipo: 'nota', texto: 'Celebración', si: [{ campo: 'previo.activo', es: true }, V1], estilo: 'subtitulo' },
           { id: 'celebracion.tituloSolo', tipo: 'texto', etiqueta: 'Título', titulo: true, max: 30, base: 'celebracion.sola' },
         ]),
         ...lugarCampos('celebracion', { fecha: conCeremonia ? `Fecha de la ${misa ? 'fiesta' : 'celebración'}` : 'Fecha del evento', ejemplo: 'Estancia La Soñada' }),
+        casillaGrupo('celebracion', [V2]), // README (ronda 186)
+        ...camposPrevioV2({ si: conCeremonia ? hayCeremonia : null }),
         // README (ronda 136): modelos sin foto de los lugares en el diseño (Disco, Travel, Minimal…)
         ...(modelo.sinFotoLugar ? [] : [
         { id: 'separador.fotosLugar', tipo: 'nota', estilo: 'linea' },
         // README (ronda 146): las fotos de los lugares son Premium: el interruptor ya lo cobra (la vista previa muestra una foto de muestra)
         { id: 'fotosOn.lugares', tipo: 'switch', etiqueta: 'Incluir fotos', defecto: false, rearmar: true, paquete: 'premium' },
-        { id: 'previo.foto', tipo: 'foto', etiqueta: 'Foto del lugar/fecha adicional', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), ...siPrevio(conCeremonia ? hayCeremonia : null)] },
+        { id: 'previo.foto', tipo: 'foto', etiqueta: 'Foto del lugar adicional', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), ...siPrevio(conCeremonia ? hayCeremonia : null)] },
         ...(conCeremonia ? [{ id: 'ceremonia.foto', tipo: 'foto', etiqueta: misa ? 'Foto de la iglesia' : 'Foto de la ceremonia', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: [siFotos('lugares'), hayCeremonia] }] : []),
         { id: 'celebracion.foto', tipo: 'foto', etiqueta: 'Foto del lugar', proporcion: (modelo.proporciones?.lugar || '').replace('/', ':') || PROPORCION.lugar, encuadre: true, zoom: true, paquete: 'premium', ancho: 'mitad', si: siFotos('lugares') },
         ]),

@@ -2933,5 +2933,20 @@
  "2936": "Votre nom",
  "2937": "Bonjour !",
  "2938": "Plan de table et contrôle d’accès par QR",
- "2939": "Tables et contrôle d’accès"
+ "2939": "Tables et contrôle d’accès",
+ "2940": "La liste d’invités a été activée : cochez les membres du groupe dans la colonne avec le titre du lieu.",
+ "2941": "Lieu supplémentaire",
+ "2942": "Voit « {lugar} » (groupe seulement)",
+ "2943": "Certains lieux sont réservés à un groupe : l’invitation utilise la liste d’invités.",
+ "2944": "Seuls les invités du groupe le voient. Les autres voient l’invitation sans ce lieu. Dans la liste d’invités, cochez les membres du groupe dans la colonne avec le titre de ce lieu : leur lien personnel l’affiche déjà.",
+ "2945": "C’est le premier lieu",
+ "2946": "s’affiche avant les autres",
+ "2947": "Photo du lieu supplémentaire",
+ "2948": "Ressources",
+ "2949": "Les invités partagent leurs photos",
+ "2950": "Check-in par QR à l’entrée",
+ "2951": "Avec plan et liste d’invités",
+ "2952": "Vos ressources pour vous inspirer",
+ "2953": "Ressources pour les professionnels",
+ "2954": "Gérez les événements de vos clients"
 }

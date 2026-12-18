@@ -2933,5 +2933,20 @@
  "2936": "Your name",
  "2937": "Hi!",
  "2938": "Table planner and QR access control",
- "2939": "Tables and access control"
+ "2939": "Tables and access control",
+ "2940": "The guest list was turned on: mark the group members in the column with the place’s title.",
+ "2941": "Additional place",
+ "2942": "Sees “{lugar}” (group only)",
+ "2943": "Some places are for a group only: the invitation uses the guest list.",
+ "2944": "Only the group’s guests see it. Everyone else sees the invitation without this place. In the guest list, tick the group members in the column with this place’s title: their personal link already shows it.",
+ "2945": "It is the first place",
+ "2946": "shown before the others",
+ "2947": "Photo of the additional place",
+ "2948": "Resources",
+ "2949": "Guests upload their photos",
+ "2950": "QR check-in at the door",
+ "2951": "With floor plan and guest list",
+ "2952": "Your resources for inspiration",
+ "2953": "Resources for professionals",
+ "2954": "Manage your clients’ events"
 }

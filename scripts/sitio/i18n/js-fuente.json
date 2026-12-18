@@ -2933,5 +2933,20 @@
  "2936": "Tu nombre",
  "2937": "¡Hola!",
  "2938": "Organizador de mesas y control de acceso con QR",
- "2939": "Mesas y control de acceso"
+ "2939": "Mesas y control de acceso",
+ "2940": "Se activó la lista de invitados: marca a los del grupo en la columna con el título del lugar.",
+ "2941": "Lugar adicional",
+ "2942": "Ve «{lugar}» (solo para un grupo)",
+ "2943": "Hay lugares solo para un grupo: la invitación usa la lista de invitados.",
+ "2944": "Lo ven solo los invitados del grupo. Los demás ven la invitación sin este lugar. En la lista de invitados, marca a los del grupo en la columna con el título de este lugar: su link personal ya lo muestra.",
+ "2945": "Es el primer lugar",
+ "2946": "se muestra antes que los demás",
+ "2947": "Foto del lugar adicional",
+ "2948": "Recursos",
+ "2949": "Los invitados suben sus fotos",
+ "2950": "Check-in con QR en la puerta",
+ "2951": "Con plano y lista de invitados",
+ "2952": "Tus recursos para inspirarte",
+ "2953": "Recursos para profesionales",
+ "2954": "Administra los eventos de tus clientes"
 }

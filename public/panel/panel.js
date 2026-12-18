@@ -113,9 +113,9 @@ function cambio(ruta, valor, { rearmar = false } = {}) {
       lista: valor === 'lista' || valor === 'listaPin', pinPorInvitado: valor === 'listaPin' });
   }
   // README (ronda 142): el lugar libre solo para un grupo usa la lista de invitados: se prende sola
-  if ((ruta === 'previo.soloGrupo' || ruta === 'previo.activo') && valor && datos.previo?.activo && datos.previo?.soloGrupo && !['lista', 'listaPin'].includes(datos.acceso?.tipo)) {
+  if (/^(previo|ceremonia|celebracion)\.soloGrupo$|^previo\.activo$/.test(ruta) && valor && algunGrupo() && !['lista', 'listaPin'].includes(datos.acceso?.tipo)) {
     cambio('acceso.tipo', 'lista');
-    aviso('Se activó la lista de invitados: marca a los del grupo en la columna «Lugar/fecha adicional».');
+    aviso(datos.lugaresV2 ? 'Se activó la lista de invitados: marca a los del grupo en la columna con el título del lugar.' : 'Se activó la lista de invitados: marca a los del grupo en la columna «Lugar/fecha adicional».');
   }
   if (ruta === 'miniatura.conTexto' && datos.miniatura?.foto) { encuadrandoMiniatura = false; setTimeout(() => dibujarPaso(), 0); } // README (ronda 108): la vista previa pasa a la miniatura con nombres
   if (ruta === 'meta.descripcion' && $('#compartir-desc')) $('#compartir-desc').textContent = valor || String(S.textos?.['meta.descripcion'] || '');
@@ -297,6 +297,24 @@ async function subirArchivo(archivo) {
   const f = new FormData(); f.append('archivo', archivo);
   return (await api('/archivo', { method: 'POST', body: f })).url;
 }
+
+// README (ronda 186): los lugares «solo para un grupo» (invitaciones con lugaresV2), con el título que puso el cliente (o el de base)
+const TITULO_LUGAR = { previo: 'previo.titulo', ceremonia: 'ceremonia.titulo' };
+function tituloLugar(k) {
+  const base = (clave) => String(S.textos?.[clave] || '').replace(/<br\s*\/?>/gi, ' ').trim();
+  if (k === 'previo') return String(datos.previo?.titulo || '').trim() || tr('Lugar adicional');
+  if (k === 'ceremonia') return String(datos.ceremonia?.titulo || '').trim() || base('ceremonia.religiosa') || tr('Ceremonia');
+  const m = datos.ceremonia?.modo;
+  const [campo, clave] = m === 'separada' ? ['titulo', 'celebracion.titulo'] : m === 'mismo-lugar' ? ['tituloUnico', 'unificado.titulo'] : ['tituloSolo', 'celebracion.sola'];
+  return String(datos.celebracion?.[campo] || '').trim() || base(clave) || tr('Celebración');
+}
+function lugaresConGrupo() {
+  if (!datos.lugaresV2) return [];
+  const conCer = datos.ceremonia?.modo === 'separada';
+  const lugares = [...(datos.previo?.activo && datos.previo?.primero ? ['previo'] : []), ...(conCer ? ['ceremonia'] : []), 'celebracion', ...(datos.previo?.activo && !datos.previo?.primero ? ['previo'] : [])];
+  return lugares.filter((k) => datos[k]?.soloGrupo).map((k) => [k, tituloLugar(k)]);
+}
+const algunGrupo = () => (datos.lugaresV2 ? lugaresConGrupo().length > 0 : !!(datos.previo?.activo && datos.previo?.soloGrupo));
 
 // ── Condiciones (campos que aparecen según otros) ─────────────────────
 // si: { campo, es | no } · [todas] · { o: [alguna] } (igual que en el servidor)
@@ -1123,14 +1141,17 @@ function campoInvitados({ aviso: conAviso = false, titulo = 'Lista de invitados'
   const total = el('span', { class: 'inv-total' });
   const pintarFilas = () => {
     const pinVisible = datos.acceso?.modo === 'pin' && datos.acceso?.pinPorInvitado;
-    const verGrupo = !!(datos.previo?.activo && datos.previo?.soloGrupo); // README (ronda 141)
+    const verGrupo = !datos.lugaresV2 && !!(datos.previo?.activo && datos.previo?.soloGrupo); // README (ronda 141)
+    const grupos = lugaresConGrupo(); // README (ronda 186): una casilla por cada lugar «solo para un grupo», con su título
     cuerpo.replaceChildren(...(lista.length ? lista.map((i) => el('div', { class: 'inv-fila' },
       el('div', { class: 'inv-quien' }, el('strong', {}, i.nombre || '—'),
         el('small', {}, [i.telefono, i.integrantes ? tr('Familia: {x}', { x: i.integrantes }) : '', pinVisible ? `PIN ${i.pin || '…'}` : ''].filter(Boolean).join(' · '))),
       el('div', { class: 'inv-chips' },
         chip('invitados', selPases(i.pases, (v) => { i.pases = v; pintarFilas(); guardarLista(); })),
         chip('mesas', selMesa(i.mesa, (v) => { i.mesa = v; pintarFilas(); guardarLista(); })),
-        verGrupo ? el('label', { class: 'inv-chip', title: tr('Ve el lugar/fecha adicional (solo para un grupo)') }, el('input', { type: 'checkbox', checked: !!i.grupo, onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } }), tr('Lugar/fecha adicional')) : null),
+        verGrupo ? el('label', { class: 'inv-chip', title: tr('Ve el lugar/fecha adicional (solo para un grupo)') }, el('input', { type: 'checkbox', checked: !!i.grupo, onchange: (e) => { i.grupo = e.target.checked; guardarLista(); } }), tr('Lugar/fecha adicional')) : null,
+        ...grupos.map(([k, titulo]) => el('label', { class: 'inv-chip', title: tr('Ve «{lugar}» (solo para un grupo)', { lugar: titulo }) }, el('input', { type: 'checkbox', checked: !!i.lugares?.[k],
+          onchange: (e) => { i.lugares = { ...(i.lugares || {}), [k]: e.target.checked }; if (k === 'previo') i.grupo = e.target.checked; guardarLista(); } }), titulo))),
       el('div', { class: 'inv-iconos' },
         el('button', { type: 'button', class: 'btn-icono', title: 'Editar', 'aria-label': tr('Editar a {nombre}', { nombre: i.nombre }), html: icono('editar', 17), onclick: () => editar(i) }),
         el('button', { type: 'button', class: 'btn-icono', title: 'Quitar', 'aria-label': tr('Quitar a {nombre}', { nombre: i.nombre }), html: icono('quitar', 17), onclick: () => quitar(i) }))))
@@ -1281,8 +1302,11 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
       if (c.estilo === 'check') {
         const i = el('input', { id: idHtml, type: 'checkbox', disabled: dis });
         i.checked = !!(valor ?? c.defecto);
-        i.addEventListener('change', () => alCambiar(i.checked));
-        return el('label', { class: 'casilla' }, i, el('span', {}, c.etiqueta, c.detalle ? el('small', {}, ` · ${c.detalle}`) : null));
+        i.addEventListener('change', () => alCambiar(i.checked, c.rearmar ? { rearmar: true } : undefined));
+        // README (ronda 186): «(i)» en la misma línea: al tocarlo se ve la explicación en un cuadro
+        const info = c.info ? el('button', { type: 'button', class: 'info-btn', 'aria-label': tr('Más información'), title: tr('Más información'),
+          onclick: (e) => { e.preventDefault(); e.stopPropagation(); abrirModal(tr(c.etiqueta), el('p', {}, tr(c.info)), el('div', { class: 'acciones-modal' }, el('button', { type: 'button', class: 'btn', onclick: () => document.querySelector('#modal')?.close?.() }, tr('Entendido')))); } }, 'i') : null;
+        return el('label', { class: `casilla${c.linea || c.info ? ' casilla-linea' : ''}` }, i, el('span', {}, c.etiqueta, c.detalle ? el('small', {}, ` · ${c.detalle}`) : null, info));
       }
       const i = el('input', { id: idHtml, type: 'checkbox', role: 'switch', disabled: dis || extra.fijo });
       i.checked = extra.fijo ? true : !!(valor ?? c.defecto);
@@ -1336,8 +1360,8 @@ function control(c, valor, alCambiar, idHtml, extra = {}) {
         // ¿Quién puede entrar? Cuatro tarjetas con ícono, plan y lo que vive el invitado
         const nombre = `r-${idHtml}`;
         // README (ronda 142): con el lugar libre solo para un grupo hace falta la lista de invitados (sin lista, no se elige)
-        const conGrupo = c.id === 'acceso.tipo' && !!(datos.previo?.activo && datos.previo?.soloGrupo);
-        return el('div', { class: 'opciones-acceso', role: 'radiogroup' }, ...(conGrupo ? [el('p', { class: 'ayuda' }, 'El lugar/fecha adicional es solo para un grupo: la invitación usa la lista de invitados.')] : []), c.valores.map((o) => {
+        const conGrupo = c.id === 'acceso.tipo' && algunGrupo();
+        return el('div', { class: 'opciones-acceso', role: 'radiogroup' }, ...(conGrupo ? [el('p', { class: 'ayuda' }, datos.lugaresV2 ? 'Hay lugares solo para un grupo: la invitación usa la lista de invitados.' : 'El lugar/fecha adicional es solo para un grupo: la invitación usa la lista de invitados.')] : []), c.valores.map((o) => {
           const sinLista = conGrupo && !['lista', 'listaPin'].includes(o.v);
           const i = el('input', { type: 'radio', name: nombre, value: o.v, checked: o.v === actual, disabled: dis || sinLista });
           i.addEventListener('change', () => {

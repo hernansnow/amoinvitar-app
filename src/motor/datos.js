@@ -283,11 +283,18 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
   // link del grupo) y el dueño en la vista previa.
   const prev = e.previo || {};
   const previoPosible = !!prev.activo && !modelo.simple && !modelo.std && (!CON_CEREMONIA.has(e.tipo) || modo === 'separada'); // los simples y la STD no lo llevan
-  const previoOn = previoPosible && (!prev.soloGrupo || !!verGrupo || !!invitado?.grupo);
+  // README (ronda 186): invitaciones con lugaresV2: cada lugar puede ser solo para un grupo (previo, ceremonia y celebración) y el
+  // lugar adicional va al final salvo que sea «el primer lugar». Las publicadas antes siguen como estaban.
+  const v2 = !!e.lugaresV2;
+  const veLugar = (k) => !v2 || !e[k]?.soloGrupo || !!verGrupo || !!invitado?.lugares?.[k];
+  const previoOn = previoPosible && (v2 ? veLugar('previo') : (!prev.soloGrupo || !!verGrupo || !!invitado?.grupo));
+  const previoPrimero = !v2 || !!prev.primero;
+  const cerOculta = modo === 'separada' && !veLugar('ceremonia');
+  const celOculta = !veLugar('celebracion');
   const tituloPrev = String(prev.titulo || '').trim() || tf(t('previo.titulo'));
   const prevInicio = inicioDe(prev);
   const previo = {
-    activo: previoOn,
+    activo: previoOn, alFinal: !previoPrimero,
     titulo: tituloPrev, codigo: codigo3(tituloPrev),
     foto: fotoLugar(prev),
     fotoEstilo: encuadre(modelo.proporciones?.lugar || PROP.lugar, prev.fotoPos) + zoomCss(prev.fotoPos, prev.fotoZoom),
@@ -297,15 +304,20 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     mapa: mapa(prev),
   };
   // Travel: el destino y sus 3 letras salen del título de cada tarjeta; la salida, del destino de la tarjeta anterior
-  Object.assign(ceremonia, { codigo: codigo3(tituloCer), conAnterior: previoOn, anteriorTitulo: tituloPrev, anteriorCodigo: previo.codigo });
-  const antCel = modo === 'separada' ? ceremonia : previoOn ? previo : null;
-  Object.assign(celebracion, { codigo: codigo3(tituloCel), conAnterior: !!antCel, anteriorTitulo: antCel?.titulo || '', anteriorCodigo: antCel?.codigo || '' });
+  Object.assign(ceremonia, { oculta: cerOculta });
+  Object.assign(celebracion, { oculta: celOculta });
+  Object.assign(previo, { codigo: codigo3(tituloPrev) });
+  Object.assign(ceremonia, { codigo: codigo3(tituloCer) });
+  Object.assign(celebracion, { codigo: codigo3(tituloCel) });
+  // El orden en que se ven (para «de dónde sale» de cada tarjeta en Travel y para las preguntas de asistencia)
+  const orden = [...(previoOn && previoPrimero ? [previo] : []), ...(modo === 'separada' && !cerOculta ? [ceremonia] : []), ...(celOculta ? [] : [celebracion]), ...(previoOn && !previoPrimero ? [previo] : [])];
+  for (const x of [previo, ceremonia, celebracion]) { const n = orden.indexOf(x), ant = n > 0 ? orden[n - 1] : null; Object.assign(x, { conAnterior: !!ant, anteriorTitulo: ant?.titulo || '', anteriorCodigo: ant?.codigo || '' }); }
   // Con un lugar extra van tres (o dos) tarjetas: ninguna lleva ícono (el del lugar libre no se sabe)
   const lugares = { previo: previoOn };
   // README (ronda 185): «Preguntar a qué momentos asistirá»: una pregunta por lugar que ve el invitado (el lugar libre, solo si lo
   // ve), en el orden de la invitación y con el título de cada uno. Con un solo lugar no se pregunta nada.
   // Cada lugar con su campo fijo (así la columna de Respuestas es la misma para los del grupo y los demás)
-  const momentosLista = [...(previoOn ? [['momento_previo', tituloPrev]] : []), ...(modo === 'separada' ? [['momento_ceremonia', tituloCer]] : []), ['momento_celebracion', tituloCel]];
+  const momentosLista = orden.map((x) => [x === previo ? 'momento_previo' : x === ceremonia ? 'momento_ceremonia' : 'momento_celebracion', x.titulo]);
   const momentos = preguntasRsvp.momentos && momentosLista.length > 1 && !modelo.simple && !modelo.std
     ? momentosLista.map(([campo, x]) => ({ campo, pregunta: t('rsvp.momento').replace('{lugar}', String(x).trim()) })) : [];
 
@@ -313,7 +325,7 @@ export function armarVista({ evento: e, modelo, t, variante, rutas, demo = false
     previo: previoOn ? calendario({ nombre: nombreCal(tituloPrev), descripcion, inicio: prevInicio, fin: sumarHoras(prevInicio, 3),
       lugar: [prev.nombre, prev.direccion].filter(Boolean).join(', '), zona }) : null,
     // La ceremonia termina cuando empieza la fiesta; si es otro día (o no hay hora de fiesta), dura 2 horas
-    ceremonia: modo === 'separada' ? calendario({ nombre: nombreCal(tituloCer), descripcion, inicio: cerInicio,
+    ceremonia: modo === 'separada' && !cerOculta ? calendario({ nombre: nombreCal(tituloCer), descripcion, inicio: cerInicio,
       fin: celInicio && celInicio.slice(0, 10) === cerInicio.slice(0, 10) && celInicio > cerInicio ? celInicio : sumarHoras(cerInicio, 2),
       lugar: [cer.nombre, cer.direccion].filter(Boolean).join(', '), zona }) : null,
     celebracion: calendario({
