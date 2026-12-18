@@ -6,6 +6,9 @@
 //   POST /auth/salir
 //   GET  /api/cuenta             datos de la cuenta y sus eventos
 //   POST /api/cuenta/eliminar    { id, confirmo: true } → borra la invitación (solo quien la creó)
+//   POST /api/cuenta/perfil      { nombre } → cambia el nombre (README ronda 185)
+//   POST|DELETE /api/cuenta/foto foto de perfil (si no hay, la de Google)
+//   POST /api/cuenta/cerrar      { confirmo: true } → cierra la cuenta y borra sus invitaciones
 import { json, redirect, readJson, isEmail, str, randomId, getCookie, cookie, isSecureRequest, HttpError } from '../lib/util.js';
 import { usuarioActual, crearUsuario, cookieSesion, cerrarSesion, siguienteSeguro, crearTokenLogin, usarTokenLogin, urlGoogle, canjearGoogle } from '../lib/auth.js';
 import { sendEmail, mailAcceso } from '../lib/email.js';
@@ -53,6 +56,7 @@ export async function googleVuelta(request, env) {
   if (!state || state !== url.searchParams.get('state') || !url.searchParams.get('code')) return redirect('/entrar?error=google');
   const g = await canjearGoogle(env, request, url.searchParams.get('code'));
   const u = await crearUsuario(env, g.email, { nombre: g.nombre, googleSub: g.sub, pais: pais(request) });
+  if (g.foto) await guardarDatosPerfil(env, u.id, { google: g.foto }).catch(() => {}); // README (ronda 185)
   const h = new Headers({ location: siguienteSeguro(siguiente) });
   h.append('set-cookie', await cookieSesion(request, env, u.id));
   h.append('set-cookie', cookie('ai_g', '', { maxAge: 0, secure: isSecureRequest(request) }));
@@ -77,7 +81,7 @@ export async function cuenta(request, env) {
   const roles = Object.fromEntries(await Promise.all(eventos.map(async (e) => [e.id, await alm.rolDe(e.id, u.id)])));
   const { results: pendientes } = await env.DB.prepare("SELECT id, numero, importe, moneda, medio, evento_id FROM pedidos WHERE usuario_id = ? AND estado = 'pendiente' AND medio = 'transferencia'").bind(u.id).all();
   return json({
-    usuario: { email: u.email, nombre: u.nombre, admin: !!u.esAdmin },
+    usuario: { email: u.email, nombre: u.nombre, admin: !!u.esAdmin, google: !!u.google_sub, creado: u.creado || null, ...(await fotoDe(env, u.id)) }, // README (ronda 185)
     // README (ronda 39): si es de una cuenta profesional, «Mis invitaciones» ofrece el tablero
     empresas: (await empresasDe(env, u.id).catch(() => [])).map((e) => ({ id: e.id, nombre: e.nombre })),
     eventos: eventos.map((e) => ({
@@ -110,4 +114,74 @@ export async function eliminar(request, env) {
   if (rol !== 'cliente' && !u.esAdmin) throw new HttpError(403, 'Solo quien creó la invitación la puede eliminar');
   await alm.eliminarEvento(id);
   return json({ ok: true });
+}
+
+// ── README (ronda 185): «Mi cuenta» renovada: nombre, foto de perfil (la propia o la de Google) y cerrar la cuenta ──
+// La foto se guarda en R2 (perfil/<usuario>/…) con un datos.json chico: { foto, google } (sin cambiar la base).
+const clavePerfil = (id) => `perfil/${id}/datos.json`;
+async function datosPerfil(env, id) {
+  try { const o = await env.MEDIA.get(clavePerfil(id)); return o ? await new Response(o.body).json() : {}; } catch { return {}; }
+}
+async function guardarDatosPerfil(env, id, cambios) {
+  const d = { ...(await datosPerfil(env, id)), ...cambios };
+  await env.MEDIA.put(clavePerfil(id), JSON.stringify(d), { httpMetadata: { contentType: 'application/json', cacheControl: 'no-store' } });
+  return d;
+}
+async function fotoDe(env, id) {
+  const d = await datosPerfil(env, id);
+  return { foto: d.foto || d.google || null, fotoPropia: !!d.foto, fotoGoogle: d.google || null };
+}
+async function quien(request, env) {
+  const u = await usuarioActual(request, env);
+  if (!u) throw new HttpError(401, 'Hay que entrar con la cuenta');
+  return u;
+}
+export async function guardarPerfil(request, env) {
+  const u = await quien(request, env);
+  const b = await readJson(request);
+  const nombre = str(b.nombre, 80).replace(/\s+/g, ' ').trim();
+  await env.DB.prepare('UPDATE usuarios SET nombre = ? WHERE id = ?').bind(nombre || null, u.id).run();
+  return json({ ok: true, nombre });
+}
+const TIPOS_FOTO = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+export async function fotoPerfil(request, env) {
+  const u = await quien(request, env);
+  const previa = (await datosPerfil(env, u.id)).foto;
+  const borrarPrevia = async () => { if (previa?.startsWith('/media/perfil/')) await env.MEDIA.delete(previa.slice(7)).catch(() => {}); };
+  if (request.method === 'DELETE') {
+    await borrarPrevia();
+    await guardarDatosPerfil(env, u.id, { foto: null });
+    return json({ ok: true, ...(await fotoDe(env, u.id)) });
+  }
+  const f = (await request.formData()).get('archivo');
+  const ext = f && TIPOS_FOTO[f.type];
+  if (!ext) throw new HttpError(415, 'Formato no permitido (JPG, PNG o WEBP)');
+  if (f.size > 3 * 1024 * 1024) throw new HttpError(413, 'La foto supera 3 MB');
+  const clave = `perfil/${u.id}/${crypto.randomUUID()}.${ext}`;
+  await env.MEDIA.put(clave, f.stream(), { httpMetadata: { contentType: f.type, cacheControl: 'public, max-age=31536000, immutable' } });
+  await borrarPrevia();
+  await guardarDatosPerfil(env, u.id, { foto: `/media/${clave}` });
+  return json({ ok: true, ...(await fotoDe(env, u.id)) });
+}
+// Cerrar la cuenta: se borran las invitaciones que creó (y sus datos), sus accesos y sesiones, y la foto. Los pedidos y las
+// facturas se conservan (obligación legal): la cuenta queda anónima, sin el mail. Profesionales y administración: por soporte.
+export async function cerrarCuenta(request, env) {
+  const u = await quien(request, env);
+  const b = await readJson(request);
+  if (b.confirmo !== true) throw new HttpError(400, 'Falta confirmar que entiendes que se borra todo');
+  if (u.esAdmin) throw new HttpError(403, 'La cuenta de administración no se puede cerrar desde aquí');
+  if ((await empresasDe(env, u.id).catch(() => [])).length) throw new HttpError(409, 'Esta cuenta es de un profesional: para cerrarla, escríbenos y lo hacemos por ti.');
+  const alm = almacenD1(env);
+  for (const e of await alm.eventosDe(u.id)) {
+    if (await alm.rolDe(e.id, u.id) === 'cliente') await alm.eliminarEvento(e.id);
+  }
+  const d = await datosPerfil(env, u.id);
+  if (d.foto?.startsWith('/media/perfil/')) await env.MEDIA.delete(d.foto.slice(7)).catch(() => {});
+  await env.MEDIA.delete(clavePerfil(u.id)).catch(() => {});
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM accesos_evento WHERE usuario_id = ?').bind(u.id),
+    env.DB.prepare('DELETE FROM sesiones WHERE usuario_id = ?').bind(u.id),
+    env.DB.prepare('UPDATE usuarios SET email = ?, nombre = NULL, google_sub = NULL WHERE id = ?').bind(`baja+${u.id}@cuenta-cerrada.invalid`, u.id),
+  ]);
+  return json({ ok: true }, 200, { 'set-cookie': await cerrarSesion(request, env) });
 }

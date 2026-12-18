@@ -187,7 +187,7 @@ async function cargar() {
   ]);
   S.catalogo = c; S.moneda = c.moneda; S.usuario = cu.usuario || false;
   $('#moneda').replaceChildren(...c.monedas.map((m) => el('option', { value: m, selected: m === c.moneda }, m)));
-  if (S.usuario) { const a = $('#link-cuenta'); a.textContent = 'Mis invitaciones'; a.href = '/mi-cuenta'; }
+  if (S.usuario) { const a = $('#link-cuenta'); a.textContent = 'Mi cuenta'; a.href = '/mi-cuenta'; }
   if (S.mejora?.extra) {
     // Solo un adicional: no se elige paquete
     $('#titulo').textContent = 'Sumar un adicional';

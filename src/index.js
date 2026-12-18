@@ -2220,6 +2220,7 @@ function conFotosDeMuestra(ev, modelo) {
 }
 
 async function media(env, partes) {
+  if (partes[1] === 'perfil' && /\.json$/.test(partes[partes.length - 1] || '')) return new Response('', { status: 404 }); // README (ronda 185): los datos del perfil no se ven
   const o = await almacenDe(env).archivo(partes.slice(1).join('/'));
   return o ? new Response(o.cuerpo, { headers: { 'content-type': o.tipo, 'cache-control': 'public, max-age=31536000, immutable' } }) : new Response('', { status: 404 });
 }
@@ -2361,6 +2362,10 @@ export default {
       if (p0 === 'api') {
         if (p1 === 'muestrario' && partes.length === 3 && M === 'GET') return await apiMuestrario(env, partes[2]); // README (ronda 88)
         if (p1 === 'cuenta' && partes[2] === 'eliminar' && M === 'POST') return await cuenta.eliminar(request, env);
+        // README (ronda 185): «Mi cuenta»: nombre, foto de perfil y cerrar la cuenta
+        if (p1 === 'cuenta' && partes[2] === 'perfil' && M === 'POST') return await cuenta.guardarPerfil(request, env);
+        if (p1 === 'cuenta' && partes[2] === 'foto' && (M === 'POST' || M === 'DELETE')) return await cuenta.fotoPerfil(request, env);
+        if (p1 === 'cuenta' && partes[2] === 'cerrar' && M === 'POST') return await cuenta.cerrarCuenta(request, env);
         if (p1 === 'contacto' && M === 'POST') return await contacto(request, env);
         if (p1 === 'cuenta') return await cuenta.cuenta(request, env);
         if (p1 === 'tienda') {

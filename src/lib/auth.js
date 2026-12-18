@@ -95,5 +95,5 @@ export async function canjearGoogle(env, request, code) {
   const p = JSON.parse(atob(data.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
   const iss = p.iss === 'https://accounts.google.com' || p.iss === 'accounts.google.com';
   if (!iss || p.aud !== env.GOOGLE_CLIENT_ID || !p.email_verified || p.exp < now()) throw new HttpError(400, 'No se pudo entrar con Google');
-  return { email: p.email, nombre: p.name || null, sub: p.sub };
+  return { email: p.email, nombre: p.name || null, sub: p.sub, foto: typeof p.picture === 'string' && p.picture.startsWith('https://') ? p.picture : null }; // README (ronda 185): la foto de Google para «Mi cuenta»
 }

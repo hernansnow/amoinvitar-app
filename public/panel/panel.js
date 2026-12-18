@@ -1751,7 +1751,7 @@ function crearStdCaja(c) {
     ? (web ? 'Tu Save The Date web a medida se diseña aparte, con su propio panel: allí nos cuentas tu idea y la envías al equipo de diseño.' : 'Tu tarjeta Save The Date a medida se diseña aparte, con su propio panel: allí nos cuentas tu idea y la envías al equipo de diseño.')
     : 'Tu Save The Date web se arma aparte, con su propio panel: fotos, textos, música y su link para compartir.';
   return el('div', { class: 'crear-std' },
-    el('p', {}, tr(texto), ' ', tr('Queda en Mis invitaciones y se paga en ese panel.'), precio && !/^\+?0/.test(precio) ? el('strong', {}, ` ${precio.replace(/^\+/, '')}`) : null),
+    el('p', {}, tr(texto), ' ', tr('Queda en Mi cuenta y se paga en ese panel.'), precio && !/^\+?0/.test(precio) ? el('strong', {}, ` ${precio.replace(/^\+/, '')}`) : null),
     el('div', { class: 'crear-std-botones' },
       el('button', { type: 'button', class: 'btn', onclick: () => modalCrearStd(c) }, 'Crear Save The Date'),
       c.medida && !c.sinVolver && S.esquema?.producto !== 'a-medida' && (!datos.std?.activas || c.web) ? el('button', { type: 'button', class: 'btn-link', onclick: volver }, '← Volver a los diseños') : null)); // README (ronda 175): la oblea «A medida» se apaga con su interruptor
@@ -1801,7 +1801,7 @@ function stdVinculadoCaja(c = {}) {
   const v = (c.vinculo ? stdVinculo(c.vinculo) : datos.std?.vinculado || stdVinculo('web') || stdVinculo('medida')) || {};
   const nombre = { 'std-web': 'Save The Date web', 'std-web-medida': 'Save The Date web a medida', 'std-tarjeta-medida': 'Save The Date a medida' }[v.producto] || 'Save The Date';
   return el('div', { class: 'crear-std' },
-    el('p', {}, tr('Tu {nombre} tiene su propio panel (también está en Mis invitaciones).', { nombre: tr(nombre) })),
+    el('p', {}, tr('Tu {nombre} tiene su propio panel (también está en Mi cuenta).', { nombre: tr(nombre) })),
     el('div', { class: 'crear-std-botones' },
       el('a', { class: 'btn', href: `/panel/${v.id}?k=${encodeURIComponent(v.clave || '')}`, target: '_blank', rel: 'noopener' }, 'Editar / administrar Save The Date')));
 }
@@ -2649,7 +2649,7 @@ function botonAyuda() {
 // README (ronda 30): tooltips en todos los botones y enlaces del panel (los fijos por su id y los que se arman en el
 // momento por su texto). El que ya trae su propio title lo conserva.
 const TOOLTIPS_ID = {
-  'btn-volver': 'Volver a Mis invitaciones', marca: 'Ir a la página de Amo Invitar!', 'btn-manual': 'Ayuda: cómo usar el panel, paso a paso',
+  'btn-volver': 'Volver a Mi cuenta', marca: 'Ir a la página de Amo Invitar!', 'btn-manual': 'Ayuda: cómo usar el panel, paso a paso',
   'btn-ojo': 'Ver cómo queda tu invitación', 'btn-completa': 'Ver la vista previa en pantalla completa', 'btn-publicar': 'Revisar el resumen y obtener el link de tu invitación',
   'btn-publicar-2': 'Revisar el resumen y obtener el link de tu invitación', 'btn-editar': 'Volver a editar la invitación', 'btn-hoja': 'Agrandar o achicar el panel',
   'btn-ver-pasos': 'Ver todas las secciones de la invitación', 'btn-desplegar': 'Abrir el panel de edición', 'btn-anterior': 'Ir a la sección anterior',
@@ -2658,7 +2658,7 @@ const TOOLTIPS_ID = {
 const TOOLTIPS_TEXTO = [
   [/^Editar invitación$/, 'Cargar y cambiar los datos, fotos y secciones de la invitación'],
   [/^Administración$/, 'Enviar la invitación y ver respuestas, mensajes, mesas y más'],
-  [/^Mis invitaciones$/, 'Ver todas tus invitaciones y borradores'],
+  [/^Mi cuenta$/, 'Ver tu cuenta, tus invitaciones y borradores'],
   [/^cambiar/i, 'Cambiar el modelo de la invitación (lo cargado se mantiene)'],
   [/^Usar este$/, 'Pasar la invitación a este modelo'], [/^Elegir$/, 'Elegir esta opción'],
   [/Generar|Descargar/i, 'Crear la tarjeta lista para descargar o compartir'],
