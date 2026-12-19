@@ -50,8 +50,49 @@ export async function google(request, env) {
   });
 }
 
+// README (ronda 187) · Invitados de un Álbum QR de Amo Invitar! que entran con Google: la pantalla de Google es la de Amo Invitar!
+// (antes, en Albunear, decía «Albunear» y por eso no se mostraba). GET /auth/google/album?slug&back&code → Google (mismo
+// /auth/google/vuelta ya registrado; se distingue por la cookie ai_gg) → Albunear crea o encuentra al invitado
+// (Socios.invitadoGoogle) → vuelve a la página del invitado con el token en el fragmento (#gt=…), como hace Albunear.
+const HOSTS_ALBUM = ['amoinvitar.com', 'www.amoinvitar.com', 'app.amoinvitar.com', 'albunear.com', 'localhost'];
+function vueltaAlbum(request, back, slug) {
+  const def = `/a/${encodeURIComponent(slug)}`;
+  try {
+    const u = new URL(String(back || def), request.url);
+    if (!['https:', 'http:'].includes(u.protocol) || (u.protocol === 'http:' && u.hostname !== 'localhost')) return def;
+    if (!HOSTS_ALBUM.includes(u.hostname) || !/\/a\/[\w-]+/.test(u.pathname)) return def;
+    return u.origin + u.pathname + u.search;
+  } catch { return def; }
+}
+export async function googleAlbum(request, env) {
+  const q = new URL(request.url).searchParams;
+  const slug = String(q.get('slug') || '').slice(0, 60);
+  const back = vueltaAlbum(request, q.get('back'), slug);
+  if (!env.GOOGLE_CLIENT_ID || !/^[\w-]{2,60}$/.test(slug)) return redirect(`${back}#gerr=1`);
+  const state = randomId(16);
+  const valor = encodeURIComponent(JSON.stringify({ state, slug, back, code: String(q.get('code') || '').slice(0, 40) }));
+  return redirect(urlGoogle(env, request, state), 302, { 'set-cookie': cookie('ai_gg', valor, { maxAge: 600, secure: isSecureRequest(request) }) });
+}
+async function googleAlbumVuelta(request, env, url, dato) {
+  const limpiar = cookie('ai_gg', '', { maxAge: 0, secure: isSecureRequest(request) });
+  const ir = (dest) => new Response(null, { status: 302, headers: { location: dest, 'set-cookie': limpiar } });
+  const sep = dato.back.includes('#') ? '&' : '#';
+  if (!url.searchParams.get('code')) return ir(`${dato.back}${sep}gerr=1`);
+  try {
+    const g = await canjearGoogle(env, request, url.searchParams.get('code'));
+    const r = await env.ALBUNEAR.invitadoGoogle({ slug: dato.slug, code: dato.code, g: { sub: g.sub, email: g.email, name: g.nombre } });
+    if (!r?.token) return ir(`${dato.back}${sep}gerr=1`);
+    return ir(`${dato.back}${sep}gt=${encodeURIComponent(r.token)}`);
+  } catch { return ir(`${dato.back}${sep}gerr=1`); }
+}
+
 export async function googleVuelta(request, env) {
   const url = new URL(request.url);
+  // README (ronda 187): vuelta de Google de un invitado del Álbum QR
+  try {
+    const gg = JSON.parse(decodeURIComponent(getCookie(request, 'ai_gg') || '') || 'null');
+    if (gg?.state && gg.state === url.searchParams.get('state')) return await googleAlbumVuelta(request, env, url, gg);
+  } catch { /* cookie vieja o rota: sigue el acceso normal */ }
   const [state, siguiente] = String(getCookie(request, 'ai_g') || '').split('|');
   if (!state || state !== url.searchParams.get('state') || !url.searchParams.get('code')) return redirect('/entrar?error=google');
   const g = await canjearGoogle(env, request, url.searchParams.get('code'));

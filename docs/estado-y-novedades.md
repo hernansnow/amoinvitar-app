@@ -687,3 +687,8 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   salirse de la pantalla. En Albunear, los álbumes de Amo Invitar! (`brand = 'amoinvitar'`) muestran a los invitados la marca de Amo Invitar!
   (logo, ícono, amoinvitar.com y su política de privacidad) en la página del invitado, el álbum, Momentos, la tarjeta QR y el libro de visitas
   (ver `CLAUDE.md` de Albunear, ronda 187 b). El «Powered by Albunear» del panel del cliente y «Se gestiona desde» de /album siguen.
+- **Ronda 187 c · invitados con Google en los álbumes de Amo Invitar!:** el botón «Continuar con Google» vuelve a aparecer en sus álbumes,
+  ahora con la pantalla de Google de Amo Invitar!. `GET /auth/google/album?slug&back&code` (`googleAlbum` en `src/rutas/cuenta.js`) guarda
+  la cookie `ai_gg` y va a Google con el mismo `/auth/google/vuelta` de «Mi cuenta» (no hay que registrar nada nuevo en Google). A la vuelta,
+  `Socios.invitadoGoogle` de Albunear crea o encuentra al invitado (mismo `google_sub`) y se vuelve a la página del invitado con `#gt=<token>`.
+  La vuelta solo puede ser una página `/a/…` de amoinvitar.com o albunear.com.

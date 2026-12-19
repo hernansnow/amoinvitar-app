@@ -2487,6 +2487,7 @@ export default {
       if (p0 === 'auth') {
         if (p1 === 'enlace' && M === 'POST') return await cuenta.pedirEnlace(request, env);
         if (p1 === 'enlace') return await cuenta.entrarConEnlace(request, env);
+        if (p1 === 'google' && partes[2] === 'album') return await cuenta.googleAlbum(request, env); // README (ronda 187)
         if (p1 === 'google' && partes[2] === 'vuelta') return await cuenta.googleVuelta(request, env);
         if (p1 === 'google') return await cuenta.google(request, env);
         if (p1 === 'salir') return await cuenta.salir(request, env);
