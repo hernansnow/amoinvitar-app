@@ -75,8 +75,6 @@
 .ap-enmarco .barra, .ap-enmarco .mp-mi-cuenta, .ap-enmarco .como-cliente { display: none !important; }
 @media (min-width: 1024px) { .ap-enmarco .ad-contenido .aq-principales { margin-right: 0; } }
 
-/* README (ronda 187): la barra verde por encima de la barra blanca de las pestañas (si no, tapaba el selector de idioma abierto) */
-body.ap .barra { z-index: 40; }
 /* Celular: Slideshow y Descargar todo en la barra blanca del menú, en una segunda línea */
 @media (max-width: 1023px) {
   body.ap .ad-barra-movil { flex-wrap: wrap; row-gap: 8px; }
