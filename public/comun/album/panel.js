@@ -3,7 +3,7 @@
 // computadora y pestañas deslizables con ☰ en el celular. Arriba de cada pestaña, «Slideshow en vivo» y «Descargar todo (ZIP)», como
 // en Albunear. Pestañas: Resumen (igual al de Albunear), QR y Link, Fotos, Momentos, Libro de visitas, Diseño, Moderar, Ajustes y
 // Permisos. Todo lo del álbum sale de public/panel/album-qr.js (modo «externo»). Sin pagar, el álbum funciona en Gratis.
-import { vistaAlbumQr } from '/panel/album-qr.js?v=186b';
+import { vistaAlbumQr } from '/panel/album-qr.js?v=187';
 import { icono } from '/comun/mesas/iconos.js?v=185';
 
 const { id: ID, k: K } = JSON.parse(document.getElementById('album-datos').textContent);
@@ -102,8 +102,14 @@ function dibujar() {
     if (a) { b.setAttribute('aria-current', 'page'); if (b.classList.contains('ad-tab')) b.parentElement.scrollTo?.({ left: b.offsetLeft - 8, behavior: 'smooth' }); } else b.removeAttribute('aria-current');
   });
   const nombreSec = (SECCIONES.find(([x]) => x === seccion) || [])[1] || '';
-  // Arriba, como en Albunear: Slideshow en vivo y Descargar todo (ZIP)
-  const principales = A ? el('div', { class: 'aq-principales ap-principales' }, A.slideshow, A.zipBtn) : null;
+  // Arriba, como en Albunear: Slideshow en vivo y Descargar todo.
+  // README (ronda 187): en el celular van en la barra blanca del menú, en una segunda línea (siempre a mano)
+  const movil = CELULAR.matches;
+  let principales = A ? el('div', { class: 'aq-principales ap-principales' }, A.slideshow, A.zipBtn) : null;
+  const barra = caja.querySelector('.ad-barra-movil');
+  barra.querySelector('.ap-principales')?.remove();
+  if (principales && movil) { barra.append(principales); principales = null; }
+  menuAbajo();
   const tituloSec = el('h2', { class: 'ad-titulo-sec' }, el('span', { class: 'ico-titulo', html: ICO(seccion, 22) }), tr(nombreSec));
   const cont = el('div', { class: `aq-cuerpo ap-sec${['resumen', 'qr', 'permisos'].includes(seccion) ? '' : ' ap-blanca'}` });
   const pie = [bannerMejora(), el('a', { class: 'ap-powered ap-powered-pie', href: 'https://albunear.com', target: '_blank', rel: 'noopener' }, el('small', {}, 'Powered by'), el('img', { src: '/web/img/albunear-dark.svg', alt: 'Albunear', width: 86, height: 27 }))];
@@ -112,6 +118,41 @@ function dibujar() {
   if (seccion === 'resumen') vistaResumen(cont);
   else if (seccion === 'permisos') vistaPermisos(cont);
   else A.abrir(seccion, cont);
+}
+
+// README (ronda 187): menú de acceso rápido abajo (celular), como el del organizador de mesas: Compartir, Slideshow,
+// «Tomar foto» en el centro (abre la página de los invitados con la cámara lista, sin escanear el QR), Ver álbum y Ver QR.
+const CELULAR = matchMedia('(max-width: 1023px)');
+CELULAR.addEventListener?.('change', () => { if (D) dibujar(); });
+function menuAbajo() {
+  let nav = document.querySelector('.ap-abajo');
+  if (!A) { nav?.remove(); document.body.classList.remove('ap-con-abajo'); return; }
+  if (nav) return;
+  const SV = (d, t = 22) => `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ic = {
+    compartir: SV('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'),
+    slide: SV('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M10 8.5v4l3.5-2z"/>'),
+    camara: SV('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="4"/>', 26),
+    album: SV('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>'),
+    qr: SV('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>'),
+  };
+  const boton = (k, t, onclick, extra = '') => el('button', { type: 'button', class: extra, onclick }, el('span', { html: ic[k] }), el('small', {}, tr(t)));
+  const L = () => A.links();
+  nav = el('nav', { class: 'ap-abajo', 'aria-label': tr('Acceso rápido') },
+    boton('compartir', 'Compartir', async () => {
+      const texto = A.mensajeWa();
+      if (navigator.share) { try { await navigator.share({ title: titulo(), text: texto }); } catch { /* cancelado */ } return; }
+      try { await navigator.clipboard.writeText(texto); aviso('Mensaje copiado'); } catch { window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener'); }
+    }),
+    boton('slide', 'Slideshow', () => A.slideshow.click()),
+    boton('camara', 'Tomar foto', () => {
+      const u = new URL(L().subir, location.href); u.searchParams.set('camara', '1');
+      window.open(u.href, '_blank', 'noopener');
+    }, 'ap-abajo-principal'),
+    boton('album', 'Ver álbum', () => window.open(L().ver, '_blank', 'noopener')),
+    boton('qr', 'Ver QR', () => abrirModal('Tu código QR', el('p', { class: 'ayuda' }, tr('Que lo escaneen desde tu pantalla para entrar al álbum.')), A.bloqueQr({ chico: true }))));
+  document.body.append(nav);
+  document.body.classList.add('ap-con-abajo');
 }
 
 // Sin álbum todavía: hay que entrar con la cuenta (el álbum queda a su nombre) o Albunear no responde

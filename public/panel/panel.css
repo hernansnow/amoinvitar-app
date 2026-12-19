@@ -2018,3 +2018,13 @@ body.edicion-oculta #aviso-medida p + p { margin-top: 12px; }
 .aq-linkbox { max-width: 100%; min-width: 0; box-sizing: border-box; }
 .aq-linkbox code { min-width: 0; flex: 1; }
 .aq-fila { flex-wrap: wrap; }
+
+/* README (ronda 187): aviso flotante del borrador sin pagar (panel.js, avisoBorrador) */
+.aviso-borrador { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 70; width: min(440px, calc(100% - 24px)); background: #fff; border: 1px solid #b9dccf; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.18); padding: 14px 16px 12px; overflow: hidden; animation: ab-entra .35s ease; }
+.aviso-borrador strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+.aviso-borrador p { margin: 0 0 10px; font-size: .92rem; line-height: 1.45; color: var(--texto-suave, #4b524e); }
+.aviso-borrador .botones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.aviso-borrador .ab-barra { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--acento, #4e9c87); transform-origin: left; }
+.aviso-borrador.saliendo { opacity: 0; transform: translate(-50%, 12px); transition: opacity .3s, transform .3s; }
+@keyframes ab-entra { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 1023px) { .aviso-borrador { bottom: calc(80px + env(safe-area-inset-bottom)); } }

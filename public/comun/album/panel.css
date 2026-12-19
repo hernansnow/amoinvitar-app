@@ -74,3 +74,26 @@
 /* README (ronda 186 b): el panel dentro del demo, sin su barra */
 .ap-enmarco .barra, .ap-enmarco .mp-mi-cuenta, .ap-enmarco .como-cliente { display: none !important; }
 @media (min-width: 1024px) { .ap-enmarco .ad-contenido .aq-principales { margin-right: 0; } }
+
+/* README (ronda 187): la barra verde por encima de la barra blanca de las pestañas (si no, tapaba el selector de idioma abierto) */
+body.ap .barra { z-index: 40; }
+/* Celular: Slideshow y Descargar todo en la barra blanca del menú, en una segunda línea */
+@media (max-width: 1023px) {
+  body.ap .ad-barra-movil { flex-wrap: wrap; row-gap: 8px; }
+  body.ap .ad-barra-movil .ap-principales { flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0; }
+  body.ap .ad-barra-movil .ap-principales .aq-tab { min-width: 0; justify-content: center; padding: 8px 10px; font-size: .84rem; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.ap .ad-barra-movil .ap-principales .aq-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  body.ap .ad-barra-movil .ap-principales .aq-tab svg { width: 16px; height: 16px; flex: none; }
+}
+/* Menú de acceso rápido abajo (celular), como el del organizador de mesas */
+.ap-abajo { display: none; }
+@media (max-width: 1023px) {
+  .ap-abajo { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: #fff; border-top: 1px solid var(--borde, #e2e6e3); box-shadow: 0 -4px 16px rgba(0,0,0,.06); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .ap-abajo button { border: 0; background: none; display: grid; justify-items: center; align-content: end; gap: 1px; padding: 6px 0 4px; color: var(--texto, #1f2421); cursor: pointer; font: inherit; }
+  .ap-abajo small { font-size: .7rem; white-space: nowrap; }
+  .ap-abajo-principal span:first-child { width: 52px; height: 52px; margin-top: -22px; border-radius: 50%; background: var(--acento, #4e9c87); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .ap-abajo-principal small { font-weight: 600; }
+  body.ap-con-abajo .admin { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.ap-con-abajo .como-cliente { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body.ap-con-abajo .aviso { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}

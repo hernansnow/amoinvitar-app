@@ -1107,7 +1107,7 @@ function vistaAlbum() {
     if (ctx.S.empresa && (r.duo || ctx.S.empresa.duo)) {
       const linkDuo = r.album?.link || ctx.datos.album?.albunear;
       if (linkDuo && albumActivo()) {
-        const { vistaAlbumQr } = await import('/panel/album-qr.js?v=186b');
+        const { vistaAlbumQr } = await import('/panel/album-qr.js?v=187');
         caja.replaceWith(vistaAlbumQr(ctx, { tr, album: { ...(r.album || {}), link: linkDuo }, empresa: true, mejora: false }));
         return;
       }
@@ -1135,7 +1135,7 @@ function vistaAlbum() {
     // Deluxe pagada, con la sección prendida y el álbum creado: se administra todo desde acá
     const link = r.album?.link || ctx.datos.album?.albunear;
     if (deluxe && albumActivo() && link) {
-      const { vistaAlbumQr } = await import('/panel/album-qr.js?v=186b');
+      const { vistaAlbumQr } = await import('/panel/album-qr.js?v=187');
       caja.replaceWith(vistaAlbumQr(ctx, { tr, album: { ...(r.album || {}), link } }));
       return;
     }

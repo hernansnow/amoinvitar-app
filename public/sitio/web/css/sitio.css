@@ -1066,3 +1066,7 @@ s.tachado .tn, s.precio-tachado .tn { text-decoration: line-through; text-decora
 .pie-v185 .pie-pila .pie-col { grid-column: auto; grid-row: auto; }
 /* README (ronda 186): solo la flecha del botón gira al abrir; los íconos de la lista quedan derechos */
 .menu-ev.abierto .menu-ev-lista .icono, .menu-ev .menu-ev-lista .icono { transform: none; }
+
+/* README (ronda 187): /album, profesionales: «Se gestiona desde» + logo de Albunear */
+.pro-mini p.se-gestiona { display: flex; align-items: center; gap: 8px; margin: -2px 0 0; font-size: 14px; color: var(--suave); }
+.pro-mini p.se-gestiona img { height: 22px; width: auto; }

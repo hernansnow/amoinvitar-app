@@ -113,13 +113,30 @@ const T = {
       r2: { p: ['De uitnodiging van {n} is nog niet af. We willen niet dat je deze kans mist.', 'Om je te helpen hem af te maken, geven we je een speciale korting. En heb je vragen (ontwerp, teksten, foto’s of hoe je hem verstuurt)? Beantwoord gewoon deze e-mail of neem contact op via [WhatsApp], dan helpen we je.'], d: ['Je kunt de uitnodiging vandaag nog klaar hebben.'] } } },
 };
 
+// README (ronda 187): muchos no pagan porque creen que después no podrán cambiarla. Los dos recordatorios (con y sin cupón)
+// suman, como segundo párrafo, que se puede activar hoy y seguir modificándola hasta el día del evento. [plural, singular]
+const ACTIVAR = {
+  es: ['Pueden activarla hoy mismo y seguir completando o cambiando lo que falte después: la invitación se puede modificar hasta el día del evento.', 'Puedes activarla hoy mismo y seguir completando o cambiando lo que falte después: la invitación se puede modificar hasta el día del evento.'],
+  'es-vos': ['Pueden activarla hoy mismo y seguir completando o cambiando lo que falte después: la invitación se puede modificar hasta el día del evento.', 'Podés activarla hoy mismo y seguir completando o cambiando lo que falte después: la invitación se puede modificar hasta el día del evento.'],
+  'es-es': ['Podéis activarla hoy mismo y seguir completando o cambiando lo que falte después: la invitación se puede modificar hasta el día del evento.', 'Puedes activarla hoy mismo y seguir completando o cambiando lo que falte después: la invitación se puede modificar hasta el día del evento.'],
+  en: ['You can activate it today and keep completing or changing anything later: the invitation can be edited right up to the day of the event.', 'You can activate it today and keep completing or changing anything later: the invitation can be edited right up to the day of the event.'],
+  'pt-br': ['Vocês podem ativá-lo hoje mesmo e continuar completando ou mudando o que faltar depois: o convite pode ser alterado até o dia do evento.', 'Você pode ativá-lo hoje mesmo e continuar completando ou mudando o que faltar depois: o convite pode ser alterado até o dia do evento.'],
+  'pt-pt': ['Podem ativá-lo hoje mesmo e continuar a completar ou a alterar o que faltar depois: o convite pode ser alterado até ao dia do evento.', 'Podes ativá-lo hoje mesmo e continuar a completar ou a alterar o que faltar depois: o convite pode ser alterado até ao dia do evento.'],
+  fr: ['Vous pouvez l’activer dès aujourd’hui et compléter ou modifier le reste plus tard : l’invitation reste modifiable jusqu’au jour de l’événement.', 'Vous pouvez l’activer dès aujourd’hui et compléter ou modifier le reste plus tard : l’invitation reste modifiable jusqu’au jour de l’événement.'],
+  it: ['Potete attivarlo oggi stesso e completare o modificare il resto più tardi: l’invito si può modificare fino al giorno dell’evento.', 'Puoi attivarlo oggi stesso e completare o modificare il resto più tardi: l’invito si può modificare fino al giorno dell’evento.'],
+  de: ['Ihr könnt sie noch heute aktivieren und den Rest später ergänzen oder ändern: Die Einladung lässt sich bis zum Tag der Feier bearbeiten.', 'Du kannst sie noch heute aktivieren und den Rest später ergänzen oder ändern: Die Einladung lässt sich bis zum Tag der Feier bearbeiten.'],
+  nl: ['Jullie kunnen hem vandaag nog activeren en de rest later aanvullen of aanpassen: de uitnodiging kan tot de dag van het evenement worden gewijzigd.', 'Je kunt hem vandaag nog activeren en de rest later aanvullen of aanpassen: de uitnodiging kan tot de dag van het evenement worden gewijzigd.'],
+};
+
 // Los textos de un recordatorio, listos para editar en la consola (párrafos separados por una línea en blanco)
 export function textosRecordatorio(tipo, idioma, plural, nombres) {
   const L = T[claveMail(idioma)] || T.es, clave = tipo === 'r2' ? 'r2' : 'r1';
   const cuerpo = ((plural ? L.P : L.S || L.P) || L.P)[clave];
   const n = (x) => String(x || '').replaceAll('{n}', nombres || '');
+  const act = (ACTIVAR[claveMail(idioma)] || ACTIVAR.es)[plural ? 0 : 1];
+  const parrafos = [cuerpo.p[0], act, ...cuerpo.p.slice(1)];
   return {
-    asunto: n(L[clave].asunto), titulo: n(L[clave].titulo), texto: cuerpo.p.map(n).join('\n\n'), despues: (cuerpo.d || []).map(n).join('\n\n'),
+    asunto: n(L[clave].asunto), titulo: n(L[clave].titulo), texto: parrafos.map(n).join('\n\n'), despues: (cuerpo.d || []).map(n).join('\n\n'),
     boton: L.b1, boton2: L.b2, waTexto: n(plural ? L.waP : L.waS), rotulo: L.rotulo, valido: L.valido,
   };
 }

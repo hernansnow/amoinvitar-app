@@ -3025,5 +3025,15 @@
  "3028": "All 3 administrators are set. To add someone, remove another.",
  "3029": "Who can manage the album (photos, messages, design and settings). Each person signs in with their email, no password.",
  "3030": "You can add up to 3 administrators: organizer, a family member, the photographer…",
- "3031": "Choose {plan}"
+ "3031": "Choose {plan}",
+ "3032": "Your invitation is still a draft",
+ "3033": "Did you know you can activate it today, even if some details are missing, and finish it later? Details and texts can be changed right up to the day of the event.",
+ "3034": "Activate now",
+ "3035": "Download all",
+ "3036": "Nothing to download yet",
+ "3037": "Quick access",
+ "3038": "Slideshow",
+ "3039": "Take photo",
+ "3040": "Let people scan it from your screen to open the album.",
+ "3041": "This is a demo: no payment here. Create your album to activate it."
 }

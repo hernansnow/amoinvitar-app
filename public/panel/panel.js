@@ -4,7 +4,7 @@
 import { armarMiniatura, achicarFoto } from './miniatura.js?v=177a';
 import { leerPlanilla } from './planilla.js?v=177a';
 import { editorTarjeta, dibujarTarjeta } from './tarjeta.js?v=177a';
-import { montarAdmin } from './admin.js?v=186b';
+import { montarAdmin } from './admin.js?v=187';
 import { TARJETA_I18N, traducirFijo } from './tarjeta-i18n.js?v=177a';
 
 // README (ronda 172): en el celular, los botones de WhatsApp abren la app (whatsapp://) y no la web (Edge y otros navegadores
@@ -2381,6 +2381,36 @@ function ayudaAlVolver() {
   $('#formulario').before(caja);
 }
 
+// README (ronda 187): mucha gente no paga porque cree que después no podrá cambiar la invitación. Al volver a entrar a un borrador
+// sin pagar, un aviso flotante lo aclara. Se cierra solo cuando da tiempo a leerlo (se pausa si lo tocan) o con «Entendido», y
+// vuelve a aparecer como mucho cada 3 días en ese navegador. La primera visita no lo muestra.
+function avisoBorrador() {
+  if (S.empresa || S.esquema?.suelta || S.evento.estado === 'publicado' || S.evento.paquete !== 'borrador' || S.usuario?.admin) return;
+  const k = `ai-aviso-borrador-${id}`, vio = `ai-panel-visto-${id}`;
+  try {
+    const visto = localStorage.getItem(vio);
+    if (!visto) { localStorage.setItem(vio, String(Date.now())); if (!((S.volvio?.dias || 0) >= 1)) return; }
+    if (Date.now() - Number(localStorage.getItem(k) || 0) < 3 * 86400000) return;
+    localStorage.setItem(k, String(Date.now()));
+  } catch { return; }
+  const MS = 14000;
+  const barra = el('i', { class: 'ab-barra' });
+  const cerrar = () => { caja.classList.add('saliendo'); setTimeout(() => caja.remove(), 300); };
+  const caja = el('div', { class: 'aviso-borrador', role: 'status' },
+    el('strong', {}, tr('Tu invitación sigue en borrador')),
+    el('p', {}, tr('¿Sabías que puedes activarla hoy mismo, aunque te falten datos, y seguir completándola después? Los datos y los textos se pueden cambiar hasta el día del evento.')),
+    el('div', { class: 'botones' },
+      el('button', { type: 'button', class: 'btn-link chico', onclick: () => { cerrar(); $('#btn-publicar')?.click(); } }, tr('Activar ahora')),
+      el('button', { type: 'button', class: 'btn btn-sec btn-chico', onclick: cerrar }, tr('Entendido'))),
+    barra);
+  let resta = MS, desde = 0, t = null;
+  const correr = () => { desde = Date.now(); barra.style.transition = `transform ${resta}ms linear`; barra.style.transform = 'scaleX(0)'; t = setTimeout(cerrar, resta); };
+  const pausar = () => { clearTimeout(t); resta = Math.max(1500, resta - (Date.now() - desde)); barra.style.transition = 'none'; barra.style.transform = `scaleX(${resta / MS})`; };
+  caja.addEventListener('pointerenter', pausar); caja.addEventListener('pointerleave', correr);
+  caja.addEventListener('touchstart', () => { pausar(); setTimeout(correr, 4000); }, { passive: true });
+  setTimeout(() => { document.body.append(caja); requestAnimationFrame(() => requestAnimationFrame(correr)); }, 1800);
+}
+
 // ── Plan y precio ─────────────────────────────────────────────────────
 function pintarPlan() {
   // README (ronda 35): evento de una empresa profesional: se publica con un crédito (no hay precio ni planes que mostrar)
@@ -3030,6 +3060,7 @@ function recordarBorrador() {
   pintarPublicar();
   estado(S.evento.estado === 'publicado' ? 'Publicada' : 'Guardado ✓');
   ayudaAlVolver();
+  avisoBorrador();
   quitarCargador();
   // README (ronda 58): miniatura para compartir desactualizada (otra fecha, otros nombres…) → se rearma y se guarda
   { const f = !S.esquema?.cerrada && firmaDeMiniatura(); if (f && f !== datos.miniatura?.firma && (datos.miniatura?.generada || datos.miniatura?.conTexto || !(datos.fotos?.portada || []).length)) { clearTimeout(guardarTimer); guardarTimer = setTimeout(guardar, 1500); } }

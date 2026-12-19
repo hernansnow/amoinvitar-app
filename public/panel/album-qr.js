@@ -93,7 +93,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
   // El slideshow se abre en una página de Amo Invitar! (también en el dominio del profesional), con la pantalla del álbum adentro
   const claveCli = (() => { try { return sessionStorage.getItem(`clave_${ctx.S.evento.id}`) || ''; } catch { return ''; } })();
   const slideshow = el('a', { class: 'aq-tab aq-tab-verde', target: '_blank', rel: 'noopener', href: `/panel/slideshow.html?ev=${encodeURIComponent(ctx.S.evento.id)}${claveCli ? `&k=${encodeURIComponent(claveCli)}` : ''}` }, ...conIco('pantalla', 'Slideshow en vivo'));
-  const zipBtn = el('button', { type: 'button', class: 'aq-tab aq-tab-verde', onclick: () => descargarZip() }, ...conIco('zip', 'Descargar todo (ZIP)'));
+  const zipBtn = el('button', { type: 'button', class: 'aq-tab aq-tab-verde', onclick: () => descargarZip() }, ...conIco('zip', 'Descargar todo'));
   // README (ronda 139): el título sigue al plan del álbum: «Álbum QR Classic» / «Álbum QR Platinum» (solo el título; las pestañas no cambian)
   const titulo = el('h3', {}, tr('Álbum QR'));
   const nombreTitulo = () => { const pl = info?.event?.planId; return `${tr('Álbum QR')}${pl === 'platinum' ? ' Platinum' : ['classic', 'esencial'].includes(pl) ? ' Classic' : ''}`; };
@@ -128,7 +128,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
     slideshow.classList.toggle('apagado', !url);
     // README (ronda 186 b): como en Albunear, con 🔒 si el plan no los incluye
     slideshow.querySelector('span:last-child').textContent = `${tr('Slideshow en vivo')}${url ? '' : ' 🔒'}`;
-    zipBtn.querySelector('span:last-child').textContent = `${tr('Descargar todo (ZIP)')}${info.event?.planFeatures?.zip === false ? ' 🔒' : ''}`;
+    zipBtn.querySelector('span:last-child').textContent = `${tr('Descargar todo')}${info.event?.planFeatures?.zip === false ? ' 🔒' : ''}`;
     slideshow.onclick = url ? null : (e) => { e.preventDefault(); if (onMejorar) onMejorar('classic'); else ctx.aviso(tr('El slideshow en vivo no está incluido en el plan de este álbum.'), true); };
     banner.hidden = !(mejora && !empresa && ['classic', 'esencial'].includes(info.event?.planId) && info.event?.status === 'active');
     return info;
@@ -593,7 +593,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
         el('div', { class: 'aq-fila' },
           tarjetas && r.imprimir ? el('a', { class: 'btn btn-sec btn-chico', href: r.imprimir, target: '_blank', rel: 'noopener' }, ...conIco('imprimir', 'Tarjetas para imprimir')) : null,
           el('button', { type: 'button', class: 'aq-chip aq-cambiar', onclick: () => irPestana('diseno') }, ...conIco('paleta', 'Cambiar diseño'))),
-        libre ? candado('En el plan gratis, la tarjeta QR sale con la plantilla blanca.', 'classic') : null);
+        ...(libre ? [candado('En el plan gratis, la tarjeta QR sale con la plantilla blanca.', 'classic')] : []));
     }).catch((e) => caja0.replaceChildren(el('p', { class: 'aq-vacio' }, e.message)));
     return caja0;
   }
@@ -1020,6 +1020,9 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
   // ── Descargar todo en ZIP (se arma en el navegador, directo desde el almacenamiento de Albunear) ──
   async function descargarZip() {
     if (info?.event?.planFeatures?.zip === false && onMejorar) { onMejorar('classic'); return; } // README (ronda 186 b)
+    // README (ronda 187): sin fotos, videos ni mensajes, solo el aviso (antes se abría «Guardar como» igual)
+    const cu = info?.counts || {};
+    if (info && !cu.total && !cu.messages) { ctx.aviso(tr('Nada para descargar aún')); return; }
     const nombre = (info?.event?.slug || 'album').replace(/[^a-z0-9-]/gi, '');
     const textoBtn = zipBtn.querySelector('span:last-child');
     const original = textoBtn.textContent;
@@ -1066,7 +1069,7 @@ export function vistaAlbumQr(ctx, { tr, album, inicial = 'qr', /* README (ronda 
   };
   // README (ronda 186 b): panel propio del Álbum QR: el panel arma el menú, los botones de arriba y Resumen con estas piezas
   if (externo) {
-    return { listo: cargarInfo(), cargarInfo, info: () => info, links, abrir, slideshow, zipBtn, tarjetaCompartir, tarjetaSlideshow, bloqueQr, candado, I,
+    return { listo: cargarInfo(), cargarInfo, info: () => info, links, mensajeWa, abrir, slideshow, zipBtn, tarjetaCompartir, tarjetaSlideshow, bloqueQr, candado, I,
       plataforma: () => ({ esPlatinum: esPlatinum() }) };
   }
   cargarInfo().then(() => abrir(pestana)).catch(deRespaldo);

@@ -672,3 +672,14 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
   `src/index.js`: invitación, acceso, mesas, pase) y su copia en `public/panel/panel.js` (tarjetas). No en empresariales.
 - **Cinzel Decorative** (Romantic): la regla de las manuscritas en los títulos y en todos sus textos cortos, sin las mayúsculas
   forzadas del diseño (Date and Time, Add to Calendar, la cuenta regresiva: Days/Días); los nombres quedan afuera (`data-ai-nom`).
+
+## Ronda 187 — Álbum QR más práctico en el celular, aviso del borrador y recordatorios
+- **Panel del Álbum QR** (`public/comun/album/panel.js`, `.css`):
+  - En el celular, «Slideshow en vivo» y «Descargar todo» van en la barra blanca del menú, en una segunda línea (siempre a mano). En la computadora siguen arriba del contenido.
+  - Menú de acceso rápido abajo (celular), como el del organizador de mesas: Compartir (mensaje con el link), Slideshow, **Tomar foto** (botón verde: abre la página de los invitados con `?camara=1`, donde Albunear muestra un botón grande que abre la cámara), Ver álbum y Ver QR (modal con la tarjeta QR para escanearla desde la pantalla).
+  - La barra verde va por encima de la barra blanca (`z-index: 40`): el selector de idioma abierto ya no queda tapado.
+- «Descargar todo (ZIP)» pasó a **«Descargar todo»** (también en el panel de invitaciones y en Albunear). Sin fotos, videos ni mensajes, avisa «Nada para descargar aún» antes de abrir «Guardar como».
+- **Aviso del borrador** (`avisoBorrador` en `public/panel/panel.js`): al volver a entrar a una invitación sin pagar, un aviso flotante explica que se puede activar hoy y seguir cambiándola hasta el día del evento («Activar ahora» / «Entendido»). Se cierra solo a los 14 s (se pausa si lo tocan), no sale en la primera visita y se repite como mucho cada 3 días en ese navegador.
+- **Recordatorios** (`src/recordatorios.js`, `ACTIVAR`): el 1.º y el 2.º (con cupón) suman como segundo párrafo que se puede activar hoy y seguir modificándola hasta el día del evento, en los 10 idiomas de los mails, en plural o singular.
+- **/album**: debajo de «Ver planes para profesionales», «Se gestiona desde» + logo de Albunear.
+- Albunear (mismo día): marca de agua del plan Gratis más visible (70 %, más grande, sombra marcada; la miniatura lleva su propia marca, solo el logo), «Descargar todo» en el álbum de los invitados (`/album/<slug>`) y la hoja de «Tomar foto» (`?camara=1`).
