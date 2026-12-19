@@ -102,13 +102,8 @@ function dibujar() {
     if (a) { b.setAttribute('aria-current', 'page'); if (b.classList.contains('ad-tab')) b.parentElement.scrollTo?.({ left: b.offsetLeft - 8, behavior: 'smooth' }); } else b.removeAttribute('aria-current');
   });
   const nombreSec = (SECCIONES.find(([x]) => x === seccion) || [])[1] || '';
-  // Arriba, como en Albunear: Slideshow en vivo y Descargar todo.
-  // README (ronda 187): en el celular van en la barra blanca del menú, en una segunda línea (siempre a mano)
-  const movil = CELULAR.matches;
-  let principales = A ? el('div', { class: 'aq-principales ap-principales' }, A.slideshow, A.zipBtn) : null;
-  const barra = caja.querySelector('.ad-barra-movil');
-  barra.querySelector('.ap-principales')?.remove();
-  if (principales && movil) { barra.append(principales); principales = null; }
+  // Arriba, como en Albunear: Slideshow en vivo y Descargar todo
+  const principales = A ? el('div', { class: 'aq-principales ap-principales' }, A.slideshow, A.zipBtn) : null;
   menuAbajo();
   const tituloSec = el('h2', { class: 'ad-titulo-sec' }, el('span', { class: 'ico-titulo', html: ICO(seccion, 22) }), tr(nombreSec));
   const cont = el('div', { class: `aq-cuerpo ap-sec${['resumen', 'qr', 'permisos'].includes(seccion) ? '' : ' ap-blanca'}` });
@@ -122,8 +117,6 @@ function dibujar() {
 
 // README (ronda 187): menú de acceso rápido abajo (celular), como el del organizador de mesas: Compartir, Slideshow,
 // «Tomar foto» en el centro (abre la página de los invitados con la cámara lista, sin escanear el QR), Ver álbum y Ver QR.
-const CELULAR = matchMedia('(max-width: 1023px)');
-CELULAR.addEventListener?.('change', () => { if (D) dibujar(); });
 function menuAbajo() {
   let nav = document.querySelector('.ap-abajo');
   if (!A) { nav?.remove(); document.body.classList.remove('ap-con-abajo'); return; }

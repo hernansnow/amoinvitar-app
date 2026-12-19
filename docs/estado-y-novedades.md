@@ -683,3 +683,7 @@ Detalle completo en `docs/empresas.md` §11. Resumen:
 - **Recordatorios** (`src/recordatorios.js`, `ACTIVAR`): el 1.º y el 2.º (con cupón) suman como segundo párrafo que se puede activar hoy y seguir modificándola hasta el día del evento, en los 10 idiomas de los mails, en plural o singular.
 - **/album**: debajo de «Ver planes para profesionales», «Se gestiona desde» + logo de Albunear.
 - Albunear (mismo día): marca de agua del plan Gratis más visible (70 %, más grande, sombra marcada; la miniatura lleva su propia marca, solo el logo), «Descargar todo» en el álbum de los invitados (`/album/<slug>`) y la hoja de «Tomar foto» (`?camara=1`).
+- **Ronda 187 b:** «Slideshow en vivo» y «Descargar todo» volvieron arriba del contenido también en el celular (a pedido del dueño), sin
+  salirse de la pantalla. En Albunear, los álbumes de Amo Invitar! (`brand = 'amoinvitar'`) muestran a los invitados la marca de Amo Invitar!
+  (logo, ícono, amoinvitar.com y su política de privacidad) en la página del invitado, el álbum, Momentos, la tarjeta QR y el libro de visitas
+  (ver `CLAUDE.md` de Albunear, ronda 187 b). El «Powered by Albunear» del panel del cliente y «Se gestiona desde» de /album siguen.

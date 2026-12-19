@@ -12,7 +12,7 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
 <link rel="stylesheet" href="/comun/fonts/google/abril-fatface+great-vibes+jost.css"><link rel="stylesheet" href="/comun/fonts/catalogo/catalogo.css">
 <link rel="stylesheet" href="/panel/panel.css?v=187">
 <link rel="stylesheet" href="/comun/mesas/panel.css?v=186c">
-<link rel="stylesheet" href="/comun/album/panel.css?v=187">
+<link rel="stylesheet" href="/comun/album/panel.css?v=187b">
 </head><body class="modo-admin mp ap">
 <header class="barra">
   <a class="btn-volver" href="/mi-cuenta" aria-label="Volver a Mi cuenta" title="Volver a Mi cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -35,7 +35,7 @@ export function paginaPanelAlbum({ id, k = '', clave = 'es' }) {
 <script>document.addEventListener('DOMContentLoaded',function(){window.AI_REGIONAL&&window.AI_REGIONAL.activar(${JSON.stringify(clave)})});</script>
 <script src="/comun/js/selector-pais.js?v=r89" defer></script>
 <script src="/panel/qrcode.js"></script>
-<script type="module" src="/comun/album/panel.js?v=187"></script>
+<script type="module" src="/comun/album/panel.js?v=187b"></script>
 </body></html>`;
 }
 

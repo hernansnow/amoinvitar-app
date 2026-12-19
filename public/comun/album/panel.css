@@ -75,14 +75,6 @@
 .ap-enmarco .barra, .ap-enmarco .mp-mi-cuenta, .ap-enmarco .como-cliente { display: none !important; }
 @media (min-width: 1024px) { .ap-enmarco .ad-contenido .aq-principales { margin-right: 0; } }
 
-/* Celular: Slideshow y Descargar todo en la barra blanca del menú, en una segunda línea */
-@media (max-width: 1023px) {
-  body.ap .ad-barra-movil { flex-wrap: wrap; row-gap: 8px; }
-  body.ap .ad-barra-movil .ap-principales { flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0; }
-  body.ap .ad-barra-movil .ap-principales .aq-tab { min-width: 0; justify-content: center; padding: 8px 10px; font-size: .84rem; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.ap .ad-barra-movil .ap-principales .aq-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-  body.ap .ad-barra-movil .ap-principales .aq-tab svg { width: 16px; height: 16px; flex: none; }
-}
 /* Menú de acceso rápido abajo (celular), como el del organizador de mesas */
 .ap-abajo { display: none; }
 @media (max-width: 1023px) {
@@ -95,3 +87,7 @@
   body.ap-con-abajo .como-cliente { bottom: calc(80px + env(safe-area-inset-bottom)); }
   body.ap-con-abajo .aviso { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
+/* README (ronda 187): los dos botones de arriba nunca se salen de la pantalla (en idiomas con textos largos se acortan) */
+.ap .ad-contenido .aq-principales .aq-tab { min-width: 0; overflow: hidden; }
+.ap .ad-contenido .aq-principales .aq-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap .ad-contenido .aq-principales .aq-tab svg { flex: none; }
